@@ -59,9 +59,9 @@ The player moves through a continuous, human-scale district by reading streets, 
 - Observation fully pauses time and autonomous simulation. It may inspect only known state and may not move, interact, operate terminals, or reveal unknown surveillance.
 - Normal-play status lights, IR glints, and authored reflections provide subtle camera warnings. Observation draws exact discovered coverage from the same `ObservationEvidence` geometry.
 - Solid geometry and occlusion are the only spatial blind-spot contract. No special off-grid zone changes George, minimap, surveillance, or Paranoia behavior.
-- Normal play uses a close street-first camera with the protagonist in the lower-center lead area. Manual minimum zoom reaches the complete mission-neighborhood overview. The requester-approved v6 hero camera is target `{21.177121,17.126983,1.621967}`, orthographic scale `25.687085`, 45° azimuth, and 30° elevation; the remaining player-follow and runtime zoom tuning stays under `OPEN-MOV-003` and may not alter that composition baseline.
+- Normal play uses a close street-first camera with the protagonist in the lower-center lead area. Manual minimum zoom reaches the complete mission-neighborhood overview. V7 derives camera/zoom from the requester-approved `68–80 px` actor-body relationship at `1440×900` and the live route; target, follow, and overview stay provisional under `OPEN-MOV-003` until that gate is accepted. The exact v6 camera remains historical only.
 - Exact direct-click arrival and blocked-click behavior is unresolved in `OPEN-MOV-001`; movement speed and isometric WASD mapping are unresolved in `OPEN-MOV-002`.
-- The approved topology is the reference-native mission plan in `GDR-ART-019`: life street, controlled HIDZU street with a real gate, south approach, safehouse extension, logistics depth, and one service/sneak bypass. [[32 GET-205 Reference-Native Layout Contract]] supplies the frozen v6 coordinate seed and replacement 22-static/four-dynamic probe invariant. The old sparse compound, `54×38`, `58×44`, four-block, `84×60`, and `96×72` experiments are not valid substitutes.
+- The approved mission grammar is the live-first reference-native plan in `GDR-ART-020`: safehouse approach, life street, controlled HIDZU street with a real gate, visible terminal, and one service/sneak bypass. [[32 GET-205 Reference-Native Layout Contract]] supplies v7 width, enclosure, named-ground, population, and live-route constraints. Exact coordinates and regenerated probes freeze only after requester acceptance and the layout-lock commit. The old sparse compound, `54×38`, `58×44`, four-block, `84×60`, `96×72`, and exact v6 layouts are not valid substitutes.
 
 ## 7. Inputs from other systems
 
@@ -99,7 +99,7 @@ The player moves through a continuous, human-scale district by reading streets, 
 
 ## 11. Content-authoring requirements
 
-- Author the `Level0LayoutContract` as the accepted semantic/spatial record for the reference-native neighborhood boundary, three traversal purposes, dynamic checkpoint, walkable and blocked surfaces, roads, sidewalks, alleys, crossings, service zones, building footprints, entrances, safehouse boundary, contacts, terminals, surveillance anchors, contexts, and objectives. Stable semantic IDs and mission functions survive; exact geometry and coordinates must agree with the requester-accepted v6 plan and source scene.
+- Author the `Level0LayoutContract` as the accepted semantic/spatial record for the reference-native neighborhood boundary, three traversal purposes, dynamic checkpoint, walkable and blocked surfaces, roads, sidewalks, alleys, crossings, service zones, building footprints, entrances, safehouse boundary, contacts, terminals, surveillance anchors, contexts, and objectives. Stable semantic IDs and mission functions survive; exact geometry and coordinates must agree with the requester-accepted and committed v7 live layout before the source scene is refit.
 - Give every consequential interactable a stable identity, world anchor, eligibility rule, explicit action, unavailable reason, success transition, and player feedback.
 - Author only gameplay-serving city structure: traversable mass, cover from observation, hazards, cameras, entrances, pickups or mission objects, safehouse functions, active contacts, and semantic surface treatment.
 - Validate both primary timings, a no-contact route, interaction reachability, and camera/actor readability before locking the unresolved layout and movement values.
@@ -111,7 +111,7 @@ The player moves through a continuous, human-scale district by reading streets, 
 - Observation cannot move the player, use a terminal, acquire a fact, change surveillance, or reveal an undiscovered camera or route. It has no authored human vignettes or Paranoia reward.
 - Solid geometry must agree across collision, visible world edges, interaction reachability, and surveillance occlusion.
 - A focus transition must not require or consume a sacrificial click before WASD or click control works again.
-- Retired `54×38` sparse/fenced, `58×44` four-block/v5, `84×60` nine-block, `96×72`, and nine-isolated-building layouts are not valid defaults. The current reference-native v6 seed is a replacement, not a restoration or redressing of any rejected grid.
+- Retired `54×38` sparse/fenced, `58×44` four-block/v5, `84×60` nine-block, `96×72`, nine-isolated-building, and exact v6 layouts are not valid defaults. The current reference-native v7 live recovery is a replacement, not a restoration or redressing of any rejected grid.
 
 ## 13. Removed behavior
 

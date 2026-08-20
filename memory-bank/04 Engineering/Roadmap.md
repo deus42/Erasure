@@ -149,7 +149,7 @@ Exit gate: autosave and `OperationAttemptBaseline` remain separate; departure wr
 
 Ownership:
 
-- one recoverable mission-sized four-block GET-204 source baseline, now superseded as current geography by the reference-native v6 plan;
+- one recoverable mission-sized four-block GET-204 source baseline, later v6 salvage, and no historical geometry treated as current v7 authority;
 - one master scene using named assets from the requester-owned Neo Tokyo 2 kit plus necessary project-owned public-realm gap fills;
 - street-first normal framing and the locked KitBash-blend human/door/sidewalk/street/building proportions, continuous street walls, stable mission semantics, and a complete mission-neighborhood overview;
 - blue-hour primary materials/light with coherent daylight and curfew variants;
@@ -159,11 +159,11 @@ Ownership:
 
 Internal sequence:
 
-1. Preserve the accepted GET-204 source/provenance baseline as historical evidence; current geography is rebuilt by T5 from the reference-native plan rather than extending this four-block composition.
-2. Preserve its source measurements, provenance, scale, collision, and visual lessons without carrying forward its four-block geography.
-3. Follow T5's current plan → greybox → source hero/overview → live integration sequence below.
+1. Preserve GET-204 through v6 source/provenance/runtime work as historical salvage; none owns current geography.
+2. Prove v7 as a compact playable vector city through one continuous live route before touching Blender or downstream assets.
+3. Follow T5's live layout → live blue-hour art → three-state runtime → closeout sequence below, with requester acceptance and an authorized commit between gates.
 
-An AI-generated concept, validator, internal rating, or technical checkpoint cannot unlock T5. The GET-204 source/live proof remains historical evidence rather than current geography. Its exit evidence must stay recoverable while T5 replaces the layout under its own plan, source, and live gates.
+An AI-generated concept, offline render, validator, internal rating, or technical checkpoint cannot accept T5. Historical evidence stays recoverable while T5 replaces the layout under live normal-control gates.
 
 ## Gate 5 — Hidzu Corporation identity and surveillance-noir art
 
@@ -171,11 +171,11 @@ An AI-generated concept, validator, internal rating, or technical checkpoint can
 
 **Label:** Improvement
 **Depends on:** recoverable named-source GET-204 baseline and committed reference-native authority package
-**Blocks:** T6 and T10 visual integration
+**Blocks:** T6 and every later child until GET-205 is requester-verified `Done`
 
 Ownership:
 
-- exact versioned reference-native v6 plan under `GDR-ART-019`, with the dimensioned plan and mission-staged material-free greybox requester-approved on 2026-08-13 before facade work;
+- live-first `get205-reference-native-v7` recovery under `GDR-ART-020`, with v6 mission grammar/source/runtime machinery preserved but exact v6 geometry, anchors, collision, probes, and camera retired;
 - identity scanning, three stable public-screen roles, propaganda, corporate wayfinding, truthful camera grammar, and a pedestrian verification lane with queue rails, floor arrows, and an eye-height instruction panel;
 - cold institutional material, sodium practical lighting, and aligned curfew atmosphere;
 - technology cyan and danger crimson semantics;
@@ -187,7 +187,7 @@ Ownership:
 - gameplay-serving entrances, terminals, hiding/blending structures, contact spaces, and hazards;
 - overview atmospheric depth without generic neon clutter.
 
-Sequence: separately committed reference-native documentation gate → literal v6 plan manifest from [[32 GET-205 Reference-Native Layout Contract]] → requester-approved dimensioned plan → amended seed-only projection preflight after the rejected roof-dominated raw frame → requester-approved neutral rerender with frozen 22-static/four-dynamic probes and exact camera → separately committed layout-closure/source-hero correction gate → real per-parcel source assembly → bounded clutter → photographic finish → requester-approved blue-hour hero → three-state/cutout/profile/manifest regeneration → fixed-camera live A/B, overview, and mobile acceptance. The plan/greybox stage closed on 2026-08-13 with target `{21.177121,17.126983,1.621967}`, orthographic scale `25.687085`, and raw baseline SHA-256 `ddf5a224da0eec2fe8af5b1c0bf2f7ca8f5e618080ef1d63b4a18c4c72aa7369`. The envelope-led dressed rounds are rejected: provenance counts did not prevent camera-visible procedural shells from hiding real kit detail. Source-facade dressing must rerun the same projection, provenance, source-only silhouette, identity, ART-016, and mission-legibility gates without altering layout. The old grid, routes, anchors, camera pin, v5 density ratio, and 24-point fixture are historical. Successor gate: a technically validated, committed T5 treatment with complete fixed captures may unlock T6 while the treatment remains provisional. Final acceptance requires the requester to agree that the city reads specifically as the Reference 2 mission plan extended into playable geography. GET-208/T10 retains broader delivery, reaction, trespass, and schedule-behavior acceptance.
+Sequence: separately committed live-recovery authority gate → one `visualTreatment=get205-layout-recovery` vector candidate → continuous normal-controls `1440×900` safehouse/life-street/terminal/blocked-gate/bypass/service-entry run plus unaided five-question junction read and `390×844` sanity → requester-approved and committed v7 layout → refit the existing 27 real source assemblies and dimensional HIDZU geometry → integrate one live blue-hour candidate with HUD/overview/reference/crops → requester-approved and committed blue-hour city → aligned three-state/cutout/profile/schema-v2 runtime with fixed prefetch/crossfade/failure/disposal behavior → requester-approved and committed runtime → shared-tree closeout, final authorized commit, and requester verification. V7 uses `2.0–2.4u` public routes, `1.0–1.4u` alleys, `<=0.5u` frontage setback, `>=80%` bounded core street edges, named visible ground only, 27 future source identities, non-walkable perimeter backdrop, exactly seven authored presence slots, and camera derived from the `68–80 px` actor-body target. All Blender/state/runtime WIP remains parked until its predecessor gate commits. Validators cannot be weakened after failure. GET-206 stays `Todo` until GET-205 is `Done`. GET-208/T10 retain detection, reaction, trespass, delivery, and wider schedule behavior.
 
 ## Gate 6 — actor and portrait replacement
 

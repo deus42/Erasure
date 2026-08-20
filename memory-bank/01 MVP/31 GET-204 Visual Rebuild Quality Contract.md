@@ -7,13 +7,13 @@ canonical: true
 
 # GET-204 Four-Block KitBash City Quality Contract
 
-> Historical boundary: this remains the acceptance and provenance record for the recoverable GET-204 source. `GDR-ART-019` and [[32 GET-205 Reference-Native Layout Contract]] supersede its four-block geography for current Level 0 production. Its named-source, proportion, same-master, and live-evidence lessons remain binding where the v6 contract carries them forward.
+> Historical boundary: this remains the acceptance and provenance record for the recoverable GET-204 source. `GDR-ART-020` and [[32 GET-205 Reference-Native Layout Contract]] supersede its four-block geography and the later exact v6 seed for current Level 0 production. Its named-source, proportion, same-master, and live-evidence lessons remain binding where the v7 recovery carries them forward.
 
 ## 1. Authority and outcome
 
 GET-204 succeeds only when the requester sees and approves a superb live city built from a visually accepted Blender master. Ticket state, code volume, asset counts, validators, generated concepts, offline ratings, and technical effort are supporting evidence only.
 
-Historical GET-204 scope rebuilt Level 0 as one mission-sized, four-block Tokyo district using named Neo Tokyo 2 assets, with the live runtime held until an actual Blender close frame and overview passed requester review. That source/provenance result remains recoverable; current v6 geography and its plan-first gate are owned by [[32 GET-205 Reference-Native Layout Contract]].
+Historical GET-204 scope rebuilt Level 0 as one mission-sized, four-block Tokyo district using named Neo Tokyo 2 assets, with the live runtime held until an actual Blender close frame and overview passed requester review. That source/provenance result remains recoverable; the later exact v6 geography is historical too. Current v7 live-first recovery is owned by [[32 GET-205 Reference-Native Layout Contract]].
 
 ## 2. Locked references
 
@@ -23,8 +23,8 @@ Historical GET-204 scope rebuilt Level 0 as one mission-sized, four-block Tokyo 
 - SHA-256: `b8e69fcbb4839cf2fb70fa80e03c42ff321e6a5ee00c2287f1f824f08e951c5d`
 - Provenance: AI-assisted previsualization generated from the real Neo Tokyo 2 catalog, an actual earlier Blender render, and Reference 2.
 - Historically owned: the four-block composition interpretation used by GET-204.
-- Still owns for v6: the literal core street/mission plan, close play angle, authoritative human/door/sidewalk/street/building proportion, street-wall density, warm/cold value hierarchy, one restrained Hidzu Corporation landmark, and the intended blend of professional kit identity with authored game composition.
-- Does not own: production geometry, source identity, or entitlement. It cannot satisfy source-provenance acceptance and may not be promoted as game art. `GDR-ART-019` and the v6 layout contract own the current topology/collision realization.
+- Still owns for v7: the core street/mission relationship, close-play intimacy, authoritative human/door/sidewalk/street/building proportion, street-wall density, warm/cold value hierarchy, one restrained Hidzu Corporation landmark, and the intended blend of professional kit identity with authored game composition.
+- Does not own: production geometry, source identity, or entitlement. It cannot satisfy source-provenance acceptance and may not be promoted as game art. `GDR-ART-020` and the live v7 layout gate own the current topology/collision realization.
 
 ### Reference 2 normal-play target
 
@@ -50,7 +50,7 @@ Historical GET-204 scope rebuilt Level 0 as one mission-sized, four-block Tokyo 
 
 At normal play, the protagonist is identifiable without dominating the street. The player sees nearby people, entrances, cameras, the controlled threshold, and at least one immediate route decision. Buildings create the same credible street canyon and human/building hierarchy as the locked KitBash blend: people are part of the city, not oversized hero figurines or tiny tactical tokens.
 
-Historically, the GET-204 overview showed its four blocks as one compact mission space. Current v6 overview acceptance applies the same no-seam/no-empty-board/no-isolated-catalog/no-unfinished-edge/no-tower-cluster/no-zoom-corruption quality bar to the complete reference-native mission neighborhood.
+Historically, the GET-204 overview showed its four blocks as one compact mission space. After the v7 live route accepts and freezes its camera/overview, the same no-seam/no-empty-board/no-isolated-catalog/no-unfinished-edge/no-tower-cluster/no-zoom-corruption quality bar applies to the complete reference-native mission neighborhood.
 
 The city is attractive and maintained before it becomes threatening. Surveillance is embedded in credible contemporary civic life, not expressed through fantasy styling, generic neon, or military-compound language.
 
@@ -165,8 +165,8 @@ Reject and continue if any proof shows:
 
 - Owning Linear issue: GET-204; move to `In Review` after the authorized acceptance commit, never directly to `Done`.
 - The source-geometry Blender gate and live four-block city were requester-accepted and committed at `2206f8b`. GET-204 reopened on 2026-08-09 for city-wide source-measured collision correction; the corrected live behavior, full automated closeout, and two-worker AI Gamer gate now pass. Move the authorized corrective commit to `In Review` and keep it non-terminal until the requester verifies that committed build.
-- GET-205 v6 reuses the successful GET-204 assembly pattern, not its retired geography: select real structural members from a named source collection, validate registered source-plan bounds, place/crop retained mesh geometry with a controlled transform, and add only bounded caps/support where a source cut requires them. A camera-visible procedural parcel shell is not part of this reusable pattern and cannot satisfy the v6 source gate.
-- `GDR-ART-019` supersedes the accepted GET-204/v5 geography through `get205-reference-native-v6`. The GET-204 recipe remains immutable/recoverable evidence and an explicit diagnostic fallback; it is not relabeled or mutated. V6 preserves stable mission semantics and production machinery, not the old route/anchor/loop coordinates, and must pass its exact plan, replacement probes, dynamic gate, source/proportion, identity, and mission-legibility gates before facade work.
+- GET-205 v7 reuses the successful GET-204/v6 source-assembly pattern, not either layout: select real structural members from named source collections, preserve transforms/provenance, and refit the 27 existing assemblies only after the live layout commits. A camera-visible procedural parcel shell cannot satisfy the source gate.
+- `GDR-ART-020` supersedes the accepted GET-204/v5 and exact v6 geography through `get205-reference-native-v7`. The historical recipes remain immutable/recoverable evidence and diagnostics; they are not relabeled or mutated. V7 preserves mission semantics and production machinery, then must pass its continuous live route, mobile sanity, dynamic gate, actor-proportion, and unaided five-question reads before facade work.
 - Preserve the accepted GET-204 live runtime as the explicit diagnostic fallback after the requester-accepted GET-205 production path becomes the normal Level 0 presentation.
 - No production runtime replacement or commit occurs without the relevant requester approval.
 - The Decision Register, Art Direction, Roadmap, MVP Readiness, Linear issue/comments, active plan, AGENTS source-provenance rule, and `progress/GET-204.md` must remain aligned.
