@@ -31,7 +31,7 @@ These aliases and exact Linear keys are authoritative for the implementation pro
 | T10A | GET-214 | Make curfew, routes, recovery, and street sound live in the city | Improvement | Todo | T10B and GET-139 acceptance |
 | T10B | GET-215 | Blend actors into authored street lighting | Improvement | Todo | GET-139 acceptance |
 
-The table records each issue's creation state, not its current operational state; GET-179 is listed only because its existing contract changes. The specification entry gate was satisfied by the separately committed GET-201 package. Keep the GET-139 → GET-210 top-level order unchanged and one implementation child active at a time. A validated committed deliverable normally unlocks its successor while the predecessor remains `In Review`, but `GDR-ART-020` makes GET-205 recovery the explicit exception: GET-206 and every later child remain parked until GET-205 is requester-verified `Done`. Every top-level child and the five focused children remain closure blockers for GET-139 through final acceptance.
+The table records each issue's creation state, not its current operational state; GET-179 is listed only because its existing contract changes. The specification entry gate was satisfied by the separately committed GET-201 package. This Fable-alignment package requires its own validated, separately authorized documentation commit before any of the five new children or GET-179 modernization starts. Keep the GET-139 → GET-210 top-level order unchanged and one implementation child active at a time. A validated committed deliverable may unlock its successor while the predecessor remains `In Review` pending requester verification. Every top-level child and the five focused children remain closure blockers for GET-139 through final acceptance.
 
 `OPEN-*` items are ticket acceptance/freeze gates rather than a program-wide start gate. Each ticket may implement the queue's recorded recommendation as a reversible provisional trial only when its progress note and Linear comment identify the assumption, implementation seam, live proof, and rollback path. Provisional behavior cannot move beyond `In Review` or be described as final until the requester accepts, changes, postpones, or removes the decision.
 
@@ -357,9 +357,9 @@ All mandatory places are reachable through three interlocking loops; no building
 ### Starting state
 
 - T1 has a reviewed, validated, committed deliverable and T2 has produced a reproducible bootable foundation; either predecessor may remain `In Review` pending requester verification.
-- Current layout semantics and shared contract shape come from [[32 GET-205 Reference-Native Layout Contract]], while `GDR-ART-020` and `OPEN-LAYOUT-008` make exact v7 roads, parcels, anchors, collision, probes, target, follow, and overview provisional until GET-205's live layout gate. T3's existing geometry is replaceable implementation, not authority.
+- Current layout dimensions, loop geometry, street widths, anchors, safehouse seed, frozen hero camera, and replacement probe fixture come from the requester-approved [[32 GET-205 Reference-Native Layout Contract]]; actor movement and follow tuning remain separately open. T3's existing geometry is replaceable implementation, not authority.
 - The world is outdoor-only; no full interior is required.
-- T3 begins from stable mission semantics and measured direct-movement behavior. Its current geometry must be reconciled to the requester-accepted reference-native v7 live manifest; it must not preserve the exact v6 seed or the old `54×38`, `58×44` four-block/v5, `84×60`, `96×72`, nine-parcel, or sprite-collage assumptions.
+- T3 begins from stable mission semantics and measured direct-movement behavior. Its current geometry must be replaced by the reference-native v6 plan; it must not preserve the old `54×38`, `58×44` four-block/v5, `84×60`, `96×72`, nine-parcel, or sprite-collage assumptions.
 
 ### Complete player flow
 
@@ -411,11 +411,11 @@ At 00:00, the domain issues deadline failure while either medkit return or trans
 
 ### Dependencies and OPEN blockers
 
-Depends on T2. Blocks T3A, T4, T7, T8, T9, and T10. Current critical acceptance blockers are `OPEN-NAR-007`, `OPEN-TIME-001`, `OPEN-MOV-001`, `OPEN-CIV-001`, `OPEN-SEC-001`, `OPEN-LAYOUT-003`, `OPEN-LAYOUT-008`, and `OPEN-SAFE-001`. High blockers are `OPEN-NAR-013`, `OPEN-MOV-002`, and `OPEN-MOV-003`. `OPEN-LAYOUT-007` remains resolved for historical v6 only; `OPEN-LAYOUT-008` closes only on the accepted and committed v7 live layout. These items do not block reversible ticket work after T2, but final layout/camera authority cannot be inferred from an offline seed.
+Depends on T2. Blocks T3A, T4, T7, T8, T9, and T10. Current critical acceptance blockers are `OPEN-NAR-007`, `OPEN-TIME-001`, `OPEN-MOV-001`, `OPEN-CIV-001`, `OPEN-SEC-001`, `OPEN-LAYOUT-003`, and `OPEN-SAFE-001`. High blockers are `OPEN-NAR-013`, `OPEN-MOV-002`, and `OPEN-MOV-003`. `OPEN-LAYOUT-007` is resolved by the requester-approved v6 seed, camera, and probe fixture. These remaining items do not block ticket start after T2; a recorded recommendation encoded before approval remains a reversible provisional trial with seam, live proof, and rollback.
 
 ### Canonical decisions/spec sections
 
-Implements `GDR-PROD-004`, `GDR-SET-002`, `GDR-MIS-006`, `GDR-TIME-001` through `GDR-TIME-003`, `GDR-MOV-001` through `GDR-MOV-003`, `GDR-INT-001`, `GDR-OBS-001`, `GDR-OBS-002`, `GDR-STL-001`, `GDR-ART-020`, `GDR-REM-003`, `GDR-REM-008`, `GDR-SUP-001`, and `GDR-SUP-002`.
+Implements `GDR-PROD-004`, `GDR-SET-002`, `GDR-MIS-006`, `GDR-TIME-001` through `GDR-TIME-003`, `GDR-MOV-001` through `GDR-MOV-003`, `GDR-INT-001`, `GDR-OBS-001`, `GDR-OBS-002`, `GDR-STL-001`, `GDR-ART-019`, `GDR-REM-003`, `GDR-REM-008`, `GDR-SUP-001`, and `GDR-SUP-002`.
 
 Canonical detail is in [[11 Level 0 Vertical Slice Contract]] starting state, movement, observation, time, safehouse, and save sections; [[13 Level 0 Content and State Matrix]] sections 1–3, 7–8, 12–13; [[41 Movement, Interaction & Observation]]; [[44 Safehouse, Save & Restart Attempt]]; [[80 Day-Night Cycle]]; [[04 Engineering/Architecture]] sections 3–7 and 11–12; and [[04 Engineering/Roadmap]] Gate 3.
 
@@ -597,7 +597,7 @@ On failure, preserve the last measured baseline and change one variable class: s
 
 GET-204 depends on GET-203's delivered runtime, projection, direct-movement, and semantic-layout foundations, while explicitly superseding every rejected sparse-compound, nine-block, full-district, and generated-plate geometry assumption. It blocks GET-205 and downstream visual integration. Work already present for GET-205 or GET-208 is protected concurrent evidence only and does not transfer ownership into this ticket.
 
-Historical GET-204 owns its recoverable named-source four-block evidence, same-master proof, and collision lessons; it no longer owns current Level 0 geography. `GDR-ART-020` and [[32 GET-205 Reference-Native Layout Contract]] replace that geography through T5's live v7 gate. Named Neo Tokyo 2 provenance, source/live proof discipline, and `GDR-ART-014` proportion remain current. Exact target, follow, and overview remain provisional under `OPEN-MOV-003` until the live v7 layout is accepted; performance remains `OPEN-PERF-001`; `GDR-ART-013` fixes the 750 ms state-delivery contract.
+Historical GET-204 owns its recoverable named-source four-block evidence, same-master proof, and collision lessons; it no longer owns current Level 0 geography. `GDR-ART-019` and [[32 GET-205 Reference-Native Layout Contract]] replace that geography through T5. Named Neo Tokyo 2 provenance, source/live proof discipline, and `GDR-ART-014` proportion remain current. The requester-approved v6 hero camera is frozen at target `{21.177121,17.126983,1.621967}` and orthographic scale `25.687085`; player-follow tuning remains `OPEN-MOV-003`; performance remains `OPEN-PERF-001`; `GDR-ART-013` fixes the 750 ms state-delivery contract.
 
 Implements `GDR-PROD-004`, `GDR-ART-002` through `GDR-ART-007`, `GDR-ART-009`, `GDR-ART-010`, `GDR-ART-014`, `GDR-GOV-001`, `GDR-SUP-001`, and `GDR-SUP-002`. Canonical ownership is [[30 Art Direction (MVP)]] sections 3–6 and 9–15, [[31 GET-204 Visual Rebuild Quality Contract]], [[13 Level 0 Content and State Matrix]] section 13, [[41 Movement, Interaction & Observation]] camera and layout rules, [[04 Engineering/Architecture]] sections 5–7, and [[04 Engineering/Roadmap]] Gate 4.
 
@@ -622,98 +622,6 @@ Keep the Decision Register, Art Direction, GET-204 quality contract, Roadmap, MV
 Before an authorized commit, run relevant art/layout validators, lint, build, tests, coverage above the project floor, and the guided Level 0 playtest; inspect the visual evidence and diff. Technical success cannot substitute for visual acceptance.
 
 ## T5 — Hidzu Corporation identity and graphic-surveillance-noir world art
-
-- **Label:** Improvement
-- **Current state:** In Progress
-- **Parent:** GET-139
-
-### Why this ticket exists
-
-GET-205 repeatedly optimized offline composition, architecture, lighting, and state assets without first proving that the district works as a compact playable slice. `GDR-ART-020` repairs the ticket in place: v6 mission grammar and production salvage remain useful, but exact v6 geography/camera no longer outrank normal play. GET-205 is the sole active child until it is requester-verified `Done`.
-
-### Player promise
-
-The player leaves the safehouse into a dense, human-scale mission neighborhood; reads the transit/café life street; sees and uses a terminal; understands the HIDZU destination and real checkpoint; is physically blocked by the closed barrier; and deliberately reaches the service entrance through a dark eastern bypass. The final city then carries real Neo Tokyo 2 architecture, dimensional HIDZU identity, wet blue-black surveillance noir, purposeful public life, independent occlusion, and aligned dusk/blue-hour/curfew states without changing that accepted route.
-
-### Starting state
-
-- GET-139 and GET-205 remain `In Progress`; GET-179 is returned to `Todo`; GET-206 and every later child stay parked until GET-205 is `Done`.
-- Unrelated GET-208 surveillance WIP and the stale runtime test are quarantined in a checksummed recovery archive. Normal Jest/TypeScript configs and the shared-tree green baseline are mandatory.
-- V6 source assemblies, HIDZU geometry, look work, state assets, cutouts, and transition/runtime code remain parked salvage. Historical donors are immutable.
-- Recovery layout identity is `get205-reference-native-v7`; final runtime identity is `get205-reference-native-production-v4`. Final production does not support v6 and v7 layouts in parallel.
-- Preserve v6 mission grammar, stable semantic IDs, 27 source-building identities, Neo Tokyo 2 provenance, dimensional HIDZU identity, wet-noir look, actor/world proportion, exact seven authored presence roles, and tiled/occlusion/three-state machinery. Supersede exact v6 roads, parcels, coordinates, collision, probes, and camera.
-- `OPEN-LAYOUT-008` owns exact v7 geometry/camera until live acceptance. `OPEN-MOV-003` derives camera zoom from the approved `68–80 px` protagonist alpha-body target at `1440×900`.
-- No gameplay/runtime/art work starts until the recovery authority package is validated, explicitly authorized, committed as `docs(GET-205): authorize live layout recovery`, and read back.
-
-### Complete player flow
-
-The first gate is one continuous normal-controls `1440×900` run on `visualTreatment=get205-layout-recovery`. The player leaves the safehouse, reaches and reads the transit/café life street, reaches and interacts with the visible terminal, confirms the closed barrier blocks private access, then takes the shadow bypass to the service entrance. At the live junction, the requester can identify destination, obstacle, blend, hack, and sneak without an explanatory overlay. A `390×844` run preserves the critical reads. After that layout commits, the same route receives accepted blue-hour source art, then aligned dusk/blue-hour/curfew production art and runtime transitions.
-
-### System rules and state transitions
-
-The temporary page-stable `visualTreatment=get205-layout-recovery` selects v7 vector geometry inside the existing Phaser Level 0 runtime. It uses the real player, direct movement, collision, HUD, semantic anchors, interactions, gate state, camera, and runtime-owned actors. It never loads, regenerates, or republishes Blender plates. The explicit `visualTreatment=get204-1` historical diagnostic remains.
-
-V7 preserves safehouse approach → life street → junction → HIDZU gate → visible terminal → eastern bypass → service entrance. Public routes are `2.0–2.4u`; alleys `1.0–1.4u`; frontage setback `<=0.5u`; at least `80%` of each core street edge is bounded by a parcel or declared fixture, excluding junctions, entrances, and alley mouths. Every visible ground area is a named road, sidewalk, court, crossing, or gameplay fixture. No vacant plate, road to nowhere, or unnamed plaza is allowed. Perimeter buildings are non-walkable backdrop. Closed gate blocks direct private access; open state permits it; Restart Attempt restores closed gate and v7 spawn; the eastern bypass remains available.
-
-Population comes from exactly seven manifest slots: three transit passengers, two café patrons, one public guard, and Needle. No delivery population, service guard, random allocation, wandering civilians, or baked people. Rejection of the layout candidate may change only v7 geometry, anchors, collision, population-slot placement, or camera.
-
-After the layout-lock commit, refit the existing 27 real Neo Tokyo 2 assemblies and dimensional HIDZU geometry to v7. The accepted v7 layout/camera becomes immutable for art. Blue hour locks first. After its commit, one immutable scene produces aligned people-free `6400×3600` dusk, blue-hour, and curfew masters plus 12–16 independently occluding identity cutouts per profile with state-invariant registration/depth metadata.
-
-Manifest schema v2 retains current-phase preload, `19:50`/`21:50` prefetch, `20:00`/`22:00` boundaries, complete-set `750 ms` crossfade, generation-token stale rejection, current-set retention on transition failure, observable retry, and GameObject/texture disposal. Post-21:30 wind-down is not mislabeled as 21:45 curfew.
-
-### Internal milestones and proof gates
-
-1. **Authority/baseline:** quarantine unrelated WIP, restore configs, pass the pre-authority shared-tree lint/build/full Jest baseline, add `CURRENT CONTROL`, sync canonical docs/Linear, and obtain the documentation-only commit. Before layout work, update the existing in-game Bible traceability map from historical `GDR-ART-019` to approved `GDR-ART-020`, restore the focused 7/7 check and full suite, and keep that code change inside the later layout milestone commit rather than the documentation commit.
-2. **Live layout:** implement one vector candidate, validate it internally, pass desktop continuous route + five unaided reads + mobile sanity, obtain requester acceptance, then commit `feat(GET-205): lock the live reference-native layout`.
-3. **Live blue-hour art:** refit the 27 existing source assemblies/HIDZU geometry, prove immutable donors and save/reopen zero-missing-image durability, integrate one blue-hour candidate live, show normal play/HUD/overview/reference/facade/wet-road evidence, obtain requester acceptance, then commit `feat(GET-205): integrate the accepted blue-hour city`.
-4. **Three-state runtime:** bake/publish aligned states and cutouts, prove startup/boundaries/wind-down/jumps/restart/rewind/failure/retry/disposal/profiles/occlusion/feet/overview/zoom live, obtain requester acceptance, then commit `feat(GET-205): publish the three-state city runtime`.
-5. **Closeout:** remove the temporary recovery route after v7 becomes default, run shared-tree validators/lint/build/full Jest/coverage/affected+closeout AI Gamer, update implemented docs/Linear, obtain final commit authorization and requester verification, move GET-205 to `Done`, then and only then start GET-206.
-
-Only one milestone is active; only one internally accepted candidate reaches the requester. Two rejected attempts at a gate trigger root-cause review and a revised packet. Validators cannot be weakened after failure; threshold changes require a prior authority decision and separate commit.
-
-### Content requirements
-
-Maintain one versioned v7 layout manifest; named ground/edge-enclosure report; route/anchor/collision/gate/reset/bypass probes; exact seven-slot population manifest; desktop/mobile live evidence; 27-identity source/provenance and immutable-donor records; save/reopen image-dependency report; dimensional HIDZU glyph proof; source-only silhouette report; blue-hour live/ref/crops; three aligned source masters; schema-v2 state/profile manifest; 12–16 independent cutout/depth records; payload/decode/residency measurements; transition diagnostics; and fixed live evidence. Generated reports, historical variants, research, raw licensed geometry, and recovery archives stay out of commits.
-
-### World/UI/audio/George feedback
-
-The world itself communicates destination, obstacle, blend, hack, and sneak. HIDZU tower/gate identity remains dimensional and dominant. Life street uses purposeful transit/café presence and visible terminals. The bypass stays dark against the lit gate. Wet materials keep crisp source-driven reflections; unlit architecture remains readable in cool fill; amber stays at windows/entrances/lamps; cyan stays on declared devices/HIDZU technology; red stays sparse and threat-specific. Current HUD, mission, clock, George, interaction, audio, and actor ownership remain unchanged by the layout recovery.
-
-### Failure and recovery
-
-The layout gate fails on an incomplete continuous route, unreadable five-question junction, mobile loss, actor-scale mismatch, route-width/frontage/enclosure/named-ground breach, road to nowhere, extra/missing population, decorative gate, broken bypass, or inconsistent reset. Correct only the allowed v7 variable class.
-
-The art gate fails on donor mutation, missing images after reopen, missing/flat source architecture, incomplete provenance, plane/decal HIDZU identity, hidden mission read, palette/material drift, or a visually weak live candidate. Existing ART-016 and mission/source metrics support the decision and may not be changed after failure.
-
-The state gate fails on registration drift, partial/stale state display, wrong time semantics, profile/occlusion/foot instability, failed retention/retry/disposal, payload breach, or live visual rejection. A failed render/publication leaves the current public root intact; a failed transition keeps the current complete set.
-
-### Explicit exclusions
-
-- No new ticket, branch, worktree, writing subagent, parallel milestone, variant pack, or progress render sent for approval.
-- No Blender plate/facade/state/cutout/mobile/publication/transition work before its preceding live gate is accepted and committed.
-- No GET-208 detection, trespass, pursuit, delivery population, wider security/civilian behavior, or service guard.
-- No random/baked people, synthetic replacement buildings, camera-visible parcel envelopes, reference pixels, tint-only states, bloom/ripple blur, reflection compositing, generic neon, or post-render signs.
-- No mutation of historical donors; no validator weakening after failure; no unrelated WIP, generated report, research, obsolete plate directory, or recovery archive in a commit.
-
-### Dependencies and OPEN blockers
-
-Depends on the recoverable named-source GET-204/v6 salvage and the separately committed recovery authority package. `OPEN-LAYOUT-008` blocks layout freeze; `OPEN-MOV-003` closes with accepted v7 camera/follow/overview; `OPEN-PERF-001` keeps the existing approximate `3.58 MB` desktop and `1.22 MB` mobile per-state ceilings unless changed before export by separate authority. `OPEN-CIV-001` and `OPEN-SEC-001` retain GET-208 population/security behavior without reopening T5's exact seven roles. T5 blocks every later child until `Done`.
-
-### Canonical decisions/spec sections
-
-Implements `GDR-ART-020` while preserving `GDR-ART-012` through `GDR-ART-016`, `GDR-CIV-003`, `GDR-SUR-013`, stable mission/interaction decisions, and the current state-delivery contract. Canonical detail is in [[32 GET-205 Reference-Native Layout Contract]], [[30 Art Direction (MVP)]], [[41 Movement, Interaction & Observation]], [[13 Level 0 Content and State Matrix]], [[04 Engineering/Architecture]], [[04 Engineering/Roadmap]], and [[95 MVP Readiness Checklist]].
-
-### Human-play acceptance
-
-Gate 1 is the exact continuous desktop route, unaided five-question junction read, and mobile sanity run. Gate 2 is the same accepted route with one live blue-hour source city plus current HUD, overview, reference A/B, facade crop, and wet-road crop. Gate 3 proves live dusk startup/population, blue-hour and curfew boundaries, post-21:30 wind-down, direct jumps, Restart Attempt, hydration rewind, failed load/retry/disposal, desktop/mobile profiles, occlusion sites, actor feet, overview, and zoom sweep. Offline renders, manifests, masks, validators, and AI reviews are supporting evidence only.
-
-### Documentation and validation obligations
-
-Keep Decision Register, Review Queue, this full Linear source, layout contract, Art Direction, Movement, Architecture, Roadmap, readiness, progress control, and live Linear description synchronized. Each accepted milestone requires explicit commit authorization and readback. Closeout requires relevant asset validators, `yarn lint`, `yarn build`, full Jest, coverage above 80%, and affected plus closeout AI Gamer runs against the shared tree. GET-205 moves to `Done` only after requester verification of the exact committed build.
-
-## Historical T5 v6 execution record — superseded by GDR-ART-020
-
-> Historical evidence only. Do not copy this section into Linear and do not execute its exact v6 geometry, camera, probe, or offline-first sequence.
 
 - **Label:** Improvement
 - **Initial state:** Todo
@@ -1264,7 +1172,7 @@ Breakdown at Paranoia 100 states its staged surrender and factual cause. Deadlin
 
 ### Dependencies and OPEN blockers
 
-Depends on validated committed T3–T9 deliverables. T10A additionally depends on T9A; T10B depends on T10A. Critical acceptance blockers are `OPEN-NAR-001`, `OPEN-NAR-004`, `OPEN-NAR-005`, `OPEN-NAR-007`, `OPEN-NAR-008`, `OPEN-NAR-015`, `OPEN-ABL-001`, `OPEN-ABL-002`, `OPEN-NAR-016`, `OPEN-PAR-001`, `OPEN-TIME-001`, `OPEN-CIV-001`, `OPEN-SEC-001`, `OPEN-LAYOUT-008`, and `OPEN-SAFE-001`. High acceptance blockers are `OPEN-NAR-003`, `OPEN-NAR-006`, `OPEN-NAR-010` through `OPEN-NAR-014`, `OPEN-AUD-001`, `OPEN-LOC-001`, `OPEN-ACC-001`, `OPEN-PERF-001`, and `OPEN-ART-005`. `OPEN-NAR-002` and `OPEN-PAR-002` are resolved; `OPEN-LAYOUT-007` is historical-v6 closure only, while current exact geography remains blocked by `OPEN-LAYOUT-008` until the v7 live-layout commit.
+Depends on validated committed T3–T9 deliverables. T10A additionally depends on T9A; T10B depends on T10A. Critical acceptance blockers are `OPEN-NAR-001`, `OPEN-NAR-004`, `OPEN-NAR-005`, `OPEN-NAR-007`, `OPEN-NAR-008`, `OPEN-NAR-015`, `OPEN-ABL-001`, `OPEN-ABL-002`, `OPEN-NAR-016`, `OPEN-PAR-001`, `OPEN-TIME-001`, `OPEN-CIV-001`, `OPEN-SEC-001`, and `OPEN-SAFE-001`. High acceptance blockers are `OPEN-NAR-003`, `OPEN-NAR-006`, `OPEN-NAR-010` through `OPEN-NAR-014`, `OPEN-AUD-001`, `OPEN-LOC-001`, `OPEN-ACC-001`, `OPEN-PERF-001`, and `OPEN-ART-005`. `OPEN-NAR-002`, `OPEN-PAR-002`, and `OPEN-LAYOUT-007` are resolved. Recorded recommendations remain explicitly provisional until accepted.
 
 ### Canonical decisions/spec sections
 
@@ -1353,7 +1261,7 @@ The protagonist lane and Character screen show one continuous read-only Paranoia
 
 ### Dependencies and OPEN blockers
 
-Depends on delivered T7 and the committed pivot documentation package; absorbs and supersedes T3A (GET-211) including its blocks edges. Blocks T8A, the GET-179 modernization, and T9A. Acceptance blockers: `OPEN-ABL-001`, `OPEN-ABL-002`, and `OPEN-NAR-016`; the revised `OPEN-RPG-005`, `OPEN-PAR-001`, `OPEN-TIME-001`, `OPEN-LAYOUT-008`, and `OPEN-SAFE-001` govern their surfaces. `OPEN-UI-004` is resolved by the continuous-slider rule in `GDR-UI-005`; current exact geography freezes only through the v7 live-layout commit.
+Depends on delivered T7 and the committed pivot documentation package; absorbs and supersedes T3A (GET-211) including its blocks edges. Blocks T8A, the GET-179 modernization, and T9A. Acceptance blockers: `OPEN-ABL-001`, `OPEN-ABL-002`, and `OPEN-NAR-016`; the revised `OPEN-RPG-005`, `OPEN-PAR-001`, `OPEN-TIME-001`, and `OPEN-SAFE-001` govern their surfaces. `OPEN-UI-004` is resolved by the continuous-slider rule in `GDR-UI-005`; `OPEN-LAYOUT-007` is resolved by the frozen v6 layout.
 
 ### Canonical decisions/spec sections
 
@@ -1694,7 +1602,7 @@ A boundary bundle is idempotent: duplicate frame/save/jump evaluation cannot rep
 
 ### Dependencies and OPEN blockers
 
-Depends on T9A and existing GET-210 city/content prerequisites; blocks T10B and final GET-139 acceptance. Relevant provisional blockers include `OPEN-TIME-001`, `OPEN-CIV-001`, `OPEN-LAYOUT-003`, `OPEN-LAYOUT-008`, `OPEN-NAR-014`, `OPEN-AUD-001`, `OPEN-LOC-001`, `OPEN-ACC-001`, and `OPEN-PERF-001`. Once the v7 live-layout commit closes `OPEN-LAYOUT-008`, its exact layout/camera/probes cannot be changed by later tuning; boundary times, route names, grounding values, difficult relief, and threshold counts retain their owning authorities.
+Depends on T9A and existing GET-210 city/content prerequisites; blocks T10B and final GET-139 acceptance. Relevant provisional blockers include `OPEN-TIME-001`, `OPEN-CIV-001`, `OPEN-LAYOUT-003`, `OPEN-NAR-014`, `OPEN-AUD-001`, `OPEN-LOC-001`, `OPEN-ACC-001`, and `OPEN-PERF-001`. `OPEN-LAYOUT-007` is resolved; approved exact layout/camera/probes, boundary times, route names, grounding values, difficult relief, and threshold counts cannot be changed by tuning.
 
 ### Canonical decisions/spec sections
 

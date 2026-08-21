@@ -102,7 +102,7 @@ Naila and Brant are optional contacts. Both remain reachable before and after mi
 
 The mission remains completable after consulting both, one, or neither.
 
-The mechanical order is fixed—briefing and optional preparation precede the immutable `OperationAttemptBaseline`. [[32 GET-205 Reference-Native Layout Contract]] preserves the safehouse, Lira, Naila, Brant, and departure semantics while `OPEN-LAYOUT-008` keeps their exact v7 coordinates provisional until the live route is accepted and committed; the player may visit either, both, or neither optional contact without forced backtracking. After that lock, implementation may not move the accepted anchors or create the baseline before optional preparation is complete.
+The mechanical order is fixed—briefing and optional preparation precede the immutable `OperationAttemptBaseline`. The requester-approved [[32 GET-205 Reference-Native Layout Contract]] fixes the v6 physical seed for the safehouse, Lira, Naila, Brant, and departure anchors; the player may visit either, both, or neither optional contact without forced backtracking. Implementation may not move those anchors or create the baseline before optional preparation is complete.
 
 ## 5. Two primary timings
 
@@ -313,11 +313,11 @@ The continuous read-only Paranoia slider, current named tier, and ability states
 
 ## 18. World and presentation
 
-- One dense reference-native outdoor Tokyo mission neighborhood: safehouse approach, life street, controlled HIDZU street, a real gate and tower, logistics depth beyond the gate, and one service/sneak bypass. [[32 GET-205 Reference-Native Layout Contract]] owns v7 constraints; exact geography freezes only after the live route gate.
+- One dense reference-native outdoor Tokyo mission neighborhood: life street up-left, controlled HIDZU street up-right, a real gate and tower, safehouse quarter behind camera, logistics depth beyond the gate, and one service/sneak bypass. [[32 GET-205 Reference-Native Layout Contract]] owns exact v6 geography.
 - Full outer loop target: two to three minutes.
-- Normal play uses a close street-first frame derived from the `68–80 px` actor-body relationship; maximum manual zoom-out reaches the complete mission-neighborhood overview. V7 target, follow, and overview derive from the accepted live route rather than inherited GET-204 or v6 constants.
+- Normal play uses the requester-approved close street-first frame; maximum manual zoom-out reaches the complete mission-neighborhood overview. The v6 camera derives from the accepted reference-native plan greybox rather than inherited GET-204 constants.
 - Runtime projection: 64×32, 2:1 isometric.
-- After the v7 live-layout commit, the requester-owned Neo Tokyo 2 pack is refitted from the existing named source assemblies into one Blender 5.0.1 derivative. Every accepted v7 parcel visibly uses real modeled source geometry with parcel-complete provenance; camera-visible procedural envelopes, generated facades, painted-window shells, and provenance-only claims cannot substitute for architecture. Project-authored gap fills are limited to declared public-realm, building-identity, navigation, surveillance, human-scale, and civic-atmosphere needs. The approved AI-assisted concept guides mission grammar, composition intent, proportion, and value but never substitutes for production geometry.
+- The requester-owned Neo Tokyo 2 pack is recomposed from named source assets in one Blender 5.0.1 master. Every v6 parcel visibly uses real modeled source geometry with parcel-complete provenance; camera-visible procedural envelopes, generated facades, painted-window shells, and provenance-only claims cannot substitute for architecture. Project-authored gap fills are limited to declared public-realm, building-identity, navigation, surveillance, human-scale, and civic-atmosphere needs. The approved AI-assisted concept guides composition, camera, and value but never substitutes for production geometry.
 - The locked blend's value/massing/proportion/source relationship is authoritative, but its AI-generated rooftop garnish and baked figures are not. Production roofs may be quieter; every retained prop has named Neo Tokyo 2 or project-authored gameplay/public-realm provenance.
 - Roads, sidewalks, curbs, alleys, crossings, entrances, public activity, hiding, and surveillance form the district.
 - Stable traversal IDs keep localized player-facing names: `loop.public-contact` = **Transit Road**, `loop.logistics-service` = **Market Ring**, and `loop.outer-escape` = **Outer Space**.
