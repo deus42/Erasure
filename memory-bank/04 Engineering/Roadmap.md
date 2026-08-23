@@ -170,24 +170,24 @@ An AI-generated concept, validator, internal rating, or technical checkpoint can
 ### T5 — Hidzu Corporation identity and graphic-surveillance-noir world art
 
 **Label:** Improvement
-**Depends on:** recoverable named-source GET-204 baseline and committed reference-native authority package
+**Depends on:** recoverable named-source GET-204/v6/r9j baseline and committed dense-r1 authority amendment
 **Blocks:** T6 and T10 visual integration
 
 Ownership:
 
-- exact versioned reference-native v6 plan under `GDR-ART-019`, with the dimensioned plan and mission-staged material-free greybox requester-approved on 2026-08-13 before facade work;
+- exact protected reference-native v6 mission plan under `GDR-ART-019`, with wall-to-wall parcel/perimeter/camera densification under `GDR-ART-020` before facade work;
 - identity scanning, three stable public-screen roles, propaganda, corporate wayfinding, truthful camera grammar, and a pedestrian verification lane with queue rails, floor arrows, and an eye-height instruction panel;
 - cold institutional material, sodium practical lighting, and aligned curfew atmosphere;
 - technology cyan and danger crimson semantics;
 - warm-white/amber neutral Needle lighting and crimson-only verification/Pursuit lighting;
 - transit-shelter geometry with declared seated/standing capacity and people-free environment plates;
-- 12–16 per-building identity cutouts/depth anchors, one dominant Hidzu landmark, and unreachable outside-bounds backdrop mass;
-- 27 visible per-parcel Neo Tokyo 2 source assemblies with collection/object/material/transform/bounds/hash provenance, zero camera-visible parcel envelopes, source-only silhouette IoU `>=0.85`, and bounded purpose/clearance-recorded life-street/junction clutter;
+- ray-tested per-building identity cutouts/depth anchors with no fixed count cap, one dominant Hidzu landmark, and source-backed non-walkable city mass one maximum-zoom viewport beyond every playable edge;
+- all 27 retained identities plus every added dense/perimeter parcel as visible Neo Tokyo 2 source assemblies with unique-in-view donor collection/object/material/transform/bounds/hash provenance, zero low filler or camera-visible proxy envelopes, source-only silhouette IoU `>=0.85`, and bounded purpose/clearance-recorded life-street/junction clutter;
 - removal of random ambient allocation; fixed nonblocking mission-stage groups of two seated plus one standing transit passenger and two seated café patrons; truthful public-queue occupancy, unavailable delivery activity, one public restricted-area guard plus Needle, and no static service-route guard; GET-208 retains broader behavior/delivery/security ownership;
 - gameplay-serving entrances, terminals, hiding/blending structures, contact spaces, and hazards;
 - overview atmospheric depth without generic neon clutter.
 
-Sequence: separately committed reference-native documentation gate → literal v6 plan manifest from [[32 GET-205 Reference-Native Layout Contract]] → requester-approved dimensioned plan → amended seed-only projection preflight after the rejected roof-dominated raw frame → requester-approved neutral rerender with frozen 22-static/four-dynamic probes and exact camera → separately committed layout-closure/source-hero correction gate → real per-parcel source assembly → bounded clutter → photographic finish → requester-approved blue-hour hero → three-state/cutout/profile/manifest regeneration → fixed-camera live A/B, overview, and mobile acceptance. The plan/greybox stage closed on 2026-08-13 with target `{21.177121,17.126983,1.621967}`, orthographic scale `25.687085`, and raw baseline SHA-256 `ddf5a224da0eec2fe8af5b1c0bf2f7ca8f5e618080ef1d63b4a18c4c72aa7369`. The envelope-led dressed rounds are rejected: provenance counts did not prevent camera-visible procedural shells from hiding real kit detail. Source-facade dressing must rerun the same projection, provenance, source-only silhouette, identity, ART-016, and mission-legibility gates without altering layout. The old grid, routes, anchors, camera pin, v5 density ratio, and 24-point fixture are historical. Successor gate: a technically validated, committed T5 treatment with complete fixed captures may unlock T6 while the treatment remains provisional. Final acceptance requires the requester to agree that the city reads specifically as the Reference 2 mission plan extended into playable geography. GET-208/T10 retains broader delivery, reaction, trespass, and schedule-behavior acceptance.
+Sequence: separately committed dense-r1 authority amendment → one internally green density greybox at actor-scale normal play and edge-safe maximum zoom-out → requester density lock → refit the accepted v6/r9j real-source assemblies and unique perimeter catalog buildings → one live blue-hour candidate → requester hero lock → aligned states → ray-tested cutouts/profiles/manifest → staged publication → one complete normal-controls route with current HUD, overview, mobile, and state proof → one authorized implementation commit. The 2026-08-13 v6 plan/greybox remains protected mission-geography evidence; its exact parcel caps and camera values are historical. Dense-r1 keeps all 29 anchors/proof point, real gate, bypass, fixtures, seven roles, and 22-static/four-dynamic outcomes while enforcing unnamed ground `<=10%`, `0–0.5u` setbacks, substantial lower/left architecture, source city beyond every edge, roughly `150 px` actor body at `1440×900`, no donor repetition in one view, and no plate boundary. A technically validated T5 treatment cannot unlock T6 without live requester acceptance and the authorized implementation commit. GET-208/T10 retains broader delivery, reaction, trespass, and schedule-behavior acceptance.
 
 ## Gate 6 — actor and portrait replacement
 
@@ -208,7 +208,7 @@ Ownership:
 - validated `64×96`, eight-direction, four-frame `idle/move/interact` sets;
 - cover-select/world/dialogue identity continuity.
 
-Exit gate: all matrices and anchors validate; actors match `GDR-ART-014` at normal play (`68–80 px` visible protagonist alpha body at `1440×900` with the approved dock), share one world-locked base scale at every zoom, remain readable without labels, stay grounded in the world, and are visibly non-fantasy.
+Exit gate: all matrices and anchors validate; actors match `GDR-ART-014` at normal play (`140–160 px`, `150 px` nominal visible protagonist alpha body at `1440×900` with the approved dock), share one world-locked base scale at every zoom, remain readable without labels, stay grounded in the world, and are visibly non-fantasy.
 
 ## Gate 7 — identity, abilities, Paranoia, research
 
