@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "get205-reference-native-v6-states",
+  "ticket": "GET-205",
+  "source": {
+    "scene": "art/references/get205/.generated/reference-native-v6-source-hero-calm/get205-reference-native-v6-source-hero-calm2.blend",
+    "sha256": "d7a1abe92aa9356b34591f2c4bab8902075fec450051b5316c55050ce7fc03cc",
+    "geometryFingerprint": "5683e3bae7c49d946cf632a47670281b3f8217a5ba47393187ed87e726294fe1"
+  },
+  "states": ["dusk", "blue-hour", "curfew"],
+  "stateAuthoring": "in-memory light/material transforms applied per render (state_plate.py recipe); one shared master scene, geometry identical across states",
+  "approvedHero": {
+    "path": "art/references/get205/.generated/mockups/v6-hero-calm-dense-v5-1440x900.png",
+    "sha256": "426f8a5526f308c4b930561c69251ff1f4068a7acf36840a34d2a820d39411c2"
+  },
+  "prohibited": [
+    "post-render-reflection-composite",
+    "tint-only-state",
+    "cyan-wayfinding",
+    "generic-neon-cyberpunk"
+  ],
+  "plate": {
+    "width": 8516,
+    "height": 5266,
+    "pixelsPerMeterAtRenderZoom2": 30.1733,
+    "cameraRecord": "art/references/get205/.generated/mockups/v6-plate-camera.json"
+  }
+}

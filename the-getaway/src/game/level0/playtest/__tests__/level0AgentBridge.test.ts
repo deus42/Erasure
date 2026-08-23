@@ -32,9 +32,9 @@ describe('Level 0 agent bridge', () => {
     const uninstall = installLevel0AgentBridge({ store, search: '?agent=1', nodeEnv: 'test' });
     const snapshot = window.__getawayAgent?.snapshot();
 
-    expect(snapshot?.world.areaId).toBe('level0-get204-four-block-source-v1');
-    expect(snapshot?.world.map.width).toBe(58);
-    expect(snapshot?.player.position).toEqual({ x: 16, y: 32 });
+    expect(snapshot?.world.areaId).toBe('level0-get205-reference-native-v6');
+    expect(snapshot?.world.map.width).toBe(47);
+    expect(snapshot?.player.position).toEqual({ x: 18, y: 33 });
     expect(snapshot?.player.name).toBe('The Neighbor');
     expect(snapshot?.paranoia.tier).toBe('calm');
     expect(window.render_game_to_text?.()).toContain('L0_SAFEHOUSE_INTRO');

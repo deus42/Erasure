@@ -1,11 +1,28 @@
 import { LEVEL0_LAYOUT_CONTRACT } from '../../../../content/levels/level0/layoutContract';
-import { resolveLevel0Interaction } from '../interactionResolver';
+import {
+  isLevel0DirectInteractionAnchor,
+  resolveLevel0Interaction,
+} from '../interactionResolver';
 
 describe('resolveLevel0Interaction', () => {
+  it('keeps the safehouse boundary from intercepting movement clicks', () => {
+    const boundary = LEVEL0_LAYOUT_CONTRACT.anchors.find(
+      (anchor) => anchor.id === 'safehouse.boundary'
+    );
+    const departure = LEVEL0_LAYOUT_CONTRACT.anchors.find(
+      (anchor) => anchor.id === 'safehouse.departure'
+    );
+
+    expect(boundary).toBeDefined();
+    expect(departure).toBeDefined();
+    expect(isLevel0DirectInteractionAnchor(boundary!)).toBe(false);
+    expect(isLevel0DirectInteractionAnchor(departure!)).toBe(true);
+  });
+
   it('returns an authored interaction in forgiving range', () => {
     const result = resolveLevel0Interaction(
       LEVEL0_LAYOUT_CONTRACT,
-      { x: 15.5, y: 31.5 },
+      { x: 18.2, y: 32.5 },
       { preferredAnchorId: 'interaction.safehouse.rest' }
     );
 
@@ -52,7 +69,7 @@ describe('resolveLevel0Interaction', () => {
 
     const wrongOwner = resolveLevel0Interaction(
       LEVEL0_LAYOUT_CONTRACT,
-      { x: 15.5, y: 31.5 },
+      { x: 18.2, y: 32.5 },
       {
         preferredAnchorId: 'interaction.safehouse.rest',
         knownAnchorIds: ['interaction.safehouse.rest'],
@@ -68,7 +85,7 @@ describe('resolveLevel0Interaction', () => {
   it('prefers a usable target over a nearer unavailable target', () => {
     const result = resolveLevel0Interaction(
       LEVEL0_LAYOUT_CONTRACT,
-      { x: 15.5, y: 31.5 },
+      { x: 18.2, y: 32.5 },
       {
         knownAnchorIds: ['interaction.safehouse.rest', 'interaction.safehouse.wait'],
         unavailableReasonByAnchorId: {
@@ -96,7 +113,7 @@ describe('resolveLevel0Interaction', () => {
 
     const wrongOwner = resolveLevel0Interaction(
       LEVEL0_LAYOUT_CONTRACT,
-      { x: 15.5, y: 31.5 },
+      { x: 18.2, y: 32.5 },
       {
         knownAnchorIds: ['interaction.safehouse.rest'],
         worldOwnedAnchorIds: [],
@@ -116,16 +133,16 @@ describe('resolveLevel0Interaction', () => {
       occluders: [
         ...LEVEL0_LAYOUT_CONTRACT.occluders,
         [
-          { x: 15.75, y: 30.6 },
-          { x: 15.95, y: 30.6 },
-          { x: 15.95, y: 31 },
-          { x: 15.75, y: 31 },
+          { x: 18.3, y: 32.0 },
+          { x: 18.8, y: 32.0 },
+          { x: 18.8, y: 32.2 },
+          { x: 18.3, y: 32.2 },
         ],
       ],
     };
     const result = resolveLevel0Interaction(
       contract,
-      { x: 15.5, y: 30 },
+      { x: 18.5, y: 31.7 },
       { preferredAnchorId: 'interaction.safehouse.rest' }
     );
 

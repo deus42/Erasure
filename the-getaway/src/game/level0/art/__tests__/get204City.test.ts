@@ -407,17 +407,18 @@ describe('GET-204 four-block named-KitBash source candidate', () => {
     );
   });
 
-  it('makes the approved four-block layout canonical for gameplay and art', () => {
+  it('hands gameplay canonicality to the reference-native v6 layout while archiving the four-block source', () => {
     const runtimeModule = loadCityRuntime();
     const layout = Reflect.get(runtimeModule, 'GET204_CITY_LAYOUT') as Level0LayoutContract;
 
-    expect(LEVEL0_LAYOUT_CONTRACT.id).toBe('level0-get204-four-block-source-v1');
-    expect(LEVEL0_LAYOUT_CONTRACT).toBe(layout);
+    expect(layout.id).toBe('level0-get204-four-block-source-v1');
+    expect(LEVEL0_LAYOUT_CONTRACT.id).toBe('level0-get205-reference-native-v6');
+    expect(LEVEL0_LAYOUT_CONTRACT).not.toBe(layout);
     expect(LEVEL0_LAYOUT_CONTRACT.bounds).toEqual([
-      { x: 0, y: 0 },
-      { x: 58, y: 0 },
-      { x: 58, y: 44 },
-      { x: 0, y: 44 },
+      { x: -3, y: 0 },
+      { x: 44, y: 0 },
+      { x: 44, y: 38 },
+      { x: -3, y: 38 },
     ]);
   });
 

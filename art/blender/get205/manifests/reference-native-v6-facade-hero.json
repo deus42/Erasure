@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "id": "get205-reference-native-v6-facade-hero",
+  "ticket": "GET-205",
+  "stage": "blue-hour-facade-hero-gate",
+  "state": "blue-hour",
+  "authority": {
+    "layoutManifest": {
+      "path": "art/blender/get205/manifests/reference-native-v6.json",
+      "sha256": "38395a299e0bdf1feafb9356126e26bf04491fb24f304eb2355c354430dce64e"
+    },
+    "approvedGreybox": {
+      "path": "art/references/get205/.generated/reference-native-v6-greybox/v6-raw-greybox-1440x900.png",
+      "sha256": "ddf5a224da0eec2fe8af5b1c0bf2f7ca8f5e618080ef1d63b4a18c4c72aa7369"
+    },
+    "approvedGreyboxBuildingMask": {
+      "path": "art/references/get205/.generated/reference-native-v6-greybox/v6-building-mask-1440x900.png",
+      "sha256": "6b455145123a6889efb8404d39bec253648633b3e42892886eb29907605a9890"
+    },
+    "compositionReference": {
+      "path": "art/references/get205/kitbash-reference2-blend-concept-v1.png",
+      "sha256": "b8e69fcbb4839cf2fb70fa80e03c42ff321e6a5ee00c2287f1f824f08e951c5d",
+      "productionPixelsAllowed": false
+    },
+    "lookReference": {
+      "path": "art/references/get204/canvas-quality-target.png",
+      "sha256": "ff53c06f9b03966c2468b9bf22e13449421b16f20101573929fcbbcc20083e6d",
+      "productionPixelsAllowed": false
+    }
+  },
+  "source": {
+    "pack": "KitBash3D Neo Tokyo 2",
+    "scene": "art/blender/get204/.generated/get204-source-catalog.blend",
+    "sha256": "f516a6390393c062c46d5f316716ecd003c7d6b4bae318c1fae94032af3ee625",
+    "geometryMode": "source-meshes-fitted-inside-frozen-parcel-envelopes",
+    "referencePixelsUsedInProduction": false,
+    "excludedObjectSuffixes": ["StoneFloor", "Asphalt", "Grass", "TileDamage"]
+  },
+  "camera": {
+    "width": 1440,
+    "height": 900,
+    "projection": "orthographic-isometric",
+    "azimuthDegrees": 45,
+    "elevationDegrees": 30,
+    "targetLayout": { "x": 21.177121, "y": 17.126983, "z": 1.621967 },
+    "orthographicScale": 25.687085,
+    "frozen": true
+  },
+  "render": {
+    "engine": "CYCLES",
+    "computeDevice": "METAL",
+    "samples": 128,
+    "adaptiveSampling": true,
+    "adaptiveThreshold": 0.01,
+    "denoising": true,
+    "transparentFilm": false,
+    "colorManagement": {
+      "viewTransform": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "exposure": 1.15
+    }
+  },
+  "look": {
+    "baseline": "wet-blue-black-surveillance-noir",
+    "ambient": "cool-readable-shadow-fill",
+    "wetGround": "continuous-crisp-source-rendered-reflections",
+    "litWindowAreaMinimum": 0.08,
+    "litWindowAreaTargetMaximum": 0.12,
+    "litWindowAreaMaximum": 0.15,
+    "windowPattern": "clustered-irregular-warm-dominant",
+    "amberAuthority": ["windows", "entrances", "lamp-falloff", "cafe"],
+    "cyanAuthority": [
+      "functional-screens",
+      "terminals",
+      "transit-timetable",
+      "booth-screen",
+      "hidzu-signage"
+    ],
+    "redAuthority": ["gate-beacons", "roof-warning-points"],
+    "bloom": false,
+    "rippleBlur": false,
+    "postRenderPanels": false,
+    "tintOnlyGrade": false
+  },
+  "mission": {
+    "hidzuIdentity": "dominant-camera-facing-logo-band",
+    "gateTreatment": ["barrier", "booth-screen", "beacons", "restricted-signage"],
+    "terminalIds": [
+      "fixture.terminal.outbound-transit",
+      "fixture.terminal.cache-locker",
+      "fixture.terminal.camera-loop"
+    ],
+    "sneakMouth": { "surface": "route.sneak-seam-a", "lightSpillAllowed": false },
+    "authoredPresence": [
+      "presence.transit.seated-west",
+      "presence.transit.seated-east",
+      "presence.transit.standing",
+      "presence.cafe.seated-west",
+      "presence.cafe.seated-east",
+      "presence.guard.public",
+      "presence.needle.launch"
+    ],
+    "randomAmbientPopulation": false
+  },
+  "parcelSources": [
+    { "id": "life.west-residential", "sourcePrefix": "SmallA", "sourceRegion": { "id": "SmallA.front-left", "minimum": { "x": 139, "y": -126 }, "maximum": { "x": 151, "y": -114 } }, "rotationDegrees": 0, "windowMode": "mixed" },
+    { "id": "life.cafe", "sourcePrefix": "SmallG", "sourceRegion": { "id": "SmallG.left", "minimum": { "x": 82, "y": -126 }, "maximum": { "x": 97, "y": -103 } }, "rotationDegrees": 0, "windowMode": "warm" },
+    { "id": "life.shop", "sourcePrefix": "SmallF", "sourceRegion": { "id": "SmallF.left", "minimum": { "x": 33, "y": -126 }, "maximum": { "x": 50, "y": -102 } }, "rotationDegrees": 0, "windowMode": "mixed" },
+    { "id": "life.mixed", "sourcePrefix": "SmallE", "sourceRegion": { "id": "SmallE.upper-left", "minimum": { "x": -17, "y": -117 }, "maximum": { "x": -2, "y": -99 } }, "rotationDegrees": 0, "windowMode": "cold" },
+    { "id": "life.transit-corner", "sourcePrefix": "SmallH", "sourceRegion": { "id": "SmallH.left", "minimum": { "x": -78, "y": -133 }, "maximum": { "x": -60, "y": -99 } }, "rotationDegrees": 0, "windowMode": "mixed" },
+    { "id": "life.junction-corner", "sourcePrefix": "SmallG", "sourceRegion": { "id": "SmallG.middle", "minimum": { "x": 97, "y": -126 }, "maximum": { "x": 107, "y": -103 } }, "rotationDegrees": 0, "windowMode": "mixed" },
+    { "id": "life.south-west", "sourcePrefix": "SmallB", "sourceRegion": { "id": "SmallB.left", "minimum": { "x": 185, "y": -126 }, "maximum": { "x": 198, "y": -109 } }, "rotationDegrees": 0, "windowMode": "sparse" },
+    { "id": "life.south-market", "sourcePrefix": "SmallE", "sourceRegion": { "id": "SmallE.lower-left", "minimum": { "x": -17, "y": -130 }, "maximum": { "x": -6, "y": -116 } }, "rotationDegrees": 0, "windowMode": "warm" },
+    { "id": "life.south-service", "sourcePrefix": "SmallA", "sourceRegion": { "id": "SmallA.front-left", "minimum": { "x": 139, "y": -126 }, "maximum": { "x": 151, "y": -114 } }, "rotationDegrees": 90, "windowMode": "sparse" },
+    { "id": "life.south-transit-west", "sourcePrefix": "SmallF", "sourceRegion": { "id": "SmallF.right", "minimum": { "x": 50, "y": -126 }, "maximum": { "x": 69, "y": -102 } }, "rotationDegrees": 0, "windowMode": "sparse" },
+    { "id": "life.south-transit-east", "sourcePrefix": "SmallE", "sourceRegion": { "id": "SmallE.lower-right", "minimum": { "x": 3, "y": -130 }, "maximum": { "x": 14, "y": -116 } }, "rotationDegrees": 90, "windowMode": "cold" },
+    { "id": "life.south-corner", "sourcePrefix": "SmallG", "sourceRegion": { "id": "SmallG.middle", "minimum": { "x": 97, "y": -126 }, "maximum": { "x": 107, "y": -103 } }, "rotationDegrees": 0, "windowMode": "sparse" },
+    { "id": "hidzu.west-north", "sourcePrefix": "SmallD", "sourceRegion": { "id": "SmallD.upper", "minimum": { "x": -278, "y": -121 }, "maximum": { "x": -233, "y": -98 } }, "rotationDegrees": 90, "windowMode": "cold" },
+    { "id": "hidzu.west-mid", "sourcePrefix": "SmallF", "sourceRegion": { "id": "SmallF.right", "minimum": { "x": 50, "y": -126 }, "maximum": { "x": 69, "y": -102 } }, "rotationDegrees": 90, "windowMode": "cold" },
+    { "id": "hidzu.west-south", "sourcePrefix": "SmallH", "sourceRegion": { "id": "SmallH.middle", "minimum": { "x": -60, "y": -133 }, "maximum": { "x": -51, "y": -99 } }, "rotationDegrees": 90, "windowMode": "mixed" },
+    { "id": "hidzu.landmark", "sourcePrefix": "LargeA", "sourceRegion": { "id": "LargeA.main", "minimum": { "x": 2, "y": 23 }, "maximum": { "x": 50, "y": 57 } }, "rotationDegrees": 0, "windowMode": "mixed" },
+    { "id": "logistics.depth-north", "sourcePrefix": "SmallD", "sourceRegion": { "id": "SmallD.upper", "minimum": { "x": -278, "y": -121 }, "maximum": { "x": -233, "y": -98 } }, "rotationDegrees": 90, "windowMode": "cold" },
+    { "id": "logistics.depth-south", "sourcePrefix": "SmallA", "sourceRegion": { "id": "SmallA.front-left", "minimum": { "x": 139, "y": -126 }, "maximum": { "x": 151, "y": -114 } }, "rotationDegrees": 90, "windowMode": "mixed" },
+    { "id": "service.north", "sourcePrefix": "SmallE", "sourceRegion": { "id": "SmallE.upper-left", "minimum": { "x": -17, "y": -117 }, "maximum": { "x": -2, "y": -99 } }, "rotationDegrees": 0, "windowMode": "cold" },
+    { "id": "service.terminal", "sourcePrefix": "SmallB", "sourceRegion": { "id": "SmallB.left", "minimum": { "x": 185, "y": -126 }, "maximum": { "x": 198, "y": -109 } }, "rotationDegrees": 0, "windowMode": "sparse" },
+    { "id": "service.mid", "sourcePrefix": "SmallF", "sourceRegion": { "id": "SmallF.left", "minimum": { "x": 33, "y": -126 }, "maximum": { "x": 50, "y": -102 } }, "rotationDegrees": 90, "windowMode": "sparse" },
+    { "id": "service.workshop", "sourcePrefix": "SmallE", "sourceRegion": { "id": "SmallE.lower-right", "minimum": { "x": 3, "y": -130 }, "maximum": { "x": 14, "y": -116 } }, "rotationDegrees": 0, "windowMode": "sparse" },
+    { "id": "service.shrine-wall", "sourcePrefix": "SmallH", "sourceRegion": { "id": "SmallH.left", "minimum": { "x": -78, "y": -133 }, "maximum": { "x": -60, "y": -99 } }, "rotationDegrees": 0, "windowMode": "cold" },
+    { "id": "safehouse.workshop", "sourcePrefix": "SmallB", "sourceRegion": { "id": "SmallB.left", "minimum": { "x": 185, "y": -126 }, "maximum": { "x": 198, "y": -109 } }, "rotationDegrees": 90, "windowMode": "sparse" },
+    { "id": "safehouse.home", "sourcePrefix": "SmallD", "sourceRegion": { "id": "SmallD.upper", "minimum": { "x": -278, "y": -121 }, "maximum": { "x": -233, "y": -98 } }, "rotationDegrees": 0, "windowMode": "warm" },
+    { "id": "safehouse.corner", "sourcePrefix": "SmallG", "sourceRegion": { "id": "SmallG.left", "minimum": { "x": 82, "y": -126 }, "maximum": { "x": 97, "y": -103 } }, "rotationDegrees": 0, "windowMode": "mixed" },
+    { "id": "safehouse.service-edge", "sourcePrefix": "SmallE", "sourceRegion": { "id": "SmallE.upper-left", "minimum": { "x": -17, "y": -117 }, "maximum": { "x": -2, "y": -99 } }, "rotationDegrees": 90, "windowMode": "sparse" }
+  ],
+  "backdropSources": [
+    { "id": "north-west-a", "sourcePrefix": "SmallA", "sourceRegion": { "id": "SmallA.front-left", "minimum": { "x": 139, "y": -126 }, "maximum": { "x": 151, "y": -114 } }, "rotationDegrees": 0, "windowMode": "mixed" },
+    { "id": "north-west-b", "sourcePrefix": "SmallG", "sourceRegion": { "id": "SmallG.left", "minimum": { "x": 82, "y": -126 }, "maximum": { "x": 97, "y": -103 } }, "rotationDegrees": 90, "windowMode": "warm" },
+    { "id": "north-mid", "sourcePrefix": "SmallD", "sourceRegion": { "id": "SmallD.upper", "minimum": { "x": -278, "y": -121 }, "maximum": { "x": -233, "y": -98 } }, "rotationDegrees": 0, "windowMode": "mixed" },
+    { "id": "north-east", "sourcePrefix": "SmallH", "sourceRegion": { "id": "SmallH.left", "minimum": { "x": -78, "y": -133 }, "maximum": { "x": -60, "y": -99 } }, "rotationDegrees": 90, "windowMode": "cold" },
+    { "id": "west-a", "sourcePrefix": "SmallH", "sourceRegion": { "id": "SmallH.middle", "minimum": { "x": -60, "y": -133 }, "maximum": { "x": -51, "y": -99 } }, "rotationDegrees": 0, "windowMode": "warm" },
+    { "id": "west-b", "sourcePrefix": "SmallF", "sourceRegion": { "id": "SmallF.left", "minimum": { "x": 33, "y": -126 }, "maximum": { "x": 50, "y": -102 } }, "rotationDegrees": 90, "windowMode": "sparse" },
+    { "id": "east-a", "sourcePrefix": "SmallD", "sourceRegion": { "id": "SmallD.upper", "minimum": { "x": -278, "y": -121 }, "maximum": { "x": -233, "y": -98 } }, "rotationDegrees": 90, "windowMode": "mixed" },
+    { "id": "east-b", "sourcePrefix": "SmallF", "sourceRegion": { "id": "SmallF.right", "minimum": { "x": 50, "y": -126 }, "maximum": { "x": 69, "y": -102 } }, "rotationDegrees": 0, "windowMode": "sparse" },
+    { "id": "east-c", "sourcePrefix": "SmallE", "sourceRegion": { "id": "SmallE.lower-left", "minimum": { "x": -17, "y": -130 }, "maximum": { "x": -6, "y": -116 } }, "rotationDegrees": 90, "windowMode": "sparse" }
+  ],
+  "acceptance": {
+    "referenceDelta": {
+      "contract": "art/blender/get205/manifests/reference-delta-v6-hero.json",
+      "requiredGates": [
+        "shadowMeanLabB",
+        "amberFraction",
+        "cyanFraction",
+        "roadSpecularCoverage",
+        "luminanceSpread",
+        "luminanceP05",
+        "litWindowFraction",
+        "darkFacadeFraction",
+        "unlitFacadeReadability"
+      ]
+    },
+    "surfaceIdentity": {
+      "evidence": "raw-hero-pixels-intersected-with-occlusion-aware-parcel-masks",
+      "minimumDistinguishableIdentities": 12,
+      "minimumSurfacePixelsPerIdentity": 2500,
+      "maximumSignatureDistanceForSameSurface": 0.035
+    },
+    "massingParity": {
+      "evidence": "occlusion-aware-rendered-building-silhouette-masks",
+      "minimumIntersectionOverUnion": 0.9
+    },
+    "missionLegibility": {
+      "evidence": "occlusion-aware-rendered-masks",
+      "minimumPixels": {
+        "barrier": 180,
+        "terminals": 700,
+        "transitPresence": 80,
+        "cafePresence": 60,
+        "drone": 180,
+        "sneakMouth": 2500
+      },
+      "minimumMeaningfulIdentities": 10,
+      "minimumIdentityFrameFraction": 0.005,
+      "maximumIdentityFrameFraction": 0.15,
+      "maximumForegroundRoofFrameHeightFraction": 0.18
+    }
+  },
+  "outputs": {
+    "root": "art/references/get205/.generated/reference-native-v6-facade-hero",
+    "scene": "get205-reference-native-v6-facade-hero.blend",
+    "rawHero": "v6-blue-hour-facade-hero-1440x900.png",
+    "referenceComparison": "v6-reference2-vs-blue-hour-facade-hero-2880x900.png",
+    "buildingMask": "v6-building-mask-1440x900.png",
+    "roadCrop": "v6-road-reflection-crop-200.png",
+    "artDeltaReport": "art-016-reference-delta.json",
+    "missionReport": "mission-legibility.json",
+    "identityReport": "identity-report.json",
+    "metadata": "metadata.json"
+  },
+  "gates": {
+    "heroFrameAllowed": true,
+    "stateBakesAllowed": false,
+    "cutoutsAllowed": false,
+    "mobileProfileAllowed": false,
+    "runtimeMutationAllowed": false,
+    "publicationAllowed": false,
+    "commitAuthorized": false
+  }
+}

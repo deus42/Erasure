@@ -27,7 +27,7 @@ export interface Level0InteractionOptions {
   unavailableReasonByAnchorId?: Readonly<Record<string, string>>;
 }
 
-const isDirectlyInteractive = (anchor: Level0Anchor): boolean =>
+export const isLevel0DirectInteractionAnchor = (anchor: Level0Anchor): boolean =>
   ['contact', 'entrance', 'terminal', 'hiding', 'blending', 'objective', 'interaction'].includes(
     anchor.kind
   ) || anchor.id === 'safehouse.departure';
@@ -119,7 +119,7 @@ export const resolveLevel0Interaction = (
   playerPosition: WorldPoint,
   options: Level0InteractionOptions = {}
 ): Level0InteractionResult => {
-  const candidates = contract.anchors.filter(isDirectlyInteractive);
+  const candidates = contract.anchors.filter(isLevel0DirectInteractionAnchor);
   if (options.preferredAnchorId) {
     const preferred = candidates.find((anchor) => anchor.id === options.preferredAnchorId);
     return preferred

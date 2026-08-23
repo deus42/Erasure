@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "id": "get205-reference-native-v6-finish-diagnostic",
+  "ticket": "GET-205",
+  "temporary": true,
+  "source": {
+    "blendPath": "/tmp/get205-v6-blue-hour-recovery-r9j-runtime.blend",
+    "blendSha256": "889daa5b0621dab5ef3ace201d5babdee0c97980b4d0b7e210fde25b5d3202cc",
+    "peopleBakedIntoPlate": false
+  },
+  "fullPlate": {
+    "width": 8516,
+    "height": 5266
+  },
+  "renderZoom": 2,
+  "defaultZoom": 2,
+  "targetLayout": {
+    "x": 23,
+    "y": 22
+  },
+  "focusPixel": {
+    "x": 4278.510824203491,
+    "y": 2974.4798681735992
+  },
+  "background": {
+    "id": "background.full",
+    "path": "environment/level0/get205-reference-native-v6-finish-r9j3-diagnostic/blue-hour-full.webp",
+    "sha256": "72cafe477eac95ee1ae40dd7a211e2ef1f56fb5ba97269c803c7a815918778ec",
+    "bytes": 805846,
+    "left": 0,
+    "top": 0,
+    "width": 8516,
+    "height": 5266
+  },
+  "foregrounds": [
+    {
+      "id": "foreground.fixture.cafe-terrace",
+      "clusterId": "fixture.cafe-terrace",
+      "path": "environment/level0/get205-reference-native-v6-finish-r9j3-diagnostic/foreground/fixture-cafe-terrace.webp",
+      "sha256": "e6df825b4555cf76b8d3c56cc5722cf67c28db8955eeccdd393cc3b18081256f",
+      "bytes": 3388,
+      "left": 3313,
+      "top": 2330,
+      "width": 219,
+      "height": 206,
+      "depthAnchor": {
+        "x": 9.8,
+        "y": 21.247
+      }
+    },
+    {
+      "id": "foreground.fixture.terminal-outbound",
+      "clusterId": "fixture.terminal-outbound",
+      "path": "environment/level0/get205-reference-native-v6-finish-r9j3-diagnostic/foreground/fixture-terminal-outbound.webp",
+      "sha256": "a98db43cafdb9bb610526a47f92a15f98d627b8ed9408a7984fa1008638b1282",
+      "bytes": 746,
+      "left": 3835,
+      "top": 2754,
+      "width": 67,
+      "height": 94,
+      "depthAnchor": {
+        "x": 17.695,
+        "y": 23.095
+      }
+    },
+    {
+      "id": "foreground.fixture.transit-shelter",
+      "clusterId": "fixture.transit-shelter",
+      "path": "environment/level0/get205-reference-native-v6-finish-r9j3-diagnostic/foreground/fixture-transit-shelter.webp",
+      "sha256": "3c833ea63f567e2c3fef2cffab868a18b31d4c26218c3dddf6a9117d4754b475",
+      "bytes": 2744,
+      "left": 3489,
+      "top": 2620,
+      "width": 409,
+      "height": 302,
+      "depthAnchor": {
+        "x": 17.699,
+        "y": 25.4
+      }
+    },
+    {
+      "id": "foreground.gate.assembly",
+      "clusterId": "gate.assembly",
+      "path": "environment/level0/get205-reference-native-v6-finish-r9j3-diagnostic/foreground/gate-assembly.webp",
+      "sha256": "cfc002eb771cbc3f5b3b1f487e29836ec95cde4cd191fe8f80f6a62b3dca31cc",
+      "bytes": 15914,
+      "left": 4147,
+      "top": 2531,
+      "width": 964,
+      "height": 567,
+      "depthAnchor": {
+        "x": 29.2,
+        "y": 19.395
+      }
+    },
+    {
+      "id": "foreground.parcel.life.south-corner",
+      "clusterId": "parcel.life.south-corner",
+      "path": "environment/level0/get205-reference-native-v6-finish-r9j3-diagnostic/foreground/parcel-life-south-corner.webp",
+      "sha256": "2c2959f6caa352fa587e562ed6ed9baf9c551896937d29a90b8ac255ac8f474e",
+      "bytes": 23824,
+      "left": 3509,
+      "top": 2758,
+      "width": 589,
+      "height": 393,
+      "depthAnchor": {
+        "x": 21.6,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "foreground.parcel.life.south-market",
+      "clusterId": "parcel.life.south-market",
+      "path": "environment/level0/get205-reference-native-v6-finish-r9j3-diagnostic/foreground/parcel-life-south-market.webp",
+      "sha256": "3846b5808f91a0a90cea08c47a67b7c7be0bd413982d1ddd3821f2e5f847caee",
+      "bytes": 23958,
+      "left": 2807,
+      "top": 2407,
+      "width": 554,
+      "height": 376,
+      "depthAnchor": {
+        "x": 10.1,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "foreground.parcel.life.south-service",
+      "clusterId": "parcel.life.south-service",
+      "path": "environment/level0/get205-reference-native-v6-finish-r9j3-diagnostic/foreground/parcel-life-south-service.webp",
+      "sha256": "3dba4366b77f6578e9e4049f1c28ebe18aaff45346641f63282954a945899ec7",
+      "bytes": 29632,
+      "left": 2999,
+      "top": 2503,
+      "width": 554,
+      "height": 376,
+      "depthAnchor": {
+        "x": 13.1,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "foreground.parcel.life.south-transit-east",
+      "clusterId": "parcel.life.south-transit-east",
+      "path": "environment/level0/get205-reference-native-v6-finish-r9j3-diagnostic/foreground/parcel-life-south-transit-east.webp",
+      "sha256": "5f67a414a3d7b0034d1368879c2a899d730fb4aabac096aa66d35ac54ad92153",
+      "bytes": 14418,
+      "left": 3343,
+      "top": 2736,
+      "width": 409,
+      "height": 303,
+      "depthAnchor": {
+        "x": 18.1,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "foreground.parcel.life.south-transit-west",
+      "clusterId": "parcel.life.south-transit-west",
+      "path": "environment/level0/get205-reference-native-v6-finish-r9j3-diagnostic/foreground/parcel-life-south-transit-west.webp",
+      "sha256": "a19af822924487620f745397d0cd4a8c4841936741843dcf38cc69579ae93d6c",
+      "bytes": 14250,
+      "left": 3188,
+      "top": 2659,
+      "width": 404,
+      "height": 301,
+      "depthAnchor": {
+        "x": 15.602,
+        "y": 28.781
+      }
+    },
+    {
+      "id": "foreground.parcel.life.south-west",
+      "clusterId": "parcel.life.south-west",
+      "path": "environment/level0/get205-reference-native-v6-finish-r9j3-diagnostic/foreground/parcel-life-south-west.webp",
+      "sha256": "ce818c44895ca66178cedc8f4a19bb176c604518b2609e3310d0dfc54cc227df",
+      "bytes": 21952,
+      "left": 2586,
+      "top": 2310,
+      "width": 583,
+      "height": 391,
+      "depthAnchor": {
+        "x": 7.1,
+        "y": 29.204
+      }
+    },
+    {
+      "id": "foreground.parcel.safehouse.workshop",
+      "clusterId": "parcel.safehouse.workshop",
+      "path": "environment/level0/get205-reference-native-v6-finish-r9j3-diagnostic/foreground/parcel-safehouse-workshop.webp",
+      "sha256": "5b3a048af3b6ccffa65aa1ca375a808d338bc976b3b9959a4942a1fe264b4061",
+      "bytes": 17430,
+      "left": 2946,
+      "top": 2716,
+      "width": 447,
+      "height": 323,
+      "depthAnchor": {
+        "x": 15.6,
+        "y": 31.26
+      }
+    },
+    {
+      "id": "foreground.parcel.service.mid",
+      "clusterId": "parcel.service.mid",
+      "path": "environment/level0/get205-reference-native-v6-finish-r9j3-diagnostic/foreground/parcel-service-mid.webp",
+      "sha256": "6f9aef6129b961687ecb4772b8c29222ade0567bb323c263781d3f9137b6118f",
+      "bytes": 13898,
+      "left": 4586,
+      "top": 3061,
+      "width": 430,
+      "height": 315,
+      "depthAnchor": {
+        "x": 33.26,
+        "y": 24.103
+      }
+    },
+    {
+      "id": "foreground.parcel.service.north",
+      "clusterId": "parcel.service.north",
+      "path": "environment/level0/get205-reference-native-v6-finish-r9j3-diagnostic/foreground/parcel-service-north.webp",
+      "sha256": "9c511e8dfe3b27c4196c9c3ea5aff025e09a6977b64140cc743a807e49d4e412",
+      "bytes": 26526,
+      "left": 4972,
+      "top": 2628,
+      "width": 426,
+      "height": 555,
+      "depthAnchor": {
+        "x": 33.26,
+        "y": 18.1
+      }
+    },
+    {
+      "id": "foreground.parcel.service.terminal",
+      "clusterId": "parcel.service.terminal",
+      "path": "environment/level0/get205-reference-native-v6-finish-r9j3-diagnostic/foreground/parcel-service-terminal.webp",
+      "sha256": "46ab8837fd639e11aa486448e7fac68b17aa9cc7a9669b53fae248a15d00b9de",
+      "bytes": 14136,
+      "left": 4762,
+      "top": 2967,
+      "width": 444,
+      "height": 321,
+      "depthAnchor": {
+        "x": 33.26,
+        "y": 21.373
+      }
+    },
+    {
+      "id": "foreground.parcel.service.workshop",
+      "clusterId": "parcel.service.workshop",
+      "path": "environment/level0/get205-reference-native-v6-finish-r9j3-diagnostic/foreground/parcel-service-workshop.webp",
+      "sha256": "8244344c4d2b9769b7ca70854676ec1d236b2a69664346220fa9d8fba91679df",
+      "bytes": 14930,
+      "left": 4395,
+      "top": 3153,
+      "width": 438,
+      "height": 318,
+      "depthAnchor": {
+        "x": 33.26,
+        "y": 27.1
+      }
+    },
+    {
+      "id": "foreground.perimeter.foreground-left-tall",
+      "clusterId": "perimeter.foreground-left-tall",
+      "path": "environment/level0/get205-reference-native-v6-finish-r9j3-diagnostic/foreground/perimeter-foreground-left-tall.webp",
+      "sha256": "556f874a7e43c965aaf1846369f38dda9a13f9323f1ecbadeb069337b980d6b6",
+      "bytes": 84318,
+      "left": 2746,
+      "top": 2764,
+      "width": 1183,
+      "height": 1266,
+      "depthAnchor": {
+        "x": 31.474,
+        "y": 43.997
+      }
+    }
+  ],
+  "prohibited": [
+    "production-default",
+    "state-authority",
+    "baked-people",
+    "layout-change"
+  ]
+}

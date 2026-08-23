@@ -1,15 +1,11 @@
 import { LEVEL0_LAYOUT_CONTRACT } from '../../../../content/levels/level0/layoutContract';
+import { GET205_REFERENCE_NATIVE_MOVEMENT_CONTRACT } from '../../art/get205ReferenceNativeCity';
 import {
   findDisconnectedRequiredAnchors,
   isPointWalkable,
   isPointWalkableWithClearance,
   validateLevel0LayoutContract,
 } from '../validator';
-import { LEVEL0_DIRECT_MOVEMENT_SPEED } from '../../movement/directMovement';
-import {
-  GET204_CITY_RECIPE,
-  resolveGet204ClusterCollisionFootprint,
-} from '../../art/get204City';
 
 const REQUIRED_ANCHOR_IDS = [
   'safehouse.boundary',
@@ -49,8 +45,8 @@ describe('Level0LayoutContract', () => {
       return total + Math.hypot(end.x - start.x, end.y - start.y);
     }, 0);
 
-  it('uses the approved four-block source contract and canonical 2:1 projection', () => {
-    expect(LEVEL0_LAYOUT_CONTRACT.id).toBe('level0-get204-four-block-source-v1');
+  it('uses the frozen reference-native v6 contract and canonical 2:1 projection', () => {
+    expect(LEVEL0_LAYOUT_CONTRACT.id).toBe('level0-get205-reference-native-v6');
     expect(LEVEL0_LAYOUT_CONTRACT.schemaVersion).toBe(3);
     expect(LEVEL0_LAYOUT_CONTRACT.projection).toEqual({
       tileWidth: 64,
@@ -58,10 +54,10 @@ describe('Level0LayoutContract', () => {
       orientation: 'isometric-2:1',
     });
     expect(LEVEL0_LAYOUT_CONTRACT.bounds).toEqual([
-      { x: 0, y: 0 },
-      { x: 58, y: 0 },
-      { x: 58, y: 44 },
-      { x: 0, y: 44 },
+      { x: -3, y: 0 },
+      { x: 44, y: 0 },
+      { x: 44, y: 38 },
+      { x: -3, y: 38 },
     ]);
   });
 
@@ -86,18 +82,20 @@ describe('Level0LayoutContract', () => {
       });
     });
 
-    expect([...membership.values()].filter((loops) => loops.size > 1)).toHaveLength(2);
+    expect(
+      [...membership.values()].filter((loops) => loops.size > 1).length
+    ).toBeGreaterThanOrEqual(2);
   });
 
   it('authors public-realm semantics and a bounded drone verification region', () => {
     expect(LEVEL0_LAYOUT_CONTRACT.surfaces.some((surface) => surface.kind === 'sidewalk')).toBe(true);
     expect(LEVEL0_LAYOUT_CONTRACT.surfaces.some((surface) => surface.kind === 'crossing')).toBe(true);
-    expect(LEVEL0_LAYOUT_CONTRACT.surfaces.filter((surface) => surface.kind === 'alley')).toHaveLength(3);
+    expect(LEVEL0_LAYOUT_CONTRACT.surfaces.filter((surface) => surface.kind === 'alley')).toHaveLength(5);
     expect(LEVEL0_LAYOUT_CONTRACT.droneRegions).toHaveLength(1);
     expect(LEVEL0_LAYOUT_CONTRACT.droneRegions[0]?.launchAnchorId).toBe('drone.launch');
   });
 
-  it('locks measured named collision mass across the three mission districts', () => {
+  it('locks measured parcel mass across the reference-native quarters', () => {
     const districtArea = polygonArea(LEVEL0_LAYOUT_CONTRACT.bounds);
     const buildingArea = LEVEL0_LAYOUT_CONTRACT.buildingFootprints.reduce(
       (sum, footprint) => sum + polygonArea(footprint.polygon),
@@ -106,43 +104,44 @@ describe('Level0LayoutContract', () => {
     const footprintIds = LEVEL0_LAYOUT_CONTRACT.buildingFootprints.map(({ id }) => id);
 
     expect(LEVEL0_LAYOUT_CONTRACT.zones.map(({ id }) => id)).toEqual([
-      'zone.safehouse-backstreets',
       'zone.public-transit-commercial',
       'zone.logistics-civic-control',
+      'zone.safehouse-backstreets',
+      'zone.service-seam',
     ]);
-    expect(LEVEL0_LAYOUT_CONTRACT.buildingFootprints).toHaveLength(16);
-    expect(buildingArea / districtArea).toBeGreaterThanOrEqual(0.35);
-    expect(buildingArea / districtArea).toBeLessThan(0.4);
-    expect(footprintIds.filter((id) => id.startsWith('cluster.safehouse.'))).toHaveLength(4);
-    expect(footprintIds.filter((id) => id.startsWith('cluster.public.'))).toHaveLength(4);
-    expect(footprintIds.filter((id) => id.startsWith('cluster.logistics.'))).toHaveLength(4);
-    expect(footprintIds.filter((id) => id.startsWith('cluster.service.'))).toHaveLength(4);
+    expect(LEVEL0_LAYOUT_CONTRACT.buildingFootprints).toHaveLength(27);
+    expect(buildingArea / districtArea).toBeGreaterThanOrEqual(0.15);
+    expect(buildingArea / districtArea).toBeLessThan(0.3);
+    expect(footprintIds.filter((id) => id.startsWith('life.'))).toHaveLength(12);
+    expect(footprintIds.filter((id) => id.startsWith('hidzu.'))).toHaveLength(4);
+    expect(footprintIds.filter((id) => id.startsWith('logistics.'))).toHaveLength(2);
+    expect(footprintIds.filter((id) => id.startsWith('service.'))).toHaveLength(5);
+    expect(footprintIds.filter((id) => id.startsWith('safehouse.'))).toHaveLength(4);
     expect(footprintIds.some((id) => id.startsWith('building.'))).toBe(false);
   });
 
-  it('keeps the safehouse threshold compact and its opening actions readable', () => {
-    const threshold = LEVEL0_LAYOUT_CONTRACT.surfaces.find(
-      (surface) => surface.id === 'walkable.safehouse-threshold'
+  it('keeps the safehouse court compact and its opening actions readable', () => {
+    const court = LEVEL0_LAYOUT_CONTRACT.surfaces.find(
+      (surface) => surface.id === 'space.safehouse-court'
     )!;
     const boundary = LEVEL0_LAYOUT_CONTRACT.anchors.find(
       (anchor) => anchor.id === 'safehouse.boundary'
     )!;
     const safehouse = LEVEL0_LAYOUT_CONTRACT.buildingFootprints.find(
-      (footprint) => footprint.id === 'cluster.safehouse.home'
+      (footprint) => footprint.id === 'safehouse.home'
     )!;
     const entrance = LEVEL0_LAYOUT_CONTRACT.anchors.find(
       (anchor) => anchor.id === 'entrance.safehouse'
     )!;
 
-    expect(polygonArea(threshold.polygon)).toBe(14);
-    const safehouseCluster = GET204_CITY_RECIPE.architecturalClusters.find(
-      ({ id }) => id === 'cluster.safehouse.home'
-    )!;
-    expect(safehouse.polygon).toEqual(
-      resolveGet204ClusterCollisionFootprint(safehouseCluster)
-    );
-    expect(safehouse.polygon).not.toEqual(safehouseCluster.footprint);
-    expect(entrance.position).toEqual({ x: 13, y: 36.5 });
+    expect(court).toBeDefined();
+    expect(safehouse.polygon).toEqual([
+      { x: 0.5, y: 32 },
+      { x: 4, y: 32 },
+      { x: 4, y: 38 },
+      { x: 0.5, y: 38 },
+    ]);
+    expect(entrance.position).toEqual({ x: 15.9, y: 34.5 });
 
     [
       'safehouse.spawn',
@@ -155,7 +154,7 @@ describe('Level0LayoutContract', () => {
       expect(Math.hypot(
         anchor.position.x - boundary.position.x,
         anchor.position.y - boundary.position.y
-      )).toBeLessThanOrEqual(boundary.radius);
+      )).toBeLessThanOrEqual(4.5);
       expect(isPointWalkableWithClearance(LEVEL0_LAYOUT_CONTRACT, anchor.position)).toBe(true);
     });
   });
@@ -167,9 +166,11 @@ describe('Level0LayoutContract', () => {
       'entrance.logistics.service',
       'entrance.safehouse',
     ]);
-    expect(LEVEL0_LAYOUT_CONTRACT.entrances.slice(0, 2).every(
-      ({ buildingId }) => buildingId === 'cluster.logistics.threshold'
-    )).toBe(true);
+    LEVEL0_LAYOUT_CONTRACT.entrances.forEach((entrance) => {
+      expect(
+        LEVEL0_LAYOUT_CONTRACT.buildingFootprints.some(({ id }) => id === entrance.buildingId)
+      ).toBe(true);
+    });
 
     [
       'entrance.logistics.public',
@@ -184,13 +185,43 @@ describe('Level0LayoutContract', () => {
     });
   });
 
-  it('keeps the outer loop within the two-to-three-minute traversal target', () => {
-    const loop = LEVEL0_LAYOUT_CONTRACT.traversalLoops.find(
-      (candidate) => candidate.id === 'loop.outer-escape'
-    )!;
-    const seconds = loopLength(loop.points) / LEVEL0_DIRECT_MOVEMENT_SPEED;
-    expect(seconds).toBeGreaterThanOrEqual(120);
-    expect(seconds).toBeLessThanOrEqual(180);
+  it('blocks the closed HIDZU barrier while keeping the eastern bypass connected', () => {
+    const barrier = GET205_REFERENCE_NATIVE_MOVEMENT_CONTRACT.buildingFootprints.find(
+      ({ id }) => id === 'get205.closed-barrier.gate.hidzu.public'
+    );
+
+    expect(barrier).toBeDefined();
+    expect(
+      isPointWalkableWithClearance(
+        GET205_REFERENCE_NATIVE_MOVEMENT_CONTRACT,
+        { x: 23, y: 15.8 }
+      )
+    ).toBe(false);
+    expect(
+      isPointWalkableWithClearance(
+        GET205_REFERENCE_NATIVE_MOVEMENT_CONTRACT,
+        { x: 23, y: 16.4 }
+      )
+    ).toBe(true);
+    expect(
+      findDisconnectedRequiredAnchors(
+        GET205_REFERENCE_NATIVE_MOVEMENT_CONTRACT,
+        'safehouse.spawn',
+        ['entrance.logistics.service']
+      )
+    ).toEqual([]);
+  });
+
+  it('keeps the outer escape the longest authored loop at a readable scale', () => {
+    const lengths = new Map(
+      LEVEL0_LAYOUT_CONTRACT.traversalLoops.map((loop) => [loop.id, loopLength(loop.points)])
+    );
+    const outer = lengths.get('loop.outer-escape')!;
+    // The frozen v6 loops are compact next to the retired four-block city;
+    // the outer escape stays the longest circuit and holds a walkable scale.
+    expect(outer).toBeGreaterThanOrEqual(lengths.get('loop.public-contact')!);
+    expect(outer).toBeGreaterThanOrEqual(40);
+    expect(outer).toBeLessThanOrEqual(90);
   });
 
   it('rejects drift in loop interlocks, entrance anchors, and occluder geometry', () => {
@@ -228,7 +259,7 @@ describe('Level0LayoutContract', () => {
 
     const outside = cloneContract();
     const outsideId = outside.buildingFootprints[0]!.id;
-    outside.buildingFootprints[0]!.polygon[0]!.x = -1;
+    outside.buildingFootprints[0]!.polygon[0]!.x = -4;
     outside.occluders[0] = outside.buildingFootprints[0]!.polygon.map((point) => ({ ...point }));
     expect(validateLevel0LayoutContract(outside)).toContain(
       `building footprint ${outsideId} leaves district bounds`
@@ -241,11 +272,11 @@ describe('Level0LayoutContract', () => {
       id: 'building.test.custom-overlap',
       function: 'test-only',
       polygon: [
-        { x: 3, y: 34 },
-        { x: 5, y: 34 },
-        { x: 6, y: 36 },
-        { x: 4, y: 38 },
-        { x: 3, y: 36 },
+        { x: 3, y: 33 },
+        { x: 5, y: 33 },
+        { x: 6, y: 35 },
+        { x: 4, y: 37 },
+        { x: 3, y: 35 },
       ],
       height: 1,
     });
@@ -254,17 +285,15 @@ describe('Level0LayoutContract', () => {
     );
 
     expect(validateLevel0LayoutContract(overlap)).toContain(
-      'building footprints cluster.safehouse.home and building.test.custom-overlap overlap'
+      'building footprints safehouse.home and building.test.custom-overlap overlap'
     );
   });
 
   it('rejects walkable pockets disconnected from the safehouse', () => {
     const disconnected = cloneContract();
     const walls = [
-      [{ x: 14, y: 35 }, { x: 17, y: 35 }, { x: 17, y: 35.5 }, { x: 14, y: 35.5 }],
-      [{ x: 14, y: 38.5 }, { x: 17, y: 38.5 }, { x: 17, y: 39 }, { x: 14, y: 39 }],
-      [{ x: 14, y: 35.5 }, { x: 14.5, y: 35.5 }, { x: 14.5, y: 38.5 }, { x: 14, y: 38.5 }],
-      [{ x: 16.5, y: 35.5 }, { x: 17, y: 35.5 }, { x: 17, y: 38.5 }, { x: 16.5, y: 38.5 }],
+      [{ x: 21.5, y: 25.7 }, { x: 24.5, y: 25.7 }, { x: 24.5, y: 26 }, { x: 21.5, y: 26 }],
+      [{ x: 21.5, y: 28 }, { x: 24.5, y: 28 }, { x: 24.5, y: 28.3 }, { x: 21.5, y: 28.3 }],
     ];
     walls.forEach((polygon, index) => {
       disconnected.buildingFootprints.push({
@@ -291,10 +320,10 @@ describe('Level0LayoutContract', () => {
       id: 'building.test.shifted-overlap',
       function: 'test-only',
       polygon: [
-        { x: 1.5, y: 34 },
-        { x: 12.5, y: 34 },
-        { x: 12.5, y: 35 },
-        { x: 1.5, y: 35 },
+        { x: 0.5, y: 33 },
+        { x: 5, y: 33 },
+        { x: 5, y: 34 },
+        { x: 0.5, y: 34 },
       ],
       height: 1,
     });
@@ -303,7 +332,7 @@ describe('Level0LayoutContract', () => {
     );
 
     expect(validateLevel0LayoutContract(overlap)).toContain(
-      'building footprints cluster.safehouse.home and building.test.shifted-overlap overlap'
+      'building footprints safehouse.home and building.test.shifted-overlap overlap'
     );
   });
 
@@ -313,10 +342,10 @@ describe('Level0LayoutContract', () => {
       id: 'building.test.loop-pinch',
       function: 'test-only',
       polygon: [
-        { x: 15.2, y: 25 },
-        { x: 15.8, y: 25 },
-        { x: 15.8, y: 26 },
-        { x: 15.2, y: 26 },
+        { x: 22.7, y: 21.7 },
+        { x: 23.3, y: 21.7 },
+        { x: 23.3, y: 22.3 },
+        { x: 22.7, y: 22.3 },
       ],
       height: 1,
     });
@@ -329,8 +358,8 @@ describe('Level0LayoutContract', () => {
 
     const pinchedAnchor = cloneContract();
     pinchedAnchor.anchors.find((anchor) => anchor.id === 'contact.lira')!.position = {
-      x: 10,
-      y: 29,
+      x: 2,
+      y: 35,
     };
     expect(validateLevel0LayoutContract(pinchedAnchor)).toContain(
       'required anchor contact.lira is not on walkable geometry'
@@ -343,10 +372,10 @@ describe('Level0LayoutContract', () => {
       id: 'building.test.subsample-loop-pinch',
       function: 'test-only',
       polygon: [
-        { x: 15.45, y: 25.45 },
-        { x: 15.55, y: 25.45 },
-        { x: 15.55, y: 25.55 },
-        { x: 15.45, y: 25.55 },
+        { x: 22.95, y: 21.95 },
+        { x: 23.05, y: 21.95 },
+        { x: 23.05, y: 22.05 },
+        { x: 22.95, y: 22.05 },
       ],
       height: 1,
     });

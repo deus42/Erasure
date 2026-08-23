@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { basename, resolve } from 'node:path';
 import test from 'node:test';
 import {
+  publishValidatedDirectory,
   publishValidatedRun,
   resolvePublishedRoot,
 } from './get205-publication.mjs';
@@ -121,6 +122,94 @@ test('rejects publication from outside the owned staging parent', () => {
       /outside GET-205 staging/
     );
     assert.equal(resolvePublishedRoot(fixture.generatedRoot), fixture.oldRun);
+  } finally {
+    rmSync(fixture.root, { recursive: true, force: true });
+  }
+});
+
+test('atomically replaces the public asset directory only after staged validation', () => {
+  const fixture = createFixture();
+  try {
+    const targetRoot = resolve(fixture.root, 'get205-hidzu-production-v1');
+    const stagingRoot = resolve(fixture.stagingParent, 'run-public');
+    mkdirSync(targetRoot);
+    mkdirSync(stagingRoot);
+    writeFileSync(resolve(targetRoot, 'marker.txt'), 'old');
+    writeFileSync(resolve(stagingRoot, 'marker.txt'), 'new');
+
+    publishValidatedDirectory({
+      targetRoot,
+      targetBasename: 'get205-hidzu-production-v1',
+      stagingParent: fixture.stagingParent,
+      stagingRoot,
+      validateStaged: (root) => {
+        assert.equal(readFileSync(resolve(root, 'marker.txt'), 'utf8'), 'new');
+      },
+      validatePublished: (root) => {
+        assert.equal(readFileSync(resolve(root, 'marker.txt'), 'utf8'), 'new');
+      },
+    });
+
+    assert.equal(readFileSync(resolve(targetRoot, 'marker.txt'), 'utf8'), 'new');
+    assert.equal(existsSync(stagingRoot), false);
+  } finally {
+    rmSync(fixture.root, { recursive: true, force: true });
+  }
+});
+
+test('keeps the public asset directory intact when staged validation fails', () => {
+  const fixture = createFixture();
+  try {
+    const targetRoot = resolve(fixture.root, 'get205-hidzu-production-v1');
+    const stagingRoot = resolve(fixture.stagingParent, 'run-invalid-public');
+    mkdirSync(targetRoot);
+    mkdirSync(stagingRoot);
+    writeFileSync(resolve(targetRoot, 'marker.txt'), 'old');
+    writeFileSync(resolve(stagingRoot, 'marker.txt'), 'invalid');
+
+    assert.throws(
+      () => publishValidatedDirectory({
+        targetRoot,
+        targetBasename: 'get205-hidzu-production-v1',
+        stagingParent: fixture.stagingParent,
+        stagingRoot,
+        validateStaged: () => {
+          throw new Error('staged validation failed');
+        },
+        validatePublished: () => undefined,
+      }),
+      /staged validation failed/
+    );
+    assert.equal(readFileSync(resolve(targetRoot, 'marker.txt'), 'utf8'), 'old');
+  } finally {
+    rmSync(fixture.root, { recursive: true, force: true });
+  }
+});
+
+test('restores the public asset directory when post-swap readback fails', () => {
+  const fixture = createFixture();
+  try {
+    const targetRoot = resolve(fixture.root, 'get205-hidzu-production-v1');
+    const stagingRoot = resolve(fixture.stagingParent, 'run-readback-fail');
+    mkdirSync(targetRoot);
+    mkdirSync(stagingRoot);
+    writeFileSync(resolve(targetRoot, 'marker.txt'), 'old');
+    writeFileSync(resolve(stagingRoot, 'marker.txt'), 'new');
+
+    assert.throws(
+      () => publishValidatedDirectory({
+        targetRoot,
+        targetBasename: 'get205-hidzu-production-v1',
+        stagingParent: fixture.stagingParent,
+        stagingRoot,
+        validateStaged: () => undefined,
+        validatePublished: () => {
+          throw new Error('published readback failed');
+        },
+      }),
+      /published readback failed/
+    );
+    assert.equal(readFileSync(resolve(targetRoot, 'marker.txt'), 'utf8'), 'old');
   } finally {
     rmSync(fixture.root, { recursive: true, force: true });
   }

@@ -11,7 +11,10 @@ import { useDispatch, useSelector } from 'react-redux';
 import type { GameBibleUiState } from '../../content/gameBible/types';
 import { LEVEL0_LAYOUT_CONTRACT } from '../../content/levels/level0/layoutContract';
 import { resolveGet204CityStartPosition } from '../../game/level0/art/get204City';
-import { LEVEL0_RUNTIME_VISUAL } from '../../game/level0/art/get205HidzuRuntime';
+import {
+  LEVEL0_RUNTIME_VISUAL,
+  resolveGet205FinishDiagnosticStart,
+} from '../../game/level0/art/get205HidzuRuntime';
 import { resolveLevel0Interaction } from '../../game/level0/interaction/interactionResolver';
 import {
   deriveLevel0ParanoiaTier,
@@ -513,7 +516,9 @@ const Level0RuntimeShell = () => {
     dispatch(initializeLevel0Run({ sessionId: makeSessionId(), coverId }));
     const initializedRun = store.getState().level0Runtime.run;
     if (initializedRun) {
-      const startPosition = resolveGet204CityStartPosition(initializedRun.player.position);
+      const startPosition = resolveGet205FinishDiagnosticStart(
+        resolveGet204CityStartPosition(initializedRun.player.position)
+      );
       if (
         startPosition.x !== initializedRun.player.position.x ||
         startPosition.y !== initializedRun.player.position.y

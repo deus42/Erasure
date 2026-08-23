@@ -1,606 +1,1364 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "get205-hidzu-production-v1",
   "ticket": "GET-205",
+  "lightingStates": [
+    "dusk",
+    "blue-hour",
+    "curfew"
+  ],
   "source": {
     "pack": "KitBash3D Neo Tokyo 2",
-    "scene": "art/blender/get205/.generated/four-block-baked-v3/master/get205-four-block-baked-v3.blend",
-    "stablePlate": "art/blender/get205/.generated/four-block-baked-v3/runtime/stable-people-free-6400x3600.png",
-    "stablePlateSha256": "9d5fc52c8b270b845526139bbce83c952bb93112e355432b598526cba3d76383",
+    "scene": "art/references/get205/.generated/reference-native-v6-source-hero-calm/get205-reference-native-v6-source-hero-calm2.blend",
+    "sceneSha256": "d7a1abe92aa9356b34591f2c4bab8902075fec450051b5316c55050ce7fc03cc",
+    "geometryFingerprint": "5683e3bae7c49d946cf632a47670281b3f8217a5ba47393187ed87e726294fe1",
+    "postCleanupGeometryFingerprint": "5683e3bae7c49d946cf632a47670281b3f8217a5ba47393187ed87e726294fe1",
     "peopleBakedIntoPlate": false,
-    "authoring": "blender-baked-kitbash-master"
+    "authoring": "blender-baked-kitbash-master",
+    "stablePlates": {
+      "dusk": {
+        "path": "art/blender/get205/.generated/reference-native-v6/states/runtime/dusk/stable-plate-8516x5266.png",
+        "sha256": "cd31fbc3c84f785f606bd18cb1a143cc4a25c7711037a8404edcd4c688980d76",
+        "bytes": 28218001,
+        "width": 8516,
+        "height": 5266
+      },
+      "blue-hour": {
+        "path": "art/blender/get205/.generated/reference-native-v6/states/runtime/blue-hour/stable-plate-8516x5266.png",
+        "sha256": "52984791a326920ed22849552a31f74e55d0f07b530486b577533ff810f375e0",
+        "bytes": 25410221,
+        "width": 8516,
+        "height": 5266
+      },
+      "curfew": {
+        "path": "art/blender/get205/.generated/reference-native-v6/states/runtime/curfew/stable-plate-8516x5266.png",
+        "sha256": "acbd9192ab64888f7e54829cc19dff334481ee2d7b5b902794d1f9fa7264b88a",
+        "bytes": 24827706,
+        "width": 8516,
+        "height": 5266
+      }
+    },
+    "stateScenes": {
+      "dusk": {
+        "path": "art/references/get205/.generated/reference-native-v6-source-hero-calm/get205-reference-native-v6-source-hero-calm2.blend",
+        "sha256": "d7a1abe92aa9356b34591f2c4bab8902075fec450051b5316c55050ce7fc03cc",
+        "bytes": 122904422
+      },
+      "blue-hour": {
+        "path": "art/references/get205/.generated/reference-native-v6-source-hero-calm/get205-reference-native-v6-source-hero-calm2.blend",
+        "sha256": "d7a1abe92aa9356b34591f2c4bab8902075fec450051b5316c55050ce7fc03cc",
+        "bytes": 122904422
+      },
+      "curfew": {
+        "path": "art/references/get205/.generated/reference-native-v6-source-hero-calm/get205-reference-native-v6-source-hero-calm2.blend",
+        "sha256": "d7a1abe92aa9356b34591f2c4bab8902075fec450051b5316c55050ce7fc03cc",
+        "bytes": 122904422
+      }
+    }
+  },
+  "transition": {
+    "crossfadeMilliseconds": 750,
+    "phaseBoundaryMinutes": {
+      "blue-hour": 1200,
+      "curfew": 1320
+    },
+    "prefetchMinutes": {
+      "blue-hour": 1190,
+      "curfew": 1310
+    }
+  },
+  "encoding": {
+    "format": "webp",
+    "method": 6,
+    "desktopQuality": 95,
+    "mobileQuality": 95
+  },
+  "budgets": {
+    "desktop": {
+      "baselineTransferBytes": 3807096,
+      "maximumTransferBytes": 4378160,
+      "actualTransferBytes": {
+        "dusk": 3807096,
+        "blue-hour": 2882262,
+        "curfew": 2738720
+      },
+      "oneSetDecodedBytes": 195731552,
+      "twoSetTransitionPeakBytes": 391463104
+    },
+    "mobile": {
+      "baselineTransferBytes": 1348826,
+      "maximumTransferBytes": 1551150,
+      "actualTransferBytes": {
+        "dusk": 1348826,
+        "blue-hour": 1048920,
+        "curfew": 988684
+      },
+      "oneSetDecodedBytes": 48894356,
+      "twoSetTransitionPeakBytes": 97788712
+    }
   },
   "profiles": [
     {
       "id": "desktop",
       "selection": "viewport-width-greater-than-820",
       "fullPlate": {
-        "width": 6400,
-        "height": 3600
+        "width": 8516,
+        "height": 5266
       },
       "renderZoom": 2,
       "initialZoom": 2,
       "assets": [
         {
           "id": "background.north-west",
+          "role": "architecture-back",
           "left": 0,
           "top": 0,
-          "width": 3202,
-          "height": 1802,
+          "width": 2842,
+          "height": 2635,
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/background-north-west.webp",
+              "sha256": "aaa7714337d567ef0a26e7ce701a3340c19ead7cabee9a1f064000646c767d48",
+              "bytes": 355390
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/background-north-west.webp",
+              "sha256": "f7904b4561f8089b5491795c06d21aadb31d307bf837ecd52d75515d0d5460bc",
+              "bytes": 257310
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/background-north-west.webp",
+              "sha256": "b959e9af8d1852f51e48fa8827b47dfb43e47cb2c3e4b3d026a4da150ba267f6",
+              "bytes": 243026
+            }
+          }
+        },
+        {
+          "id": "background.north-centre",
           "role": "architecture-back",
-          "path": "environment/level0/get205-hidzu-production-v1/desktop/background-north-west.webp",
-          "sha256": "5727c5427f3697c16fb7ed9ed9d4a2de8f3bc03f915fa182ad051bdb40ae7162",
-          "bytes": 468728
+          "left": 2838,
+          "top": 0,
+          "width": 2842,
+          "height": 2635,
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/background-north-centre.webp",
+              "sha256": "2ae3445c155ab6f62e7309840eda453f064c61dc8944c6c7f717ef2b8486f4df",
+              "bytes": 567034
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/background-north-centre.webp",
+              "sha256": "784c1b9492fbb70e4e6387177b587569b409d367efd647b381891233161f57de",
+              "bytes": 426196
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/background-north-centre.webp",
+              "sha256": "30fff66f8a8067dceb6d16699d6baf5faadbe2ad6ffb67b630de02771bc806f1",
+              "bytes": 391554
+            }
+          }
         },
         {
           "id": "background.north-east",
-          "left": 3198,
-          "top": 0,
-          "width": 3202,
-          "height": 1802,
           "role": "architecture-back",
-          "path": "environment/level0/get205-hidzu-production-v1/desktop/background-north-east.webp",
-          "sha256": "c48cd368978f94836235e474f2d3516088dbf46bdb63b45c8854834c7aebf752",
-          "bytes": 301074
+          "left": 5674,
+          "top": 0,
+          "width": 2842,
+          "height": 2635,
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/background-north-east.webp",
+              "sha256": "2454ce9d9b2ac1df6bb84952b315956e5dfb8d4b0706949b03354cdbb6b55c62",
+              "bytes": 178920
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/background-north-east.webp",
+              "sha256": "758f30e1ca1954ebed4082a5709100f6119364cd6d938dedf08bb50558343578",
+              "bytes": 135126
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/background-north-east.webp",
+              "sha256": "5c04017ef5e1652a607a88fae8ed0e59eb988d9c67e7bd22df7b57a54710f3be",
+              "bytes": 127844
+            }
+          }
         },
         {
           "id": "background.south-west",
-          "left": 0,
-          "top": 1798,
-          "width": 3202,
-          "height": 1802,
           "role": "architecture-back",
-          "path": "environment/level0/get205-hidzu-production-v1/desktop/background-south-west.webp",
-          "sha256": "9d7138be71ad890e2a526e05a4d7e335f79da9f06e1fb3045e1d5e232e9fb180",
-          "bytes": 352600
+          "left": 0,
+          "top": 2631,
+          "width": 2842,
+          "height": 2635,
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/background-south-west.webp",
+              "sha256": "f6672ce2095b1fc0add22c3a924438304e755271f12bbe5fc20e62fa3710bf85",
+              "bytes": 448034
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/background-south-west.webp",
+              "sha256": "6060d17a65aeac1dedeb9e253475e173519784d09e70ee7ce1466de0518d45d2",
+              "bytes": 336870
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/background-south-west.webp",
+              "sha256": "12d668ef88eb8f0c915792422f7449280a8b50674b81de5a45ca1409a3326eba",
+              "bytes": 320534
+            }
+          }
+        },
+        {
+          "id": "background.south-centre",
+          "role": "architecture-back",
+          "left": 2838,
+          "top": 2631,
+          "width": 2842,
+          "height": 2635,
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/background-south-centre.webp",
+              "sha256": "1c93d163d69d7fe2d7de68f8b7bf598e7b7946bb6a834540b7cf3783af4a90f0",
+              "bytes": 1103370
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/background-south-centre.webp",
+              "sha256": "66bed2a5251d0ff294ed59b3ecb224afbd4c5291de9dda358782caab0f1fd9cb",
+              "bytes": 812380
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/background-south-centre.webp",
+              "sha256": "8edcf5d9377f8d382bdea8458c16cbd593d6450eb3660a660bbf04ebd58fab00",
+              "bytes": 781440
+            }
+          }
         },
         {
           "id": "background.south-east",
-          "left": 3198,
-          "top": 1798,
-          "width": 3202,
-          "height": 1802,
           "role": "architecture-back",
-          "path": "environment/level0/get205-hidzu-production-v1/desktop/background-south-east.webp",
-          "sha256": "c2bce6fe4e32fb28a19d9f2b24354aecbb7f4915ef8b43ce13b51f25117f0a79",
-          "bytes": 514112
+          "left": 5674,
+          "top": 2631,
+          "width": 2842,
+          "height": 2635,
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/background-south-east.webp",
+              "sha256": "f5e87ff708960d0b5d52080ec4b90b508aae144f82ba4fc4d1ed2c28882c066a",
+              "bytes": 505330
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/background-south-east.webp",
+              "sha256": "6d9daadc51f86087bbd6dc521d57960be6c8e3fae273b4769bbe7f3eb0e40e71",
+              "bytes": 352666
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/background-south-east.webp",
+              "sha256": "45dd5caeb1d32404e263259d2e5f8a165fa9a864b3032ddee640bd807f1ecfc8",
+              "bytes": 341500
+            }
+          }
         },
         {
-          "id": "foreground.cluster.safehouse.home",
+          "id": "foreground.fixture.cafe-terrace",
           "role": "architecture-front",
-          "clusterId": "cluster.safehouse.home",
-          "left": 317,
-          "top": 837,
-          "width": 1107,
-          "height": 1191,
+          "left": 4910,
+          "top": 701,
+          "width": 244,
+          "height": 76,
+          "clusterId": "fixture.cafe-terrace",
           "depthAnchor": {
-            "x": 7,
-            "y": 41
+            "x": 9.8,
+            "y": 21.247
           },
-          "path": "environment/level0/get205-hidzu-production-v1/desktop/foreground/cluster-safehouse-home.webp",
-          "sha256": "d7c7395bbfc040a8453de6e1b64b5a36cbce0f475f0c2966995fae061f1b120f",
-          "bytes": 110864
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/foreground/fixture-cafe-terrace.webp",
+              "sha256": "7c5f10deb4fcacb92b0cdc55c3277eb664c6dbe8da5d81bb0af809f9bcbfa83a",
+              "bytes": 124
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/foreground/fixture-cafe-terrace.webp",
+              "sha256": "7c5f10deb4fcacb92b0cdc55c3277eb664c6dbe8da5d81bb0af809f9bcbfa83a",
+              "bytes": 124
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/foreground/fixture-cafe-terrace.webp",
+              "sha256": "7c5f10deb4fcacb92b0cdc55c3277eb664c6dbe8da5d81bb0af809f9bcbfa83a",
+              "bytes": 124
+            }
+          }
         },
         {
-          "id": "foreground.cluster.safehouse.corner",
+          "id": "foreground.fixture.terminal-cache",
           "role": "architecture-front",
-          "clusterId": "cluster.safehouse.corner",
-          "left": 1444,
-          "top": 1524,
-          "width": 962,
-          "height": 1039,
+          "left": 4469,
+          "top": 3034,
+          "width": 135,
+          "height": 202,
+          "clusterId": "fixture.terminal-cache",
           "depthAnchor": {
-            "x": 20,
-            "y": 41
+            "x": 25.664,
+            "y": 18.464
           },
-          "path": "environment/level0/get205-hidzu-production-v1/desktop/foreground/cluster-safehouse-corner.webp",
-          "sha256": "4d487d2b4940af67304e1f544d41a83258bf68d51b93afed7b050c6d773780c3",
-          "bytes": 100746
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/foreground/fixture-terminal-cache.webp",
+              "sha256": "270b67c5601f834ded7a0a2ad405fcad5b8115b80122fbe2b3be4614df6a0f48",
+              "bytes": 2980
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/foreground/fixture-terminal-cache.webp",
+              "sha256": "e5dbd87243829883aa09c2a3351c183c53f8b610ddaed39f0c138a95f4a4cb07",
+              "bytes": 2808
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/foreground/fixture-terminal-cache.webp",
+              "sha256": "085cde9515ec3fec5799ba93f6b77dddd0120e77868cad541bd50510b11c53a8",
+              "bytes": 2706
+            }
+          }
         },
         {
-          "id": "foreground.cluster.safehouse.utility",
+          "id": "foreground.fixture.terminal-camera",
           "role": "architecture-front",
-          "clusterId": "cluster.safehouse.utility",
-          "left": 2202,
-          "top": 1344,
-          "width": 775,
-          "height": 838,
+          "left": 4635,
+          "top": 3194,
+          "width": 136,
+          "height": 202,
+          "clusterId": "fixture.terminal-camera",
           "depthAnchor": {
-            "x": 21.75,
-            "y": 30
+            "x": 29.464,
+            "y": 19.664
           },
-          "path": "environment/level0/get205-hidzu-production-v1/desktop/foreground/cluster-safehouse-utility.webp",
-          "sha256": "3d0f80a0e8a06299e3452c0a630688a6bc3f4f8c4047cb9777b6ec8ea87f3742",
-          "bytes": 68278
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/foreground/fixture-terminal-camera.webp",
+              "sha256": "a8346b34c51c88704134cba7cdf655492b81c90fdafe2e586119f45ec1fd8ab6",
+              "bytes": 1898
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/foreground/fixture-terminal-camera.webp",
+              "sha256": "a1455b08cf73bfff40153e2b1105627b8878d6629ba99425a4a3ee9ae1475a5a",
+              "bytes": 1526
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/foreground/fixture-terminal-camera.webp",
+              "sha256": "22df691ea254c21a67f6a8dce4a8a020a63be50717482a3f5649f4b7931550e5",
+              "bytes": 1442
+            }
+          }
         },
         {
-          "id": "foreground.cluster.safehouse.workshop",
+          "id": "foreground.fixture.terminal-outbound",
           "role": "architecture-front",
-          "clusterId": "cluster.safehouse.workshop",
-          "left": 1002,
-          "top": 580,
-          "width": 997,
-          "height": 1105,
+          "left": 3662,
+          "top": 2944,
+          "width": 136,
+          "height": 202,
+          "clusterId": "fixture.terminal-outbound",
           "depthAnchor": {
-            "x": 8,
-            "y": 31
+            "x": 17.964,
+            "y": 23.364
           },
-          "path": "environment/level0/get205-hidzu-production-v1/desktop/foreground/cluster-safehouse-workshop.webp",
-          "sha256": "27f27de822b886744cb8581442ab3c725299ed6d4b0a0591db9cd03213b17b35",
-          "bytes": 97300
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/foreground/fixture-terminal-outbound.webp",
+              "sha256": "37298c26c0507a7d8572607b06f5baa74dcc2e5328dfb125277de2c858508b00",
+              "bytes": 2018
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/foreground/fixture-terminal-outbound.webp",
+              "sha256": "e55825dd84de975eae60a08a7f27453aae52847ea40ecbfcb4bae2007cb67cae",
+              "bytes": 1792
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/foreground/fixture-terminal-outbound.webp",
+              "sha256": "6e936e1d5d9fbc0e3afeea299de01f33bab5a91b3b4fb13008b13f57d819fa5d",
+              "bytes": 1660
+            }
+          }
         },
         {
-          "id": "foreground.cluster.public.corner",
+          "id": "foreground.fixture.transit-shelter",
           "role": "architecture-front",
-          "clusterId": "cluster.public.corner",
-          "left": 2212,
-          "top": 0,
-          "width": 1126,
-          "height": 1053,
+          "left": 3350,
+          "top": 2867,
+          "width": 437,
+          "height": 344,
+          "clusterId": "fixture.transit-shelter",
           "depthAnchor": {
-            "x": 7,
-            "y": 11
+            "x": 17.975,
+            "y": 25.4
           },
-          "path": "environment/level0/get205-hidzu-production-v1/desktop/foreground/cluster-public-corner.webp",
-          "sha256": "a19f5c431e49395d3e53b9d90335108d54ee5e7806cbf117069495dcd8af38c5",
-          "bytes": 95134
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/foreground/fixture-transit-shelter.webp",
+              "sha256": "13b2dcffcf44714b2c200288e24222c05a56f0dba2e421c9d5cf6768c98fb6fb",
+              "bytes": 14168
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/foreground/fixture-transit-shelter.webp",
+              "sha256": "2a237df61999a2e59e955d79838a2179238220723f25d7b7f19d9cde449ffef6",
+              "bytes": 12946
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/foreground/fixture-transit-shelter.webp",
+              "sha256": "38e71ee089c3164779568bc99040299b6bee47fe5efd43d75d6453a8e106e88b",
+              "bytes": 11630
+            }
+          }
         },
         {
-          "id": "foreground.cluster.public.transit",
+          "id": "foreground.gate.assembly",
           "role": "architecture-front",
-          "clusterId": "cluster.public.transit",
-          "left": 3180,
-          "top": 382,
-          "width": 1189,
-          "height": 1158,
+          "left": 4003,
+          "top": 2765,
+          "width": 999,
+          "height": 625,
+          "clusterId": "gate.assembly",
           "depthAnchor": {
-            "x": 20,
-            "y": 10
+            "x": 29.475,
+            "y": 19.485
           },
-          "path": "environment/level0/get205-hidzu-production-v1/desktop/foreground/cluster-public-transit.webp",
-          "sha256": "298d80e5789e9b6f6363d9fefcad0f4edf83b1b6362617970aeed1ddea811618",
-          "bytes": 95646
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/foreground/gate-assembly.webp",
+              "sha256": "989da7a1a252913bca183f75fd4420ec8420964ce5f4485ee59905d2cb79a4b6",
+              "bytes": 97280
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/foreground/gate-assembly.webp",
+              "sha256": "cde58cb9e1b54c74c23d7c7700d9a93d1097587f02581186f20f63dc0e3cce82",
+              "bytes": 93314
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/foreground/gate-assembly.webp",
+              "sha256": "b984de6d4c49f2a7fc24644cc6706a316fca0fbbe808440c3787151327cdba85",
+              "bytes": 89458
+            }
+          }
         },
         {
-          "id": "foreground.cluster.public.market",
+          "id": "foreground.parcel.life.south-corner",
           "role": "architecture-front",
-          "clusterId": "cluster.public.market",
-          "left": 2585,
-          "top": 770,
-          "width": 1027,
-          "height": 1111,
+          "left": 3370,
+          "top": 3038,
+          "width": 589,
+          "height": 394,
+          "clusterId": "parcel.life.south-corner",
           "depthAnchor": {
-            "x": 19,
-            "y": 19
+            "x": 21.6,
+            "y": 28.76
           },
-          "path": "environment/level0/get205-hidzu-production-v1/desktop/foreground/cluster-public-market.webp",
-          "sha256": "2e6ce2866dba0b0d45c846505366f50567f5d4b4794691a35036a2c702f5dc3c",
-          "bytes": 102900
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/foreground/parcel-life-south-corner.webp",
+              "sha256": "4b337d709bafdc1c92afbb19d3462407bbfb582ba4d75420f8932713d74f740d",
+              "bytes": 38962
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/foreground/parcel-life-south-corner.webp",
+              "sha256": "9aeb0f706386a7810c126d5f91b99fe3da444091788f7dcce227b3c3cc906d01",
+              "bytes": 32060
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/foreground/parcel-life-south-corner.webp",
+              "sha256": "8f16dd77cb50a0ac51bc6d4a4d625f7d250539644d0ee4debfc5aadf56dd65c0",
+              "bytes": 29956
+            }
+          }
         },
         {
-          "id": "foreground.cluster.public.kiosk",
+          "id": "foreground.parcel.life.south-market",
           "role": "architecture-front",
-          "clusterId": "cluster.public.kiosk",
-          "left": 1583,
-          "top": 239,
-          "width": 1009,
-          "height": 1092,
+          "left": 2668,
+          "top": 2687,
+          "width": 555,
+          "height": 377,
+          "clusterId": "parcel.life.south-market",
           "depthAnchor": {
-            "x": 7,
-            "y": 19
+            "x": 10.1,
+            "y": 28.76
           },
-          "path": "environment/level0/get205-hidzu-production-v1/desktop/foreground/cluster-public-kiosk.webp",
-          "sha256": "f2021bb5eef8f2a6546bd169a0ab435403f391161aff73867a662a24912925b1",
-          "bytes": 86148
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/foreground/parcel-life-south-market.webp",
+              "sha256": "903d27b16bc1002e7c19a44a9013443d6f565d36ec28f84a69db568d146480f9",
+              "bytes": 44192
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/foreground/parcel-life-south-market.webp",
+              "sha256": "88554b6e67fdc75ab3608406af567e2eea5452e8f2ddd38b8976a3b7d6752ebf",
+              "bytes": 40458
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/foreground/parcel-life-south-market.webp",
+              "sha256": "b44aea962ade3649ccdb31874741bc2199c043d1bfe664e4c9815064d50c5ee3",
+              "bytes": 38478
+            }
+          }
         },
         {
-          "id": "foreground.cluster.logistics.landmark",
+          "id": "foreground.parcel.life.south-service",
           "role": "architecture-front",
-          "clusterId": "cluster.logistics.landmark",
-          "left": 3925,
-          "top": 578,
-          "width": 1366,
-          "height": 1513,
+          "left": 2860,
+          "top": 2783,
+          "width": 555,
+          "height": 377,
+          "clusterId": "parcel.life.south-service",
           "depthAnchor": {
-            "x": 38,
-            "y": 13
+            "x": 13.1,
+            "y": 28.76
           },
-          "path": "environment/level0/get205-hidzu-production-v1/desktop/foreground/cluster-logistics-landmark.webp",
-          "sha256": "927ae05aa0b97bf38f2fd0b54a945c80c0b0632c5157137c32dc8552ca3ff31d",
-          "bytes": 158536
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/foreground/parcel-life-south-service.webp",
+              "sha256": "6ace3788f7fb4efc540ec2abf287705d6bc1bcabb7c6919320c384cb5561b335",
+              "bytes": 63852
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/foreground/parcel-life-south-service.webp",
+              "sha256": "3e5938d513726c2d60f61739afdff7e0ddb587f573dc462a2a00dc6795f3fbc8",
+              "bytes": 56288
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/foreground/parcel-life-south-service.webp",
+              "sha256": "a59509ae85dea020da19099d440258709e5678a51b284ee29a3ca338b96eb209",
+              "bytes": 53256
+            }
+          }
         },
         {
-          "id": "foreground.cluster.logistics.depot",
+          "id": "foreground.parcel.life.south-transit-east",
           "role": "architecture-front",
-          "clusterId": "cluster.logistics.depot",
-          "left": 4897,
-          "top": 1210,
-          "width": 1299,
-          "height": 1335,
+          "left": 3205,
+          "top": 3016,
+          "width": 408,
+          "height": 304,
+          "clusterId": "parcel.life.south-transit-east",
           "depthAnchor": {
-            "x": 50.5,
-            "y": 13
+            "x": 18.1,
+            "y": 28.76
           },
-          "path": "environment/level0/get205-hidzu-production-v1/desktop/foreground/cluster-logistics-depot.webp",
-          "sha256": "66d68fe2f385047f44d18590b4be7f4afb8bfcbc1aa7b886b83dc94d740988ee",
-          "bytes": 98304
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/foreground/parcel-life-south-transit-east.webp",
+              "sha256": "fb07353975544e90883d4ea865cbe2096c437b767cb6281687eafe26d8c6a2a8",
+              "bytes": 25272
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/foreground/parcel-life-south-transit-east.webp",
+              "sha256": "e8a1cb3b202f00e73b3978682919058f58dcdedcb9e3dfac8bb5eba24e6e91de",
+              "bytes": 21216
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/foreground/parcel-life-south-transit-east.webp",
+              "sha256": "85fd03a99bd8fcef6ecee6a185cd3af3b723ce39e918337f002d13d516324881",
+              "bytes": 20332
+            }
+          }
         },
         {
-          "id": "foreground.cluster.logistics.threshold",
+          "id": "foreground.parcel.life.south-transit-west",
           "role": "architecture-front",
-          "clusterId": "cluster.logistics.threshold",
-          "left": 3428,
-          "top": 1238,
-          "width": 958,
-          "height": 1061,
+          "left": 3049,
+          "top": 2939,
+          "width": 404,
+          "height": 302,
+          "clusterId": "parcel.life.south-transit-west",
           "depthAnchor": {
-            "x": 38,
-            "y": 19.5
+            "x": 15.602,
+            "y": 28.781
           },
-          "path": "environment/level0/get205-hidzu-production-v1/desktop/foreground/cluster-logistics-threshold.webp",
-          "sha256": "d4a738c8fda93cc229584434244f3f41310811fe46a0a23f71d7467cd2ba397b",
-          "bytes": 101956
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/foreground/parcel-life-south-transit-west.webp",
+              "sha256": "7470cdd84fa05478587c3f88e2182e9fe40da0f888a9cca5e8d77f77080eadeb",
+              "bytes": 24716
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/foreground/parcel-life-south-transit-west.webp",
+              "sha256": "9487dd1a71d3ca5a829bb474747a46040717c9087ff9503a8a5ea618b71187a6",
+              "bytes": 20284
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/foreground/parcel-life-south-transit-west.webp",
+              "sha256": "9b1e353060b3167d2d823b5cf8c488fe1958c17b370c02d44ef4974c4718d600",
+              "bytes": 19372
+            }
+          }
         },
         {
-          "id": "foreground.cluster.logistics.admin",
+          "id": "foreground.parcel.life.south-west",
           "role": "architecture-front",
-          "clusterId": "cluster.logistics.admin",
-          "left": 4461,
-          "top": 1803,
-          "width": 933,
-          "height": 998,
+          "left": 2447,
+          "top": 2591,
+          "width": 584,
+          "height": 391,
+          "clusterId": "parcel.life.south-west",
           "depthAnchor": {
-            "x": 50.5,
-            "y": 19.5
+            "x": 7.1,
+            "y": 29.204
           },
-          "path": "environment/level0/get205-hidzu-production-v1/desktop/foreground/cluster-logistics-admin.webp",
-          "sha256": "936f7a4c1f2d94e653ad132afbced649f2fa16b3582463eeacdf5f24cfc00013",
-          "bytes": 66366
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/foreground/parcel-life-south-west.webp",
+              "sha256": "d33ff4444227e55c53f9af1f865d6be5be08a9fcede9df825651f9933bc86ddb",
+              "bytes": 46042
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/foreground/parcel-life-south-west.webp",
+              "sha256": "7cdfecf03fe89678e8d17cfa8f0e5fd9d3ebd6e7611a9cfb1f1b548fa1572c7d",
+              "bytes": 42814
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/foreground/parcel-life-south-west.webp",
+              "sha256": "d5a14a7fc334bee90866ca918a558e360d1ea72e89d8fca2ab3411e29fe2ed98",
+              "bytes": 40304
+            }
+          }
         },
         {
-          "id": "foreground.cluster.service.workshop",
+          "id": "foreground.parcel.safehouse.workshop",
           "role": "architecture-front",
-          "clusterId": "cluster.service.workshop",
-          "left": 2929,
-          "top": 2062,
-          "width": 764,
-          "height": 763,
+          "left": 2808,
+          "top": 2997,
+          "width": 447,
+          "height": 323,
+          "clusterId": "parcel.safehouse.workshop",
           "depthAnchor": {
-            "x": 37.5,
-            "y": 34
+            "x": 15.6,
+            "y": 31.26
           },
-          "path": "environment/level0/get205-hidzu-production-v1/desktop/foreground/cluster-service-workshop.webp",
-          "sha256": "71e37eaa540c8de45b12dcab9df9e12f37d8afea82dfb0949c1780e47d47f600",
-          "bytes": 42466
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/foreground/parcel-safehouse-workshop.webp",
+              "sha256": "9cb00c3edf7117729d3945e826a2fcc837aa7ebbf3dfeb9838226e080afbe20e",
+              "bytes": 29272
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/foreground/parcel-safehouse-workshop.webp",
+              "sha256": "d606d3a168dad8343e077134606e9fe015fc5352293ac95f4782c57d348b51b4",
+              "bytes": 23292
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/foreground/parcel-safehouse-workshop.webp",
+              "sha256": "93e0e59a52bbe947e20ddbf7d47e2f86bee752dafbbb2d04ae97b5ecb03b5a2f",
+              "bytes": 22452
+            }
+          }
         },
         {
-          "id": "foreground.cluster.service.utility",
+          "id": "foreground.parcel.service.mid",
           "role": "architecture-front",
-          "clusterId": "cluster.service.utility",
-          "left": 3650,
-          "top": 1917,
-          "width": 1167,
-          "height": 1257,
+          "left": 4447,
+          "top": 3342,
+          "width": 430,
+          "height": 314,
+          "clusterId": "parcel.service.mid",
           "depthAnchor": {
-            "x": 50.5,
-            "y": 34
+            "x": 33.26,
+            "y": 24.103
           },
-          "path": "environment/level0/get205-hidzu-production-v1/desktop/foreground/cluster-service-utility.webp",
-          "sha256": "685de066b9d50fcee40df2474bfb3595b143d19d8b8080202e16a1ae0ab4b439",
-          "bytes": 141380
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/foreground/parcel-service-mid.webp",
+              "sha256": "00d7093797fb3a1c9bfcfd6eb03ba02d2a0792421b0d742c2cb175390545b662",
+              "bytes": 28390
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/foreground/parcel-service-mid.webp",
+              "sha256": "2bc1e9deb3f94cd9a3a743c1a0820741afce2acf8e6eab106993f99be5dcd620",
+              "bytes": 23114
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/foreground/parcel-service-mid.webp",
+              "sha256": "2a0692e2ecb8f476d2af37c93d7580239438b408998beee699e9ab18a058c178",
+              "bytes": 22166
+            }
+          }
         },
         {
-          "id": "foreground.cluster.service.return",
+          "id": "foreground.parcel.service.terminal",
           "role": "architecture-front",
-          "clusterId": "cluster.service.return",
-          "left": 2044,
-          "top": 1922,
-          "width": 968,
-          "height": 1042,
+          "left": 4623,
+          "top": 3247,
+          "width": 444,
+          "height": 322,
+          "clusterId": "parcel.service.terminal",
           "depthAnchor": {
-            "x": 37.5,
-            "y": 42
+            "x": 33.26,
+            "y": 21.373
           },
-          "path": "environment/level0/get205-hidzu-production-v1/desktop/foreground/cluster-service-return.webp",
-          "sha256": "c87aab551b9efc2f7ce6a6c2a2febe837b7b7027b35acc8982ce910b2bc10ef1",
-          "bytes": 66578
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/foreground/parcel-service-terminal.webp",
+              "sha256": "a9e8b5ceefe88ee8ff69b452aee95b399157fae391701174583407dc6d56e055",
+              "bytes": 31048
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/foreground/parcel-service-terminal.webp",
+              "sha256": "53c1c853ce90ac1b1553835f5ffc9c7ed11fe39cd1be8aab554a473bf35aa63c",
+              "bytes": 27642
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/foreground/parcel-service-terminal.webp",
+              "sha256": "26af5ee82b090e87c5d9b5dc3d9a570399fb24152f97d1eee46b0a55aa954091",
+              "bytes": 27106
+            }
+          }
         },
         {
-          "id": "foreground.cluster.service.connector",
+          "id": "foreground.parcel.service.workshop",
           "role": "architecture-front",
-          "clusterId": "cluster.service.connector",
-          "left": 3304,
-          "top": 2665,
-          "width": 764,
-          "height": 832,
+          "left": 4257,
+          "top": 3434,
+          "width": 437,
+          "height": 318,
+          "clusterId": "parcel.service.workshop",
           "depthAnchor": {
-            "x": 50.5,
-            "y": 42
+            "x": 33.26,
+            "y": 27.1
           },
-          "path": "environment/level0/get205-hidzu-production-v1/desktop/foreground/cluster-service-connector.webp",
-          "sha256": "594609fe304bd670ebe2a716e1796b353829397cb53643fab43a3202a837ba26",
-          "bytes": 47328
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/foreground/parcel-service-workshop.webp",
+              "sha256": "9c926d75804e6f367e017a66023e0cdbf85faa55cd37ff2ec903d71d206b4fc7",
+              "bytes": 24314
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/foreground/parcel-service-workshop.webp",
+              "sha256": "e3cdbfc3dbbe4f158e9c1adbcc9f1f01a8b197f4f501a59737ce81221911ead8",
+              "bytes": 20562
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/foreground/parcel-service-workshop.webp",
+              "sha256": "b7b26807624465b96265a99daef0ffe8ed9ffab15b899951916e2391a3c30b66",
+              "bytes": 19760
+            }
+          }
+        },
+        {
+          "id": "foreground.ring.m3",
+          "role": "architecture-front",
+          "left": 3472,
+          "top": 1343,
+          "width": 1144,
+          "height": 1258,
+          "clusterId": "ring.m3",
+          "depthAnchor": {
+            "x": 11.464,
+            "y": 12.84
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/dusk/foreground/ring-m3.webp",
+              "sha256": "e47259ad62836cb2265f9e88227f7cccfcaf739494403f3cde90970d56cc0a93",
+              "bytes": 174490
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/blue-hour/foreground/ring-m3.webp",
+              "sha256": "3a286955d99898332a451c5538c33fc11879c52f58449cae8bded457afcac989",
+              "bytes": 141474
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/desktop/curfew/foreground/ring-m3.webp",
+              "sha256": "9da26eb052572cc42118e5170b651c37eaf8aa56a67a0e11db57b685f500cce6",
+              "bytes": 132620
+            }
+          }
         }
-      ]
+      ],
+      "residency": {
+        "perStateTransferBytes": {
+          "dusk": 3807096,
+          "blue-hour": 2882262,
+          "curfew": 2738720
+        },
+        "oneSetDecodedBytes": 195731552,
+        "twoSetTransitionPeakBytes": 391463104
+      }
     },
     {
       "id": "mobile",
       "selection": "viewport-width-at-most-820",
       "fullPlate": {
-        "width": 3200,
-        "height": 1800
+        "width": 4258,
+        "height": 2633
       },
       "renderZoom": 1,
       "initialZoom": 1.05,
       "assets": [
         {
-          "id": "background.full",
+          "id": "background.west",
           "role": "architecture-back",
           "left": 0,
           "top": 0,
-          "width": 3200,
-          "height": 1800,
-          "path": "environment/level0/get205-hidzu-production-v1/mobile/background.webp",
-          "sha256": "c634cdedfb2b605079badf9c9c40aa1259ee7b532a34808ba858ac385530fe19",
-          "bytes": 539102
+          "width": 2131,
+          "height": 2633,
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/dusk/background-west.webp",
+              "sha256": "b61b243aa038f8d52e8f3c5b07ed69f3f07b18a6897373b4288b4815e8c6dfcb",
+              "bytes": 573662
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/blue-hour/background-west.webp",
+              "sha256": "44f467daf7b737155ad2e980cf2ea39c30d8405c1048dffd17b350f7703fc68b",
+              "bytes": 449388
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/curfew/background-west.webp",
+              "sha256": "f101f792d99e3e6e0d33a421bf50fc0c8466c53de279d8c9d1cb6cc931a449bf",
+              "bytes": 422364
+            }
+          }
         },
         {
-          "id": "foreground.cluster.safehouse.home",
-          "role": "architecture-front",
-          "clusterId": "cluster.safehouse.home",
-          "left": 159,
-          "top": 419,
-          "width": 554,
-          "height": 596,
-          "depthAnchor": {
-            "x": 7,
-            "y": 41
-          },
-          "path": "environment/level0/get205-hidzu-production-v1/mobile/foreground/cluster-safehouse-home.webp",
-          "sha256": "b5fd93cf3292c13ddd15060a77227a7d202815e9c526bd2f98a75785b011b4ba",
-          "bytes": 38936
-        },
-        {
-          "id": "foreground.cluster.safehouse.corner",
-          "role": "architecture-front",
-          "clusterId": "cluster.safehouse.corner",
-          "left": 722,
-          "top": 762,
-          "width": 481,
-          "height": 520,
-          "depthAnchor": {
-            "x": 20,
-            "y": 41
-          },
-          "path": "environment/level0/get205-hidzu-production-v1/mobile/foreground/cluster-safehouse-corner.webp",
-          "sha256": "f40582bcf7453d9b507ae394b1b531fd5812f203f5d633d3570cbb142de9f6e8",
-          "bytes": 36740
-        },
-        {
-          "id": "foreground.cluster.safehouse.utility",
-          "role": "architecture-front",
-          "clusterId": "cluster.safehouse.utility",
-          "left": 1101,
-          "top": 672,
-          "width": 388,
-          "height": 419,
-          "depthAnchor": {
-            "x": 21.75,
-            "y": 30
-          },
-          "path": "environment/level0/get205-hidzu-production-v1/mobile/foreground/cluster-safehouse-utility.webp",
-          "sha256": "da5ebaae0f70a3b9f0fe0b0588c7bbf427f05e849b25e852a3e70f735700311b",
-          "bytes": 22458
-        },
-        {
-          "id": "foreground.cluster.safehouse.workshop",
-          "role": "architecture-front",
-          "clusterId": "cluster.safehouse.workshop",
-          "left": 501,
-          "top": 290,
-          "width": 499,
-          "height": 553,
-          "depthAnchor": {
-            "x": 8,
-            "y": 31
-          },
-          "path": "environment/level0/get205-hidzu-production-v1/mobile/foreground/cluster-safehouse-workshop.webp",
-          "sha256": "e69f52c745f0fe8946c3622c9fd2a045da582001717f9ea947c5d1fe58b62132",
-          "bytes": 32090
-        },
-        {
-          "id": "foreground.cluster.public.corner",
-          "role": "architecture-front",
-          "clusterId": "cluster.public.corner",
-          "left": 1106,
+          "id": "background.east",
+          "role": "architecture-back",
+          "left": 2127,
           "top": 0,
-          "width": 563,
-          "height": 527,
-          "depthAnchor": {
-            "x": 7,
-            "y": 11
-          },
-          "path": "environment/level0/get205-hidzu-production-v1/mobile/foreground/cluster-public-corner.webp",
-          "sha256": "d8dc374021c86381407564e8efe7629ee0ecfff170c697894d9fd5a0027b8d16",
-          "bytes": 37138
+          "width": 2131,
+          "height": 2633,
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/dusk/background-east.webp",
+              "sha256": "cf41c90658bafb19b73bbd0fb7f9a656b307a933712f4355a5cfb3ab73222d60",
+              "bytes": 517828
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/blue-hour/background-east.webp",
+              "sha256": "51d8b79c3d4f1294a382ff883e9e9e28bc6eb12bfb03ff176df439c0767f39e5",
+              "bytes": 377718
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/curfew/background-east.webp",
+              "sha256": "2c2eda1941328cedd54958b3c8f0749af69f0588e7ae43ce39426ff5cb4ba0df",
+              "bytes": 355838
+            }
+          }
         },
         {
-          "id": "foreground.cluster.public.transit",
+          "id": "foreground.fixture.cafe-terrace",
           "role": "architecture-front",
-          "clusterId": "cluster.public.transit",
-          "left": 1590,
-          "top": 191,
-          "width": 595,
-          "height": 579,
+          "left": 2455,
+          "top": 351,
+          "width": 122,
+          "height": 38,
+          "clusterId": "fixture.cafe-terrace",
           "depthAnchor": {
-            "x": 20,
-            "y": 10
+            "x": 9.8,
+            "y": 21.247
           },
-          "path": "environment/level0/get205-hidzu-production-v1/mobile/foreground/cluster-public-transit.webp",
-          "sha256": "b49feea421c27824dbf7824a3077dc1525ccfc1bcf277b3f712c9181bca1ed4e",
-          "bytes": 34130
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/dusk/foreground/fixture-cafe-terrace.webp",
+              "sha256": "c4f69f88e5c045a214f4540dbe341b8f1cf1722807c4beba548409b1d9fbcb11",
+              "bytes": 98
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/blue-hour/foreground/fixture-cafe-terrace.webp",
+              "sha256": "c4f69f88e5c045a214f4540dbe341b8f1cf1722807c4beba548409b1d9fbcb11",
+              "bytes": 98
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/curfew/foreground/fixture-cafe-terrace.webp",
+              "sha256": "c4f69f88e5c045a214f4540dbe341b8f1cf1722807c4beba548409b1d9fbcb11",
+              "bytes": 98
+            }
+          }
         },
         {
-          "id": "foreground.cluster.public.market",
+          "id": "foreground.fixture.terminal-cache",
           "role": "architecture-front",
-          "clusterId": "cluster.public.market",
-          "left": 1293,
-          "top": 385,
-          "width": 514,
-          "height": 556,
+          "left": 2235,
+          "top": 1517,
+          "width": 68,
+          "height": 101,
+          "clusterId": "fixture.terminal-cache",
           "depthAnchor": {
-            "x": 19,
-            "y": 19
+            "x": 25.664,
+            "y": 18.464
           },
-          "path": "environment/level0/get205-hidzu-production-v1/mobile/foreground/cluster-public-market.webp",
-          "sha256": "16952d62d93d9173a29f5d4dfbea51a569aa698c52ca1c6cd8d60f2955183bbc",
-          "bytes": 34362
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/dusk/foreground/fixture-terminal-cache.webp",
+              "sha256": "c807e9228d6b5ee09e0f16d116787a2cbb7649a1a0a9c2dc7a6ccd72c96500ae",
+              "bytes": 1220
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/blue-hour/foreground/fixture-terminal-cache.webp",
+              "sha256": "ec5c606087f05ef458465fd9accf1bb209f05d8288ec2df23ce02da0c3de63b3",
+              "bytes": 1154
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/curfew/foreground/fixture-terminal-cache.webp",
+              "sha256": "d5096e6722c910698e0d04c15ae40a9246a6d8c3e61ca3a39d44eae0e7689291",
+              "bytes": 1030
+            }
+          }
         },
         {
-          "id": "foreground.cluster.public.kiosk",
+          "id": "foreground.fixture.terminal-camera",
           "role": "architecture-front",
-          "clusterId": "cluster.public.kiosk",
-          "left": 792,
-          "top": 120,
-          "width": 505,
-          "height": 546,
+          "left": 2318,
+          "top": 1597,
+          "width": 68,
+          "height": 101,
+          "clusterId": "fixture.terminal-camera",
           "depthAnchor": {
-            "x": 7,
-            "y": 19
+            "x": 29.464,
+            "y": 19.664
           },
-          "path": "environment/level0/get205-hidzu-production-v1/mobile/foreground/cluster-public-kiosk.webp",
-          "sha256": "a4708d6b15128ec12c172a8f16c8bf7ec1b0cb7ea9290cfc000f92ab5abd9dbc",
-          "bytes": 32100
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/dusk/foreground/fixture-terminal-camera.webp",
+              "sha256": "1013ddce1ff04d2d3da1f6bdb27575f8b083d387cdfb8b327e692034b608fcbe",
+              "bytes": 808
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/blue-hour/foreground/fixture-terminal-camera.webp",
+              "sha256": "5fdd3582a3896d9778d944e128a71795571f74bf3520d136a03ee5e98b34bea9",
+              "bytes": 702
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/curfew/foreground/fixture-terminal-camera.webp",
+              "sha256": "fea645ec251dddba8bf27eb1f434d0112ff3f693a2143257a81fc4af6447f493",
+              "bytes": 668
+            }
+          }
         },
         {
-          "id": "foreground.cluster.logistics.landmark",
+          "id": "foreground.fixture.terminal-outbound",
           "role": "architecture-front",
-          "clusterId": "cluster.logistics.landmark",
-          "left": 1963,
-          "top": 289,
-          "width": 683,
-          "height": 757,
+          "left": 1831,
+          "top": 1472,
+          "width": 68,
+          "height": 101,
+          "clusterId": "fixture.terminal-outbound",
           "depthAnchor": {
-            "x": 38,
-            "y": 13
+            "x": 17.964,
+            "y": 23.364
           },
-          "path": "environment/level0/get205-hidzu-production-v1/mobile/foreground/cluster-logistics-landmark.webp",
-          "sha256": "4affe6501b509f9bf1b9aaaccdbae5605d268edc1a4487e06b3e11878faf3bf6",
-          "bytes": 60062
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/dusk/foreground/fixture-terminal-outbound.webp",
+              "sha256": "81284eea5c42b3ed18a2302dbe368855c5f99bf79be5ba977276421b03276713",
+              "bytes": 888
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/blue-hour/foreground/fixture-terminal-outbound.webp",
+              "sha256": "b64d30524f7e369c0109cdc1df41a12fcb05443f82bff0e2d8e594b6c6727b2f",
+              "bytes": 766
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/curfew/foreground/fixture-terminal-outbound.webp",
+              "sha256": "0fa09933dc7ed63931eac43e87b861999a02338375154d8a099bed8e0e01ae60",
+              "bytes": 770
+            }
+          }
         },
         {
-          "id": "foreground.cluster.logistics.depot",
+          "id": "foreground.fixture.transit-shelter",
           "role": "architecture-front",
-          "clusterId": "cluster.logistics.depot",
-          "left": 2449,
-          "top": 605,
-          "width": 650,
-          "height": 668,
+          "left": 1675,
+          "top": 1434,
+          "width": 219,
+          "height": 172,
+          "clusterId": "fixture.transit-shelter",
           "depthAnchor": {
-            "x": 50.5,
-            "y": 13
+            "x": 17.975,
+            "y": 25.4
           },
-          "path": "environment/level0/get205-hidzu-production-v1/mobile/foreground/cluster-logistics-depot.webp",
-          "sha256": "25efb1eb1c9fcf068865d886734febf5edd3480abe1d2e399fbe9e9a2a5ca39c",
-          "bytes": 34412
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/dusk/foreground/fixture-transit-shelter.webp",
+              "sha256": "d01c5e1c67d2653bfa9759d8ed089d9c9ffabe3515f603eb302e291ba886cdf1",
+              "bytes": 6530
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/blue-hour/foreground/fixture-transit-shelter.webp",
+              "sha256": "fa968c917c19cfa6500ecb8c10aee9500bc39b32a88093b9af2998387686d0de",
+              "bytes": 6030
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/curfew/foreground/fixture-transit-shelter.webp",
+              "sha256": "53e7838b5afbfd65ce42b333c39e2e6ef04ebf8d12ce6705846ebf9b8952b5ce",
+              "bytes": 5606
+            }
+          }
         },
         {
-          "id": "foreground.cluster.logistics.threshold",
+          "id": "foreground.gate.assembly",
           "role": "architecture-front",
-          "clusterId": "cluster.logistics.threshold",
-          "left": 1714,
-          "top": 619,
-          "width": 479,
-          "height": 531,
+          "left": 2002,
+          "top": 1383,
+          "width": 500,
+          "height": 313,
+          "clusterId": "gate.assembly",
           "depthAnchor": {
-            "x": 38,
-            "y": 19.5
+            "x": 29.475,
+            "y": 19.485
           },
-          "path": "environment/level0/get205-hidzu-production-v1/mobile/foreground/cluster-logistics-threshold.webp",
-          "sha256": "b31790463c0c37c40de9ba76205e18f82729df9b3c20cabeff50ed2ae9513330",
-          "bytes": 34226
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/dusk/foreground/gate-assembly.webp",
+              "sha256": "3336c3e86cd0cd20aeee501b2a28be37883911cce77165b4db7e68f17a60fcfb",
+              "bytes": 42718
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/blue-hour/foreground/gate-assembly.webp",
+              "sha256": "00292009cc9fd5cec3c714f47b6f006e2233462cf5502ef5e869df0881000973",
+              "bytes": 40590
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/curfew/foreground/gate-assembly.webp",
+              "sha256": "1f9cc821258b911840c25f5b58a98e5891f73435e9869c7d8081a5c28262dd63",
+              "bytes": 39064
+            }
+          }
         },
         {
-          "id": "foreground.cluster.logistics.admin",
+          "id": "foreground.parcel.life.south-corner",
           "role": "architecture-front",
-          "clusterId": "cluster.logistics.admin",
-          "left": 2231,
-          "top": 902,
-          "width": 467,
-          "height": 499,
+          "left": 1685,
+          "top": 1519,
+          "width": 295,
+          "height": 197,
+          "clusterId": "parcel.life.south-corner",
           "depthAnchor": {
-            "x": 50.5,
-            "y": 19.5
+            "x": 21.6,
+            "y": 28.76
           },
-          "path": "environment/level0/get205-hidzu-production-v1/mobile/foreground/cluster-logistics-admin.webp",
-          "sha256": "645171b506c59e7cd2854f07182b64683a2a5bdf60662b90629d40d072e17faf",
-          "bytes": 22996
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/dusk/foreground/parcel-life-south-corner.webp",
+              "sha256": "1142d2ebd30514d329ced4bf32567f402250d58035e8d1f3dc70af1d630b3c9e",
+              "bytes": 14238
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/blue-hour/foreground/parcel-life-south-corner.webp",
+              "sha256": "5a165773ff266d3c7158d937fe3db5981b569871d37bb970edc1ba03239dd64a",
+              "bytes": 11638
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/curfew/foreground/parcel-life-south-corner.webp",
+              "sha256": "40edc8b963eeee90161ffa9df3764abc2e4d563ca3ce7065d932d14683943a80",
+              "bytes": 10934
+            }
+          }
         },
         {
-          "id": "foreground.cluster.service.workshop",
+          "id": "foreground.parcel.life.south-market",
           "role": "architecture-front",
-          "clusterId": "cluster.service.workshop",
-          "left": 1465,
-          "top": 1031,
-          "width": 382,
-          "height": 382,
+          "left": 1334,
+          "top": 1344,
+          "width": 278,
+          "height": 189,
+          "clusterId": "parcel.life.south-market",
           "depthAnchor": {
-            "x": 37.5,
-            "y": 34
+            "x": 10.1,
+            "y": 28.76
           },
-          "path": "environment/level0/get205-hidzu-production-v1/mobile/foreground/cluster-service-workshop.webp",
-          "sha256": "0eeb76b990f54cf42f783232d5fa90d30cac793973e4cb9159e20fb08bf40a80",
-          "bytes": 14204
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/dusk/foreground/parcel-life-south-market.webp",
+              "sha256": "73b48b5fad9069b4e006eec70e805c7cbcb98907bd16345cf88da5931f196bb0",
+              "bytes": 17032
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/blue-hour/foreground/parcel-life-south-market.webp",
+              "sha256": "ba6641fb93d90a5d698dd4a07993fc1b8b10c11403cad422bb303bd317006e7d",
+              "bytes": 15606
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/curfew/foreground/parcel-life-south-market.webp",
+              "sha256": "4b5f62a79c7e6aa43347dd5e76c3468ccc5048ff861c828c4020eceb8b7d657a",
+              "bytes": 14904
+            }
+          }
         },
         {
-          "id": "foreground.cluster.service.utility",
+          "id": "foreground.parcel.life.south-service",
           "role": "architecture-front",
-          "clusterId": "cluster.service.utility",
-          "left": 1825,
-          "top": 959,
-          "width": 584,
+          "left": 1430,
+          "top": 1392,
+          "width": 278,
+          "height": 189,
+          "clusterId": "parcel.life.south-service",
+          "depthAnchor": {
+            "x": 13.1,
+            "y": 28.76
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/dusk/foreground/parcel-life-south-service.webp",
+              "sha256": "26aeb3a8384511a8021790494115aa22efe962ada0e6c09fb7858d344889fc3d",
+              "bytes": 24114
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/blue-hour/foreground/parcel-life-south-service.webp",
+              "sha256": "63b735c7f2dc77da6770da7d5b4d4c5fd36d3af68fa24fafc3cb4ba52caa2f8f",
+              "bytes": 21708
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/curfew/foreground/parcel-life-south-service.webp",
+              "sha256": "591e55ec5b76712443cfbfdc501b3843913dc6c1ec30efb1871d5804a042ba4f",
+              "bytes": 20420
+            }
+          }
+        },
+        {
+          "id": "foreground.parcel.life.south-transit-east",
+          "role": "architecture-front",
+          "left": 1603,
+          "top": 1508,
+          "width": 204,
+          "height": 152,
+          "clusterId": "parcel.life.south-transit-east",
+          "depthAnchor": {
+            "x": 18.1,
+            "y": 28.76
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/dusk/foreground/parcel-life-south-transit-east.webp",
+              "sha256": "5896a8c695fdabc52a22071e699006d6444265fa0e64c8f85509cf4f1e0228c7",
+              "bytes": 9604
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/blue-hour/foreground/parcel-life-south-transit-east.webp",
+              "sha256": "0beb358214599c60775a3250ba74cf47b8202417b7a9f04e1f6657b8ee1278ab",
+              "bytes": 8142
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/curfew/foreground/parcel-life-south-transit-east.webp",
+              "sha256": "243cdc8a7d4b88cecb5803967d6c22e258c218f7d80b6c0bb6b5d9bb1d65cbda",
+              "bytes": 7990
+            }
+          }
+        },
+        {
+          "id": "foreground.parcel.life.south-transit-west",
+          "role": "architecture-front",
+          "left": 1525,
+          "top": 1470,
+          "width": 202,
+          "height": 151,
+          "clusterId": "parcel.life.south-transit-west",
+          "depthAnchor": {
+            "x": 15.602,
+            "y": 28.781
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/dusk/foreground/parcel-life-south-transit-west.webp",
+              "sha256": "70d9e80cfd07bf7bf90aeaa80a9de1c7b01797866a2b6eb2b6b34abc91dad6d4",
+              "bytes": 8872
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/blue-hour/foreground/parcel-life-south-transit-west.webp",
+              "sha256": "26e13ac324bd60fc5f174e4d4e55aa77f1f98aaea07fa36060c222c474bda1c9",
+              "bytes": 7170
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/curfew/foreground/parcel-life-south-transit-west.webp",
+              "sha256": "97d663346377f305542c403f64be6c62967d6858fdc75dd466334e8529bb7347",
+              "bytes": 6850
+            }
+          }
+        },
+        {
+          "id": "foreground.parcel.life.south-west",
+          "role": "architecture-front",
+          "left": 1224,
+          "top": 1296,
+          "width": 292,
+          "height": 196,
+          "clusterId": "parcel.life.south-west",
+          "depthAnchor": {
+            "x": 7.1,
+            "y": 29.204
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/dusk/foreground/parcel-life-south-west.webp",
+              "sha256": "caac01393fbe8a57e08b2553d45ac84a69ebd250d31de6ea9717ae2040243d90",
+              "bytes": 17998
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/blue-hour/foreground/parcel-life-south-west.webp",
+              "sha256": "d7beaa8d0a563ab32f2ddbd83db4060f5b63132b8bd3d7c85bf4ff8f49499a4d",
+              "bytes": 16780
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/curfew/foreground/parcel-life-south-west.webp",
+              "sha256": "895042c96dce71ebeddd0d415bc58a098d6b1d052a5f7654224940123ed2ba4e",
+              "bytes": 15926
+            }
+          }
+        },
+        {
+          "id": "foreground.parcel.safehouse.workshop",
+          "role": "architecture-front",
+          "left": 1404,
+          "top": 1499,
+          "width": 224,
+          "height": 162,
+          "clusterId": "parcel.safehouse.workshop",
+          "depthAnchor": {
+            "x": 15.6,
+            "y": 31.26
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/dusk/foreground/parcel-safehouse-workshop.webp",
+              "sha256": "7d69fba85d79cc498dd6c0217d4ca13787207595034e24ae4132632eba2cf5e3",
+              "bytes": 10210
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/blue-hour/foreground/parcel-safehouse-workshop.webp",
+              "sha256": "d199fc8840e7bb3a86688ce9ab3616c85af5b330e05e28ba8f329cd6d9c62b39",
+              "bytes": 8532
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/curfew/foreground/parcel-safehouse-workshop.webp",
+              "sha256": "bbdee16d7040871e86cef971c5706c6308e167ccb7efe49b1016bc21fd505b83",
+              "bytes": 8316
+            }
+          }
+        },
+        {
+          "id": "foreground.parcel.service.mid",
+          "role": "architecture-front",
+          "left": 2224,
+          "top": 1671,
+          "width": 215,
+          "height": 157,
+          "clusterId": "parcel.service.mid",
+          "depthAnchor": {
+            "x": 33.26,
+            "y": 24.103
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/dusk/foreground/parcel-service-mid.webp",
+              "sha256": "7878eef52aaedd9998142272ca2e99d7eb79124cca0f0d9034d923ceb3c6d3a9",
+              "bytes": 10138
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/blue-hour/foreground/parcel-service-mid.webp",
+              "sha256": "c2633f126a6fc9950149ee0bb2541bf846f3d72a55549e924b995bb0a2a4112e",
+              "bytes": 8322
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/curfew/foreground/parcel-service-mid.webp",
+              "sha256": "c44d5adc496fc72f8f485860045c7565bb4a9d587db27ddcd6863d53acfd48fc",
+              "bytes": 7948
+            }
+          }
+        },
+        {
+          "id": "foreground.parcel.service.terminal",
+          "role": "architecture-front",
+          "left": 2312,
+          "top": 1624,
+          "width": 222,
+          "height": 161,
+          "clusterId": "parcel.service.terminal",
+          "depthAnchor": {
+            "x": 33.26,
+            "y": 21.373
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/dusk/foreground/parcel-service-terminal.webp",
+              "sha256": "c5b07f34f8e79202e9a705e310f0de8a5cec8f547c393a1b3436d32d277ef6ea",
+              "bytes": 12010
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/blue-hour/foreground/parcel-service-terminal.webp",
+              "sha256": "ddf62888ddeb811344d7daba4dd302263368bdc6662466a3ec4327f2eb3c7e0a",
+              "bytes": 10936
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/curfew/foreground/parcel-service-terminal.webp",
+              "sha256": "639087c0f2ac9775146fec0e7704c8a15a5242dfe78cfbafadf8eee6e99e9d1f",
+              "bytes": 10708
+            }
+          }
+        },
+        {
+          "id": "foreground.parcel.service.workshop",
+          "role": "architecture-front",
+          "left": 2129,
+          "top": 1717,
+          "width": 219,
+          "height": 159,
+          "clusterId": "parcel.service.workshop",
+          "depthAnchor": {
+            "x": 33.26,
+            "y": 27.1
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/dusk/foreground/parcel-service-workshop.webp",
+              "sha256": "855f67924e458869957d685a714be127cd7e9e3bf2622f37edf1d8f1a620ab23",
+              "bytes": 8826
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/blue-hour/foreground/parcel-service-workshop.webp",
+              "sha256": "da5c26ae64f7976cc505dc9644b55731826b0b2e01e6e4e34961503ca1d4f4ec",
+              "bytes": 7580
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/curfew/foreground/parcel-service-workshop.webp",
+              "sha256": "5774a6c43ae33e459c009c839a03a482746cb03d41b82a7acb05193430c8ffb4",
+              "bytes": 7348
+            }
+          }
+        },
+        {
+          "id": "foreground.ring.m3",
+          "role": "architecture-front",
+          "left": 1736,
+          "top": 672,
+          "width": 572,
           "height": 629,
+          "clusterId": "ring.m3",
           "depthAnchor": {
-            "x": 50.5,
-            "y": 34
+            "x": 11.464,
+            "y": 12.84
           },
-          "path": "environment/level0/get205-hidzu-production-v1/mobile/foreground/cluster-service-utility.webp",
-          "sha256": "55287f4262f3fbf85f3e8745b0d98649d8ac86fd4beb9ee4d467fb09d02c1945",
-          "bytes": 45578
-        },
-        {
-          "id": "foreground.cluster.service.return",
-          "role": "architecture-front",
-          "clusterId": "cluster.service.return",
-          "left": 1022,
-          "top": 961,
-          "width": 484,
-          "height": 521,
-          "depthAnchor": {
-            "x": 37.5,
-            "y": 42
-          },
-          "path": "environment/level0/get205-hidzu-production-v1/mobile/foreground/cluster-service-return.webp",
-          "sha256": "6ba15e0d9668e117b20680eccf93eead7d1b26eae307b3e9c90d520e38f5a521",
-          "bytes": 23008
-        },
-        {
-          "id": "foreground.cluster.service.connector",
-          "role": "architecture-front",
-          "clusterId": "cluster.service.connector",
-          "left": 1652,
-          "top": 1333,
-          "width": 382,
-          "height": 416,
-          "depthAnchor": {
-            "x": 50.5,
-            "y": 42
-          },
-          "path": "environment/level0/get205-hidzu-production-v1/mobile/foreground/cluster-service-connector.webp",
-          "sha256": "5e865537219795b2fad2b5c28f6b50c3d1e136d649c8267f804039700fd6145b",
-          "bytes": 16778
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/dusk/foreground/ring-m3.webp",
+              "sha256": "3cde8d75ac12f772f9118f699a070504bcd004705f46968682ad61477d14a33b",
+              "bytes": 72032
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/blue-hour/foreground/ring-m3.webp",
+              "sha256": "6aae0870393e26457d2f4fb01964e405b1ac879ce2c74976b7caea50e831d906",
+              "bytes": 56060
+            },
+            "curfew": {
+              "path": "environment/level0/get205-hidzu-production-v1/mobile/curfew/foreground/ring-m3.webp",
+              "sha256": "b6c37a4b7e8ab15a712f0ca21afc1950fc0cf66a723cbda215ed428b9adf5eca",
+              "bytes": 51902
+            }
+          }
         }
-      ]
+      ],
+      "residency": {
+        "perStateTransferBytes": {
+          "dusk": 1348826,
+          "blue-hour": 1048920,
+          "curfew": 988684
+        },
+        "oneSetDecodedBytes": 48894356,
+        "twoSetTransitionPeakBytes": 97788712
+      }
     }
   ]
 }

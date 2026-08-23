@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 2,
+  "id": "get205-reference-delta-v2",
+  "ticket": "GET-205",
+  "mode": "massing-building-density",
+  "authority": {
+    "reference": "Reference 2 controls visible building-density and composition only.",
+    "candidate": "The fixed v5 hero camera controls runtime registration; neutral greybox materials carry no look-development authority.",
+    "visualGate": "Requester judgment remains authoritative; this numeric band supports but cannot replace the massing review."
+  },
+  "camera": {
+    "width": 1440,
+    "height": 900,
+    "targetLayout": { "x": 29, "y": 22 },
+    "renderZoom": 2.9,
+    "azimuthDegrees": 45,
+    "elevationDegrees": 30
+  },
+  "analysis": {
+    "width": 720,
+    "height": 450,
+    "colorSpace": "binary-mask",
+    "maskThreshold": 128,
+    "registration": "normalized-full-frame-fixed-camera"
+  },
+  "images": {
+    "reference": {
+      "path": "art/references/get205/kitbash-reference2-blend-concept-v1.png",
+      "sha256": "b8e69fcbb4839cf2fb70fa80e03c42ff321e6a5ee00c2287f1f824f08e951c5d"
+    },
+    "candidate": {
+      "path": "art/blender/get205/.generated/dense-four-block-v5/massing/v5-greybox-1440x900.png"
+    }
+  },
+  "masks": {
+    "reference": {
+      "version": 1,
+      "path": "art/references/get205/masks/kitbash-reference2-building-mask-v1.png",
+      "sha256": "8effb262880060a8f6f685f3bc394afbd314063d26fb619129372f94b5f96197",
+      "authority": "hand-inspected-reference2-building-silhouettes"
+    },
+    "candidate": {
+      "version": 1,
+      "path": "art/blender/get205/.generated/dense-four-block-v5/massing/v5-building-mask-1440x900.png",
+      "authority": "v5-architecture-collection-only"
+    }
+  },
+  "identityVisibility": {
+    "report": "art/blender/get205/.generated/dense-four-block-v5/massing/identity-report.json",
+    "authority": "occlusion-aware-frontmost-fixed-camera-isolation-masks"
+  },
+  "exclusions": [
+    "roads-and-sidewalks",
+    "sky",
+    "hud-and-actors",
+    "route-overlay",
+    "perimeter-backdrop"
+  ],
+  "thresholds": {
+    "buildingFractionRatioMinimum": 0.95,
+    "buildingFractionRatioMaximum": 1.05,
+    "meaningfulIdentityMinimumCount": 10,
+    "identityVisibleFractionMinimum": 0.005,
+    "identityVisibleFractionMaximum": 0.15
+  }
+}

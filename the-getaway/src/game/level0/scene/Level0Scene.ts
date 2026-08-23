@@ -29,6 +29,7 @@ import {
 } from '../movement/directMovement';
 import type { Level0RunState } from '../runtime/types';
 import { isLevel0AnchorKnown } from '../runtime/mapKnowledge';
+import { isLevel0DirectInteractionAnchor } from '../interaction/interactionResolver';
 import {
   LEVEL0_CONTACT_ACTOR_PRESENTATIONS,
   LEVEL0_ACTOR_INTERACTION_DURATION_MS,
@@ -40,27 +41,34 @@ import {
   resolveLevel0SceneSpriteSheetRefs,
   resolveLevel0SpriteDirection,
 } from './level0ActorPresentation';
+import { GET205_REFERENCE_NATIVE_MOVEMENT_CONTRACT } from '../art/get205ReferenceNativeCity';
 import {
-  GET204_CITY_MOVEMENT_CONTRACT,
   resolveGet204CityInitialZoom,
   resolveGet204CityLayerTopLeft,
   resolveGet204CityOverviewBounds,
   resolveGet204CityOverviewFitZoom,
   resolveGet204CityWorldViewBlend,
+  type Get204CityRuntimeLayer,
 } from '../art/get204City';
 import {
-  GET205_HIDZU_SCHEDULE_TREATMENTS,
+  GET205_TRANSITION_CONTRACT,
   isGet205RuntimeVisual,
   LEVEL0_RUNTIME_VISUAL as activeVisual,
+  resolveGet205LightingLayers,
 } from '../art/get205HidzuRuntime';
+import {
+  GET205_LIGHTING_DIAGNOSTIC_EVENT,
+  Get205LightingTransitionController,
+  type Get205LightingAdapter,
+  type Get205LightingDiagnostic,
+} from '../art/get205LightingTransition';
+import type { Level0LightingState } from '../art/types';
 import {
   crowdStateAt,
   LEVEL0_SHUTTER_DOORS,
   shutterOverlayAlphaAt,
   lastTrainCadenceActiveAt,
-  STREET_STAGE_ATMOSPHERE_MULTIPLIER,
   streetStageAt,
-  type StreetStage,
 } from '../city/streetMoments';
 import {
   getLevel0LoopDisplayName,
@@ -84,21 +92,18 @@ import {
   type Level0AgentMoveDetail,
   type Level0AgentMoveResultDetail,
 } from '../playtest/events';
+import { resolveSelectiveOcclusionMultiplier } from './selectiveOcclusion';
 
 export const LEVEL0_SCENE_KEY = 'Level0RuntimeScene';
 export const LEVEL0_MIN_ZOOM = 0.5;
 export const LEVEL0_MAX_ZOOM = activeVisual.maxZoom;
 const LEVEL0_GEORGE_TEXTURE_KEY = 'level0:george-ar:idle';
-const GET205_ATMOSPHERE_COLORS: Record<Level0RunState['worldClock']['phase'], number> = {
-  dusk: 0x3b2418,
-  'blue-hour': 0x102638,
-  curfew: 0x07111c,
-};
 
 export interface Level0SceneRuntime {
   getRun(): Level0RunState | null;
   getLocale(): 'en' | 'uk';
   onSceneReady(ready: boolean): void;
+  onSceneFailure(message: string): void;
   isMovementPaused(): boolean;
   isObservationActive(): boolean;
   isGeorgePresentationVisible(): boolean;
@@ -126,8 +131,20 @@ interface Level0SceneActorVisual {
   directionMarker: Phaser.GameObjects.Triangle | null;
 }
 
+interface Get205SceneLightingSet {
+  readonly state: Level0LightingState;
+  readonly generation: number;
+  readonly layers: readonly Get204CityRuntimeLayer[];
+  readonly images: Phaser.GameObjects.Image[];
+}
+
+interface Get205SceneTransitionTween {
+  readonly tween: Phaser.Tweens.Tween;
+  settle(): void;
+}
+
 const contract = LEVEL0_LAYOUT_CONTRACT;
-const movementContract = GET204_CITY_MOVEMENT_CONTRACT;
+const movementContract = GET205_REFERENCE_NATIVE_MOVEMENT_CONTRACT;
 const origin = {
   x: Math.ceil(Math.max(...contract.bounds.map((point) => point.y))) *
       (contract.projection.tileWidth / 2) +
@@ -267,11 +284,17 @@ export class Level0Scene extends Phaser.Scene {
     Phaser.GameObjects.Image[]
   >();
 
-  private scheduleAtmosphere: Phaser.GameObjects.Rectangle | null = null;
+  private readonly environmentForegroundImages = new Set<Phaser.GameObjects.Image>();
 
-  private activeSchedulePhase: Level0RunState['worldClock']['phase'] | null = null;
+  private initialGet205LightingState: Level0LightingState | null = null;
 
-  private activeStreetStage: StreetStage | null = null;
+  private get205LightingController:
+    Get205LightingTransitionController<Get205SceneLightingSet> | null = null;
+
+  private readonly get205TransitionTweens = new Map<
+    number,
+    Get205SceneTransitionTween
+  >();
 
   private readonly shutterOverlays = new Map<string, Phaser.GameObjects.Graphics>();
 
@@ -325,7 +348,13 @@ export class Level0Scene extends Phaser.Scene {
       this,
       spriteSheetRefs
     );
-    activeVisual.layers.forEach((layer) => {
+    const environmentLayers = isGet205RuntimeVisual(activeVisual)
+      ? resolveGet205LightingLayers(activeVisual, run.worldClock.phase)
+      : activeVisual.layers;
+    this.initialGet205LightingState = isGet205RuntimeVisual(activeVisual)
+      ? run.worldClock.phase
+      : null;
+    environmentLayers.forEach((layer) => {
       this.load.image(layer.textureKey, layer.path);
     });
     this.load.image(
@@ -340,6 +369,18 @@ export class Level0Scene extends Phaser.Scene {
       throw new Error('Level 0 scene cannot start without an active run');
     }
 
+    if (isGet205RuntimeVisual(activeVisual)) {
+      const initialState = this.initialGet205LightingState ?? run.worldClock.phase;
+      const initialLayers = resolveGet205LightingLayers(activeVisual, initialState);
+      const missingLayers = initialLayers.filter(
+        (layer) => !this.textures.exists(layer.textureKey)
+      );
+      if (missingLayers.length > 0) {
+        this.renderGet205InitialLoadFailure(initialState, missingLayers);
+        return;
+      }
+    }
+
     registerCharacterSpriteSheetAnimations(this, [
       ...resolveLevel0SceneSpriteSheetRefs(run.identity.appearancePresetId),
       ...getGate1PopulationSpriteSheetRefs(),
@@ -347,8 +388,7 @@ export class Level0Scene extends Phaser.Scene {
     ]);
     this.movement = createIdleMovementState(run.player.position);
     this.movement.facing = { ...run.player.facing };
-    this.drawWorld();
-    this.createScheduleTreatment(run);
+    this.drawWorld(run);
     this.syncAnchorKnowledge(run);
     this.createPlayerMarker(run);
     this.createContactActors();
@@ -361,11 +401,20 @@ export class Level0Scene extends Phaser.Scene {
     this.createGeorgePresentation();
     this.configureInput();
     this.ambience = new Level0ThresholdAmbience();
+    this.synchronizeGet205Lighting(run);
     this.runtime.onSceneReady(true);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.teardownInput();
+      this.get205LightingController?.dispose();
+      this.get205LightingController = null;
+      this.get205TransitionTweens.forEach(({ tween, settle }) => {
+        tween.stop();
+        settle();
+      });
+      this.get205TransitionTweens.clear();
       this.ambience?.dispose();
       this.ambience = null;
+      this.environmentForegroundImages.clear();
       this.runtime.onSceneReady(false);
     });
   }
@@ -420,11 +469,12 @@ export class Level0Scene extends Phaser.Scene {
     }
     this.renderMovementState();
     this.renderGet204WorldView();
+    this.updateSelectiveForegroundOcclusion();
     this.followPlayerUnlessObserving();
     this.renderGeorgePresentation();
     if (currentRun) {
       this.updateThresholdAmbience(currentRun);
-      this.renderScheduleTreatment(currentRun);
+      this.synchronizeGet205Lighting(currentRun);
       this.syncAnchorKnowledge(currentRun);
     }
 
@@ -469,9 +519,15 @@ export class Level0Scene extends Phaser.Scene {
     };
   }
 
-  private drawWorld(): void {
+  private drawWorld(run: Level0RunState): void {
     if (activeVisual.runtimeEnabled) {
-      this.drawGate1Art();
+      if (isGet205RuntimeVisual(activeVisual)) {
+        this.createGet205LightingRuntime(
+          this.initialGet205LightingState ?? run.worldClock.phase
+        );
+      } else {
+        this.drawGate1Art();
+      }
     } else {
       const ground = this.add.graphics().setDepth(0);
       ground.fillStyle(0x17191d, 1);
@@ -522,50 +578,309 @@ export class Level0Scene extends Phaser.Scene {
   private drawGate1Art(): void {
     activeVisual.layers.forEach((layer) => {
       if (!this.textures.exists(layer.textureKey)) return;
-      const textureKey = layer.view === 'close'
-        ? this.createFeatheredCloseTexture(layer.textureKey, layer.width, layer.height)
-        : layer.textureKey;
-      const targetScene = projection.layoutToScene(layer.targetLayout);
-      const topLeft = resolveGet204CityLayerTopLeft(targetScene, layer);
-      const image = this.add
-        .image(topLeft.x, topLeft.y, textureKey)
-        .setOrigin(0, 0)
-        .setScale(1 / layer.renderZoom)
-        .setDepth(layer.depth)
-        .setData('get204CityLayerId', layer.id);
+      const image = this.createEnvironmentLayerImage(layer);
       const viewLayers = this.get204WorldLayers.get(layer.view) ?? [];
       viewLayers.push(image);
       this.get204WorldLayers.set(layer.view, viewLayers);
     });
   }
 
-  private createScheduleTreatment(run: Level0RunState): void {
-    if (!isGet205RuntimeVisual(activeVisual)) return;
-    this.scheduleAtmosphere = this.add
-      .rectangle(0, 0, 1, 1, GET205_ATMOSPHERE_COLORS[run.worldClock.phase], 0)
-      .setOrigin(0)
-      .setScrollFactor(0)
-      .setDepth(7_000);
-    this.renderScheduleTreatment(run);
+  private createEnvironmentLayerImage(
+    layer: Get204CityRuntimeLayer
+  ): Phaser.GameObjects.Image {
+    const textureKey = layer.view === 'close'
+      ? this.createFeatheredCloseTexture(layer.textureKey, layer.width, layer.height)
+      : layer.textureKey;
+    const targetScene = projection.layoutToScene(layer.targetLayout);
+    const topLeft = resolveGet204CityLayerTopLeft(targetScene, layer);
+    const image = this.add
+      .image(topLeft.x, topLeft.y, textureKey)
+      .setOrigin(0, 0)
+      .setScale(1 / layer.renderZoom)
+      .setDepth(layer.depth)
+      .setData('get204CityLayerId', layer.id)
+      .setData('get204CityLayerKind', layer.kind)
+      .setData('get204CityLayerBaseAlpha', 1)
+      .setData('get204CityLayerOcclusionMultiplier', 1);
+    if (layer.kind === 'architecture-front' && layer.occlusion) {
+      this.environmentForegroundImages.add(image);
+    }
+    return image;
   }
 
-  private renderScheduleTreatment(run: Level0RunState): void {
-    if (!this.scheduleAtmosphere || !isGet205RuntimeVisual(activeVisual)) return;
-    const phase = run.worldClock.phase;
-    const stage = streetStageAt(run.worldClock.currentMinute);
-    const treatment = GET205_HIDZU_SCHEDULE_TREATMENTS[phase];
-    if (this.activeSchedulePhase !== phase || this.activeStreetStage !== stage) {
-      this.get204WorldLayers.forEach((layers) => {
-        layers.forEach((layer) => layer.setTint(treatment.tint));
+  private setEnvironmentLayerBaseAlpha(
+    image: Phaser.GameObjects.Image,
+    alpha: number
+  ): void {
+    image.setData('get204CityLayerBaseAlpha', alpha);
+    const multiplier = Number(
+      image.getData('get204CityLayerOcclusionMultiplier') ?? 1
+    );
+    image.setAlpha(alpha * multiplier);
+  }
+
+  private updateSelectiveForegroundOcclusion(): void {
+    if (!this.playerMarker) return;
+    const actorBounds = this.playerMarker.getBounds();
+    for (const image of this.environmentForegroundImages) {
+      if (!image.active) {
+        this.environmentForegroundImages.delete(image);
+        continue;
+      }
+      const multiplier = resolveSelectiveOcclusionMultiplier({
+        layerDepth: image.depth,
+        actorDepth: this.playerMarker.depth,
+        layerBounds: image.getBounds(),
+        actorBounds,
+        revealAlpha: isGet205RuntimeVisual(activeVisual) ? 1 : 0.24,
       });
-      this.scheduleAtmosphere.setFillStyle(
-        GET205_ATMOSPHERE_COLORS[phase],
-        Math.min(1, treatment.atmosphereAlpha * STREET_STAGE_ATMOSPHERE_MULTIPLIER[stage])
-      );
-      this.activeSchedulePhase = phase;
-      this.activeStreetStage = stage;
+      image.setData('get204CityLayerOcclusionMultiplier', multiplier);
+      const baseAlpha = Number(image.getData('get204CityLayerBaseAlpha') ?? 1);
+      image.setAlpha(baseAlpha * multiplier);
     }
-    this.scheduleAtmosphere.setDisplaySize(this.scale.width, this.scale.height);
+  }
+
+  private resolveGet205SceneLayers(
+    state: Level0LightingState,
+    generation: number
+  ): readonly Get204CityRuntimeLayer[] {
+    const layers = resolveGet205LightingLayers(activeVisual, state);
+    if (generation === 0) return layers;
+    return layers.map((layer) => ({
+      ...layer,
+      textureKey: `${layer.textureKey}:generation-${generation}`,
+    }));
+  }
+
+  private createGet205LightingRuntime(initialState: Level0LightingState): void {
+    const layers = this.resolveGet205SceneLayers(initialState, 0);
+    const initialSet: Get205SceneLightingSet = {
+      state: initialState,
+      generation: 0,
+      layers,
+      images: layers.map((layer) => this.createEnvironmentLayerImage(layer)),
+    };
+    this.get205LightingController = new Get205LightingTransitionController({
+      initialState,
+      initialSet,
+      transition: GET205_TRANSITION_CONTRACT,
+      adapter: this.createGet205LightingAdapter(),
+    });
+  }
+
+  private createGet205LightingAdapter(): Get205LightingAdapter<Get205SceneLightingSet> {
+    return {
+      loadState: (state, generation) => this.loadGet205LightingState(state, generation),
+      crossfade: (from, to, milliseconds, generation) =>
+        this.crossfadeGet205LightingSets(from, to, milliseconds, generation),
+      cancelCrossfade: (from, to, generation) => {
+        const transition = this.get205TransitionTweens.get(generation);
+        if (transition) {
+          this.get205TransitionTweens.delete(generation);
+          transition.tween.stop();
+          transition.settle();
+        }
+        from.images.forEach((image) => this.setEnvironmentLayerBaseAlpha(image, 1));
+        this.destroyGet205LightingSet(to);
+      },
+      discardState: (_state, set) => this.destroyGet205LightingSet(set),
+      disposeState: (_state, set) => this.destroyGet205LightingSet(set),
+      onDiagnostic: (diagnostic) => this.reportGet205LightingDiagnostic(diagnostic),
+    };
+  }
+
+  private loadGet205LightingState(
+    state: Level0LightingState,
+    generation: number
+  ): Promise<Get205SceneLightingSet> {
+    const layers = this.resolveGet205SceneLayers(state, generation);
+    const missingLayers = layers.filter(
+      (layer) => !this.textures.exists(layer.textureKey)
+    );
+    if (missingLayers.length === 0) {
+      return Promise.resolve({ state, generation, layers, images: [] });
+    }
+
+    // The scene loader refuses post-boot batches in some states, so state
+    // plates load through plain decoded images added to the texture manager.
+    const loadTexture = (textureKey: string, path: string): Promise<void> =>
+      new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => {
+          try {
+            if (!this.textures.exists(textureKey)) {
+              this.textures.addImage(textureKey, image);
+            }
+            resolve();
+          } catch (error) {
+            reject(error);
+          }
+        };
+        image.onerror = () =>
+          reject(new Error(`GET-205 ${state} failed to load: ${textureKey}`));
+        image.src = path;
+      });
+
+    return Promise.all(
+      missingLayers.map((layer) => loadTexture(layer.textureKey, layer.path))
+    ).then(() => {
+      if (import.meta.env.DEV) {
+        console.debug(
+          '[get205] loadState resolved', state, 'gen', generation,
+          'textures', missingLayers.length
+        );
+      }
+      return { state, generation, layers, images: [] };
+    }).catch((error: unknown) => {
+      this.removeGet205LightingTextures(layers);
+      throw error;
+    });
+  }
+
+  private crossfadeGet205LightingSets(
+    from: Get205SceneLightingSet,
+    to: Get205SceneLightingSet,
+    milliseconds: number,
+    generation: number
+  ): Promise<void> {
+    try {
+      to.images.push(...to.layers.map((layer) => {
+        const image = this.createEnvironmentLayerImage(layer);
+        this.setEnvironmentLayerBaseAlpha(image, 0);
+        return image;
+      }));
+    } catch (error) {
+      this.destroyGet205LightingSet(to);
+      return Promise.reject(error);
+    }
+    if (import.meta.env.DEV) {
+      console.debug('[get205] crossfade begin', from.state, '->', to.state, 'gen', generation);
+    }
+
+    return new Promise((resolve) => {
+      let settled = false;
+      const settle = (): void => {
+        if (settled) return;
+        settled = true;
+        resolve();
+      };
+      const tween = this.tweens.addCounter({
+        from: 0,
+        to: 1,
+        duration: milliseconds,
+        ease: 'Linear',
+        onUpdate: (activeTween) => {
+          const progress = Number(activeTween.getValue() ?? 0);
+          from.images.forEach((image) =>
+            this.setEnvironmentLayerBaseAlpha(image, 1 - progress)
+          );
+          to.images.forEach((image) =>
+            this.setEnvironmentLayerBaseAlpha(image, progress)
+          );
+        },
+        onComplete: () => {
+          this.get205TransitionTweens.delete(generation);
+          from.images.forEach((image) => this.setEnvironmentLayerBaseAlpha(image, 0));
+          to.images.forEach((image) => this.setEnvironmentLayerBaseAlpha(image, 1));
+          settle();
+        },
+      });
+      this.get205TransitionTweens.set(generation, { tween, settle });
+    });
+  }
+
+  private destroyGet205LightingSet(set: Get205SceneLightingSet): void {
+    set.images.splice(0).forEach((image) => {
+      this.environmentForegroundImages.delete(image);
+      image.destroy();
+    });
+    this.removeGet205LightingTextures(set.layers);
+  }
+
+  private removeGet205LightingTextures(
+    layers: readonly Get204CityRuntimeLayer[]
+  ): void {
+    layers.forEach(({ textureKey }) => {
+      if (this.textures.exists(textureKey)) this.textures.remove(textureKey);
+    });
+  }
+
+  private synchronizeGet205Lighting(run: Level0RunState): void {
+    this.get205LightingController?.synchronize({
+      minute: run.worldClock.currentMinute,
+      phase: run.worldClock.phase,
+    });
+    if (import.meta.env.DEV) {
+      (window as unknown as Record<string, unknown>).__get205Lighting = {
+        clock: { minute: run.worldClock.currentMinute, phase: run.worldClock.phase },
+        snapshot: this.get205LightingController?.snapshot() ?? null,
+        loader: {
+          state: this.load.state,
+          isLoading: this.load.isLoading(),
+          listSize: this.load.list.size,
+          inflightSize: this.load.inflight.size,
+          queueSize: this.load.queue.size,
+          totalToLoad: this.load.totalToLoad,
+          totalComplete: this.load.totalComplete,
+        },
+        probeGen1Texture: this.textures.exists(
+          'level0:get205-hidzu-production:mobile:blue-hour:background.west:generation-1'
+        ),
+      };
+    }
+  }
+
+  private reportGet205LightingDiagnostic(
+    diagnostic: Get205LightingDiagnostic
+  ): void {
+    this.runtime.onFeedback(`environment.get205.${diagnostic.kind}`);
+    window.dispatchEvent(new CustomEvent(GET205_LIGHTING_DIAGNOSTIC_EVENT, {
+      detail: diagnostic,
+    }));
+    console.error('GET-205 lighting transition failed', diagnostic);
+  }
+
+  private renderGet205InitialLoadFailure(
+    state: Level0LightingState,
+    missingLayers: readonly Get204CityRuntimeLayer[]
+  ): void {
+    const error = new Error(
+      `GET-205 initial ${state} state is incomplete: ${missingLayers
+        .map(({ textureKey }) => textureKey)
+        .join(', ')}`
+    );
+    this.add
+      .rectangle(0, 0, this.scale.width, this.scale.height, 0x070b10, 1)
+      .setOrigin(0)
+      .setScrollFactor(0)
+      .setDepth(20_000);
+    this.add
+      .text(
+        this.scale.width / 2,
+        this.scale.height / 2,
+        'ENVIRONMENT LOAD FAILED\nRELOAD TO RETRY',
+        {
+          align: 'center',
+          color: '#d8e8ed',
+          fontFamily: 'monospace',
+          fontSize: '20px',
+          lineSpacing: 8,
+        }
+      )
+      .setOrigin(0.5)
+      .setScrollFactor(0)
+      .setDepth(20_001);
+    this.reportGet205LightingDiagnostic({
+      kind: 'load-failed',
+      state,
+      generation: 0,
+      error,
+    });
+    this.runtime.onSceneFailure(
+      this.runtime.getLocale() === 'uk'
+        ? 'НЕ ВДАЛОСЯ ЗАВАНТАЖИТИ СЕРЕДОВИЩЕ\nПЕРЕЗАВАНТАЖТЕ СТОРІНКУ'
+        : 'ENVIRONMENT LOAD FAILED\nRELOAD TO RETRY'
+    );
   }
 
   private createFeatheredCloseTexture(
@@ -755,6 +1070,10 @@ export class Level0Scene extends Phaser.Scene {
   }
 
   private createCityCivilianActors(): void {
+    // GET-205 population policy: authored mission presence only — the seven
+    // manifest slots ship via the visual's population; the OPEN-CIV-001
+    // scheduled groups (delivery/queue crowds) stay disabled on the v6 city.
+    if (isGet205RuntimeVisual(activeVisual)) return;
     Object.values(LEVEL0_CIVILIAN_GROUPS).forEach((group) => {
       const anchor = contract.anchors.find(
         (candidate) => candidate.id === group.contextAnchorId
@@ -923,10 +1242,10 @@ export class Level0Scene extends Phaser.Scene {
   private renderGet204WorldView(): void {
     const blend = resolveGet204CityWorldViewBlend(this.cameras.main.zoom, activeVisual);
     this.get204WorldLayers.get('overview')?.forEach((layer) =>
-      layer.setAlpha(blend.overviewAlpha)
+      this.setEnvironmentLayerBaseAlpha(layer, blend.overviewAlpha)
     );
     this.get204WorldLayers.get('close')?.forEach((layer) =>
-      layer.setAlpha(blend.closeAlpha)
+      this.setEnvironmentLayerBaseAlpha(layer, blend.closeAlpha)
     );
     this.playerSprite?.setScale(blend.playerWorldScale);
     this.contactActors.forEach((visual) => {
@@ -1253,7 +1572,7 @@ export class Level0Scene extends Phaser.Scene {
       .filter((anchor) =>
         run !== null &&
         isLevel0AnchorKnown(run, anchor) &&
-        !['audio', 'camera', 'drone-launch'].includes(anchor.kind)
+        isLevel0DirectInteractionAnchor(anchor)
       )
       .map((anchor) => ({
         anchor,

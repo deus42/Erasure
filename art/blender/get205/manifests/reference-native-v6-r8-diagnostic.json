@@ -1,0 +1,283 @@
+{
+  "schemaVersion": 1,
+  "id": "get205-reference-native-v6-r8-diagnostic",
+  "ticket": "GET-205",
+  "temporary": true,
+  "source": {
+    "blendPath": "/tmp/get205-v6-blue-hour-recovery-r8.blend",
+    "blendSha256": "6a0cc1376811dcc6a983d624540eb6a1a4214dc8b5b95568308bd130ae7eacb0",
+    "peopleBakedIntoPlate": false
+  },
+  "fullPlate": {
+    "width": 8516,
+    "height": 5266
+  },
+  "renderZoom": 2,
+  "defaultZoom": 2,
+  "targetLayout": {
+    "x": 23,
+    "y": 22
+  },
+  "focusPixel": {
+    "x": 4139.71,
+    "y": 3254.95
+  },
+  "background": {
+    "id": "background.full",
+    "path": "environment/level0/get205-reference-native-v6-r8-diagnostic/blue-hour-full.webp",
+    "sha256": "8148bc0d8690cfcd4dbe3c906adc267797a96569a5caf791f9682398800cab95",
+    "bytes": 8921828,
+    "left": 0,
+    "top": 0,
+    "width": 8516,
+    "height": 5266
+  },
+  "foregrounds": [
+    {
+      "id": "foreground.fixture.cafe-terrace",
+      "clusterId": "fixture.cafe-terrace",
+      "path": "environment/level0/get205-reference-native-v6-r8-diagnostic/foreground/fixture-cafe-terrace.webp",
+      "sha256": "ea969e16f2773366254e472e9842814e97280b21f7170254145d930085fe683e",
+      "bytes": 232,
+      "left": 4910,
+      "top": 701,
+      "width": 244,
+      "height": 76,
+      "depthAnchor": {
+        "x": 9.8,
+        "y": 21.247
+      }
+    },
+    {
+      "id": "foreground.fixture.terminal-cache",
+      "clusterId": "fixture.terminal-cache",
+      "path": "environment/level0/get205-reference-native-v6-r8-diagnostic/foreground/fixture-terminal-cache.webp",
+      "sha256": "dbe52ac89cf25a2a6b5515f60bf114e44d882bd6f2888c1dec3de4c3c86e4547",
+      "bytes": 1012,
+      "left": 4503,
+      "top": 3124,
+      "width": 67,
+      "height": 94,
+      "depthAnchor": {
+        "x": 25.395,
+        "y": 18.195
+      }
+    },
+    {
+      "id": "foreground.fixture.terminal-camera",
+      "clusterId": "fixture.terminal-camera",
+      "path": "environment/level0/get205-reference-native-v6-r8-diagnostic/foreground/fixture-terminal-camera.webp",
+      "sha256": "ef50b5ac0c53547f157e5991a320a400b9dafd5bb6529644eab5c33b139daff6",
+      "bytes": 934,
+      "left": 4670,
+      "top": 3284,
+      "width": 66,
+      "height": 94,
+      "depthAnchor": {
+        "x": 29.195,
+        "y": 19.395
+      }
+    },
+    {
+      "id": "foreground.fixture.terminal-outbound",
+      "clusterId": "fixture.terminal-outbound",
+      "path": "environment/level0/get205-reference-native-v6-r8-diagnostic/foreground/fixture-terminal-outbound.webp",
+      "sha256": "c680aa36c6257234e1a5513bb9051e7c8fda68ffb742de561420beb671cfd7fd",
+      "bytes": 572,
+      "left": 3697,
+      "top": 3034,
+      "width": 66,
+      "height": 95,
+      "depthAnchor": {
+        "x": 17.695,
+        "y": 23.095
+      }
+    },
+    {
+      "id": "foreground.fixture.transit-shelter",
+      "clusterId": "fixture.transit-shelter",
+      "path": "environment/level0/get205-reference-native-v6-r8-diagnostic/foreground/fixture-transit-shelter.webp",
+      "sha256": "ece1b0593a44eb1839b0d525bd0d09c779ba6e1f0bd165c3f1339c92897d5a9e",
+      "bytes": 6396,
+      "left": 3350,
+      "top": 2900,
+      "width": 409,
+      "height": 303,
+      "depthAnchor": {
+        "x": 17.699,
+        "y": 25.4
+      }
+    },
+    {
+      "id": "foreground.gate.assembly",
+      "clusterId": "gate.assembly",
+      "path": "environment/level0/get205-reference-native-v6-r8-diagnostic/foreground/gate-assembly.webp",
+      "sha256": "12f563806a83d8a99e54a15b0148becf264e13bf74d0f6c51767319886da5d16",
+      "bytes": 35028,
+      "left": 4013,
+      "top": 2811,
+      "width": 959,
+      "height": 565,
+      "depthAnchor": {
+        "x": 29.2,
+        "y": 19.32
+      }
+    },
+    {
+      "id": "foreground.parcel.life.south-corner",
+      "clusterId": "parcel.life.south-corner",
+      "path": "environment/level0/get205-reference-native-v6-r8-diagnostic/foreground/parcel-life-south-corner.webp",
+      "sha256": "f32464393b9eb7fc9c1b70481cafab6f4438c8d40ecba798fbea109e4f074c69",
+      "bytes": 21442,
+      "left": 3370,
+      "top": 3038,
+      "width": 589,
+      "height": 394,
+      "depthAnchor": {
+        "x": 21.6,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "foreground.parcel.life.south-market",
+      "clusterId": "parcel.life.south-market",
+      "path": "environment/level0/get205-reference-native-v6-r8-diagnostic/foreground/parcel-life-south-market.webp",
+      "sha256": "35f4ae5d14ccfcf1b21e55c73e21ff95499adf8dd71a3cb93630285dcdc43ee8",
+      "bytes": 27094,
+      "left": 2668,
+      "top": 2687,
+      "width": 555,
+      "height": 377,
+      "depthAnchor": {
+        "x": 10.1,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "foreground.parcel.life.south-service",
+      "clusterId": "parcel.life.south-service",
+      "path": "environment/level0/get205-reference-native-v6-r8-diagnostic/foreground/parcel-life-south-service.webp",
+      "sha256": "2e560f0b69a08feaa58c4689eb632bd79b346626d2f70e3b4632b79cc26d15d7",
+      "bytes": 34348,
+      "left": 2860,
+      "top": 2783,
+      "width": 555,
+      "height": 377,
+      "depthAnchor": {
+        "x": 13.1,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "foreground.parcel.life.south-transit-east",
+      "clusterId": "parcel.life.south-transit-east",
+      "path": "environment/level0/get205-reference-native-v6-r8-diagnostic/foreground/parcel-life-south-transit-east.webp",
+      "sha256": "baade95dfa787cfd5ae80f120356d1d1b0947c77b7888ff1d29fd094324fa1bc",
+      "bytes": 13008,
+      "left": 3205,
+      "top": 3016,
+      "width": 408,
+      "height": 304,
+      "depthAnchor": {
+        "x": 18.1,
+        "y": 28.76
+      }
+    },
+    {
+      "id": "foreground.parcel.life.south-transit-west",
+      "clusterId": "parcel.life.south-transit-west",
+      "path": "environment/level0/get205-reference-native-v6-r8-diagnostic/foreground/parcel-life-south-transit-west.webp",
+      "sha256": "e308e7b7a2589e908ae937347a8a549299ff56736ff73c3437381784a432e4e9",
+      "bytes": 11226,
+      "left": 3049,
+      "top": 2939,
+      "width": 404,
+      "height": 302,
+      "depthAnchor": {
+        "x": 15.602,
+        "y": 28.781
+      }
+    },
+    {
+      "id": "foreground.parcel.life.south-west",
+      "clusterId": "parcel.life.south-west",
+      "path": "environment/level0/get205-reference-native-v6-r8-diagnostic/foreground/parcel-life-south-west.webp",
+      "sha256": "9d7c290a1ae1dedd345174fdd7609b378684ea19aba2a38273726cd79e7613bb",
+      "bytes": 29040,
+      "left": 2447,
+      "top": 2591,
+      "width": 584,
+      "height": 391,
+      "depthAnchor": {
+        "x": 7.1,
+        "y": 29.204
+      }
+    },
+    {
+      "id": "foreground.parcel.safehouse.workshop",
+      "clusterId": "parcel.safehouse.workshop",
+      "path": "environment/level0/get205-reference-native-v6-r8-diagnostic/foreground/parcel-safehouse-workshop.webp",
+      "sha256": "ccbaf1dbcba6034393d844065b851c6550e684474fe34650c9bf68ad8a4de1f0",
+      "bytes": 14220,
+      "left": 2808,
+      "top": 2997,
+      "width": 447,
+      "height": 323,
+      "depthAnchor": {
+        "x": 15.6,
+        "y": 31.26
+      }
+    },
+    {
+      "id": "foreground.parcel.service.mid",
+      "clusterId": "parcel.service.mid",
+      "path": "environment/level0/get205-reference-native-v6-r8-diagnostic/foreground/parcel-service-mid.webp",
+      "sha256": "b41a93789bfb360035e612d31a3cbcc254b60852fbe8eb518ea5015a88c048ca",
+      "bytes": 11850,
+      "left": 4447,
+      "top": 3342,
+      "width": 430,
+      "height": 314,
+      "depthAnchor": {
+        "x": 33.26,
+        "y": 24.103
+      }
+    },
+    {
+      "id": "foreground.parcel.service.terminal",
+      "clusterId": "parcel.service.terminal",
+      "path": "environment/level0/get205-reference-native-v6-r8-diagnostic/foreground/parcel-service-terminal.webp",
+      "sha256": "d04c6773d92fd9fdf66c49de1c961dab2ade9de8b11097ef1e8d79ddfab77382",
+      "bytes": 17922,
+      "left": 4623,
+      "top": 3247,
+      "width": 444,
+      "height": 322,
+      "depthAnchor": {
+        "x": 33.26,
+        "y": 21.373
+      }
+    },
+    {
+      "id": "foreground.parcel.service.workshop",
+      "clusterId": "parcel.service.workshop",
+      "path": "environment/level0/get205-reference-native-v6-r8-diagnostic/foreground/parcel-service-workshop.webp",
+      "sha256": "d6aa7aa8b7880d482dc70709ccef801d2a6b8be5754c61c14dc18457de328cb3",
+      "bytes": 12574,
+      "left": 4257,
+      "top": 3434,
+      "width": 437,
+      "height": 318,
+      "depthAnchor": {
+        "x": 33.26,
+        "y": 27.1
+      }
+    }
+  ],
+  "prohibited": [
+    "production-default",
+    "state-authority",
+    "baked-people",
+    "layout-change"
+  ]
+}

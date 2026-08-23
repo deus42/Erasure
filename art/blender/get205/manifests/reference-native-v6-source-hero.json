@@ -1,0 +1,341 @@
+{
+  "schemaVersion": 1,
+  "id": "get205-reference-native-v6-source-hero",
+  "ticket": "GET-205",
+  "stage": "source-architecture-blue-hour-hero-gate",
+  "state": "blue-hour",
+  "authority": {
+    "layoutManifest": {
+      "path": "art/blender/get205/manifests/reference-native-v6.json",
+      "sha256": "38395a299e0bdf1feafb9356126e26bf04491fb24f304eb2355c354430dce64e"
+    },
+    "approvedGreyboxBuildingMask": {
+      "path": "art/references/get205/.generated/reference-native-v6-greybox/v6-building-mask-1440x900.png",
+      "sha256": "6b455145123a6889efb8404d39bec253648633b3e42892886eb29907605a9890"
+    },
+    "compositionReference": {
+      "path": "art/references/get205/kitbash-reference2-blend-concept-v1.png",
+      "sha256": "b8e69fcbb4839cf2fb70fa80e03c42ff321e6a5ee00c2287f1f824f08e951c5d",
+      "productionPixelsAllowed": false
+    },
+    "lookReference": {
+      "path": "art/references/get204/canvas-quality-target.png",
+      "sha256": "ff53c06f9b03966c2468b9bf22e13449421b16f20101573929fcbbcc20083e6d",
+      "productionPixelsAllowed": false
+    }
+  },
+  "source": {
+    "pack": "KitBash3D Neo Tokyo 2",
+    "acceptedPhaseAScene": {
+      "path": "art/references/get205/.generated/reference-native-v6-source-hero-phase-a/get205-reference-native-v6-source-hero-phase-a.blend",
+      "sha256": "bf528cfce769911b63afdc2dd5b49674e1b20b5a0e00166b5b96b181ae04e35b",
+      "bytes": 80350079
+    },
+    "geometryMode": "accepted-real-source-architecture-plus-bounded-dressing",
+    "referencePixelsUsedInProduction": false,
+    "cameraVisibleProceduralEnvelopeAllowed": false,
+    "generatedFacadeAllowed": false,
+    "phaseAArchitectureMutationAllowed": false
+  },
+  "durability": {
+    "durableTextureRoot": "art/blender/get204/.staging/get205-v6-texture-cache/Textures",
+    "saveReopenRequired": true,
+    "maximumMissingExternalImages": 0,
+    "renderBlockedUntilPassed": true
+  },
+  "camera": {
+    "width": 1440,
+    "height": 900,
+    "projection": "orthographic-isometric",
+    "azimuthDegrees": 45,
+    "elevationDegrees": 30,
+    "targetLayout": { "x": 21.177121, "y": 17.126983, "z": 1.621967 },
+    "orthographicScale": 25.687085,
+    "frozen": true
+  },
+  "render": {
+    "engine": "CYCLES",
+    "computeDevice": "METAL",
+    "samples": 128,
+    "adaptiveSampling": true,
+    "adaptiveThreshold": 0.01,
+    "denoising": true,
+    "transparentFilm": false,
+    "colorManagement": {
+      "viewTransform": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "exposure": 0.20
+    }
+  },
+  "phaseB": {
+    "requiredCategories": [
+      "market-stall",
+      "awning",
+      "vending-machine",
+      "utility-pole",
+      "catenary-wire",
+      "bin",
+      "planter",
+      "roadside-cabinet",
+      "secondary-sign"
+    ],
+    "randomFillerAllowed": false,
+    "randomAmbientPopulation": false,
+    "authoredPresence": [
+      "presence.transit.seated-west",
+      "presence.transit.seated-east",
+      "presence.transit.standing",
+      "presence.cafe.seated-west",
+      "presence.cafe.seated-east",
+      "presence.guard.public",
+      "presence.needle.launch"
+    ],
+    "clutter": [
+      {
+        "id": "clutter.life.market-stall-west",
+        "category": "market-stall",
+        "purpose": "makes the life street read as an occupied market frontage",
+        "provenance": "project-authored-public-realm",
+        "position": { "x": 6.4, "y": 20.20, "z": 0.0 },
+        "size": { "x": 1.25, "y": 0.42, "z": 1.55 },
+        "clearanceRadius": 0.32
+      },
+      {
+        "id": "clutter.life.cafe-awning",
+        "category": "awning",
+        "purpose": "marks the authored cafe and shelters its seated patrons",
+        "provenance": "project-authored-public-realm",
+        "position": { "x": 8.55, "y": 20.18, "z": 2.45 },
+        "size": { "x": 1.35, "y": 0.55, "z": 0.12 },
+        "clearanceRadius": 0.0
+      },
+      {
+        "id": "clutter.life.vending-coffee",
+        "category": "vending-machine",
+        "purpose": "grounds the approved vending-machine coffee interaction",
+        "provenance": "project-authored-public-realm",
+        "position": { "x": 9.8, "y": 22.7, "z": 0.0 },
+        "size": { "x": 0.45, "y": 0.34, "z": 1.45 },
+        "clearanceRadius": 0.24,
+        "ownAnchorId": "interaction.grounding.vending_coffee"
+      },
+      {
+        "id": "clutter.life.utility-pole-west",
+        "category": "utility-pole",
+        "purpose": "supports overhead services and frames the life-street canyon",
+        "provenance": "project-authored-public-realm",
+        "position": { "x": 11.2, "y": 20.16, "z": 0.0 },
+        "size": { "x": 0.12, "y": 0.12, "z": 4.8 },
+        "clearanceRadius": 0.15
+      },
+      {
+        "id": "clutter.life.utility-pole-east",
+        "category": "utility-pole",
+        "purpose": "supports overhead services and frames the life-street junction",
+        "provenance": "project-authored-public-realm",
+        "position": { "x": 19.6, "y": 20.16, "z": 0.0 },
+        "size": { "x": 0.12, "y": 0.12, "z": 4.8 },
+        "clearanceRadius": 0.15
+      },
+      {
+        "id": "clutter.life.catenary-main",
+        "category": "catenary-wire",
+        "purpose": "connects the life-street services as a readable overhead layer",
+        "provenance": "project-authored-public-realm",
+        "position": { "x": 15.4, "y": 20.16, "z": 4.55 },
+        "size": { "x": 8.4, "y": 0.04, "z": 0.04 },
+        "endpoints": [{ "x": 11.2, "y": 20.16, "z": 4.55 }, { "x": 19.6, "y": 20.16, "z": 4.55 }],
+        "clearanceRadius": 0.0,
+        "overheadClearance": 4.3
+      },
+      {
+        "id": "clutter.life.bin-west",
+        "category": "bin",
+        "purpose": "adds civic-scale service detail beside the market frontage",
+        "provenance": "project-authored-public-realm",
+        "position": { "x": 5.25, "y": 20.18, "z": 0.0 },
+        "size": { "x": 0.38, "y": 0.30, "z": 0.55 },
+        "clearanceRadius": 0.2
+      },
+      {
+        "id": "clutter.life.planter-cafe",
+        "category": "planter",
+        "purpose": "separates the cafe seating from the street edge at human scale",
+        "provenance": "project-authored-public-realm",
+        "position": { "x": 9.7, "y": 20.17, "z": 0.0 },
+        "size": { "x": 0.65, "y": 0.32, "z": 0.42 },
+        "clearanceRadius": 0.22
+      },
+      {
+        "id": "clutter.gate.roadside-cabinet",
+        "category": "roadside-cabinet",
+        "purpose": "makes the checkpoint infrastructure legible beside the barrier",
+        "provenance": "project-authored-public-realm",
+        "position": { "x": 24.78, "y": 17.25, "z": 0.0 },
+        "size": { "x": 0.48, "y": 0.42, "z": 1.25 },
+        "clearanceRadius": 0.25
+      },
+      {
+        "id": "clutter.life.secondary-sign-west",
+        "category": "secondary-sign",
+        "purpose": "gives the west life-street parcel a quiet local identity",
+        "provenance": "project-authored-public-realm",
+        "position": { "x": 5.6, "y": 20.05, "z": 2.8 },
+        "size": { "x": 0.9, "y": 0.08, "z": 0.38 },
+        "copy": "NORI",
+        "clearanceRadius": 0.0
+      },
+      {
+        "id": "clutter.life.secondary-sign-mid",
+        "category": "secondary-sign",
+        "purpose": "separates the mixed-use parcel without competing with HIDZU",
+        "provenance": "project-authored-public-realm",
+        "position": { "x": 14.3, "y": 20.05, "z": 3.35 },
+        "size": { "x": 0.95, "y": 0.08, "z": 0.35 },
+        "copy": "KADO",
+        "clearanceRadius": 0.0
+      },
+      {
+        "id": "clutter.service.secondary-sign",
+        "category": "secondary-sign",
+        "purpose": "marks the service return as a distinct workshop frontage",
+        "provenance": "project-authored-public-realm",
+        "position": { "x": 30.10, "y": 21.0, "z": 2.45 },
+        "size": { "x": 0.08, "y": 0.9, "z": 0.34 },
+        "copy": "S-12",
+        "clearanceRadius": 0.0
+      }
+    ]
+  },
+  "phaseC": {
+    "baseline": "wet-blue-black-surveillance-noir",
+    "windows": {
+      "geometryAuthority": "source-window-mesh-instances-bounded-relief",
+      "litAreaMinimum": 0.08,
+      "litAreaTargetMaximum": 0.12,
+      "litAreaAbsoluteMaximum": 0.15,
+      "pattern": "clustered-irregular-warm-dominant",
+      "cyanResidentialWindowsAllowed": false,
+      "generatedWindowGridAllowed": false
+    },
+    "unlitFacadeReadable": true,
+    "sneakMouthLightSpillAllowed": false,
+    "amberAuthority": ["source-windows", "entrances", "lamp-falloff", "cafe"],
+    "cyanAuthority": ["terminals", "transit-timetable", "booth-screen", "hidzu-signage"],
+    "redAuthority": ["gate-beacons", "roof-warning-points"],
+    "sourceSurfaceIdentity": {
+      "parcelToneOverrides": [
+        {
+          "parcelId": "logistics.depth-south",
+          "tint": [0.08, 0.09, 0.11, 1.0],
+          "mix": 0.18,
+          "accentTint": [0.08, 0.09, 0.11, 1.0],
+          "accentMix": 0.18,
+          "accentModulo": 2,
+          "roughness": 0.16,
+          "purpose": "give the logistics depth parcel a distinct dark-metal identity"
+        }
+      ]
+    },
+    "photographicFinish": {
+      "depthFog": "subtle-bounded-world-volume",
+      "viewTransform": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "neutralGrain": "post-gate-presentation-only",
+      "mayHideArchitecture": false,
+      "tintOnlyGradeAllowed": false,
+      "bloomAllowed": false,
+      "reflectionBlurAllowed": false
+    }
+  },
+  "acceptance": {
+    "referenceDelta": {
+      "contract": "art/blender/get205/manifests/reference-delta-v6-hero.json",
+      "requiredGates": [
+        "shadowMeanLabB",
+        "amberFraction",
+        "cyanFraction",
+        "roadSpecularCoverage",
+        "luminanceSpread",
+        "luminanceP05",
+        "litWindowFraction",
+        "darkFacadeFraction",
+        "unlitFacadeReadability"
+      ]
+    },
+    "massingParity": {
+      "evidence": "source-only-occlusion-aware-rendered-building-silhouette-masks",
+      "minimumIntersectionOverUnion": 0.85
+    },
+    "surfaceIdentity": {
+      "evidence": "raw-hero-pixels-intersected-with-occlusion-aware-source-parcel-masks",
+      "minimumDistinguishableIdentities": 12,
+      "minimumSurfacePixelsPerIdentity": 2500,
+      "maximumSignatureDistanceForSameSurface": 0.035
+    },
+    "missionLegibility": {
+      "evidence": "occlusion-aware-rendered-masks",
+      "minimumPixels": {
+        "barrier": 180,
+        "terminals": 700,
+        "transitPresence": 80,
+        "cafePresence": 60,
+        "drone": 180,
+        "sneakMouth": 2500
+      },
+      "minimumMeaningfulIdentities": 10,
+      "minimumIdentityFrameFraction": 0.005,
+      "maximumIdentityFrameFraction": 0.15,
+      "maximumForegroundRoofFrameHeightFraction": 0.18
+    },
+    "clutter": {
+      "requiredPurposePerObject": true,
+      "protectedRouteClearanceRequired": true,
+      "anchorClearanceRequired": true,
+      "visibilityWedgesMustRemainClear": true
+    },
+    "provenance": {
+      "requiredRealSourceParcels": 27,
+      "maximumVisibleEnvelopes": 0,
+      "maximumGeneratedFacades": 0
+    }
+  },
+  "futureStateObligation": {
+    "camera": "same-frozen-hero-camera",
+    "populatedTime": "18:45",
+    "windDownAfter": "21:30",
+    "populationOwnership": "runtime-only-never-baked",
+    "requiredDuringStateWork": true,
+    "producedByThisGate": false
+  },
+  "outputs": {
+    "root": "art/references/get205/.generated/reference-native-v6-source-hero",
+    "scene": "get205-reference-native-v6-source-hero.blend",
+    "rawHero": "v6-blue-hour-source-hero-1440x900.png",
+    "referenceComparison": "v6-reference2-vs-blue-hour-source-hero-2880x900.png",
+    "sourceOnlyMask": "v6-source-only-building-mask-1440x900.png",
+    "identitySegmentation": "v6-source-identity-segmentation.png",
+    "windowAuthorityMask": "v6-existing-source-window-authority-mask.png",
+    "roadCrop": "v6-road-reflection-crop-200.png",
+    "facadeCrop": "v6-facade-detail-crop-200.png",
+    "dependencyReport": "dependency-report.json",
+    "buildReport": "build-report.json",
+    "clutterReport": "clutter-validation.json",
+    "artDeltaReport": "art-016-reference-delta.json",
+    "missionReport": "mission-legibility.json",
+    "identityReport": "identity-report.json",
+    "renderReport": "render-metadata.json",
+    "validationReport": "source-hero-validation.json"
+  },
+  "gates": {
+    "phaseBClutterAllowed": true,
+    "phaseCPhotographicFinishAllowed": true,
+    "blueHourHeroAllowed": true,
+    "stateBakesAllowed": false,
+    "cutoutsAllowed": false,
+    "mobileProfileAllowed": false,
+    "runtimeMutationAllowed": false,
+    "publicationAllowed": false,
+    "commitAuthorized": false
+  }
+}

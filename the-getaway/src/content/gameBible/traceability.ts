@@ -37,32 +37,36 @@ export const GAME_BIBLE_DECISION_COVERAGE: GameBibleDecisionCoverage = {
     'GDR-SUR-006', 'GDR-SUR-007', 'GDR-SUR-008',
   ]),
   ...cover('surveillance.system-links', [
-    'GDR-SUR-009', 'GDR-SUR-010', 'GDR-SUR-011', 'GDR-CIV-001',
+    'GDR-SUR-009', 'GDR-SUR-010', 'GDR-SUR-011', 'GDR-SUR-012', 'GDR-SUR-013',
+    'GDR-CIV-001',
   ]),
   ...cover('stealth.in-play', [
     'GDR-STL-001', 'GDR-STL-002', 'GDR-STL-003', 'GDR-ESC-001', 'GDR-ESC-002',
+    'GDR-CIV-002', 'GDR-CIV-003',
   ]),
   ...cover('narrative.in-play', ['GDR-DLG-001', 'GDR-DLG-002', 'GDR-DLG-003']),
   ...cover('knowledge.overview', ['GDR-FACT-001', 'GDR-FACT-002']),
   ...cover('narrative.system-links', [
-    'GDR-GEO-001', 'GDR-GEO-002', 'GDR-GEO-003', 'GDR-GEO-004',
+    'GDR-GEO-001', 'GDR-GEO-002', 'GDR-GEO-003', 'GDR-GEO-004', 'GDR-GEO-005',
   ]),
   ...cover('hud.overview', ['GDR-UI-001', 'GDR-UI-002', 'GDR-UI-004', 'GDR-UI-005']),
-  ...cover('knowledge.in-play', ['GDR-UI-003', 'GDR-SOC-001', 'GDR-SOC-002']),
+  ...cover('knowledge.in-play', [
+    'GDR-UI-003', 'GDR-SOC-001', 'GDR-SOC-002', 'GDR-SOC-003',
+  ]),
   ...cover('art.overview', [
-    'GDR-ART-001', 'GDR-ART-003', 'GDR-ART-004', 'GDR-ART-005', 'GDR-ART-006',
-    'GDR-ART-011', 'GDR-ART-012', 'GDR-ART-013', 'GDR-ART-014',
+    'GDR-ART-001', 'GDR-ART-005',
+    'GDR-ART-011', 'GDR-ART-012', 'GDR-ART-013', 'GDR-ART-014', 'GDR-ART-016',
+    'GDR-ART-019', 'GDR-ART-020',
     'GDR-SUP-001',
   ]),
-  ...cover('world.overview', ['GDR-ART-002', 'GDR-SET-007']),
+  ...cover('world.overview', ['GDR-SET-007']),
   ...cover('equivalence.in-play', ['GDR-AUD-001', 'GDR-AUD-002']),
 };
 
 export const NON_PLAYER_FACING_DECISIONS: Record<string, string> = {
   'GDR-SET-005': 'Leadership details still sitting in the specification review queue are not finalized player canon.',
   'GDR-ART-007': 'Source licensing and version-control boundaries are production governance.',
-  'GDR-ART-009': 'Requester-facing visual delivery gates are production process.',
-  'GDR-ART-010': 'Reference-art provenance is an internal production constraint.',
+  'GDR-ART-015': 'Reference translation, source provenance, and evidence composition are internal art-production constraints.',
   'GDR-SUP-002': 'A superseded-evidence note about earlier building enlargement is internal design history.',
   'GDR-SUP-004': 'Registration of a historical art reference is internal audit data.',
   'GDR-GOV-001': 'Evidence hierarchy is acceptance governance, not game behavior.',

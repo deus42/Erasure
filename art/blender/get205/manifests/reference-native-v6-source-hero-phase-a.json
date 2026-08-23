@@ -1,0 +1,175 @@
+{
+  "schemaVersion": 1,
+  "id": "get205-reference-native-v6-source-hero-phase-a",
+  "ticket": "GET-205",
+  "stage": "source-architecture-phase-a-gate",
+  "state": "blue-hour",
+  "authority": {
+    "layoutManifest": {
+      "path": "art/blender/get205/manifests/reference-native-v6.json",
+      "sha256": "38395a299e0bdf1feafb9356126e26bf04491fb24f304eb2355c354430dce64e"
+    },
+    "approvedGreyboxBuildingMask": {
+      "path": "art/references/get205/.generated/reference-native-v6-greybox/v6-building-mask-1440x900.png",
+      "sha256": "6b455145123a6889efb8404d39bec253648633b3e42892886eb29907605a9890"
+    },
+    "compositionReference": {
+      "path": "art/references/get205/kitbash-reference2-blend-concept-v1.png",
+      "sha256": "b8e69fcbb4839cf2fb70fa80e03c42ff321e6a5ee00c2287f1f824f08e951c5d",
+      "productionPixelsAllowed": false
+    }
+  },
+  "source": {
+    "pack": "KitBash3D Neo Tokyo 2",
+    "scene": "art/blender/get204/.generated/get204-source-catalog.blend",
+    "sha256": "f516a6390393c062c46d5f316716ecd003c7d6b4bae318c1fae94032af3ee625",
+    "geometryMode": "real-source-assemblies-no-camera-visible-envelopes",
+    "referencePixelsUsedInProduction": false,
+    "immutableInputs": {
+      "get204Donor": {
+        "path": "art/blender/get204/.generated/mission-district/master/get204-mission-district.blend",
+        "sha256": "b500c0608bd8b10d5a7ec691ecea417fbc32c44cbf8c29526b49fd83e33e55a4",
+        "bytes": 24484575,
+        "auditedMissingExternalImages": 125
+      },
+      "rejectedV6Hero": {
+        "path": "art/references/get205/.generated/reference-native-v6-facade-hero/get205-reference-native-v6-facade-hero.blend",
+        "sha256": "3eeb293a4c1ca94bad6e5f9ae6972fbc6b1ce69197098d5ec3940e3756211d7f",
+        "bytes": 21537895,
+        "auditedMissingExternalImages": 13
+      }
+    }
+  },
+  "durability": {
+    "durableTextureRoot": "art/blender/get204/.staging/get205-v6-texture-cache/Textures",
+    "saveReopenRequired": true,
+    "maximumMissingExternalImages": 0,
+    "renderBlockedUntilPassed": true
+  },
+  "camera": {
+    "width": 1440,
+    "height": 900,
+    "projection": "orthographic-isometric",
+    "azimuthDegrees": 45,
+    "elevationDegrees": 30,
+    "targetLayout": { "x": 21.177121, "y": 17.126983, "z": 1.621967 },
+    "orthographicScale": 25.687085,
+    "frozen": true
+  },
+  "assembly": {
+    "fitMode": "bounded-axis-fit-street-face-anchored",
+    "maximumSourceReliefMeters": 0.48,
+    "sourceSupportDonor": {
+      "sourcePrefix": "SmallE",
+      "sourceCollection": "KitBash3D Neo Tokyo 2/SmallE",
+      "sourceRegion": {
+        "id": "SmallE.upper-left",
+        "minimum": { "x": -17, "y": -117 },
+        "maximum": { "x": -2, "y": -99 }
+      },
+      "role": "inset-real-source-structural-support"
+    },
+    "appendParentRule": "clear-parent-preserve-world-transform",
+    "overflowRule": "away-from-protected-street-face",
+    "parcelIdentityRule": "one-separate-source-assembly-per-parcel",
+    "adjacentDuplicateFacadeAllowed": false,
+    "cameraVisibleProceduralEnvelopeAllowed": false,
+    "generatedReplacementFacadeAllowed": false,
+    "deepInsetNonRenderingClosureAllowed": true
+  },
+  "identity": {
+    "hidzu": {
+      "requiredComponents": [
+        "steel-frame",
+        "mounting-brackets",
+        "dark-sign-box",
+        "hex-mark",
+        "extruded-letters",
+        "dark-letter-returns",
+        "gate-box-sign",
+        "unit-plates"
+      ],
+      "bannerPlanesAllowed": false,
+      "decalsAllowed": false,
+      "glyphPreview": {
+        "requiredCopy": "HIDZU",
+        "nonMirroredRequired": true,
+        "frozenCameraRequired": true,
+        "samples": 16
+      }
+    }
+  },
+  "parcelSources": [
+    { "id": "life.west-residential", "sourcePrefix": "SmallA", "donorCollection": "GET204_CITY_CLUSTER_SAFEHOUSE_HOME", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallA", "sourceRegion": { "id": "SmallA.front-left", "minimum": { "x": 139, "y": -126 }, "maximum": { "x": 151, "y": -114 } }, "rotationDegrees": 0, "streetFace": "south", "overflowDirection": "north", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "life.cafe", "sourcePrefix": "SmallG", "donorCollection": "GET204_CITY_CLUSTER_LOGISTICS_THRESHOLD", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallG", "sourceRegion": { "id": "SmallG.left", "minimum": { "x": 82, "y": -126 }, "maximum": { "x": 97, "y": -103 } }, "rotationDegrees": 0, "streetFace": "south", "overflowDirection": "north", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "life.shop", "sourcePrefix": "SmallF", "donorCollection": "GET204_CITY_CLUSTER_PUBLIC_MARKET", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallF", "sourceRegion": { "id": "SmallF.left", "minimum": { "x": 33, "y": -126 }, "maximum": { "x": 50, "y": -102 } }, "rotationDegrees": 0, "streetFace": "south", "overflowDirection": "north", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "life.mixed", "sourcePrefix": "SmallE", "donorCollection": "GET204_CITY_CLUSTER_PUBLIC_KIOSK", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallE", "sourceRegion": { "id": "SmallE.upper-left", "minimum": { "x": -17, "y": -117 }, "maximum": { "x": -2, "y": -99 } }, "rotationDegrees": 0, "streetFace": "south", "overflowDirection": "north", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "life.transit-corner", "sourcePrefix": "SmallH", "donorCollection": "GET204_CITY_CLUSTER_LOGISTICS_LANDMARK", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallH", "sourceRegion": { "id": "SmallH.left", "minimum": { "x": -78, "y": -133 }, "maximum": { "x": -60, "y": -99 } }, "rotationDegrees": 0, "streetFace": "south", "overflowDirection": "north", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "life.junction-corner", "sourcePrefix": "SmallG", "donorCollection": "GET204_CITY_CLUSTER_LOGISTICS_THRESHOLD", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallG", "sourceRegion": { "id": "SmallG.middle", "minimum": { "x": 97, "y": -126 }, "maximum": { "x": 107, "y": -103 } }, "rotationDegrees": 0, "streetFace": "south", "overflowDirection": "north", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "life.south-west", "sourcePrefix": "SmallB", "donorCollection": "GET204_CITY_CLUSTER_PUBLIC_TRANSIT", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallB", "sourceRegion": { "id": "SmallB.left", "minimum": { "x": 185, "y": -126 }, "maximum": { "x": 198, "y": -109 } }, "rotationDegrees": 0, "streetFace": "north", "overflowDirection": "south", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "life.south-market", "sourcePrefix": "SmallE", "donorCollection": "GET204_CITY_CLUSTER_PUBLIC_KIOSK", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallE", "sourceRegion": { "id": "SmallE.lower-left", "minimum": { "x": -17, "y": -130 }, "maximum": { "x": -6, "y": -116 } }, "rotationDegrees": 0, "streetFace": "north", "overflowDirection": "south", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "life.south-service", "sourcePrefix": "SmallA", "donorCollection": "GET204_CITY_CLUSTER_SAFEHOUSE_HOME", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallA", "sourceRegion": { "id": "SmallA.front-left", "minimum": { "x": 139, "y": -126 }, "maximum": { "x": 151, "y": -114 } }, "rotationDegrees": 90, "streetFace": "north", "overflowDirection": "south", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "life.south-transit-west", "sourcePrefix": "SmallF", "donorCollection": "GET204_CITY_CLUSTER_PUBLIC_MARKET", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallF", "sourceRegion": { "id": "SmallF.right", "minimum": { "x": 50, "y": -126 }, "maximum": { "x": 69, "y": -102 } }, "rotationDegrees": 0, "streetFace": "north", "overflowDirection": "south", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "life.south-transit-east", "sourcePrefix": "SmallE", "donorCollection": "GET204_CITY_CLUSTER_PUBLIC_KIOSK", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallE", "sourceRegion": { "id": "SmallE.lower-right", "minimum": { "x": 3, "y": -130 }, "maximum": { "x": 14, "y": -116 } }, "rotationDegrees": 90, "streetFace": "north", "overflowDirection": "south", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "life.south-corner", "sourcePrefix": "SmallG", "donorCollection": "GET204_CITY_CLUSTER_LOGISTICS_THRESHOLD", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallG", "sourceRegion": { "id": "SmallG.middle", "minimum": { "x": 97, "y": -126 }, "maximum": { "x": 107, "y": -103 } }, "rotationDegrees": 0, "streetFace": "north", "overflowDirection": "south", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "hidzu.west-north", "sourcePrefix": "SmallD", "donorCollection": "GET204_CITY_CLUSTER_LOGISTICS_ADMIN", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallD", "sourceRegion": { "id": "SmallD.upper", "minimum": { "x": -278, "y": -121 }, "maximum": { "x": -233, "y": -98 } }, "rotationDegrees": 90, "streetFace": "east", "overflowDirection": "west", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "hidzu.west-mid", "sourcePrefix": "SmallF", "donorCollection": "GET204_CITY_CLUSTER_PUBLIC_MARKET", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallF", "sourceRegion": { "id": "SmallF.right", "minimum": { "x": 50, "y": -126 }, "maximum": { "x": 69, "y": -102 } }, "rotationDegrees": 90, "streetFace": "east", "overflowDirection": "west", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "hidzu.west-south", "sourcePrefix": "SmallH", "donorCollection": "GET204_CITY_CLUSTER_LOGISTICS_LANDMARK", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallH", "sourceRegion": { "id": "SmallH.middle", "minimum": { "x": -60, "y": -133 }, "maximum": { "x": -51, "y": -99 } }, "rotationDegrees": 90, "streetFace": "east", "overflowDirection": "west", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "hidzu.landmark", "sourcePrefix": "LargeA", "donorCollection": "GET204_CITY_CLUSTER_LOGISTICS_LANDMARK", "sourceCollection": "KitBash3D Neo Tokyo 2/LargeA", "sourceRegion": { "id": "LargeA.main", "minimum": { "x": 2, "y": 23 }, "maximum": { "x": 50, "y": 57 } }, "rotationDegrees": 0, "streetFace": "west", "overflowDirection": "east", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "logistics.depth-north", "sourcePrefix": "SmallD", "donorCollection": "GET204_CITY_CLUSTER_LOGISTICS_ADMIN", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallD", "sourceRegion": { "id": "SmallD.upper", "minimum": { "x": -278, "y": -121 }, "maximum": { "x": -233, "y": -98 } }, "rotationDegrees": 90, "streetFace": "west", "overflowDirection": "east", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "logistics.depth-south", "sourcePrefix": "SmallA", "donorCollection": "GET204_CITY_CLUSTER_SAFEHOUSE_HOME", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallA", "sourceRegion": { "id": "SmallA.front-left", "minimum": { "x": 139, "y": -126 }, "maximum": { "x": 151, "y": -114 } }, "rotationDegrees": 90, "streetFace": "west", "overflowDirection": "east", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "service.north", "sourcePrefix": "SmallE", "donorCollection": "GET204_CITY_CLUSTER_PUBLIC_KIOSK", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallE", "sourceRegion": { "id": "SmallE.upper-left", "minimum": { "x": -17, "y": -117 }, "maximum": { "x": -2, "y": -99 } }, "rotationDegrees": 0, "streetFace": "west", "overflowDirection": "east", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "service.terminal", "sourcePrefix": "SmallB", "donorCollection": "GET204_CITY_CLUSTER_PUBLIC_TRANSIT", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallB", "sourceRegion": { "id": "SmallB.left", "minimum": { "x": 185, "y": -126 }, "maximum": { "x": 198, "y": -109 } }, "rotationDegrees": 0, "streetFace": "west", "overflowDirection": "east", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "service.mid", "sourcePrefix": "SmallF", "donorCollection": "GET204_CITY_CLUSTER_PUBLIC_MARKET", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallF", "sourceRegion": { "id": "SmallF.left", "minimum": { "x": 33, "y": -126 }, "maximum": { "x": 50, "y": -102 } }, "rotationDegrees": 90, "streetFace": "west", "overflowDirection": "east", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "service.workshop", "sourcePrefix": "SmallE", "donorCollection": "GET204_CITY_CLUSTER_PUBLIC_KIOSK", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallE", "sourceRegion": { "id": "SmallE.lower-right", "minimum": { "x": 3, "y": -130 }, "maximum": { "x": 14, "y": -116 } }, "rotationDegrees": 0, "streetFace": "west", "overflowDirection": "east", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "service.shrine-wall", "sourcePrefix": "SmallH", "donorCollection": "GET204_CITY_CLUSTER_LOGISTICS_LANDMARK", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallH", "sourceRegion": { "id": "SmallH.left", "minimum": { "x": -78, "y": -133 }, "maximum": { "x": -60, "y": -99 } }, "rotationDegrees": 0, "streetFace": "west", "overflowDirection": "east", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "safehouse.workshop", "sourcePrefix": "SmallB", "donorCollection": "GET204_CITY_CLUSTER_PUBLIC_TRANSIT", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallB", "sourceRegion": { "id": "SmallB.left", "minimum": { "x": 185, "y": -126 }, "maximum": { "x": 198, "y": -109 } }, "rotationDegrees": 90, "streetFace": "north", "overflowDirection": "south", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "safehouse.home", "sourcePrefix": "SmallD", "donorCollection": "GET204_CITY_CLUSTER_LOGISTICS_ADMIN", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallD", "sourceRegion": { "id": "SmallD.upper", "minimum": { "x": -278, "y": -121 }, "maximum": { "x": -233, "y": -98 } }, "rotationDegrees": 0, "streetFace": "north", "overflowDirection": "south", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "safehouse.corner", "sourcePrefix": "SmallG", "donorCollection": "GET204_CITY_CLUSTER_LOGISTICS_THRESHOLD", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallG", "sourceRegion": { "id": "SmallG.left", "minimum": { "x": 82, "y": -126 }, "maximum": { "x": 97, "y": -103 } }, "rotationDegrees": 0, "streetFace": "north", "overflowDirection": "south", "fitMode": "bounded-axis-fit-street-face-anchored" },
+    { "id": "safehouse.service-edge", "sourcePrefix": "SmallE", "donorCollection": "GET204_CITY_CLUSTER_PUBLIC_KIOSK", "sourceCollection": "KitBash3D Neo Tokyo 2/SmallE", "sourceRegion": { "id": "SmallE.upper-left", "minimum": { "x": -17, "y": -117 }, "maximum": { "x": -2, "y": -99 } }, "rotationDegrees": 90, "streetFace": "north", "overflowDirection": "south", "fitMode": "bounded-axis-fit-street-face-anchored" }
+  ],
+  "acceptance": {
+    "massingParity": {
+      "evidence": "source-only-occlusion-aware-rendered-building-silhouette-masks",
+      "minimumIntersectionOverUnion": 0.85
+    },
+    "provenance": {
+      "requiredPerParcelFields": [
+        "sourceCollection",
+        "retainedSourceObjects",
+        "retainedSourceMaterials",
+        "sourceBounds",
+        "placedBounds",
+        "transform",
+        "vertexCount",
+        "triangleCount",
+        "meshSha256",
+        "authoredOperations"
+      ]
+    }
+  },
+  "outputs": {
+    "root": "art/references/get205/.generated/reference-native-v6-source-hero-phase-a",
+    "scene": "get205-reference-native-v6-source-hero-phase-a.blend",
+    "rawComposition": "v6-source-phase-a-composition-1440x900.png",
+    "sourceOnlyMask": "v6-source-only-building-mask-1440x900.png",
+    "glyphPreview": "v6-hidzu-glyph-preview-1440x900.png",
+    "dependencyReport": "dependency-report.json",
+    "provenanceReport": "provenance-report.json",
+    "massingReport": "source-massing-iou.json",
+    "glyphReport": "hidzu-glyph-report.json",
+    "validationReport": "phase-a-validation.json"
+  },
+  "gates": {
+    "phaseACompositionRenderAllowed": true,
+    "phaseBClutterAllowed": false,
+    "phaseCPhotographicFinishAllowed": false,
+    "blueHourHeroAllowed": false,
+    "stateBakesAllowed": false,
+    "cutoutsAllowed": false,
+    "mobileProfileAllowed": false,
+    "runtimeMutationAllowed": false,
+    "publicationAllowed": false,
+    "commitAuthorized": false
+  }
+}

@@ -2,7 +2,7 @@
   "generatedFrom": "the-getaway/src/content/levels/level0/layoutContract.ts",
   "purpose": "Shared authoring input for Blender and runtime-alignment validation",
   "contract": {
-    "id": "level0-get204-four-block-source-v1",
+    "id": "level0-get205-reference-native-v6",
     "schemaVersion": 3,
     "projection": {
       "tileWidth": 64,
@@ -11,86 +11,108 @@
     },
     "bounds": [
       {
-        "x": 0,
+        "x": -3,
         "y": 0
       },
       {
-        "x": 58,
+        "x": 44,
         "y": 0
       },
       {
-        "x": 58,
-        "y": 44
+        "x": 44,
+        "y": 38
       },
       {
-        "x": 0,
-        "y": 44
+        "x": -3,
+        "y": 38
       }
     ],
     "zones": [
       {
-        "id": "zone.safehouse-backstreets",
-        "name": "Safehouse backstreet block",
-        "polygon": [
-          {
-            "x": 0,
-            "y": 22
-          },
-          {
-            "x": 29,
-            "y": 22
-          },
-          {
-            "x": 29,
-            "y": 44
-          },
-          {
-            "x": 0,
-            "y": 44
-          }
-        ]
-      },
-      {
         "id": "zone.public-transit-commercial",
-        "name": "Public transit and contact block",
+        "name": "Life Street & Transit",
         "polygon": [
           {
-            "x": 0,
-            "y": 0
+            "x": 4,
+            "y": 16
           },
           {
-            "x": 29,
-            "y": 0
+            "x": 23,
+            "y": 16
           },
           {
-            "x": 29,
-            "y": 22
+            "x": 23,
+            "y": 30
           },
           {
-            "x": 0,
-            "y": 22
+            "x": 4,
+            "y": 30
           }
         ]
       },
       {
         "id": "zone.logistics-civic-control",
-        "name": "Controlled logistics and service blocks",
+        "name": "HIDZU Gate Control",
         "polygon": [
           {
-            "x": 29,
-            "y": 0
+            "x": 18.5,
+            "y": 5.5
           },
           {
-            "x": 58,
-            "y": 0
+            "x": 33,
+            "y": 5.5
           },
           {
-            "x": 58,
-            "y": 44
+            "x": 33,
+            "y": 15.8
           },
           {
-            "x": 29,
-            "y": 44
+            "x": 18.5,
+            "y": 15.8
+          }
+        ]
+      },
+      {
+        "id": "zone.safehouse-backstreets",
+        "name": "Safehouse Backstreets",
+        "polygon": [
+          {
+            "x": -3,
+            "y": 28.5
+          },
+          {
+            "x": 20.5,
+            "y": 28.5
+          },
+          {
+            "x": 20.5,
+            "y": 38
+          },
+          {
+            "x": -3,
+            "y": 38
+          }
+        ]
+      },
+      {
+        "id": "zone.service-seam",
+        "name": "Service Seam",
+        "polygon": [
+          {
+            "x": 23,
+            "y": 15.8
+          },
+          {
+            "x": 33,
+            "y": 15.8
+          },
+          {
+            "x": 33,
+            "y": 30
+          },
+          {
+            "x": 23,
+            "y": 30
           }
         ]
       }
@@ -101,24 +123,72 @@
         "name": "Public contact loop",
         "points": [
           {
-            "x": 15.5,
-            "y": 31.5
+            "x": 20.75,
+            "y": 29.5
+          },
+          {
+            "x": 23,
+            "y": 29.5
+          },
+          {
+            "x": 23,
+            "y": 22
           },
           {
             "x": 15.5,
             "y": 22
           },
           {
-            "x": 29,
-            "y": 22
-          },
-          {
-            "x": 29,
-            "y": 31.5
-          },
-          {
             "x": 15.5,
-            "y": 31.5
+            "y": 24.5
+          },
+          {
+            "x": 17.5,
+            "y": 24.5
+          },
+          {
+            "x": 17.5,
+            "y": 23.25
+          },
+          {
+            "x": 17.75,
+            "y": 23.25
+          },
+          {
+            "x": 17.75,
+            "y": 23
+          },
+          {
+            "x": 23,
+            "y": 23
+          },
+          {
+            "x": 23,
+            "y": 25.25
+          },
+          {
+            "x": 22,
+            "y": 25.25
+          },
+          {
+            "x": 22,
+            "y": 28.75
+          },
+          {
+            "x": 21.75,
+            "y": 28.75
+          },
+          {
+            "x": 21.75,
+            "y": 29
+          },
+          {
+            "x": 20.75,
+            "y": 29
+          },
+          {
+            "x": 20.75,
+            "y": 29.5
           }
         ],
         "closed": true
@@ -128,23 +198,91 @@
         "name": "Logistics service loop",
         "points": [
           {
-            "x": 29,
+            "x": 23,
             "y": 22
           },
           {
-            "x": 44,
-            "y": 22
+            "x": 23,
+            "y": 10.75
           },
           {
-            "x": 44,
-            "y": 34.5
+            "x": 23.25,
+            "y": 10.75
+          },
+          {
+            "x": 23.25,
+            "y": 11.5
+          },
+          {
+            "x": 24,
+            "y": 11.5
+          },
+          {
+            "x": 24,
+            "y": 17.25
+          },
+          {
+            "x": 24.25,
+            "y": 17.25
+          },
+          {
+            "x": 24.25,
+            "y": 17.5
+          },
+          {
+            "x": 24.5,
+            "y": 17.5
+          },
+          {
+            "x": 24.5,
+            "y": 17.75
+          },
+          {
+            "x": 29.25,
+            "y": 17.75
+          },
+          {
+            "x": 29.25,
+            "y": 13.75
           },
           {
             "x": 29,
-            "y": 34.5
+            "y": 13.75
           },
           {
             "x": 29,
+            "y": 13
+          },
+          {
+            "x": 28.5,
+            "y": 13
+          },
+          {
+            "x": 28.5,
+            "y": 15.5
+          },
+          {
+            "x": 28.25,
+            "y": 15.5
+          },
+          {
+            "x": 28.25,
+            "y": 15.75
+          },
+          {
+            "x": 27.25,
+            "y": 15.75
+          },
+          {
+            "x": 27.25,
+            "y": 19.5
+          },
+          {
+            "x": 23,
+            "y": 19.5
+          },
+          {
+            "x": 23,
             "y": 22
           }
         ],
@@ -155,36 +293,104 @@
         "name": "Outer escape loop",
         "points": [
           {
-            "x": 15.5,
-            "y": 31.5
+            "x": 20.75,
+            "y": 29.5
           },
           {
-            "x": 1,
-            "y": 31.5
+            "x": 23,
+            "y": 29.5
           },
           {
-            "x": 1,
-            "y": 1
+            "x": 23,
+            "y": 22
           },
           {
-            "x": 57,
-            "y": 1
+            "x": 24,
+            "y": 22
           },
           {
-            "x": 57,
-            "y": 43
+            "x": 24,
+            "y": 20.5
           },
           {
-            "x": 1,
-            "y": 43
+            "x": 24.25,
+            "y": 20.5
           },
           {
-            "x": 1,
-            "y": 31.5
+            "x": 24.25,
+            "y": 20.25
           },
           {
-            "x": 15.5,
-            "y": 31.5
+            "x": 24.5,
+            "y": 20.25
+          },
+          {
+            "x": 24.5,
+            "y": 20
+          },
+          {
+            "x": 27.25,
+            "y": 20
+          },
+          {
+            "x": 27.25,
+            "y": 19.5
+          },
+          {
+            "x": 29,
+            "y": 19.5
+          },
+          {
+            "x": 29,
+            "y": 17.75
+          },
+          {
+            "x": 28.5,
+            "y": 17.75
+          },
+          {
+            "x": 28.5,
+            "y": 28
+          },
+          {
+            "x": 28.25,
+            "y": 28
+          },
+          {
+            "x": 28.25,
+            "y": 28.25
+          },
+          {
+            "x": 28,
+            "y": 28.25
+          },
+          {
+            "x": 28,
+            "y": 28.5
+          },
+          {
+            "x": 27.25,
+            "y": 28.5
+          },
+          {
+            "x": 27.25,
+            "y": 29
+          },
+          {
+            "x": 18.5,
+            "y": 29
+          },
+          {
+            "x": 18.5,
+            "y": 29.75
+          },
+          {
+            "x": 20.75,
+            "y": 29.75
+          },
+          {
+            "x": 20.75,
+            "y": 29.5
           }
         ],
         "closed": true
@@ -192,185 +398,346 @@
     ],
     "surfaces": [
       {
-        "id": "surface.get204.complete-public-realm",
-        "kind": "plaza",
-        "polygon": [
-          {
-            "x": 0,
-            "y": 0
-          },
-          {
-            "x": 58,
-            "y": 0
-          },
-          {
-            "x": 58,
-            "y": 44
-          },
-          {
-            "x": 0,
-            "y": 44
-          }
-        ],
-        "walkable": true
-      },
-      {
-        "id": "walkable.public-east-west",
+        "id": "route.life-street",
         "kind": "road",
         "polygon": [
           {
-            "x": 0,
-            "y": 21
+            "x": 4,
+            "y": 20.5
           },
           {
-            "x": 58,
-            "y": 21
+            "x": 23,
+            "y": 20.5
           },
           {
-            "x": 58,
-            "y": 23
+            "x": 23,
+            "y": 23.5
           },
           {
-            "x": 0,
-            "y": 23
+            "x": 4,
+            "y": 23.5
           }
         ],
         "walkable": true
       },
       {
-        "id": "walkable.public-north-south",
+        "id": "route.approach-street",
         "kind": "road",
         "polygon": [
           {
-            "x": 28,
-            "y": 0
+            "x": 21.5,
+            "y": 20.5
           },
           {
-            "x": 30,
-            "y": 0
+            "x": 24.5,
+            "y": 20.5
           },
           {
-            "x": 30,
-            "y": 44
+            "x": 24.5,
+            "y": 30
           },
           {
-            "x": 28,
-            "y": 44
+            "x": 21.5,
+            "y": 30
           }
         ],
         "walkable": true
       },
       {
-        "id": "walkable.public-crossing",
-        "kind": "crossing",
+        "id": "route.hidzu-public",
+        "kind": "road",
         "polygon": [
           {
-            "x": 28,
-            "y": 21
+            "x": 21.5,
+            "y": 15.8
           },
           {
-            "x": 30,
-            "y": 21
+            "x": 24.5,
+            "y": 15.8
           },
           {
-            "x": 30,
-            "y": 23
+            "x": 24.5,
+            "y": 23.5
           },
           {
-            "x": 28,
-            "y": 23
+            "x": 21.5,
+            "y": 23.5
           }
         ],
         "walkable": true
       },
       {
-        "id": "walkable.safehouse-alley",
-        "kind": "alley",
+        "id": "route.hidzu-private",
+        "kind": "road",
         "polygon": [
           {
-            "x": 0,
-            "y": 30.9
+            "x": 21.5,
+            "y": 5.5
           },
           {
-            "x": 27.4,
-            "y": 30.9
+            "x": 24.5,
+            "y": 5.5
           },
           {
-            "x": 27.4,
-            "y": 32.1
+            "x": 24.5,
+            "y": 15.8
           },
           {
-            "x": 0,
-            "y": 32.1
+            "x": 21.5,
+            "y": 15.8
           }
         ],
         "walkable": true
       },
       {
-        "id": "walkable.logistics-alley",
-        "kind": "alley",
-        "polygon": [
-          {
-            "x": 30.6,
-            "y": 13
-          },
-          {
-            "x": 58,
-            "y": 13
-          },
-          {
-            "x": 58,
-            "y": 14
-          },
-          {
-            "x": 30.6,
-            "y": 14
-          }
-        ],
-        "walkable": true
-      },
-      {
-        "id": "walkable.service-alley",
-        "kind": "alley",
-        "polygon": [
-          {
-            "x": 30.6,
-            "y": 34
-          },
-          {
-            "x": 58,
-            "y": 34
-          },
-          {
-            "x": 58,
-            "y": 35
-          },
-          {
-            "x": 30.6,
-            "y": 35
-          }
-        ],
-        "walkable": true
-      },
-      {
-        "id": "walkable.safehouse-threshold",
+        "id": "space.gate-public-apron",
         "kind": "sidewalk",
         "polygon": [
           {
-            "x": 14,
-            "y": 27
+            "x": 24.5,
+            "y": 17.2
           },
           {
-            "x": 17.5,
-            "y": 27
+            "x": 28,
+            "y": 17.2
           },
           {
-            "x": 17.5,
+            "x": 28,
+            "y": 18.5
+          },
+          {
+            "x": 24.5,
+            "y": 18.5
+          }
+        ],
+        "walkable": true
+      },
+      {
+        "id": "space.gate-operations-pad",
+        "kind": "plaza",
+        "polygon": [
+          {
+            "x": 26.2,
+            "y": 15.35
+          },
+          {
+            "x": 28,
+            "y": 15.35
+          },
+          {
+            "x": 28,
+            "y": 17.2
+          },
+          {
+            "x": 26.2,
+            "y": 17.2
+          }
+        ],
+        "walkable": true
+      },
+      {
+        "id": "space.transit-stop-apron",
+        "kind": "sidewalk",
+        "polygon": [
+          {
+            "x": 13,
+            "y": 23.5
+          },
+          {
+            "x": 18,
+            "y": 23.5
+          },
+          {
+            "x": 18,
+            "y": 25.4
+          },
+          {
+            "x": 13,
+            "y": 25.4
+          }
+        ],
+        "walkable": true
+      },
+      {
+        "id": "route.safehouse-lane",
+        "kind": "road",
+        "polygon": [
+          {
+            "x": 15.5,
+            "y": 28.5
+          },
+          {
+            "x": 21.5,
+            "y": 28.5
+          },
+          {
+            "x": 21.5,
             "y": 31
           },
           {
-            "x": 14,
+            "x": 15.5,
             "y": 31
+          }
+        ],
+        "walkable": true
+      },
+      {
+        "id": "space.safehouse-court",
+        "kind": "sidewalk",
+        "polygon": [
+          {
+            "x": 15.5,
+            "y": 31
+          },
+          {
+            "x": 20.5,
+            "y": 31
+          },
+          {
+            "x": 20.5,
+            "y": 35.5
+          },
+          {
+            "x": 15.5,
+            "y": 35.5
+          }
+        ],
+        "walkable": true
+      },
+      {
+        "id": "route.service-alley",
+        "kind": "alley",
+        "polygon": [
+          {
+            "x": 28,
+            "y": 5.5
+          },
+          {
+            "x": 30,
+            "y": 5.5
+          },
+          {
+            "x": 30,
+            "y": 30
+          },
+          {
+            "x": 28,
+            "y": 30
+          }
+        ],
+        "walkable": true
+      },
+      {
+        "id": "route.sneak-seam-a",
+        "kind": "alley",
+        "polygon": [
+          {
+            "x": 24.5,
+            "y": 18.5
+          },
+          {
+            "x": 30,
+            "y": 18.5
+          },
+          {
+            "x": 30,
+            "y": 20.5
+          },
+          {
+            "x": 24.5,
+            "y": 20.5
+          }
+        ],
+        "walkable": true
+      },
+      {
+        "id": "route.sneak-seam-b",
+        "kind": "alley",
+        "polygon": [
+          {
+            "x": 28,
+            "y": 5.5
+          },
+          {
+            "x": 30,
+            "y": 5.5
+          },
+          {
+            "x": 30,
+            "y": 20.5
+          },
+          {
+            "x": 28,
+            "y": 20.5
+          }
+        ],
+        "walkable": true
+      },
+      {
+        "id": "route.sneak-seam-c",
+        "kind": "alley",
+        "polygon": [
+          {
+            "x": 24.5,
+            "y": 5.5
+          },
+          {
+            "x": 30,
+            "y": 5.5
+          },
+          {
+            "x": 30,
+            "y": 7
+          },
+          {
+            "x": 24.5,
+            "y": 7
+          }
+        ],
+        "walkable": true
+      },
+      {
+        "id": "route.service-return",
+        "kind": "alley",
+        "polygon": [
+          {
+            "x": 24.5,
+            "y": 28
+          },
+          {
+            "x": 30,
+            "y": 28
+          },
+          {
+            "x": 30,
+            "y": 30
+          },
+          {
+            "x": 24.5,
+            "y": 30
+          }
+        ],
+        "walkable": true
+      },
+      {
+        "id": "gate.verification-lane",
+        "kind": "crossing",
+        "polygon": [
+          {
+            "x": 22.2,
+            "y": 16
+          },
+          {
+            "x": 24.3,
+            "y": 16
+          },
+          {
+            "x": 24.3,
+            "y": 19.2
+          },
+          {
+            "x": 22.2,
+            "y": 19.2
           }
         ],
         "walkable": true
@@ -378,401 +745,654 @@
     ],
     "buildingFootprints": [
       {
-        "id": "cluster.safehouse.home",
+        "id": "life.west-residential",
         "polygon": [
           {
-            "x": 2.1833333333333336,
-            "y": 32.78333333333333
+            "x": 4,
+            "y": 16.5
           },
           {
-            "x": 11.648326453333334,
-            "y": 32.78333333333333
+            "x": 7,
+            "y": 16.5
           },
           {
-            "x": 11.648326453333334,
-            "y": 40.072780986666665
+            "x": 7,
+            "y": 20.5
           },
           {
-            "x": 2.1833333333333336,
-            "y": 40.072780986666665
+            "x": 4,
+            "y": 20.5
           }
         ],
-        "height": 7,
-        "function": "safehouse-backstreets:safehouse-frontage"
+        "height": 12,
+        "function": "lit-residential-edge"
       },
       {
-        "id": "cluster.safehouse.corner",
+        "id": "life.cafe",
         "polygon": [
           {
-            "x": 21.373301166666668,
-            "y": 32.78333333333333
+            "x": 7,
+            "y": 16.5
           },
           {
-            "x": 27.066666666666666,
-            "y": 32.78333333333333
+            "x": 10,
+            "y": 16.5
           },
           {
-            "x": 27.066666666666666,
-            "y": 41.434977583333335
+            "x": 10,
+            "y": 20.5
           },
           {
-            "x": 21.373301166666668,
-            "y": 41.434977583333335
+            "x": 7,
+            "y": 20.5
           }
         ],
-        "height": 7,
-        "function": "safehouse-backstreets:corner-anchor"
+        "height": 9,
+        "function": "cafe-and-patrons"
       },
       {
-        "id": "cluster.safehouse.utility",
+        "id": "life.shop",
         "polygon": [
           {
-            "x": 21.247047206666668,
-            "y": 23.933333333333334
+            "x": 10,
+            "y": 16.5
           },
           {
-            "x": 27.066666666666666,
-            "y": 23.933333333333334
+            "x": 13,
+            "y": 16.5
           },
           {
-            "x": 27.066666666666666,
-            "y": 29.461091306666667
+            "x": 13,
+            "y": 20.5
           },
           {
-            "x": 21.247047206666668,
-            "y": 29.461091306666667
+            "x": 10,
+            "y": 20.5
           }
         ],
-        "height": 7,
-        "function": "safehouse-backstreets:service-frontage"
+        "height": 15,
+        "function": "warm-cold-shop-front"
       },
       {
-        "id": "cluster.safehouse.workshop",
+        "id": "life.mixed",
         "polygon": [
           {
-            "x": 2.1833333333333336,
-            "y": 23.933333333333334
+            "x": 13,
+            "y": 16.5
           },
           {
-            "x": 11.786251923333333,
-            "y": 23.933333333333334
+            "x": 16,
+            "y": 16.5
           },
           {
-            "x": 11.786251923333333,
-            "y": 29.227214736666667
+            "x": 16,
+            "y": 20.5
           },
           {
-            "x": 2.1833333333333336,
-            "y": 29.227214736666667
+            "x": 13,
+            "y": 20.5
           }
         ],
-        "height": 7,
-        "function": "safehouse-backstreets:service-frontage"
+        "height": 12,
+        "function": "mixed-frontage"
       },
       {
-        "id": "cluster.public.corner",
+        "id": "life.transit-corner",
         "polygon": [
           {
-            "x": 2.1833333333333336,
-            "y": 2.1833333333333336
+            "x": 16,
+            "y": 16.5
           },
           {
-            "x": 11.028587306666667,
-            "y": 2.1833333333333336
+            "x": 19,
+            "y": 16.5
           },
           {
-            "x": 11.028587306666667,
-            "y": 10.38951218
+            "x": 19,
+            "y": 20.5
           },
           {
-            "x": 2.1833333333333336,
-            "y": 10.38951218
+            "x": 16,
+            "y": 20.5
           }
         ],
-        "height": 7,
-        "function": "public-transit-commercial:corner-anchor"
+        "height": 18,
+        "function": "transit-frame"
       },
       {
-        "id": "cluster.public.transit",
+        "id": "life.junction-corner",
         "polygon": [
           {
-            "x": 17.11316012,
-            "y": 2.1833333333333336
+            "x": 19,
+            "y": 16.5
           },
           {
-            "x": 27.066666666666666,
-            "y": 2.1833333333333336
+            "x": 21.5,
+            "y": 16.5
           },
           {
-            "x": 27.066666666666666,
-            "y": 10.200763966666665
+            "x": 21.5,
+            "y": 20.5
           },
           {
-            "x": 17.11316012,
-            "y": 10.200763966666665
+            "x": 19,
+            "y": 20.5
           }
         ],
-        "height": 7,
-        "function": "public-transit-commercial:transit-frontage"
+        "height": 15,
+        "function": "junction-turn"
       },
       {
-        "id": "cluster.public.market",
+        "id": "life.south-west",
         "polygon": [
           {
-            "x": 17.83824613333333,
-            "y": 13.993743466666668
+            "x": 4,
+            "y": 23.5
           },
           {
-            "x": 27.066666666666666,
-            "y": 13.993743466666668
+            "x": 7,
+            "y": 23.5
           },
           {
-            "x": 27.066666666666666,
-            "y": 20.066666666666666
+            "x": 7,
+            "y": 28.5
           },
           {
-            "x": 17.83824613333333,
-            "y": 20.066666666666666
+            "x": 4,
+            "y": 28.5
           }
         ],
-        "height": 7,
-        "function": "public-transit-commercial:continuous-frontage"
+        "height": 3,
+        "function": "low-foreground-edge"
       },
       {
-        "id": "cluster.public.kiosk",
+        "id": "life.south-market",
         "polygon": [
           {
-            "x": 2.1833333333333336,
-            "y": 12.75576096
+            "x": 7,
+            "y": 23.5
           },
           {
-            "x": 9.880249393333333,
-            "y": 12.75576096
+            "x": 10,
+            "y": 23.5
           },
           {
-            "x": 9.880249393333333,
-            "y": 20.066666666666666
+            "x": 10,
+            "y": 28.5
           },
           {
-            "x": 2.1833333333333336,
-            "y": 20.066666666666666
+            "x": 7,
+            "y": 28.5
           }
         ],
-        "height": 7,
-        "function": "public-transit-commercial:continuous-frontage"
+        "height": 3,
+        "function": "low-market-edge"
       },
       {
-        "id": "cluster.logistics.landmark",
+        "id": "life.south-service",
         "polygon": [
           {
-            "x": 30.933333333333334,
-            "y": 2.1833333333333336
+            "x": 10,
+            "y": 23.5
           },
           {
-            "x": 41.47391164,
-            "y": 2.1833333333333336
+            "x": 13,
+            "y": 23.5
           },
           {
-            "x": 41.47391164,
-            "y": 12.215249773333333
+            "x": 13,
+            "y": 28.5
           },
           {
-            "x": 30.933333333333334,
-            "y": 12.215249773333333
+            "x": 10,
+            "y": 28.5
           }
         ],
-        "height": 7,
-        "function": "logistics-civic-control:district-landmark"
+        "height": 3,
+        "function": "low-service-edge"
       },
       {
-        "id": "cluster.logistics.depot",
+        "id": "life.south-transit-west",
         "polygon": [
           {
-            "x": 46.28691058666667,
-            "y": 2.1833333333333336
+            "x": 13,
+            "y": 25.4
           },
           {
-            "x": 55.81666666666667,
-            "y": 2.1833333333333336
+            "x": 15.5,
+            "y": 25.4
           },
           {
-            "x": 55.81666666666667,
-            "y": 12.455241173333333
+            "x": 15.5,
+            "y": 28.5
           },
           {
-            "x": 46.28691058666667,
-            "y": 12.455241173333333
+            "x": 13,
+            "y": 28.5
           }
         ],
-        "height": 7,
-        "function": "logistics-civic-control:service-frontage"
+        "height": 3,
+        "function": "transit-backdrop-west"
       },
       {
-        "id": "cluster.logistics.threshold",
+        "id": "life.south-transit-east",
         "polygon": [
           {
-            "x": 30.933333333333334,
-            "y": 14.990342033333334
+            "x": 15.5,
+            "y": 25.4
           },
           {
-            "x": 40.14161143333333,
-            "y": 14.990342033333334
+            "x": 18,
+            "y": 25.4
           },
           {
-            "x": 40.14161143333333,
-            "y": 20.066666666666666
+            "x": 18,
+            "y": 28.5
           },
           {
-            "x": 30.933333333333334,
-            "y": 20.066666666666666
+            "x": 15.5,
+            "y": 28.5
           }
         ],
-        "height": 7,
-        "function": "logistics-civic-control:controlled-threshold"
+        "height": 3,
+        "function": "transit-backdrop-east"
       },
       {
-        "id": "cluster.logistics.admin",
+        "id": "life.south-corner",
         "polygon": [
           {
-            "x": 47.148189316666674,
-            "y": 14.922609696666665
+            "x": 18,
+            "y": 23.5
           },
           {
-            "x": 55.81666666666668,
-            "y": 14.922609696666665
+            "x": 21.5,
+            "y": 23.5
           },
           {
-            "x": 55.81666666666668,
-            "y": 20.066666666666666
+            "x": 21.5,
+            "y": 28.5
           },
           {
-            "x": 47.148189316666674,
-            "y": 20.066666666666666
+            "x": 18,
+            "y": 28.5
           }
         ],
-        "height": 7,
-        "function": "logistics-civic-control:continuous-frontage"
+        "height": 3,
+        "function": "crossing-visibility-edge"
       },
       {
-        "id": "cluster.service.workshop",
+        "id": "hidzu.west-north",
         "polygon": [
           {
-            "x": 36.9678101,
-            "y": 28.48614091666667
+            "x": 18.5,
+            "y": 5.5
           },
           {
-            "x": 42.81666666666667,
-            "y": 28.48614091666667
+            "x": 21.5,
+            "y": 5.5
           },
           {
-            "x": 42.81666666666667,
-            "y": 33.81666666666667
+            "x": 21.5,
+            "y": 8.5
           },
           {
-            "x": 36.9678101,
-            "y": 33.81666666666667
+            "x": 18.5,
+            "y": 8.5
           }
         ],
-        "height": 7,
-        "function": "logistics-civic-control:service-frontage"
+        "height": 15,
+        "function": "private-canyon-north"
       },
       {
-        "id": "cluster.service.utility",
+        "id": "hidzu.west-mid",
         "polygon": [
           {
-            "x": 46.135779166666666,
-            "y": 23.933333333333334
+            "x": 18.5,
+            "y": 8.5
           },
           {
-            "x": 55.81666666666666,
-            "y": 23.933333333333334
+            "x": 21.5,
+            "y": 8.5
           },
           {
-            "x": 55.81666666666666,
-            "y": 31.860865833333335
+            "x": 21.5,
+            "y": 11.5
           },
           {
-            "x": 46.135779166666666,
-            "y": 31.860865833333335
+            "x": 18.5,
+            "y": 11.5
           }
         ],
-        "height": 7,
-        "function": "logistics-civic-control:service-frontage"
+        "height": 12,
+        "function": "private-canyon-mid"
       },
       {
-        "id": "cluster.service.return",
+        "id": "hidzu.west-south",
         "polygon": [
           {
-            "x": 30.933333333333334,
-            "y": 35.47801653333334
+            "x": 18.5,
+            "y": 11.5
           },
           {
-            "x": 39.163762133333336,
-            "y": 35.47801653333334
+            "x": 21.5,
+            "y": 11.5
           },
           {
-            "x": 39.163762133333336,
-            "y": 41.81666666666667
+            "x": 21.5,
+            "y": 15.35
           },
           {
-            "x": 30.933333333333334,
-            "y": 41.81666666666667
+            "x": 18.5,
+            "y": 15.35
           }
         ],
-        "height": 7,
-        "function": "logistics-civic-control:corner-anchor"
+        "height": 18,
+        "function": "checkpoint-frame"
       },
       {
-        "id": "cluster.service.connector",
+        "id": "hidzu.landmark",
         "polygon": [
           {
-            "x": 50.74304586666667,
-            "y": 35.62089866666667
+            "x": 24.5,
+            "y": 7
           },
           {
-            "x": 55.81666666666667,
-            "y": 35.62089866666667
+            "x": 28,
+            "y": 7
           },
           {
-            "x": 55.81666666666667,
-            "y": 41.81666666666667
+            "x": 28,
+            "y": 15.2
           },
           {
-            "x": 50.74304586666667,
-            "y": 41.81666666666667
+            "x": 24.5,
+            "y": 15.2
           }
         ],
-        "height": 7,
-        "function": "logistics-civic-control:service-frontage"
+        "height": 30,
+        "function": "dominant-hidzu-tower"
+      },
+      {
+        "id": "logistics.depth-north",
+        "polygon": [
+          {
+            "x": 30,
+            "y": 5.5
+          },
+          {
+            "x": 33,
+            "y": 5.5
+          },
+          {
+            "x": 33,
+            "y": 10
+          },
+          {
+            "x": 30,
+            "y": 10
+          }
+        ],
+        "height": 18,
+        "function": "logistics-depth-north"
+      },
+      {
+        "id": "logistics.depth-south",
+        "polygon": [
+          {
+            "x": 30,
+            "y": 10
+          },
+          {
+            "x": 33,
+            "y": 10
+          },
+          {
+            "x": 33,
+            "y": 14.5
+          },
+          {
+            "x": 30,
+            "y": 14.5
+          }
+        ],
+        "height": 15,
+        "function": "service-entry-frame"
+      },
+      {
+        "id": "service.north",
+        "polygon": [
+          {
+            "x": 30,
+            "y": 15
+          },
+          {
+            "x": 33,
+            "y": 15
+          },
+          {
+            "x": 33,
+            "y": 18
+          },
+          {
+            "x": 30,
+            "y": 18
+          }
+        ],
+        "height": 12,
+        "function": "service-wall-north"
+      },
+      {
+        "id": "service.terminal",
+        "polygon": [
+          {
+            "x": 30,
+            "y": 18
+          },
+          {
+            "x": 33,
+            "y": 18
+          },
+          {
+            "x": 33,
+            "y": 21
+          },
+          {
+            "x": 30,
+            "y": 21
+          }
+        ],
+        "height": 3,
+        "function": "terminal-frontage"
+      },
+      {
+        "id": "service.mid",
+        "polygon": [
+          {
+            "x": 30,
+            "y": 21
+          },
+          {
+            "x": 33,
+            "y": 21
+          },
+          {
+            "x": 33,
+            "y": 24
+          },
+          {
+            "x": 30,
+            "y": 24
+          }
+        ],
+        "height": 3,
+        "function": "right-frame-identity"
+      },
+      {
+        "id": "service.workshop",
+        "polygon": [
+          {
+            "x": 30,
+            "y": 24
+          },
+          {
+            "x": 33,
+            "y": 24
+          },
+          {
+            "x": 33,
+            "y": 27
+          },
+          {
+            "x": 30,
+            "y": 27
+          }
+        ],
+        "height": 3,
+        "function": "service-workshop"
+      },
+      {
+        "id": "service.shrine-wall",
+        "polygon": [
+          {
+            "x": 30,
+            "y": 27
+          },
+          {
+            "x": 33,
+            "y": 27
+          },
+          {
+            "x": 33,
+            "y": 30
+          },
+          {
+            "x": 30,
+            "y": 30
+          }
+        ],
+        "height": 9,
+        "function": "shrine-threshold"
+      },
+      {
+        "id": "safehouse.workshop",
+        "polygon": [
+          {
+            "x": 12,
+            "y": 28.5
+          },
+          {
+            "x": 15.5,
+            "y": 28.5
+          },
+          {
+            "x": 15.5,
+            "y": 31
+          },
+          {
+            "x": 12,
+            "y": 31
+          }
+        ],
+        "height": 3,
+        "function": "safehouse-workshop"
+      },
+      {
+        "id": "safehouse.home",
+        "polygon": [
+          {
+            "x": 0.5,
+            "y": 32
+          },
+          {
+            "x": 4,
+            "y": 32
+          },
+          {
+            "x": 4,
+            "y": 38
+          },
+          {
+            "x": 0.5,
+            "y": 38
+          }
+        ],
+        "height": 12,
+        "function": "safehouse-home"
+      },
+      {
+        "id": "safehouse.corner",
+        "polygon": [
+          {
+            "x": 4,
+            "y": 32
+          },
+          {
+            "x": 8,
+            "y": 32
+          },
+          {
+            "x": 8,
+            "y": 38
+          },
+          {
+            "x": 4,
+            "y": 38
+          }
+        ],
+        "height": 9,
+        "function": "safehouse-court-frame"
+      },
+      {
+        "id": "safehouse.service-edge",
+        "polygon": [
+          {
+            "x": -3,
+            "y": 31
+          },
+          {
+            "x": 0.5,
+            "y": 31
+          },
+          {
+            "x": 0.5,
+            "y": 38
+          },
+          {
+            "x": -3,
+            "y": 38
+          }
+        ],
+        "height": 9,
+        "function": "service-return-boundary"
       }
     ],
     "entrances": [
       {
         "id": "entrance.logistics.public",
-        "buildingId": "cluster.logistics.threshold",
+        "buildingId": "life.junction-corner",
         "position": {
-          "x": 36,
-          "y": 20.62
+          "x": 23,
+          "y": 16.4
         },
         "facingDegrees": 225,
         "route": "public"
       },
       {
         "id": "entrance.logistics.service",
-        "buildingId": "cluster.logistics.threshold",
+        "buildingId": "logistics.depth-south",
         "position": {
-          "x": 44.5,
-          "y": 16.5
+          "x": 29.2,
+          "y": 13.8
         },
         "facingDegrees": 315,
         "route": "service"
       },
       {
         "id": "entrance.safehouse",
-        "buildingId": "cluster.safehouse.home",
+        "buildingId": "safehouse.workshop",
         "position": {
-          "x": 13,
-          "y": 36.5
+          "x": 15.9,
+          "y": 34.5
         },
         "facingDegrees": 135,
         "route": "shared"
@@ -783,20 +1403,20 @@
         "id": "drone.region.logistics-verification",
         "polygon": [
           {
-            "x": 29,
-            "y": 0
+            "x": 18.5,
+            "y": 5.5
           },
           {
-            "x": 58,
-            "y": 0
+            "x": 33,
+            "y": 5.5
           },
           {
-            "x": 58,
-            "y": 44
+            "x": 33,
+            "y": 19.5
           },
           {
-            "x": 29,
-            "y": 44
+            "x": 18.5,
+            "y": 19.5
           }
         ],
         "launchAnchorId": "drone.launch"
@@ -807,292 +1427,273 @@
         "id": "safehouse.boundary",
         "kind": "safehouse",
         "position": {
-          "x": 15.5,
-          "y": 31.5
+          "x": 18,
+          "y": 32.5
         },
-        "radius": 3.2,
-        "required": true,
-        "ownerId": "cluster.safehouse.home"
+        "radius": 4.1,
+        "required": true
       },
       {
         "id": "safehouse.spawn",
         "kind": "safehouse",
         "position": {
-          "x": 15.5,
-          "y": 31.5
+          "x": 17.8,
+          "y": 33
         },
-        "radius": 1.2,
+        "radius": 0.32,
         "required": true
       },
       {
         "id": "safehouse.departure",
         "kind": "safehouse",
         "position": {
-          "x": 17.5,
-          "y": 31.5
+          "x": 20.8,
+          "y": 29.6
         },
-        "radius": 1.2,
-        "required": true,
-        "ownerId": "cluster.safehouse.home"
+        "radius": 0.32,
+        "required": true
       },
       {
         "id": "contact.lira",
         "kind": "contact",
         "position": {
-          "x": 15.5,
-          "y": 30
+          "x": 16.6,
+          "y": 32.5
         },
-        "radius": 1.2,
+        "radius": 0.32,
         "required": true
       },
       {
         "id": "contact.naila",
         "kind": "contact",
         "position": {
-          "x": 10,
-          "y": 20.62
+          "x": 9,
+          "y": 22.7
         },
-        "radius": 1.2,
+        "radius": 0.32,
         "required": true
       },
       {
         "id": "contact.brant",
         "kind": "contact",
         "position": {
-          "x": 18,
-          "y": 20.62
+          "x": 13,
+          "y": 22.7
         },
-        "radius": 1.2,
+        "radius": 0.32,
         "required": true
       },
       {
         "id": "entrance.logistics.public",
         "kind": "entrance",
         "position": {
-          "x": 36,
-          "y": 20.62
+          "x": 23,
+          "y": 16.4
         },
-        "radius": 1.3,
+        "radius": 0.32,
         "required": true,
-        "ownerId": "cluster.logistics.threshold"
+        "ownerId": "life.junction-corner"
       },
       {
         "id": "entrance.logistics.service",
         "kind": "entrance",
         "position": {
-          "x": 44.5,
-          "y": 16.5
+          "x": 29.2,
+          "y": 13.8
         },
-        "radius": 1.3,
+        "radius": 0.32,
         "required": true,
-        "ownerId": "cluster.logistics.threshold"
+        "ownerId": "logistics.depth-south"
       },
       {
         "id": "entrance.safehouse",
         "kind": "entrance",
         "position": {
-          "x": 13,
-          "y": 36.5
+          "x": 15.9,
+          "y": 34.5
         },
-        "radius": 1.3,
+        "radius": 0.32,
         "required": true,
-        "ownerId": "cluster.safehouse.home"
+        "ownerId": "safehouse.workshop"
       },
       {
         "id": "terminal.camera_loop",
         "kind": "terminal",
         "position": {
-          "x": 44,
-          "y": 34.5
+          "x": 29,
+          "y": 19.2
         },
-        "radius": 1.1,
+        "radius": 0.32,
         "required": true
       },
       {
         "id": "terminal.cache_locker",
         "kind": "terminal",
         "position": {
-          "x": 38,
-          "y": 20.62
+          "x": 25.2,
+          "y": 18
         },
-        "radius": 1.1,
+        "radius": 0.32,
         "required": true
       },
       {
         "id": "terminal.outbound_transit",
         "kind": "terminal",
         "position": {
-          "x": 24,
-          "y": 20.62
+          "x": 17.5,
+          "y": 22.9
         },
-        "radius": 1.1,
+        "radius": 0.32,
         "required": true
       },
       {
         "id": "camera.public_approach",
         "kind": "camera",
         "position": {
-          "x": 31.5,
-          "y": 20.62
+          "x": 22.4,
+          "y": 19.2
         },
-        "radius": 0.8,
-        "required": false,
-        "ownerId": "camera.group.logistics"
+        "radius": 0.32,
+        "required": false
       },
       {
         "id": "camera.public_gate",
         "kind": "camera",
         "position": {
-          "x": 36,
-          "y": 20.62
+          "x": 24.35,
+          "y": 16.2
         },
-        "radius": 0.8,
-        "required": false,
-        "ownerId": "camera.group.logistics"
+        "radius": 0.32,
+        "required": false
       },
       {
         "id": "camera.service_gate",
         "kind": "camera",
         "position": {
-          "x": 44.5,
-          "y": 16.5
+          "x": 29.3,
+          "y": 14.2
         },
-        "radius": 0.8,
-        "required": false,
-        "ownerId": "camera.group.logistics"
+        "radius": 0.32,
+        "required": false
       },
       {
         "id": "camera.service_alley",
         "kind": "camera",
         "position": {
-          "x": 44,
-          "y": 34.5
+          "x": 29,
+          "y": 22.5
         },
-        "radius": 0.8,
-        "required": false,
-        "ownerId": "camera.group.logistics"
+        "radius": 0.32,
+        "required": false
       },
       {
         "id": "drone.launch",
         "kind": "drone-launch",
         "position": {
-          "x": 52,
-          "y": 20.62
+          "x": 27.2,
+          "y": 16.4
         },
-        "radius": 1.2,
+        "radius": 0.32,
         "required": true
       },
       {
         "id": "hide.service_recess",
         "kind": "hiding",
         "position": {
-          "x": 40,
-          "y": 34.5
+          "x": 28.5,
+          "y": 20
         },
-        "radius": 1.2,
+        "radius": 0.32,
         "required": true
       },
       {
         "id": "hide.maintenance_bay",
         "kind": "hiding",
         "position": {
-          "x": 47,
-          "y": 34.5
+          "x": 29,
+          "y": 25.8
         },
-        "radius": 1.2,
+        "radius": 0.32,
         "required": true
       },
       {
         "id": "hide.transit_structure",
         "kind": "hiding",
         "position": {
-          "x": 27.7,
-          "y": 24.5
+          "x": 20.8,
+          "y": 20.9
         },
-        "radius": 1.2,
+        "radius": 0.32,
         "required": true
       },
       {
         "id": "blend.delivery_activity",
         "kind": "blending",
         "position": {
-          "x": 22,
-          "y": 20.62
+          "x": 29,
+          "y": 23
         },
-        "radius": 1.2,
+        "radius": 0.32,
         "required": true
       },
       {
         "id": "blend.public_queue",
         "kind": "blending",
         "position": {
-          "x": 20,
-          "y": 20.62
+          "x": 15.5,
+          "y": 23
         },
-        "radius": 1.2,
+        "radius": 0.32,
         "required": true
       },
       {
         "id": "objective.medkits",
         "kind": "objective",
         "position": {
-          "x": 40,
-          "y": 20.62
+          "x": 23.2,
+          "y": 11.5
         },
-        "radius": 1.1,
+        "radius": 0.32,
         "required": true
       },
       {
         "id": "objective.manifest",
         "kind": "objective",
         "position": {
-          "x": 42,
-          "y": 20.62
+          "x": 29.2,
+          "y": 13.2
         },
-        "radius": 1.1,
+        "radius": 0.32,
         "required": true
-      },
-      {
-        "id": "audio.curfew.public",
-        "kind": "audio",
-        "position": {
-          "x": 29,
-          "y": 22
-        },
-        "radius": 6,
-        "required": true,
-        "ownerId": "schedule.curfew"
       },
       {
         "id": "interaction.safehouse.wait",
         "kind": "interaction",
         "position": {
-          "x": 14.8,
-          "y": 31.6
+          "x": 17.2,
+          "y": 32.8
         },
-        "radius": 1.2,
-        "required": true,
-        "ownerId": "safehouse.wait"
+        "radius": 0.32,
+        "required": true
       },
       {
         "id": "interaction.safehouse.rest",
         "kind": "interaction",
         "position": {
-          "x": 16.2,
-          "y": 31.6
+          "x": 18.6,
+          "y": 32.8
         },
-        "radius": 1.2,
-        "required": true,
-        "ownerId": "safehouse.rest"
+        "radius": 0.32,
+        "required": true
       },
       {
         "id": "interaction.grounding.vending_coffee",
         "kind": "interaction",
         "position": {
-          "x": 26.15,
-          "y": 20.62
+          "x": 9.8,
+          "y": 22.7
         },
-        "radius": 1.2,
+        "radius": 0.32,
         "required": true,
         "ownerId": "grounding.transit-road-vending-coffee"
       },
@@ -1100,21 +1701,42 @@
         "id": "interaction.grounding.shrine",
         "kind": "interaction",
         "position": {
-          "x": 46,
-          "y": 34.5
+          "x": 29,
+          "y": 27.2
         },
-        "radius": 1.2,
+        "radius": 0.32,
         "required": true,
         "ownerId": "grounding.market-ring-shrine"
+      },
+      {
+        "id": "proof.hero.approach",
+        "kind": "interaction",
+        "position": {
+          "x": 23,
+          "y": 25.8
+        },
+        "radius": 0.32,
+        "required": true
+      },
+      {
+        "id": "audio.ambience.apartment",
+        "kind": "audio",
+        "position": {
+          "x": 5.5,
+          "y": 21.1
+        },
+        "radius": 3.5,
+        "required": true,
+        "ownerId": "ambience.apartment"
       },
       {
         "id": "audio.ambience.restaurant",
         "kind": "audio",
         "position": {
-          "x": 23.2,
-          "y": 20.62
+          "x": 8.5,
+          "y": 21.1
         },
-        "radius": 5,
+        "radius": 3.5,
         "required": true,
         "ownerId": "ambience.restaurant"
       },
@@ -1122,326 +1744,513 @@
         "id": "audio.ambience.workshop",
         "kind": "audio",
         "position": {
-          "x": 36,
-          "y": 34.5
+          "x": 16.1,
+          "y": 29.75
         },
-        "radius": 5,
+        "radius": 3.5,
         "required": true,
         "ownerId": "ambience.workshop"
-      },
-      {
-        "id": "audio.ambience.apartment",
-        "kind": "audio",
-        "position": {
-          "x": 14,
-          "y": 34
-        },
-        "radius": 5,
-        "required": true,
-        "ownerId": "ambience.apartment"
       }
     ],
     "occluders": [
       [
         {
-          "x": 2.1833333333333336,
-          "y": 32.78333333333333
+          "x": 4,
+          "y": 16.5
         },
         {
-          "x": 11.648326453333334,
-          "y": 32.78333333333333
+          "x": 7,
+          "y": 16.5
         },
         {
-          "x": 11.648326453333334,
-          "y": 40.072780986666665
+          "x": 7,
+          "y": 20.5
         },
         {
-          "x": 2.1833333333333336,
-          "y": 40.072780986666665
+          "x": 4,
+          "y": 20.5
         }
       ],
       [
         {
-          "x": 21.373301166666668,
-          "y": 32.78333333333333
+          "x": 7,
+          "y": 16.5
         },
         {
-          "x": 27.066666666666666,
-          "y": 32.78333333333333
+          "x": 10,
+          "y": 16.5
         },
         {
-          "x": 27.066666666666666,
-          "y": 41.434977583333335
+          "x": 10,
+          "y": 20.5
         },
         {
-          "x": 21.373301166666668,
-          "y": 41.434977583333335
+          "x": 7,
+          "y": 20.5
         }
       ],
       [
         {
-          "x": 21.247047206666668,
-          "y": 23.933333333333334
+          "x": 10,
+          "y": 16.5
         },
         {
-          "x": 27.066666666666666,
-          "y": 23.933333333333334
+          "x": 13,
+          "y": 16.5
         },
         {
-          "x": 27.066666666666666,
-          "y": 29.461091306666667
+          "x": 13,
+          "y": 20.5
         },
         {
-          "x": 21.247047206666668,
-          "y": 29.461091306666667
+          "x": 10,
+          "y": 20.5
         }
       ],
       [
         {
-          "x": 2.1833333333333336,
-          "y": 23.933333333333334
+          "x": 13,
+          "y": 16.5
         },
         {
-          "x": 11.786251923333333,
-          "y": 23.933333333333334
+          "x": 16,
+          "y": 16.5
         },
         {
-          "x": 11.786251923333333,
-          "y": 29.227214736666667
+          "x": 16,
+          "y": 20.5
         },
         {
-          "x": 2.1833333333333336,
-          "y": 29.227214736666667
+          "x": 13,
+          "y": 20.5
         }
       ],
       [
         {
-          "x": 2.1833333333333336,
-          "y": 2.1833333333333336
+          "x": 16,
+          "y": 16.5
         },
         {
-          "x": 11.028587306666667,
-          "y": 2.1833333333333336
+          "x": 19,
+          "y": 16.5
         },
         {
-          "x": 11.028587306666667,
-          "y": 10.38951218
+          "x": 19,
+          "y": 20.5
         },
         {
-          "x": 2.1833333333333336,
-          "y": 10.38951218
+          "x": 16,
+          "y": 20.5
         }
       ],
       [
         {
-          "x": 17.11316012,
-          "y": 2.1833333333333336
+          "x": 19,
+          "y": 16.5
         },
         {
-          "x": 27.066666666666666,
-          "y": 2.1833333333333336
+          "x": 21.5,
+          "y": 16.5
         },
         {
-          "x": 27.066666666666666,
-          "y": 10.200763966666665
+          "x": 21.5,
+          "y": 20.5
         },
         {
-          "x": 17.11316012,
-          "y": 10.200763966666665
+          "x": 19,
+          "y": 20.5
         }
       ],
       [
         {
-          "x": 17.83824613333333,
-          "y": 13.993743466666668
+          "x": 4,
+          "y": 23.5
         },
         {
-          "x": 27.066666666666666,
-          "y": 13.993743466666668
+          "x": 7,
+          "y": 23.5
         },
         {
-          "x": 27.066666666666666,
-          "y": 20.066666666666666
+          "x": 7,
+          "y": 28.5
         },
         {
-          "x": 17.83824613333333,
-          "y": 20.066666666666666
+          "x": 4,
+          "y": 28.5
         }
       ],
       [
         {
-          "x": 2.1833333333333336,
-          "y": 12.75576096
+          "x": 7,
+          "y": 23.5
         },
         {
-          "x": 9.880249393333333,
-          "y": 12.75576096
+          "x": 10,
+          "y": 23.5
         },
         {
-          "x": 9.880249393333333,
-          "y": 20.066666666666666
+          "x": 10,
+          "y": 28.5
         },
         {
-          "x": 2.1833333333333336,
-          "y": 20.066666666666666
+          "x": 7,
+          "y": 28.5
         }
       ],
       [
         {
-          "x": 30.933333333333334,
-          "y": 2.1833333333333336
+          "x": 10,
+          "y": 23.5
         },
         {
-          "x": 41.47391164,
-          "y": 2.1833333333333336
+          "x": 13,
+          "y": 23.5
         },
         {
-          "x": 41.47391164,
-          "y": 12.215249773333333
+          "x": 13,
+          "y": 28.5
         },
         {
-          "x": 30.933333333333334,
-          "y": 12.215249773333333
+          "x": 10,
+          "y": 28.5
         }
       ],
       [
         {
-          "x": 46.28691058666667,
-          "y": 2.1833333333333336
+          "x": 13,
+          "y": 25.4
         },
         {
-          "x": 55.81666666666667,
-          "y": 2.1833333333333336
+          "x": 15.5,
+          "y": 25.4
         },
         {
-          "x": 55.81666666666667,
-          "y": 12.455241173333333
+          "x": 15.5,
+          "y": 28.5
         },
         {
-          "x": 46.28691058666667,
-          "y": 12.455241173333333
+          "x": 13,
+          "y": 28.5
         }
       ],
       [
         {
-          "x": 30.933333333333334,
-          "y": 14.990342033333334
+          "x": 15.5,
+          "y": 25.4
         },
         {
-          "x": 40.14161143333333,
-          "y": 14.990342033333334
+          "x": 18,
+          "y": 25.4
         },
         {
-          "x": 40.14161143333333,
-          "y": 20.066666666666666
+          "x": 18,
+          "y": 28.5
         },
         {
-          "x": 30.933333333333334,
-          "y": 20.066666666666666
+          "x": 15.5,
+          "y": 28.5
         }
       ],
       [
         {
-          "x": 47.148189316666674,
-          "y": 14.922609696666665
+          "x": 18,
+          "y": 23.5
         },
         {
-          "x": 55.81666666666668,
-          "y": 14.922609696666665
+          "x": 21.5,
+          "y": 23.5
         },
         {
-          "x": 55.81666666666668,
-          "y": 20.066666666666666
+          "x": 21.5,
+          "y": 28.5
         },
         {
-          "x": 47.148189316666674,
-          "y": 20.066666666666666
+          "x": 18,
+          "y": 28.5
         }
       ],
       [
         {
-          "x": 36.9678101,
-          "y": 28.48614091666667
+          "x": 18.5,
+          "y": 5.5
         },
         {
-          "x": 42.81666666666667,
-          "y": 28.48614091666667
+          "x": 21.5,
+          "y": 5.5
         },
         {
-          "x": 42.81666666666667,
-          "y": 33.81666666666667
+          "x": 21.5,
+          "y": 8.5
         },
         {
-          "x": 36.9678101,
-          "y": 33.81666666666667
+          "x": 18.5,
+          "y": 8.5
         }
       ],
       [
         {
-          "x": 46.135779166666666,
-          "y": 23.933333333333334
+          "x": 18.5,
+          "y": 8.5
         },
         {
-          "x": 55.81666666666666,
-          "y": 23.933333333333334
+          "x": 21.5,
+          "y": 8.5
         },
         {
-          "x": 55.81666666666666,
-          "y": 31.860865833333335
+          "x": 21.5,
+          "y": 11.5
         },
         {
-          "x": 46.135779166666666,
-          "y": 31.860865833333335
+          "x": 18.5,
+          "y": 11.5
         }
       ],
       [
         {
-          "x": 30.933333333333334,
-          "y": 35.47801653333334
+          "x": 18.5,
+          "y": 11.5
         },
         {
-          "x": 39.163762133333336,
-          "y": 35.47801653333334
+          "x": 21.5,
+          "y": 11.5
         },
         {
-          "x": 39.163762133333336,
-          "y": 41.81666666666667
+          "x": 21.5,
+          "y": 15.35
         },
         {
-          "x": 30.933333333333334,
-          "y": 41.81666666666667
+          "x": 18.5,
+          "y": 15.35
         }
       ],
       [
         {
-          "x": 50.74304586666667,
-          "y": 35.62089866666667
+          "x": 24.5,
+          "y": 7
         },
         {
-          "x": 55.81666666666667,
-          "y": 35.62089866666667
+          "x": 28,
+          "y": 7
         },
         {
-          "x": 55.81666666666667,
-          "y": 41.81666666666667
+          "x": 28,
+          "y": 15.2
         },
         {
-          "x": 50.74304586666667,
-          "y": 41.81666666666667
+          "x": 24.5,
+          "y": 15.2
+        }
+      ],
+      [
+        {
+          "x": 30,
+          "y": 5.5
+        },
+        {
+          "x": 33,
+          "y": 5.5
+        },
+        {
+          "x": 33,
+          "y": 10
+        },
+        {
+          "x": 30,
+          "y": 10
+        }
+      ],
+      [
+        {
+          "x": 30,
+          "y": 10
+        },
+        {
+          "x": 33,
+          "y": 10
+        },
+        {
+          "x": 33,
+          "y": 14.5
+        },
+        {
+          "x": 30,
+          "y": 14.5
+        }
+      ],
+      [
+        {
+          "x": 30,
+          "y": 15
+        },
+        {
+          "x": 33,
+          "y": 15
+        },
+        {
+          "x": 33,
+          "y": 18
+        },
+        {
+          "x": 30,
+          "y": 18
+        }
+      ],
+      [
+        {
+          "x": 30,
+          "y": 18
+        },
+        {
+          "x": 33,
+          "y": 18
+        },
+        {
+          "x": 33,
+          "y": 21
+        },
+        {
+          "x": 30,
+          "y": 21
+        }
+      ],
+      [
+        {
+          "x": 30,
+          "y": 21
+        },
+        {
+          "x": 33,
+          "y": 21
+        },
+        {
+          "x": 33,
+          "y": 24
+        },
+        {
+          "x": 30,
+          "y": 24
+        }
+      ],
+      [
+        {
+          "x": 30,
+          "y": 24
+        },
+        {
+          "x": 33,
+          "y": 24
+        },
+        {
+          "x": 33,
+          "y": 27
+        },
+        {
+          "x": 30,
+          "y": 27
+        }
+      ],
+      [
+        {
+          "x": 30,
+          "y": 27
+        },
+        {
+          "x": 33,
+          "y": 27
+        },
+        {
+          "x": 33,
+          "y": 30
+        },
+        {
+          "x": 30,
+          "y": 30
+        }
+      ],
+      [
+        {
+          "x": 12,
+          "y": 28.5
+        },
+        {
+          "x": 15.5,
+          "y": 28.5
+        },
+        {
+          "x": 15.5,
+          "y": 31
+        },
+        {
+          "x": 12,
+          "y": 31
+        }
+      ],
+      [
+        {
+          "x": 0.5,
+          "y": 32
+        },
+        {
+          "x": 4,
+          "y": 32
+        },
+        {
+          "x": 4,
+          "y": 38
+        },
+        {
+          "x": 0.5,
+          "y": 38
+        }
+      ],
+      [
+        {
+          "x": 4,
+          "y": 32
+        },
+        {
+          "x": 8,
+          "y": 32
+        },
+        {
+          "x": 8,
+          "y": 38
+        },
+        {
+          "x": 4,
+          "y": 38
+        }
+      ],
+      [
+        {
+          "x": -3,
+          "y": 31
+        },
+        {
+          "x": 0.5,
+          "y": 31
+        },
+        {
+          "x": 0.5,
+          "y": 38
+        },
+        {
+          "x": -3,
+          "y": 38
         }
       ]
     ],
     "semanticMaskIds": [
-      "mask.level0.get204.walkable",
-      "mask.level0.get204.blocked",
-      "mask.level0.get204.occlusion",
-      "mask.level0.get204.interaction",
-      "mask.level0.get204.surveillance"
+      "mask.level0.get205.walkable",
+      "mask.level0.get205.blocked",
+      "mask.level0.get205.occlusion",
+      "mask.level0.get205.interaction",
+      "mask.level0.get205.surveillance"
     ],
     "artLayerIds": [
-      "layer.get204-city.ground",
-      "layer.get204-city.architecture",
-      "layer.get204-city.lighting"
+      "layer.get205-hidzu.ground",
+      "layer.get205-hidzu.architecture",
+      "layer.get205-hidzu.lighting"
     ]
   }
 }

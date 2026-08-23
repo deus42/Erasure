@@ -1,0 +1,405 @@
+{
+  "schemaVersion": 1,
+  "id": "get205-reference-native-v6-dense-r1-diagnostic",
+  "ticket": "GET-205",
+  "temporary": true,
+  "source": {
+    "blendPath": "art/references/get205/.generated/reference-native-v6-dense-r1-source-hero/get205-reference-native-v6-dense-r1-source-hero.blend",
+    "blendSha256": "babc4708d0451ed9775b7ed2fa78f208cc544e957f5b4e32715e332ad12eea12",
+    "heroPath": "art/references/get205/.generated/reference-native-v6-dense-r1-source-hero/dense-r1-blue-hour-source-hero-1440x900.png",
+    "heroSha256": "3a08fa9514f685d1d4f20402f1af88e2d2a21db5660523a638d888a1079b3b3c",
+    "peopleBakedIntoPlate": false,
+    "livePlatePath": "art/references/get205/.generated/reference-native-v6-dense-r1-source-hero/dense-r1-blue-hour-live-plate-8516x5266.png",
+    "livePlateSha256": "5c67dd071a242337e5a5324ee63e74829547c4659b96c625a683bc53450dd82b"
+  },
+  "fullPlate": {
+    "width": 8516,
+    "height": 5266
+  },
+  "renderZoom": 2,
+  "defaultZoom": 2.6,
+  "mobileDefaultZoom": 1.05,
+  "targetLayout": {
+    "x": 23,
+    "y": 22
+  },
+  "focusPixel": {
+    "x": 4139.71,
+    "y": 3254.95
+  },
+  "background": {
+    "id": "background.full",
+    "path": "environment/level0/get205-reference-native-v6-dense-r1-diagnostic/blue-hour-full.webp",
+    "sha256": "6ba37dbce304dc3b3c4a2db5f49970bf45af899f93e7dc9c3fc07dccb9822302",
+    "bytes": 4048474,
+    "left": 0,
+    "top": 0,
+    "width": 8516,
+    "height": 5266
+  },
+  "cutoutClusters": [
+    {
+      "id": "life.west-residential",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "hidzu.west-north",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "life.cafe",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "hidzu.west-mid",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "life.shop",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "life.south-west",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "life.mixed",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "hidzu.west-south",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "life.south-market",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "life.transit-corner",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "life.junction-corner",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "logistics.depth-north",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "hidzu.landmark",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "life.south-transit-west",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "safehouse.workshop",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "logistics.depth-south",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "service.north",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "life.south-corner",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "service.shrine-wall",
+      "source": "playable-parcel"
+    }
+  ],
+  "foregrounds": [
+    {
+      "id": "foreground.life.west-residential",
+      "clusterId": "life.west-residential",
+      "path": "environment/level0/get205-reference-native-v6-dense-r1-diagnostic/foreground/life-west-residential.webp",
+      "sha256": "b7fe731bb1665e5f6b132e156eb5c408d49cdee83c17b6253e5ddae246591d36",
+      "bytes": 71852,
+      "left": 3023,
+      "top": 2148,
+      "width": 450,
+      "height": 564,
+      "depthAnchor": {
+        "x": 7,
+        "y": 20.5
+      }
+    },
+    {
+      "id": "foreground.hidzu.west-north",
+      "clusterId": "hidzu.west-north",
+      "path": "environment/level0/get205-reference-native-v6-dense-r1-diagnostic/foreground/hidzu-west-north.webp",
+      "sha256": "06f0b1ff0f01fee3670ca24e70b0fe1b8650c9f200c8a0f9b6452af633608302",
+      "bytes": 52656,
+      "left": 4668,
+      "top": 2253,
+      "width": 471,
+      "height": 525,
+      "depthAnchor": {
+        "x": 21.5,
+        "y": 8.5
+      }
+    },
+    {
+      "id": "foreground.life.cafe",
+      "clusterId": "life.cafe",
+      "path": "environment/level0/get205-reference-native-v6-dense-r1-diagnostic/foreground/life-cafe.webp",
+      "sha256": "bea6259620c4370f946483003de788eb434f84083a5df7a8ab35e155330bcc93",
+      "bytes": 63926,
+      "left": 3172,
+      "top": 2376,
+      "width": 538,
+      "height": 435,
+      "depthAnchor": {
+        "x": 10,
+        "y": 20.5
+      }
+    },
+    {
+      "id": "foreground.hidzu.west-mid",
+      "clusterId": "hidzu.west-mid",
+      "path": "environment/level0/get205-reference-native-v6-dense-r1-diagnostic/foreground/hidzu-west-mid.webp",
+      "sha256": "b562c61eedc63245df30026e71b6e71b78c06b6c9c6538157a9986ac2a7631ca",
+      "bytes": 35788,
+      "left": 4499,
+      "top": 2403,
+      "width": 425,
+      "height": 469,
+      "depthAnchor": {
+        "x": 21.5,
+        "y": 11.5
+      }
+    },
+    {
+      "id": "foreground.life.shop",
+      "clusterId": "life.shop",
+      "path": "environment/level0/get205-reference-native-v6-dense-r1-diagnostic/foreground/life-shop.webp",
+      "sha256": "1069f88dcd56bdd8a8674708db2a40c9658da1414ed6ae5f55cade575a6b388a",
+      "bytes": 69750,
+      "left": 3377,
+      "top": 2330,
+      "width": 512,
+      "height": 564,
+      "depthAnchor": {
+        "x": 13,
+        "y": 20.5
+      }
+    },
+    {
+      "id": "foreground.life.south-west",
+      "clusterId": "life.south-west",
+      "path": "environment/level0/get205-reference-native-v6-dense-r1-diagnostic/foreground/life-south-west.webp",
+      "sha256": "c102bd8454d6e85fd6ec54d233b53a5a08ed061bbd7e37056573cd29c855c354",
+      "bytes": 89206,
+      "left": 2436,
+      "top": 2262,
+      "width": 642,
+      "height": 698,
+      "depthAnchor": {
+        "x": 7,
+        "y": 28.5
+      }
+    },
+    {
+      "id": "foreground.life.mixed",
+      "clusterId": "life.mixed",
+      "path": "environment/level0/get205-reference-native-v6-dense-r1-diagnostic/foreground/life-mixed.webp",
+      "sha256": "00d3083abe3e9c5ce25c86e4413dd8672a5a4ae353ebfd05541bf3f60168735b",
+      "bytes": 69510,
+      "left": 3556,
+      "top": 2501,
+      "width": 538,
+      "height": 494,
+      "depthAnchor": {
+        "x": 16,
+        "y": 20.5
+      }
+    },
+    {
+      "id": "foreground.hidzu.west-south",
+      "clusterId": "hidzu.west-south",
+      "path": "environment/level0/get205-reference-native-v6-dense-r1-diagnostic/foreground/hidzu-west-south.webp",
+      "sha256": "c205ebeaf826d4b4d512e56363ce6610b26195ee289cce29e8576f04a212837e",
+      "bytes": 66476,
+      "left": 4227,
+      "top": 2339,
+      "width": 528,
+      "height": 669,
+      "depthAnchor": {
+        "x": 21.5,
+        "y": 15.35
+      }
+    },
+    {
+      "id": "foreground.life.south-market",
+      "clusterId": "life.south-market",
+      "path": "environment/level0/get205-reference-native-v6-dense-r1-diagnostic/foreground/life-south-market.webp",
+      "sha256": "7093eaa15d69c1c4c09976297984c8ef4f9db8693b403f92e086ac86bb3c2e28",
+      "bytes": 82642,
+      "left": 2647,
+      "top": 2490,
+      "width": 605,
+      "height": 556,
+      "depthAnchor": {
+        "x": 10,
+        "y": 28.5
+      }
+    },
+    {
+      "id": "foreground.life.transit-corner",
+      "clusterId": "life.transit-corner",
+      "path": "environment/level0/get205-reference-native-v6-dense-r1-diagnostic/foreground/life-transit-corner.webp",
+      "sha256": "ec58fbb4f3c4f89e8abca8e531483d65ca32e0c1454edb713eb2bb7d089d6254",
+      "bytes": 77366,
+      "left": 3747,
+      "top": 2422,
+      "width": 539,
+      "height": 670,
+      "depthAnchor": {
+        "x": 19,
+        "y": 20.5
+      }
+    },
+    {
+      "id": "foreground.life.junction-corner",
+      "clusterId": "life.junction-corner",
+      "path": "environment/level0/get205-reference-native-v6-dense-r1-diagnostic/foreground/life-junction-corner.webp",
+      "sha256": "a9d8f7e5cb51e809177335e5472cf4bf6e3cc36e24e988e0601b182396fdab6e",
+      "bytes": 69756,
+      "left": 3941,
+      "top": 2569,
+      "width": 502,
+      "height": 604,
+      "depthAnchor": {
+        "x": 21.5,
+        "y": 20.5
+      }
+    },
+    {
+      "id": "foreground.logistics.depth-north",
+      "clusterId": "logistics.depth-north",
+      "path": "environment/level0/get205-reference-native-v6-dense-r1-diagnostic/foreground/logistics-depth-north.webp",
+      "sha256": "abbfe8cbcd28510976168f536a10e75ab6aaebe51186e2cf69b3d825d30e6312",
+      "bytes": 77958,
+      "left": 5316,
+      "top": 2541,
+      "width": 570,
+      "height": 665,
+      "depthAnchor": {
+        "x": 33,
+        "y": 10
+      }
+    },
+    {
+      "id": "foreground.hidzu.landmark",
+      "clusterId": "hidzu.landmark",
+      "path": "environment/level0/get205-reference-native-v6-dense-r1-diagnostic/foreground/hidzu-landmark.webp",
+      "sha256": "7d276e042887fb763078ca656297ec4fb21ce936a59108717645e8c380c6d860",
+      "bytes": 162074,
+      "left": 4625,
+      "top": 2148,
+      "width": 857,
+      "height": 1080,
+      "depthAnchor": {
+        "x": 28,
+        "y": 15.2
+      }
+    },
+    {
+      "id": "foreground.life.south-transit-west",
+      "clusterId": "life.south-transit-west",
+      "path": "environment/level0/get205-reference-native-v6-dense-r1-diagnostic/foreground/life-south-transit-west.webp",
+      "sha256": "f4705359bef5eaaefb366ee0cec8cfa0ee7e83269a30d6c29e01ca3ccd567a7d",
+      "bytes": 32740,
+      "left": 3078,
+      "top": 2829,
+      "width": 376,
+      "height": 408,
+      "depthAnchor": {
+        "x": 15.5,
+        "y": 28.5
+      }
+    },
+    {
+      "id": "foreground.safehouse.workshop",
+      "clusterId": "safehouse.workshop",
+      "path": "environment/level0/get205-reference-native-v6-dense-r1-diagnostic/foreground/safehouse-workshop.webp",
+      "sha256": "a46b9410667dd1dfff08138cc0e2e78b4f3bceff8d27dbc2234da03129d97111",
+      "bytes": 60064,
+      "left": 2825,
+      "top": 2793,
+      "width": 443,
+      "height": 534,
+      "depthAnchor": {
+        "x": 15.5,
+        "y": 31
+      }
+    },
+    {
+      "id": "foreground.logistics.depth-south",
+      "clusterId": "logistics.depth-south",
+      "path": "environment/level0/get205-reference-native-v6-dense-r1-diagnostic/foreground/logistics-depth-south.webp",
+      "sha256": "33e29bcbba4c741ecf506a0478951bd43db2f2c2b298f4ab26f4a5df742a7fca",
+      "bytes": 73730,
+      "left": 5036,
+      "top": 2776,
+      "width": 555,
+      "height": 557,
+      "depthAnchor": {
+        "x": 33,
+        "y": 14.5
+      }
+    },
+    {
+      "id": "foreground.service.north",
+      "clusterId": "service.north",
+      "path": "environment/level0/get205-reference-native-v6-dense-r1-diagnostic/foreground/service-north.webp",
+      "sha256": "61501508de8386df5c7f0c7bccbbbad323cb870b03973de19276e312ddcf6616",
+      "bytes": 56656,
+      "left": 4804,
+      "top": 2967,
+      "width": 507,
+      "height": 481,
+      "depthAnchor": {
+        "x": 33,
+        "y": 18
+      }
+    },
+    {
+      "id": "foreground.life.south-corner",
+      "clusterId": "life.south-corner",
+      "path": "environment/level0/get205-reference-native-v6-dense-r1-diagnostic/foreground/life-south-corner.webp",
+      "sha256": "369e374959468890886af9e012ec297811fc9d1cf5d8b001377cb9ed57ca4b21",
+      "bytes": 39830,
+      "left": 2712,
+      "top": 3068,
+      "width": 295,
+      "height": 562,
+      "depthAnchor": {
+        "x": 18.5,
+        "y": 38
+      }
+    },
+    {
+      "id": "foreground.service.shrine-wall",
+      "clusterId": "service.shrine-wall",
+      "path": "environment/level0/get205-reference-native-v6-dense-r1-diagnostic/foreground/service-shrine-wall.webp",
+      "sha256": "6f721e01fe11fae8f224747b174ce79e58de24b91ec42d98c49ec468179fa36d",
+      "bytes": 42274,
+      "left": 4037,
+      "top": 3439,
+      "width": 469,
+      "height": 415,
+      "depthAnchor": {
+        "x": 33,
+        "y": 30
+      }
+    }
+  ]
+}

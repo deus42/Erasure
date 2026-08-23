@@ -34,6 +34,7 @@ const Level0GameCanvas = ({
   const gameRef = useRef<Phaser.Game | null>(null);
   const runtimeRef = useRef<Level0SceneRuntime | null>(null);
   const [sceneReady, setSceneReady] = useState(false);
+  const [sceneFailure, setSceneFailure] = useState<string | null>(null);
 
   const latestRef = useRef({
     run,
@@ -69,8 +70,18 @@ const Level0GameCanvas = ({
       getRun: () => latestRef.current.run,
       getLocale: () => latestRef.current.locale,
       onSceneReady: (ready) => {
-        if (mounted) setSceneReady(ready);
+        if (mounted) {
+          setSceneReady(ready);
+          if (ready) setSceneFailure(null);
+        }
         latestRef.current.onSceneReady(ready);
+      },
+      onSceneFailure: (message) => {
+        if (mounted) {
+          setSceneFailure(message);
+          setSceneReady(false);
+        }
+        latestRef.current.onSceneReady(false);
       },
       isMovementPaused: () => latestRef.current.movementPaused,
       isObservationActive: () => latestRef.current.observationActive,
@@ -86,6 +97,9 @@ const Level0GameCanvas = ({
     const width = Math.max(800, container.clientWidth);
     const height = Math.max(540, container.clientHeight);
     const scene = new Level0Scene(runtime);
+    if (import.meta.env.DEV) {
+      (window as unknown as Record<string, unknown>).__level0Scene = scene;
+    }
     const game = new Phaser.Game({
       type: Phaser.AUTO,
       parent: container,
@@ -106,6 +120,9 @@ const Level0GameCanvas = ({
       },
     });
     gameRef.current = game;
+    if (import.meta.env.DEV) {
+      (window as unknown as Record<string, unknown>).__level0Game = game;
+    }
 
     let resizeFrame: number | null = null;
     const resize = () => {
@@ -143,7 +160,29 @@ const Level0GameCanvas = ({
       data-scene-ready={String(sceneReady)}
       style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#101215' }}
     >
-      {!sceneReady ? (
+      {sceneFailure ? (
+        <div
+          data-testid="level0-scene-failure"
+          role="alert"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 2,
+            display: 'grid',
+            placeItems: 'center',
+            padding: '24px',
+            color: '#d8e8ed',
+            background: '#070b10',
+            font: '600 12px/1.7 monospace',
+            letterSpacing: '0.16em',
+            textAlign: 'center',
+            textTransform: 'uppercase',
+            whiteSpace: 'pre-line',
+          }}
+        >
+          {sceneFailure}
+        </div>
+      ) : !sceneReady ? (
         <div
           data-testid="level0-scene-loading"
           role="status"

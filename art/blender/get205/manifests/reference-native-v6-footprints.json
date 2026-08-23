@@ -1,0 +1,306 @@
+{
+  "schemaVersion": 1,
+  "id": "get205-reference-native-v6-footprints",
+  "ticket": "GET-205",
+  "unitMeters": 3.0,
+  "perimeterFootprints": [
+    {
+      "id": "ring.cne",
+      "bounds": {
+        "left": 45.333,
+        "top": -11.365,
+        "right": 55.874,
+        "bottom": -1.333
+      },
+      "heightMeters": 31.7
+    },
+    {
+      "id": "ring.cnw",
+      "bounds": {
+        "left": -13.542,
+        "top": -6.41,
+        "right": -4.333,
+        "bottom": -1.333
+      },
+      "heightMeters": 22.38
+    },
+    {
+      "id": "ring.cse",
+      "bounds": {
+        "left": 45.333,
+        "top": 39.333,
+        "right": 51.027,
+        "bottom": 47.985
+      },
+      "heightMeters": 21.08
+    },
+    {
+      "id": "ring.csw",
+      "bounds": {
+        "left": -13.798,
+        "top": 39.333,
+        "right": -4.333,
+        "bottom": 46.623
+      },
+      "heightMeters": 23.45
+    },
+    {
+      "id": "ring.e1",
+      "bounds": {
+        "left": 45.333,
+        "top": 32.095,
+        "right": 54.002,
+        "bottom": 37.239
+      },
+      "heightMeters": 19.51
+    },
+    {
+      "id": "ring.e2",
+      "bounds": {
+        "left": 45.333,
+        "top": 6.297,
+        "right": 54.562,
+        "bottom": 12.37
+      },
+      "heightMeters": 22.49
+    },
+    {
+      "id": "ring.g16",
+      "bounds": {
+        "left": 38.476,
+        "top": -6.664,
+        "right": 44.325,
+        "bottom": -1.333
+      },
+      "heightMeters": 15.42
+    },
+    {
+      "id": "ring.g18",
+      "bounds": {
+        "left": -1.636,
+        "top": 39.333,
+        "right": 4.213,
+        "bottom": 44.664
+      },
+      "heightMeters": 15.42
+    },
+    {
+      "id": "ring.g19",
+      "bounds": {
+        "left": 19.769,
+        "top": 39.333,
+        "right": 29.45,
+        "bottom": 47.261
+      },
+      "heightMeters": 25.92
+    },
+    {
+      "id": "ring.g20",
+      "bounds": {
+        "left": -9.664,
+        "top": 13.855,
+        "right": -4.333,
+        "bottom": 19.704
+      },
+      "heightMeters": 15.42
+    },
+    {
+      "id": "ring.g22",
+      "bounds": {
+        "left": -9.664,
+        "top": 26.54,
+        "right": -4.333,
+        "bottom": 32.388
+      },
+      "heightMeters": 15.42
+    },
+    {
+      "id": "ring.g24",
+      "bounds": {
+        "left": 45.333,
+        "top": 0.483,
+        "right": 51.182,
+        "bottom": 5.814
+      },
+      "heightMeters": 15.42
+    },
+    {
+      "id": "ring.g25",
+      "bounds": {
+        "left": 45.333,
+        "top": 18.268,
+        "right": 55.014,
+        "bottom": 26.196
+      },
+      "heightMeters": 25.92
+    },
+    {
+      "id": "ring.m2",
+      "bounds": {
+        "left": 36.335,
+        "top": 16.576,
+        "right": 41.665,
+        "bottom": 22.424
+      },
+      "heightMeters": 15.42
+    },
+    {
+      "id": "ring.m3",
+      "bounds": {
+        "left": 3.536,
+        "top": 3.16,
+        "right": 11.464,
+        "bottom": 12.84
+      },
+      "heightMeters": 25.92
+    },
+    {
+      "id": "ring.n1",
+      "bounds": {
+        "left": 3.357,
+        "top": -9.351,
+        "right": 13.31,
+        "bottom": -1.333
+      },
+      "heightMeters": 21.71
+    },
+    {
+      "id": "ring.n2",
+      "bounds": {
+        "left": 15.902,
+        "top": -11.605,
+        "right": 25.432,
+        "bottom": -1.333
+      },
+      "heightMeters": 26.73
+    },
+    {
+      "id": "ring.n3",
+      "bounds": {
+        "left": 27.865,
+        "top": -6.627,
+        "right": 37.468,
+        "bottom": -1.333
+      },
+      "heightMeters": 23.34
+    },
+    {
+      "id": "ring.orig0",
+      "bounds": {
+        "left": 45.333,
+        "top": 20.297,
+        "right": 54.562,
+        "bottom": 26.37
+      },
+      "heightMeters": 22.49
+    },
+    {
+      "id": "ring.orig1",
+      "bounds": {
+        "left": 17.666,
+        "top": 39.333,
+        "right": 34.174,
+        "bottom": 47.261
+      },
+      "heightMeters": 25.92
+    },
+    {
+      "id": "ring.orig2",
+      "bounds": {
+        "left": -13.798,
+        "top": 13.022,
+        "right": -4.333,
+        "bottom": 20.311
+      },
+      "heightMeters": 23.45
+    },
+    {
+      "id": "ring.s1",
+      "bounds": {
+        "left": 5.577,
+        "top": 39.333,
+        "right": 14.423,
+        "bottom": 47.54
+      },
+      "heightMeters": 23.02
+    },
+    {
+      "id": "ring.s2",
+      "bounds": {
+        "left": 34.797,
+        "top": 39.333,
+        "right": 39.87,
+        "bottom": 45.529
+      },
+      "heightMeters": 16.59
+    },
+    {
+      "id": "ring.w1",
+      "bounds": {
+        "left": -12.03,
+        "top": 5.678,
+        "right": -4.333,
+        "bottom": 12.989
+      },
+      "heightMeters": 21.9
+    },
+    {
+      "id": "ring.w2",
+      "bounds": {
+        "left": -10.153,
+        "top": 20.569,
+        "right": -4.333,
+        "bottom": 26.097
+      },
+      "heightMeters": 16.56
+    },
+    {
+      "id": "ring.w3",
+      "bounds": {
+        "left": -12.564,
+        "top": 32.831,
+        "right": -4.333,
+        "bottom": 39.169
+      },
+      "heightMeters": 20.39
+    }
+  ],
+  "registration": {
+    "plate": {
+      "width": 8516,
+      "height": 5266
+    },
+    "junction": {
+      "layout": {
+        "x": 23,
+        "y": 22
+      },
+      "platePixel": [
+        4139.71,
+        3254.95
+      ]
+    },
+    "probes": {
+      "origin00": [
+        4075.7,
+        1814.64
+      ],
+      "tile10_10": [
+        4075.7,
+        2454.78
+      ],
+      "tile40_30": [
+        4715.83,
+        4055.12
+      ],
+      "tile23_22": [
+        4139.71,
+        3254.95
+      ],
+      "tile4_20": [
+        3051.48,
+        2582.8
+      ]
+    }
+  }
+}

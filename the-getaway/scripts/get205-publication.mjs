@@ -38,6 +38,69 @@ export const resolvePublishedRoot = (generatedRoot) => {
   return publishedRoot;
 };
 
+export const publishValidatedDirectory = ({
+  targetRoot,
+  targetBasename,
+  stagingParent,
+  stagingRoot,
+  validateStaged,
+  validatePublished,
+}) => {
+  const ownedTargetRoot = resolve(targetRoot);
+  const ownedStagingParent = resolve(stagingParent);
+  const ownedStagingRoot = resolve(stagingRoot);
+  if (basename(ownedTargetRoot) !== targetBasename) {
+    throw new Error(`GET-205 public target has an unsafe identity: ${ownedTargetRoot}`);
+  }
+  if (!isStrictlyInside(ownedStagingParent, ownedStagingRoot)) {
+    throw new Error(`GET-205 public run is outside GET-205 staging: ${ownedStagingRoot}`);
+  }
+  requireOwnedDirectory(ownedStagingRoot, 'GET-205 staged public run');
+  if (existsSync(ownedTargetRoot)) {
+    requireOwnedDirectory(ownedTargetRoot, 'GET-205 current public root');
+  }
+
+  validateStaged(ownedStagingRoot);
+  const targetParent = dirname(ownedTargetRoot);
+  mkdirSync(targetParent, { recursive: true });
+  const backupRoot = resolve(
+    targetParent,
+    `.${targetBasename}-backup-${process.pid}-${randomUUID()}`
+  );
+  let previousMoved = false;
+  let stagedMoved = false;
+  try {
+    if (existsSync(ownedTargetRoot)) {
+      renameSync(ownedTargetRoot, backupRoot);
+      previousMoved = true;
+    }
+    renameSync(ownedStagingRoot, ownedTargetRoot);
+    stagedMoved = true;
+    validatePublished(ownedTargetRoot);
+    rmSync(backupRoot, { recursive: true, force: true });
+    return ownedTargetRoot;
+  } catch (error) {
+    let rollbackError;
+    try {
+      if (stagedMoved) {
+        rmSync(ownedTargetRoot, { recursive: true, force: true });
+      }
+      if (previousMoved) {
+        renameSync(backupRoot, ownedTargetRoot);
+      }
+    } catch (caught) {
+      rollbackError = caught;
+    }
+    if (rollbackError) {
+      throw new AggregateError(
+        [error, rollbackError],
+        'GET-205 public publication failed and the prior asset root could not be restored.'
+      );
+    }
+    throw error;
+  }
+};
+
 export const publishValidatedRun = ({
   generatedRoot,
   stagingParent,
