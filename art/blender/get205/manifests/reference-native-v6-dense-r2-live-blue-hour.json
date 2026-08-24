@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "id": "get205-reference-native-v6-dense-r2-live-blue-hour",
+  "ticket": "GET-205",
+  "stage": "live-blue-hour-integration",
+  "source": {
+    "blendPath": "art/references/get205/.generated/reference-native-v6-dense-r2-source-hero/get205-reference-native-v6-dense-r2-source-hero.blend",
+    "blendSha256": "4ba49b363042dcdd98f3650ff58e9c9f521861080538fd62e90afad64c7b1d43",
+    "approvedHeroPath": "art/references/get205/.generated/reference-native-v6-dense-r2-source-hero/dense-r2-blue-hour-source-hero-1440x900.png",
+    "approvedHeroSha256": "423c6f069bd09f287ddbfca13cb9932c814d9a26ae098c88aac8f94090084700",
+    "peopleBakedIntoPlate": false
+  },
+  "plateCamera": {
+    "path": "art/references/get205/.generated/mockups/v6-plate-camera.json",
+    "sha256": "95d8b7dfeafac7442dae34e6aadc39096a42f06cd4385274649cbce4c230363c"
+  },
+  "rayTest": {
+    "path": "art/references/get205/.generated/reference-native-v6-dense-r2-source-hero/live-occluders.json",
+    "sha256": "936551c44a0e9395841e25569f48a3826916a20bd4e51874cbdb4258556bc105",
+    "bodyRayCount": 50064,
+    "occluderCount": 19,
+    "fixedLayerCap": null
+  },
+  "fullPlate": {
+    "width": 8516,
+    "height": 5266,
+    "renderZoom": 2,
+    "targetLayout": {
+      "x": 23,
+      "y": 22
+    },
+    "focusPixel": {
+      "x": 4139.71,
+      "y": 3254.95
+    }
+  },
+  "render": {
+    "engine": "CYCLES",
+    "device": "METAL",
+    "samples": 8,
+    "adaptiveSampling": true,
+    "denoising": true,
+    "filmTransparent": true
+  },
+  "outputs": {
+    "root": "art/references/get205/.generated/reference-native-v6-dense-r2-source-hero",
+    "plate": "dense-r2-blue-hour-live-plate-8516x5266.png",
+    "renderReport": "live-blue-hour-render-report.json",
+    "maskReport": "live-cutout-masks.json",
+    "layerReport": "live-cutout-layers.json"
+  },
+  "cutoutClusters": [
+    {
+      "id": "life.west-residential",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "hidzu.west-north",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "life.cafe",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "hidzu.west-mid",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "life.shop",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "life.south-west",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "life.mixed",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "hidzu.west-south",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "life.south-market",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "life.transit-corner",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "life.junction-corner",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "logistics.depth-north",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "hidzu.landmark",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "life.south-transit-west",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "safehouse.workshop",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "logistics.depth-south",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "service.north",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "life.south-corner",
+      "source": "playable-parcel"
+    },
+    {
+      "id": "service.shrine-wall",
+      "source": "playable-parcel"
+    }
+  ]
+}

@@ -234,6 +234,8 @@ test('provides build, render, and validation seams for the one-frame gate', () =
   assert.match(builder, /sourceFitScale/u);
   assert.match(builder, /DIN Alternate Bold\.ttf/u);
   assert.match(renderer, /render_source_identity_mask/u);
+  assert.match(renderer, /obj\.hide_render = obj not in sources/u);
+  assert.match(renderer, /occlusion-aware-all-source-geometry-silhouette/u);
   assert.match(renderer, /set_source_gate_camera/u);
   assert.match(renderer, /verticalSpanMeters/u);
   assert.match(renderer, /render_mission_masks/u);

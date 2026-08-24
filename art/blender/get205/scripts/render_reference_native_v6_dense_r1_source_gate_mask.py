@@ -25,6 +25,9 @@ BASE_RENDERER_RELATIVE_PATH = Path(
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Render the GET-205 dense-r1 source-gate mask")
     parser.add_argument("--repo-root", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path)
+    parser.add_argument("--target-sum-delta", type=float, default=0.0)
+    parser.add_argument("--output", type=Path)
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     return parser.parse_args(argv)
 
@@ -54,7 +57,15 @@ def load_base_renderer(repo_root: Path):
 def main() -> None:
     args = parse_args()
     repo_root = args.repo_root.expanduser().resolve()
-    manifest = read_json(repo_root / SOURCE_MANIFEST_RELATIVE_PATH)
+    manifest_path = (
+        args.manifest.expanduser().resolve()
+        if args.manifest
+        else repo_root / SOURCE_MANIFEST_RELATIVE_PATH
+    )
+    manifest = read_json(manifest_path)
+    if args.target_sum_delta:
+        manifest["camera"]["targetLayout"]["x"] += args.target_sum_delta / 2.0
+        manifest["camera"]["targetLayout"]["y"] += args.target_sum_delta / 2.0
     dense_manifest = read_json(repo_root / manifest["authority"]["denseManifest"]["path"])
     expected_scene = repo_root / manifest["authority"]["denseScene"]["path"]
     if Path(bpy.data.filepath).resolve() != expected_scene.resolve():
@@ -84,7 +95,13 @@ def main() -> None:
         raise RuntimeError("dense-r1 provisional greybox camera is missing")
     output_root = repo_root / manifest["outputs"]["root"]
     output_root.mkdir(parents=True, exist_ok=True)
-    output = output_root / "dense-r1-source-gate-greybox-mask-1440x900.png"
+    output = (
+        args.output.expanduser().resolve()
+        if args.output
+        else output_root / manifest["outputs"].get(
+            "sourceGateGreyboxMask", "dense-r1-source-gate-greybox-mask-1440x900.png"
+        )
+    )
 
     perimeter_ground = bpy.data.collections.get("GET205_DENSE_PERIMETER_GROUND")
     perimeter_ground_state = perimeter_ground.hide_render if perimeter_ground else None
@@ -105,19 +122,24 @@ def main() -> None:
 
     report = {
         "schemaVersion": 1,
-        "id": "get205-reference-native-v6-dense-r1-source-gate-mask",
+        "id": f"{manifest['id']}-source-gate-mask",
         "ticket": "GET-205",
         "camera": camera_contract,
-        "path": str(output.relative_to(repo_root)),
+        "path": (
+            str(output.relative_to(repo_root))
+            if output.is_relative_to(repo_root)
+            else str(output)
+        ),
         "sha256": sha256_file(output),
         "bytes": output.stat().st_size,
         "identity": identity,
     }
-    (output_root / "source-gate-greybox-mask-report.json").write_text(
+    report_path = output.with_name(f"{output.stem}-report.json")
+    report_path.write_text(
         json.dumps(report, indent=2) + "\n", encoding="utf-8"
     )
     print(
-        "GET-205 dense-r1 source-gate greybox mask rendered: "
+        f"GET-205 {manifest['id']} source-gate mask rendered: "
         f"{sum(entry['pixels'] for entry in identity['identities'])} pixels -> {output}"
     )
 

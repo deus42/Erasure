@@ -35,6 +35,8 @@ LIVE_MANIFEST = Path(
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Render dense-r1 live cutout masks")
     parser.add_argument("--repo-root", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path)
+    parser.add_argument("--source-manifest", type=Path)
     parser.add_argument("--scale", type=float, default=0.5)
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     return parser.parse_args(argv)
@@ -140,8 +142,15 @@ def configure_mask_output(
 def main() -> None:
     args = parse_args()
     repo_root = args.repo_root.expanduser().resolve()
-    source_manifest = read_json(repo_root / SOURCE_MANIFEST)
-    live_manifest = read_json(repo_root / LIVE_MANIFEST)
+    source_manifest_path = (
+        args.source_manifest.expanduser().resolve()
+        if args.source_manifest else repo_root / SOURCE_MANIFEST
+    )
+    live_manifest_path = (
+        args.manifest.expanduser().resolve() if args.manifest else repo_root / LIVE_MANIFEST
+    )
+    source_manifest = read_json(source_manifest_path)
+    live_manifest = read_json(live_manifest_path)
     dense_layout = read_json(repo_root / source_manifest["authority"]["denseManifest"]["path"])
     output_root = repo_root / live_manifest["outputs"]["root"]
     provenance = read_json(output_root / source_manifest["outputs"]["provenanceReport"])
@@ -261,7 +270,7 @@ def main() -> None:
 
     report = {
         "schemaVersion": 1,
-        "id": "get205-reference-native-v6-dense-r1-live-cutout-masks",
+        "id": f"{live_manifest['id']}-cutout-masks",
         "ticket": "GET-205",
         "camera": camera_record,
         "fullPlate": full_plate,
@@ -282,7 +291,7 @@ def main() -> None:
     }
     report_path = output_root / "live-cutout-masks.json"
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print(f"GET-205 dense-r1 live cutout masks rendered: {len(reports)} -> {report_path}")
+    print(f"GET-205 {live_manifest['id']} cutout masks rendered: {len(reports)} -> {report_path}")
 
 
 if __name__ == "__main__":

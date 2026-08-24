@@ -28,6 +28,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Render GET-205 dense-r1 neutral greybox")
     parser.add_argument("--repo-root", type=Path, required=True)
     parser.add_argument("--camera-report", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path)
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     return parser.parse_args(argv)
 
@@ -128,7 +129,12 @@ def image_quadrant_coverage(path: Path) -> dict[str, float]:
 def main() -> None:
     args = parse_args()
     repo_root = args.repo_root.expanduser().resolve()
-    manifest_path = repo_root / MANIFEST_RELATIVE_PATH
+    manifest_path = (
+        args.manifest.expanduser().resolve()
+        if args.manifest
+        else repo_root / MANIFEST_RELATIVE_PATH
+    )
+    manifest_relative_path = manifest_path.relative_to(repo_root)
     manifest = read_json(manifest_path)
     camera_report_path = args.camera_report.expanduser().resolve()
     camera_report = read_json(camera_report_path)
@@ -220,7 +226,7 @@ def main() -> None:
     build_metadata = read_json(output_root / "build-metadata.json")
     evidence = {
         "schemaVersion": 1,
-        "id": "get205-reference-native-v6-dense-r1-greybox-evidence",
+        "id": f"{manifest['id']}-greybox-evidence",
         "ticket": "GET-205",
         "stage": "density-greybox",
         "camera": {
@@ -265,11 +271,11 @@ def main() -> None:
     )
     metadata = {
         "schemaVersion": 1,
-        "id": "get205-reference-native-v6-dense-r1-greybox-render",
+        "id": f"{manifest['id']}-greybox-render",
         "ticket": "GET-205",
         "stage": "requester-density-greybox-gate",
         "blender": bpy.app.version_string,
-        "manifest": {"path": str(MANIFEST_RELATIVE_PATH), "sha256": sha256_file(manifest_path)},
+        "manifest": {"path": str(manifest_relative_path), "sha256": sha256_file(manifest_path)},
         "scene": {"path": str(scene_path.relative_to(repo_root)), "sha256": sha256_file(scene_path)},
         "renders": [
             {
@@ -289,7 +295,7 @@ def main() -> None:
         json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
     )
     print(
-        "GET-205 dense-r1 greybox rendered: "
+        f"GET-205 {manifest['id']} greybox rendered: "
         f"{identity['meaningfulVisibleCount']} meaningful playable identities; "
         f"largest={identity['largestIdentity']}:{identity['largestFrameFraction']:.4f}; "
         f"perimeter max-zoom fraction={perimeter['frameFraction']:.4f}"

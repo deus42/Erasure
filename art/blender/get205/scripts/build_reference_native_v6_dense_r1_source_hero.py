@@ -45,6 +45,7 @@ APPROVED_HIDZU_FONT = Path("/System/Library/Fonts/Supplemental/DIN Alternate Bol
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build the GET-205 dense-r1 source hero")
     parser.add_argument("--repo-root", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path)
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     return parser.parse_args(argv)
 
@@ -680,17 +681,23 @@ def enforce_hidzu_font(manifest: dict[str, Any]) -> dict[str, Any]:
         (value for value in bpy.data.fonts if Path(value.filepath).resolve() == font_path.resolve()),
         None,
     ) or bpy.data.fonts.load(str(font_path))
+    tower_size = float(manifest["identity"]["hidzu"]["denseSceneTowerCurveSize"])
     glyphs = []
     for obj in bpy.context.scene.objects:
         if obj.type != "FONT" or not obj.get("get205_hidzu_component"):
             continue
         obj.data.font = font
+        if ".TOWER." in obj.name:
+            obj.data.size = tower_size
+            obj.data.resolution_u = max(int(obj.data.resolution_u), 12)
+            obj.scale.x = abs(float(obj.scale.x))
         obj["get205_hidzu_font"] = manifest["identity"]["hidzu"]["font"]
         glyphs.append({
             "name": obj.name,
             "copy": obj.data.body,
             "component": obj["get205_hidzu_component"],
             "scaleX": float(obj.scale.x),
+            "curveSize": float(obj.data.size),
         })
     tower_copy = "".join(
         glyph["copy"] for glyph in sorted(
@@ -703,6 +710,7 @@ def enforce_hidzu_font(manifest: dict[str, Any]) -> dict[str, Any]:
     return {
         "font": manifest["identity"]["hidzu"]["font"],
         "fontPath": str(font_path),
+        "towerCurveSize": tower_size,
         "towerCopy": tower_copy,
         "glyphs": glyphs,
         "dimensional": True,
@@ -713,7 +721,7 @@ def enforce_hidzu_font(manifest: dict[str, Any]) -> dict[str, Any]:
 
 def configure_scene(manifest: dict[str, Any]) -> None:
     scene = bpy.context.scene
-    scene.name = "GET205_REFERENCE_NATIVE_V6_DENSE_R1_SOURCE_HERO"
+    scene.name = manifest["id"].upper().replace("-", "_")
     scene.render.engine = "CYCLES"
     scene.cycles.device = "GPU"
     scene.cycles.samples = int(manifest["render"]["samples"])
@@ -756,7 +764,11 @@ def main() -> None:
     repo_root = args.repo_root.expanduser().resolve()
     if tuple(bpy.app.version) != EXPECTED_BLENDER_VERSION:
         raise RuntimeError(f"Expected Blender 5.0.1; found {bpy.app.version_string}")
-    manifest_path = repo_root / MANIFEST_RELATIVE_PATH
+    manifest_path = (
+        args.manifest.expanduser().resolve()
+        if args.manifest
+        else repo_root / MANIFEST_RELATIVE_PATH
+    )
     manifest = read_json(manifest_path)
     dense_path = verify_pinned_file(repo_root, manifest["authority"]["denseManifest"])
     verify_pinned_file(repo_root, manifest["authority"]["denseValidation"])
@@ -825,7 +837,7 @@ def main() -> None:
     output_root.mkdir(parents=True, exist_ok=True)
     provenance = {
         "schemaVersion": 1,
-        "id": "get205-reference-native-v6-dense-r1-source-provenance",
+        "id": f"{manifest['id']}-source-provenance",
         "ticket": "GET-205",
         "stage": manifest["stage"],
         "sourcePack": manifest["source"]["pack"],
@@ -860,7 +872,7 @@ def main() -> None:
         raise RuntimeError("immutable source catalog changed during dense-r1 derivation")
     purge_unused_datablocks()
     print(
-        f"GET-205 dense-r1 source hero built: {len(retained)} retained + {len(added)} added, "
+        f"GET-205 {manifest['id']} built: {len(retained)} retained + {len(added)} added, "
         f"{len(perimeter)} source perimeter buildings -> {scene_path}"
     )
 

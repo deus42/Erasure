@@ -7,11 +7,11 @@ import * as get205Runtime from '../get205HidzuRuntime';
 const repositoryRoot = resolve(__dirname, '../../../../../..');
 const productionManifestPath = resolve(
   repositoryRoot,
-  'the-getaway/public/environment/level0/get205-reference-native-production-v4/manifest.json'
+  'the-getaway/public/environment/level0/get205-reference-native-production-v5/manifest.json'
 );
 const stateContractPath = resolve(
   repositoryRoot,
-  'art/blender/get205/manifests/reference-native-v6-dense-r1-states.json'
+  'art/blender/get205/manifests/reference-native-v6-dense-r2-states.json'
 );
 const runtimeShellPath = resolve(
   repositoryRoot,
@@ -55,6 +55,15 @@ interface ProductionProfile {
   fullPlate: { width: number; height: number };
   renderZoom: number;
   initialZoom: number;
+  minimumZoom: number;
+  cameraFollowOffsetXScenePixels: number;
+  cameraFollowOffsetScenePixels: number;
+  cameraClamp: {
+    left: number;
+    top: number;
+    right: number;
+    bottom: number;
+  };
   assets: ProductionAsset[];
   residency: {
     perStateTransferBytes: Record<LightingState, number>;
@@ -93,6 +102,17 @@ interface ProductionManifest {
 interface RuntimeProfile {
   id: string;
   defaultZoom: number;
+  manualOverviewZoom: number;
+  cameraClamp?: {
+    left: number;
+    top: number;
+    right: number;
+    bottom: number;
+  };
+  zoomPresentation: {
+    cameraFollowOffsetXScenePixels?: number;
+    cameraFollowOffsetScenePixels?: number;
+  };
   layers: ReadonlyArray<{
     kind: string;
     path: string;
@@ -150,7 +170,7 @@ describe('GET-205 production runtime', () => {
 
     supersededPaths.forEach((path) => expect(ignoreRules).toContain(path));
     expect(ignoreRules).not.toContain(
-      'the-getaway/public/environment/level0/get205-reference-native-production-v4/'
+      'the-getaway/public/environment/level0/get205-reference-native-production-v5/'
     );
     expect(existsSync(strayListingArtifactPath)).toBe(false);
   });
@@ -182,14 +202,37 @@ describe('GET-205 production runtime', () => {
     expect(profiles.desktop.layers.filter(({ kind }) => kind === 'architecture-back')).toHaveLength(6);
     expect(profiles.mobile.layers.filter(({ kind }) => kind === 'architecture-back')).toHaveLength(2);
     expect(profiles.desktop.defaultZoom).toBe(2.6);
-    expect(profiles.mobile.defaultZoom).toBe(1.05);
+    expect(profiles.mobile.defaultZoom).toBe(2.36);
+    expect(profiles.desktop.manualOverviewZoom).toBe(1.4);
+    expect(profiles.mobile.manualOverviewZoom).toBe(1.4);
+    expect(profiles.desktop.cameraClamp).toEqual({
+      left: -1325.714285,
+      top: 6.285714,
+      right: 1469.714286,
+      bottom: 1345.714286,
+    });
+    expect(profiles.mobile.cameraClamp).toEqual(profiles.desktop.cameraClamp);
+
+    const mobileActorBodyPixels = 62 * 0.96 * profiles.mobile.defaultZoom;
+    expect(mobileActorBodyPixels).toBeGreaterThanOrEqual(140);
+    expect(mobileActorBodyPixels).toBeLessThanOrEqual(160);
+    expect(profiles.desktop.zoomPresentation.cameraFollowOffsetXScenePixels).toBe(-10.25293);
+    expect(profiles.desktop.zoomPresentation.cameraFollowOffsetScenePixels).toBe(107.134277);
+    expect(profiles.mobile.zoomPresentation.cameraFollowOffsetXScenePixels).toBe(-10.25293);
+    expect(profiles.mobile.zoomPresentation.cameraFollowOffsetScenePixels).toBe(28);
+
+    const mobileActorBottom =
+      844 / 2 +
+      profiles.mobile.zoomPresentation.cameraFollowOffsetScenePixels! * profiles.mobile.defaultZoom +
+      mobileActorBodyPixels / 2;
+    expect(mobileActorBottom).toBeLessThanOrEqual(560);
 
     Object.values(profiles).forEach((profile) => {
       expect(profile.layers.length).toBeGreaterThan(1);
       profile.layers.forEach((layer) => {
         expect(Math.max(layer.width, layer.height)).toBeLessThanOrEqual(4096);
         expect(layer.path).toMatch(
-          /^environment\/level0\/get205-reference-native-production-v4\/(?:desktop|mobile)\/blue-hour\/.+\.webp$/
+          /^environment\/level0\/get205-reference-native-production-v5\/(?:desktop|mobile)\/blue-hour\/.+\.webp$/
         );
       });
     });
@@ -210,11 +253,11 @@ describe('GET-205 production runtime', () => {
     ) as ProductionManifest;
     expect(manifest).toMatchObject({
       schemaVersion: 2,
-      id: 'get205-reference-native-production-v4',
+      id: 'get205-reference-native-production-v5',
       lightingStates: ['dusk', 'blue-hour', 'curfew'],
       source: {
         pack: 'KitBash3D Neo Tokyo 2',
-        scene: 'art/references/get205/.generated/reference-native-v6-dense-r1-source-hero/get205-reference-native-v6-dense-r1-source-hero.blend',
+        scene: 'art/references/get205/.generated/reference-native-v6-dense-r2-source-hero/get205-reference-native-v6-dense-r2-source-hero.blend',
         peopleBakedIntoPlate: false,
       },
       transition: {
@@ -224,12 +267,21 @@ describe('GET-205 production runtime', () => {
       },
     });
     expect(manifest.profiles.map(({ id }) => id)).toEqual(['desktop', 'mobile']);
+    manifest.profiles.forEach((profile) => {
+      expect(profile.cameraClamp).toEqual({
+        left: -1325.714285,
+        top: 6.285714,
+        right: 1469.714286,
+        bottom: 1345.714286,
+      });
+    });
 
     const budgetByProfile = {
       desktop: 7 * 1024 * 1024,
       mobile: 5 * 1024 * 1024 / 2,
     } as const;
     manifest.profiles.forEach((profile) => {
+      expect(profile.minimumZoom).toBe(1.4);
       const placement = profile.assets.map((asset) => ({
         id: asset.id,
         role: asset.role,
@@ -249,7 +301,7 @@ describe('GET-205 production runtime', () => {
           const file = asset.states[state];
           const absolute = resolve(repositoryRoot, 'the-getaway/public', file.path);
           expect(file.path).toMatch(
-            new RegExp(`^environment/level0/get205-reference-native-production-v4/${profile.id}/${state}/.+\\.webp$`)
+            new RegExp(`^environment/level0/get205-reference-native-production-v5/${profile.id}/${state}/.+\\.webp$`)
           );
           expect(existsSync(absolute)).toBe(true);
           if (!existsSync(absolute)) return;
@@ -273,6 +325,14 @@ describe('GET-205 production runtime', () => {
     });
   });
 
+  it('uses the production camera clamp instead of exposing the full plate edge', () => {
+    const sceneSource = readFileSync(level0ScenePath, 'utf8');
+
+    expect(sceneSource).toContain('activeVisual.cameraClamp');
+    expect(sceneSource).toContain('cameraClamp.right - cameraClamp.left');
+    expect(sceneSource).toContain('cameraClamp.bottom - cameraClamp.top');
+  });
+
   it('uses the authored state plates instead of runtime tint or atmosphere authorities', () => {
     const stateContract = JSON.parse(
       readFileSync(stateContractPath, 'utf8')
@@ -293,8 +353,8 @@ describe('GET-205 production runtime', () => {
       'curfew',
     ]);
     expect(stateContract.source?.approvedHero).toEqual({
-      path: 'art/references/get205/.generated/reference-native-v6-dense-r1-source-hero/dense-r1-blue-hour-source-hero-1440x900.png',
-      sha256: 'a779be5d419464c9be50e1cbf565ae150e8fb9201bb6e9cf9cc20ea09874fef2',
+      path: 'art/references/get205/.generated/reference-native-v6-dense-r2-source-hero/dense-r2-blue-hour-source-hero-1440x900.png',
+      sha256: '423c6f069bd09f287ddbfca13cb9932c814d9a26ae098c88aac8f94090084700',
     });
     expect(scheduleTreatments).toBeUndefined();
     expect(sceneSource).not.toContain('GET205_HIDZU_SCHEDULE_TREATMENTS');

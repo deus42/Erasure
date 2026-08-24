@@ -43,6 +43,38 @@ const silhouetteIoU = (referencePath, candidatePath, width, height) => {
   return intersection / union;
 };
 
+const directionalCoverage = (pixels, width, height) => {
+  const counts = { upperLeft: 0, upperRight: 0, lowerLeft: 0, lowerRight: 0 };
+  const middleX = Math.floor(width / 2);
+  const middleY = Math.floor(height / 2);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const offset = (y * width + x) * 3;
+      if (Math.max(pixels[offset], pixels[offset + 1], pixels[offset + 2]) <= 12) continue;
+      const key = y < middleY
+        ? (x < middleX ? 'upperLeft' : 'upperRight')
+        : (x < middleX ? 'lowerLeft' : 'lowerRight');
+      counts[key] += 1;
+    }
+  }
+  const quadrantPixels = middleX * middleY;
+  return Object.fromEntries(
+    Object.entries(counts).map(([key, count]) => [key, count / quadrantPixels])
+  );
+};
+
+const directionalRatios = (referencePath, candidatePath, width, height) => {
+  const reference = directionalCoverage(decodeRgb(referencePath, width, height), width, height);
+  const candidate = directionalCoverage(decodeRgb(candidatePath, width, height), width, height);
+  return {
+    reference,
+    candidate,
+    ratios: Object.fromEntries(
+      Object.keys(reference).map((key) => [key, candidate[key] / reference[key]])
+    ),
+  };
+};
+
 export const validateDenseR1SourceHero = ({ manifestPath = defaultManifestPath } = {}) => {
   const manifest = readJson(manifestPath);
   const outputRoot = resolve(repositoryRoot, manifest.outputs.root);
@@ -78,6 +110,30 @@ export const validateDenseR1SourceHero = ({ manifestPath = defaultManifestPath }
       `source silhouette IoU ${iou.toFixed(6)} is below ${manifest.acceptance.minimumSilhouetteIoU}`
     );
   }
+  const referenceBuildingMask = resolve(
+    repositoryRoot,
+    manifest.authority.referenceBuildingMask?.path ?? ''
+  );
+  if (
+    !existsSync(referenceBuildingMask) ||
+    sha256(referenceBuildingMask) !== manifest.authority.referenceBuildingMask?.sha256
+  ) {
+    errors.push('Reference 2 building mask drifted');
+  }
+  const directional = errors.includes('Reference 2 building mask drifted')
+    ? { reference: {}, candidate: {}, ratios: {} }
+    : directionalRatios(referenceBuildingMask, paths.sourceIdentityMask, width, height);
+  const directionalBand = manifest.acceptance.directionalBuildingRatio;
+  if (directionalBand) {
+    for (const [region, ratio] of Object.entries(directional.ratios)) {
+      if (ratio < directionalBand.minimum || ratio > directionalBand.maximum) {
+        errors.push(
+          `${region} source building ratio ${ratio.toFixed(6)} is outside ` +
+          `${directionalBand.minimum}-${directionalBand.maximum}`
+        );
+      }
+    }
+  }
   if (
     dependencies.valid !== true ||
     dependencies.scene?.reopened !== true ||
@@ -87,22 +143,29 @@ export const validateDenseR1SourceHero = ({ manifestPath = defaultManifestPath }
     errors.push('save-reopen dependency preflight is not clean');
   }
   if (provenance.retainedParcelCount !== manifest.acceptance.requiredRetainedParcels) {
-    errors.push('retainedParcelCount does not cover the accepted 27 assemblies');
+    errors.push(
+      `retainedParcelCount is not ${manifest.acceptance.requiredRetainedParcels}`
+    );
   }
   if (provenance.addedParcelCount !== manifest.acceptance.requiredAddedParcels) {
-    errors.push('addedParcelCount does not cover the 19 dense-r1 parcels');
+    errors.push(`addedParcelCount is not ${manifest.acceptance.requiredAddedParcels}`);
   }
   if (
     provenance.insetSourceSupportCount !==
     manifest.architecture.insetSourceSupport.requiredInstances
   ) {
-    errors.push('insetSourceSupportCount does not cover all 46 playable parcels');
+    errors.push(
+      `insetSourceSupportCount is not ` +
+      `${manifest.architecture.insetSourceSupport.requiredInstances}`
+    );
   }
   if (provenance.playableParcelCount !== manifest.acceptance.requiredPlayableParcels) {
-    errors.push('playableParcelCount is not 46');
+    errors.push(`playableParcelCount is not ${manifest.acceptance.requiredPlayableParcels}`);
   }
   if (provenance.perimeterBuildingCount !== manifest.acceptance.requiredPerimeterBuildings) {
-    errors.push('perimeterBuildingCount is not 475');
+    errors.push(
+      `perimeterBuildingCount is not ${manifest.acceptance.requiredPerimeterBuildings}`
+    );
   }
   if (provenance.catalogTemplateCount !== 30 || new Set(provenance.catalogPrefixes).size !== 30) {
     errors.push('the source refit does not use the complete 30-building catalog');
@@ -141,7 +204,7 @@ export const validateDenseR1SourceHero = ({ manifestPath = defaultManifestPath }
   }
   return {
     schemaVersion: 1,
-    id: 'get205-reference-native-v6-dense-r1-source-hero-validation',
+    id: `${manifest.id}-validation`,
     ticket: 'GET-205',
     stage: manifest.stage,
     valid: errors.length === 0,
@@ -168,6 +231,7 @@ export const validateDenseR1SourceHero = ({ manifestPath = defaultManifestPath }
       intersectionOverUnion: iou,
       minimumIntersectionOverUnion: manifest.acceptance.minimumSilhouetteIoU,
     },
+    directionalBuildingDensity: directional,
     missionMasks: render.missionMasks,
     hidzuGlyph: render.hidzuGlyph,
     downstreamParked: true,

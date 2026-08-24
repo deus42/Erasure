@@ -30,7 +30,9 @@ MANIFEST_RELATIVE_PATH = Path(
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Render the GET-205 dense-r1 source hero")
     parser.add_argument("--repo-root", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path)
     parser.add_argument("--preflight-only", action="store_true")
+    parser.add_argument("--source-mask-only", action="store_true")
     parser.add_argument("--preview-samples", type=int)
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     return parser.parse_args(argv)
@@ -78,7 +80,7 @@ def audit_external_images(
         images.append(entry)
     return {
         "schemaVersion": 1,
-        "id": "get205-reference-native-v6-dense-r1-source-dependencies",
+        "id": f"{manifest['id']}-source-dependencies",
         "ticket": "GET-205",
         "stage": manifest["stage"],
         "scene": {
@@ -179,7 +181,7 @@ def render_source_identity_mask(
             collection.hide_render = False
         for obj in scene.objects:
             if obj.type != "CAMERA":
-                obj.hide_render = obj not in playable
+                obj.hide_render = obj not in sources
         view_layer.material_override = emission_material(
             "GET205 dense-r1 source identity white", (1.0, 1.0, 1.0, 1.0)
         )
@@ -222,7 +224,7 @@ def render_source_identity_mask(
         "perimeterSourceInstanceCount": len(perimeter),
         "pixels": metric["pixels"],
         "box": metric["box"],
-        "evidence": "occlusion-aware-playable-source-geometry-silhouette",
+        "evidence": "occlusion-aware-all-source-geometry-silhouette",
     }
 
 
@@ -256,7 +258,7 @@ def render_mission_masks(
     mask_root = output_root / ".legibility-masks"
     mask_root.mkdir(parents=True, exist_ok=True)
     report: dict[str, Any] = {
-        "id": "get205-reference-native-v6-dense-r1-mission-masks",
+        "id": f"{manifest['id']}-mission-masks",
         "evidence": "occlusion-aware-rendered-masks",
         "boxes": {},
         "sourceInstanceOcclusionReviewedInRawHero": True,
@@ -399,7 +401,12 @@ def render_hidzu_preview(
 def main() -> None:
     args = parse_args()
     repo_root = args.repo_root.expanduser().resolve()
-    manifest = read_json(repo_root / MANIFEST_RELATIVE_PATH)
+    manifest_path = (
+        args.manifest.expanduser().resolve()
+        if args.manifest
+        else repo_root / MANIFEST_RELATIVE_PATH
+    )
+    manifest = read_json(manifest_path)
     output_root = repo_root / manifest["outputs"]["root"]
     scene_path = output_root / manifest["outputs"]["scene"]
     if Path(bpy.data.filepath).resolve() != scene_path.resolve():
@@ -433,6 +440,15 @@ def main() -> None:
         scene.cycles.samples = max(1, int(args.preview_samples))
     else:
         scene.cycles.samples = int(manifest["render"]["samples"])
+    if args.source_mask_only:
+        source_mask = render_source_identity_mask(
+            scene, camera, manifest, output_root / manifest["outputs"]["sourceIdentityMask"]
+        )
+        print(
+            f"GET-205 {manifest['id']} source mask rendered: "
+            f"{source_mask['pixels']} source pixels"
+        )
+        return
     raw_path = output_root / manifest["outputs"]["rawHero"]
     set_source_gate_camera(camera, manifest)
     configure_output(scene, manifest, raw_path)
@@ -448,7 +464,7 @@ def main() -> None:
     )
     report = {
         "schemaVersion": 1,
-        "id": "get205-reference-native-v6-dense-r1-source-render",
+        "id": f"{manifest['id']}-source-render",
         "ticket": "GET-205",
         "stage": manifest["stage"],
         "blender": bpy.app.version_string,
@@ -474,7 +490,7 @@ def main() -> None:
         json.dumps(report, indent=2) + "\n", encoding="utf-8"
     )
     print(
-        "GET-205 dense-r1 blue-hour source hero rendered: "
+        f"GET-205 {manifest['id']} rendered: "
         f"{source_mask['pixels']} source pixels, HIDZU={glyph['towerCopy']}"
     )
 

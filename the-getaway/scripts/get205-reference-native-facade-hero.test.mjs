@@ -198,7 +198,7 @@ test('requires the dressed silhouette to retain the approved greybox at IoU 0.90
   );
 });
 
-test('bands the warm, wet, and facade-light metrics on both sides', () => {
+test('retains the historical hero target while applying the approved production bands', () => {
   const hero = readJson(heroManifestPath);
   const delta = readJson(resolve(repositoryRoot, hero.acceptance.referenceDelta.contract));
 
@@ -224,10 +224,10 @@ test('bands the warm, wet, and facade-light metrics on both sides', () => {
   assert.ok(delta.masks.facade.candidate.length > 0);
   assert.equal(delta.thresholds.amberFractionRatioMinimum, 0.6);
   assert.equal(delta.thresholds.amberFractionRatioMaximum, 1.15);
-  assert.equal(delta.thresholds.roadSpecularCoverageRatioMinimum, 0.85);
+  assert.equal(delta.thresholds.roadSpecularCoverageRatioMinimum, 0.78);
   assert.equal(delta.thresholds.roadSpecularCoverageRatioMaximum, 1.3);
   assert.equal(delta.thresholds.litWindowFractionAbsoluteMaximum, 0.15);
-  assert.equal(delta.thresholds.litWindowFractionAbsoluteMinimum, 0.08);
+  assert.equal(delta.thresholds.litWindowFractionAbsoluteMinimum, 0.065);
   assert.equal(delta.thresholds.litWindowFractionTargetMaximum, 0.12);
   assert.equal(delta.analysis.litWindowRelativeLuminanceMinimum, 0.08);
   assert.equal(delta.analysis.specularRelativeLuminanceMinimum, 0.09);

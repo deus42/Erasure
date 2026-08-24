@@ -5,6 +5,7 @@ import * as runtimeAssetBuilder from './build-get205-runtime-assets.mjs';
 const {
   GET205_LIGHTING_STATES,
   combineStateAssets,
+  deriveGet205CameraClamp,
   summarizeProfileResidency,
 } = runtimeAssetBuilder;
 
@@ -19,15 +20,15 @@ const placement = {
 
 const stateAsset = (state, bytes = 100) => ({
   ...placement,
-  path: `environment/level0/get205-reference-native-production-v4/mobile/${state}/background.webp`,
+  path: `environment/level0/get205-reference-native-production-v5/mobile/${state}/background.webp`,
   sha256: state[0].repeat(64),
   bytes,
 });
 
-test('publishes dense-r1 under one replacement production identity and measured budgets', () => {
+test('publishes dense-r2 under one replacement production identity and measured budgets', () => {
   assert.equal(
     runtimeAssetBuilder.GET205_PRODUCTION_ID,
-    'get205-reference-native-production-v4'
+    'get205-reference-native-production-v5'
   );
   assert.deepEqual(runtimeAssetBuilder.GET205_PROFILE_CONTRACTS, {
     desktop: {
@@ -42,6 +43,44 @@ test('publishes dense-r1 under one replacement production identity and measured 
       maximumTransferBytes: 5 * 1024 * 1024 / 2,
       maximumOneSetDecodedBytes: 50 * 1024 * 1024,
     },
+  });
+});
+
+test('derives the runtime camera clamp from the protected playable domain', () => {
+  assert.deepEqual(
+    deriveGet205CameraClamp({
+      maximumZoomOutTrial: 1.4,
+      largestViewportScene: {
+        width: 1371.428571,
+        height: 771.428571,
+      },
+      protectedPlayableProjectedBounds: {
+        minimum: { x: -640, y: 392 },
+        maximum: { x: 784, y: 960 },
+      },
+    }),
+    {
+      left: -1325.714285,
+      top: 6.285714,
+      right: 1469.714286,
+      bottom: 1345.714286,
+    }
+  );
+});
+
+test('keeps the live recovered-R2 camera independent from the density overview', () => {
+  assert.deepEqual(runtimeAssetBuilder.GET205_LIVE_CAMERA_TARGET, {
+    x: 19.491851806641,
+    y: 18.812255859375,
+    z: 1.62196858724,
+  });
+  assert.deepEqual(runtimeAssetBuilder.GET205_CAMERA_FOLLOW_OFFSETS, {
+    x: -10.25293,
+    y: 107.134277,
+  });
+  assert.deepEqual(runtimeAssetBuilder.GET205_MOBILE_CAMERA_FOLLOW_OFFSETS, {
+    x: -10.25293,
+    y: 28,
   });
 });
 

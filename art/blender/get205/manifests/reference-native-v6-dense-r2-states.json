@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "id": "get205-reference-native-v6-dense-r2-states",
+  "ticket": "GET-205",
+  "source": {
+    "scene": "art/references/get205/.generated/reference-native-v6-dense-r2-source-hero/get205-reference-native-v6-dense-r2-source-hero.blend",
+    "sha256": "4ba49b363042dcdd98f3650ff58e9c9f521861080538fd62e90afad64c7b1d43",
+    "geometryFingerprint": "99df6b8c58c0899b49ed07229d5d992db5262e1cc524258afc5c2e14c3e032c5",
+    "approvedHero": {
+      "path": "art/references/get205/.generated/reference-native-v6-dense-r2-source-hero/dense-r2-blue-hour-source-hero-1440x900.png",
+      "sha256": "423c6f069bd09f287ddbfca13cb9932c814d9a26ae098c88aac8f94090084700"
+    },
+    "blueHourPlate": {
+      "path": "art/references/get205/.generated/reference-native-v6-dense-r2-source-hero/dense-r2-blue-hour-live-plate-8516x5266.png",
+      "sha256": "a4b68ed65ef601afc4a51074a977e6bddb23989cbeace36c897b6e7b945f48c0"
+    },
+    "camera": {
+      "path": "art/references/get205/.generated/mockups/v6-plate-camera.json",
+      "sha256": "95d8b7dfeafac7442dae34e6aadc39096a42f06cd4385274649cbce4c230363c"
+    },
+    "cutoutMasks": {
+      "path": "art/references/get205/.generated/reference-native-v6-dense-r2-source-hero/live-cutout-masks.json",
+      "sha256": "6752359326bc2dda14d9ca44243247b63ed4adc9e25435b2a8b2c562d03bd778",
+      "count": 19
+    },
+    "geometryReport": {
+      "path": "art/references/get205/.generated/reference-native-v6-dense-r2-source-hero/state-geometry.json",
+      "sha256": "83f112addaeb7f47f4c9aec1d40f8db40f6c1a733890a450536c628164e10c35"
+    },
+    "peopleBakedIntoPlate": false
+  },
+  "plate": {
+    "width": 8516,
+    "height": 5266,
+    "renderZoom": 2,
+    "targetLayout": {
+      "x": 23,
+      "y": 22
+    },
+    "focusPixel": {
+      "x": 4139.71,
+      "y": 3254.95
+    }
+  },
+  "states": {
+    "dusk": {
+      "windowThreshold": 0.5,
+      "windowStrengthScale": 1.15,
+      "ambientScale": 1.18,
+      "warmPoolScale": 1.25,
+      "practicalScale": 1.2,
+      "cyanScale": 0.9,
+      "redScale": 0.85,
+      "deviceSpillScale": 0.9,
+      "worldStrengthScale": 1.12
+    },
+    "blue-hour": {
+      "windowThreshold": 0.34,
+      "windowStrengthScale": 1,
+      "ambientScale": 1,
+      "warmPoolScale": 1,
+      "practicalScale": 1,
+      "cyanScale": 1,
+      "redScale": 1,
+      "deviceSpillScale": 1,
+      "worldStrengthScale": 1
+    },
+    "curfew": {
+      "windowThreshold": 0.16,
+      "windowStrengthScale": 0.82,
+      "ambientScale": 0.72,
+      "warmPoolScale": 0.55,
+      "practicalScale": 0.5,
+      "cyanScale": 1.18,
+      "redScale": 1.45,
+      "deviceSpillScale": 1.15,
+      "worldStrengthScale": 0.78
+    }
+  },
+  "render": {
+    "engine": "CYCLES",
+    "device": "METAL",
+    "samples": 8,
+    "adaptiveSampling": true,
+    "denoising": true,
+    "filmTransparent": true
+  },
+  "outputRoot": "art/references/get205/.generated/reference-native-v6-dense-r2-states",
+  "prohibited": [
+    "geometry-or-transform-mutation",
+    "baked-people",
+    "tint-only-state",
+    "post-render-reflection-composite",
+    "cyan-wayfinding",
+    "generic-neon-cyberpunk"
+  ]
+}

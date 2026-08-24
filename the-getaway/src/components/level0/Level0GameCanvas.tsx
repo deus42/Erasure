@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Phaser from 'phaser';
 import type { WorldPoint } from '../../game/level0/layout/types';
+import { LEVEL0_RUNTIME_VISUAL } from '../../game/level0/art/get205HidzuRuntime';
 import type { Level0RunState } from '../../game/level0/runtime/types';
 import { Level0Scene, type Level0SceneRuntime } from '../../game/level0/scene/Level0Scene';
 import Level0StreetMomentBanner from './Level0StreetMomentBanner';
@@ -156,7 +157,9 @@ const Level0GameCanvas = ({
     <div
       ref={containerRef}
       data-testid="level0-game-canvas"
-      data-runtime="get204-four-block-source-v1"
+      data-runtime={LEVEL0_RUNTIME_VISUAL.id}
+      data-player-x={run.player.position.x}
+      data-player-y={run.player.position.y}
       data-scene-ready={String(sceneReady)}
       style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#101215' }}
     >

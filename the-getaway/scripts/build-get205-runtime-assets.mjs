@@ -20,24 +20,30 @@ const appRoot = resolve(scriptRoot, '..');
 const repositoryRoot = resolve(appRoot, '..');
 const sourceRoot = resolve(
   repositoryRoot,
-  'art/references/get205/.generated/reference-native-v6-dense-r1-states'
+  'art/references/get205/.generated/reference-native-v6-dense-r2-states'
 );
 const stateContractPath = resolve(
   repositoryRoot,
-  'art/blender/get205/manifests/reference-native-v6-dense-r1-states.json'
+  'art/blender/get205/manifests/reference-native-v6-dense-r2-states.json'
+);
+const denseR2LayoutPath = resolve(
+  repositoryRoot,
+  'art/blender/get205/manifests/reference-native-v6-dense-r2.json'
 );
 const sharedStateScenePath = resolve(
   repositoryRoot,
-  'art/references/get205/.generated/reference-native-v6-dense-r1-source-hero/get205-reference-native-v6-dense-r1-source-hero.blend'
+  'art/references/get205/.generated/reference-native-v6-dense-r2-source-hero/get205-reference-native-v6-dense-r2-source-hero.blend'
 );
 const PLATE = { width: 8516, height: 5266 };
 const MOBILE_PLATE = { width: 4258, height: 2633 };
-const FOREGROUND_CLUSTER_COUNT = 19;
+const FOREGROUND_CLUSTER_COUNT = JSON.parse(
+  readFileSync(stateContractPath, 'utf8')
+).source.cutoutMasks.count;
 const manifestPath = resolve(
   repositoryRoot,
-  'art/blender/get205/manifests/reference-native-production-v4.json'
+  'art/blender/get205/manifests/reference-native-production-v5.json'
 );
-export const GET205_PRODUCTION_ID = 'get205-reference-native-production-v4';
+export const GET205_PRODUCTION_ID = 'get205-reference-native-production-v5';
 const publicRoot = resolve(
   appRoot,
   `public/environment/level0/${GET205_PRODUCTION_ID}`
@@ -50,6 +56,64 @@ const publicPrefix = `environment/level0/${GET205_PRODUCTION_ID}`;
 const cwebp = process.env.CWEBP_BIN ?? 'cwebp';
 
 export const GET205_LIGHTING_STATES = ['dusk', 'blue-hour', 'curfew'];
+
+const roundSix = (value) => Math.round(value * 1_000_000) / 1_000_000;
+
+export const deriveGet205CameraClamp = (edgeSafety) => {
+  const playable = edgeSafety?.protectedPlayableProjectedBounds;
+  const viewport = edgeSafety?.largestViewportScene;
+  const values = [
+    playable?.minimum?.x,
+    playable?.minimum?.y,
+    playable?.maximum?.x,
+    playable?.maximum?.y,
+    viewport?.width,
+    viewport?.height,
+  ];
+  if (
+    values.some((value) => !Number.isFinite(value)) ||
+    viewport.width <= 0 ||
+    viewport.height <= 0 ||
+    playable.minimum.x >= playable.maximum.x ||
+    playable.minimum.y >= playable.maximum.y
+  ) {
+    throw new Error('GET-205 edge-safety camera domain is invalid');
+  }
+
+  return {
+    left: roundSix(playable.minimum.x - viewport.width / 2),
+    top: roundSix(playable.minimum.y - viewport.height / 2),
+    right: roundSix(playable.maximum.x + viewport.width / 2),
+    bottom: roundSix(playable.maximum.y + viewport.height / 2),
+  };
+};
+
+const denseR2Layout = JSON.parse(readFileSync(denseR2LayoutPath, 'utf8'));
+export const GET205_CAMERA_CLAMP = deriveGet205CameraClamp(denseR2Layout.edgeSafety);
+
+const acceptedLiveCamera = denseR2Layout.cameraDerivation?.accepted;
+if (
+  acceptedLiveCamera?.role !== 'live-player-follow' ||
+  acceptedLiveCamera?.basis !== 'accepted-v6-recovery-r8-camera'
+) {
+  throw new Error('GET-205 accepted live camera contract is missing or invalid');
+}
+export const GET205_LIVE_CAMERA_TARGET = acceptedLiveCamera.targetLayout;
+
+export const deriveGet205CameraFollowOffsets = ({ junction, target }) => ({
+  x: roundSix((target.x - target.y - (junction.x - junction.y)) * 32),
+  y: roundSix((junction.x + junction.y - target.x - target.y) * 16),
+});
+
+export const GET205_CAMERA_FOLLOW_OFFSETS = deriveGet205CameraFollowOffsets({
+  junction: denseR2Layout.junction.point,
+  target: GET205_LIVE_CAMERA_TARGET,
+});
+
+export const GET205_MOBILE_CAMERA_FOLLOW_OFFSETS = {
+  x: GET205_CAMERA_FOLLOW_OFFSETS.x,
+  y: acceptedLiveCamera.mobileFollowOffsetScenePixels,
+};
 
 export const GET205_PROFILE_CONTRACTS = {
   desktop: {
@@ -73,6 +137,10 @@ const PROFILE_CONTRACTS = {
     fullPlate: { ...PLATE },
     renderZoom: 2,
     initialZoom: 2.6,
+    minimumZoom: 1.4,
+    cameraFollowOffsetXScenePixels: GET205_CAMERA_FOLLOW_OFFSETS.x,
+    cameraFollowOffsetScenePixels: GET205_CAMERA_FOLLOW_OFFSETS.y,
+    cameraClamp: GET205_CAMERA_CLAMP,
     ...GET205_PROFILE_CONTRACTS.desktop,
   },
   mobile: {
@@ -80,7 +148,11 @@ const PROFILE_CONTRACTS = {
     selection: 'viewport-width-at-most-820',
     fullPlate: { ...MOBILE_PLATE },
     renderZoom: 1,
-    initialZoom: 1.05,
+    initialZoom: 2.36,
+    minimumZoom: 1.4,
+    cameraFollowOffsetXScenePixels: GET205_MOBILE_CAMERA_FOLLOW_OFFSETS.x,
+    cameraFollowOffsetScenePixels: GET205_MOBILE_CAMERA_FOLLOW_OFFSETS.y,
+    cameraClamp: GET205_CAMERA_CLAMP,
     ...GET205_PROFILE_CONTRACTS.mobile,
   },
 };
@@ -218,7 +290,7 @@ const stagedAssetRecord = (stagingRoot, output, metadata) => ({
 
 const stateSource = (state) => {
   const stateRoot = resolve(sourceRoot, 'runtime', state);
-  const stablePlate = resolve(stateRoot, 'stable-plate-8516x5266.png');
+  const stablePlate = resolve(stateRoot, `stable-plate-${PLATE.width}x${PLATE.height}.png`);
   const foregroundMetadata = resolve(stateRoot, 'foreground-layers.json');
   const productionMetadata = resolve(stateRoot, 'metadata.json');
   const stateScene = sharedStateScenePath;
@@ -240,7 +312,7 @@ const validateSourceMatrix = (sources, stateContract) => {
   const canonicalForegrounds = sources['blue-hour'].foregrounds;
   if (canonicalForegrounds.length !== FOREGROUND_CLUSTER_COUNT) {
     throw new Error(
-      `GET-205 requires ${FOREGROUND_CLUSTER_COUNT} foregrounds, found ${canonicalForegrounds.length}`
+      `GET-205 requires ${FOREGROUND_CLUSTER_COUNT} ray-tested foregrounds, found ${canonicalForegrounds.length}`
     );
   }
   const geometryAfter = new Set();
@@ -387,7 +459,7 @@ const buildProfileMatrix = ({ profileId, sources, stagingRoot }) => {
   );
   if (largestState > contract.maximumTransferBytes) {
     throw new Error(
-      `GET-205 ${profileId} payload ${largestState} exceeds dense-r1 budget ${contract.maximumTransferBytes}`
+      `GET-205 ${profileId} payload ${largestState} exceeds the accepted production budget ${contract.maximumTransferBytes}`
     );
   }
   return { quality, stateAssets };
@@ -414,6 +486,10 @@ const buildManifest = ({
       fullPlate: contract.fullPlate,
       renderZoom: contract.renderZoom,
       initialZoom: contract.initialZoom,
+      minimumZoom: contract.minimumZoom,
+      cameraFollowOffsetXScenePixels: contract.cameraFollowOffsetXScenePixels,
+      cameraFollowOffsetScenePixels: contract.cameraFollowOffsetScenePixels,
+      cameraClamp: contract.cameraClamp,
       assets: combineStateAssets(build.stateAssets),
     };
     return {
@@ -424,7 +500,7 @@ const buildManifest = ({
   const budgets = Object.fromEntries(profiles.map((profile) => {
     const contract = PROFILE_CONTRACTS[profile.id];
     return [profile.id, {
-      basis: 'dense-r1 measured-production budget authorized 2026-08-23',
+      basis: 'production-v4 measured budget retained for dense-r2 publication 2026-08-24',
       maximumTransferBytes: contract.maximumTransferBytes,
       maximumOneSetDecodedBytes: contract.maximumOneSetDecodedBytes,
       actualTransferBytes: profile.residency.perStateTransferBytes,
@@ -490,6 +566,9 @@ export const validateProductionAssetRoot = (assetRoot) => {
     if (!contract || profile.assets.length !== contract.expectedAssets) {
       throw new Error(`GET-205 ${profile.id} asset matrix is incomplete`);
     }
+    if (JSON.stringify(profile.cameraClamp) !== JSON.stringify(contract.cameraClamp)) {
+      throw new Error(`GET-205 ${profile.id} camera clamp drifted`);
+    }
     const seenPaths = new Set();
     for (const asset of profile.assets) {
       if (Math.max(asset.width, asset.height) > 4096) {
@@ -519,11 +598,11 @@ export const validateProductionAssetRoot = (assetRoot) => {
       throw new Error(`GET-205 ${profile.id} residency report drifted`);
     }
     if (residency.oneSetDecodedBytes > contract.maximumOneSetDecodedBytes) {
-      throw new Error(`GET-205 ${profile.id} decoded residency exceeds its dense-r1 budget`);
+      throw new Error(`GET-205 ${profile.id} decoded residency exceeds its accepted production budget`);
     }
     for (const state of GET205_LIGHTING_STATES) {
       if (residency.perStateTransferBytes[state] > contract.maximumTransferBytes) {
-        throw new Error(`GET-205 ${profile.id} ${state} payload exceeds its dense-r1 budget`);
+        throw new Error(`GET-205 ${profile.id} ${state} payload exceeds its accepted production budget`);
       }
     }
   }

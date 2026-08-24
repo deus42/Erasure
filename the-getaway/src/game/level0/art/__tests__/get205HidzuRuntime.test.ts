@@ -4,10 +4,12 @@ import { resolve } from 'node:path';
 import { LEVEL0_ACTOR_WORLD_SCALE } from '../../../../content/characters/spriteManifest';
 import {
   GET204_CITY_RUNTIME,
+  resolveGet204CityPlayerCameraCenter,
   resolveGet204CityOverviewBounds,
   resolveGet204CityOverviewFitZoom,
   resolveGet204CityWorldViewBlend,
 } from '../get204City';
+import { createLevel0Projection } from '../../layout/projection';
 import { GET205_V6_REGISTRATION } from '../get205ReferenceNativeCity';
 import {
   GET205_HIDZU_RUNTIME_PROFILES,
@@ -33,7 +35,7 @@ const readAsset = (assetPath: string): Buffer =>
 describe('GET-205 wet blue-black production treatment', () => {
   it('inherits the accepted GET-204 geometry, camera, and runtime population', () => {
     expect(GET205_HIDZU_RUNTIME_VISUAL).toMatchObject({
-      id: 'get205-reference-native-production-v4-desktop',
+      id: 'get205-reference-native-production-v5-desktop',
       runtimeEnabled: true,
       projection: GET204_CITY_RUNTIME.projection,
       canvas: GET204_CITY_RUNTIME.canvas,
@@ -90,7 +92,7 @@ describe('GET-205 wet blue-black production treatment', () => {
         });
         expect(layer.textureKey).toContain(`:${state}:`);
         expect(layer.path).toMatch(
-          new RegExp(`^environment/level0/get205-reference-native-production-v4/desktop/${state}/.+\\.webp$`)
+          new RegExp(`^environment/level0/get205-reference-native-production-v5/desktop/${state}/.+\\.webp$`)
         );
         const asset = readAsset(layer.path);
         expect(createHash('sha256').update(asset).digest('hex')).toBe(layer.sha256);
@@ -154,6 +156,8 @@ describe('GET-205 wet blue-black production treatment', () => {
       actorWorldScale: LEVEL0_ACTOR_WORLD_SCALE,
       actorVisibility: 'always',
       cameraFollowMode: 'player-locked',
+      cameraFollowOffsetXScenePixels: -10.25293,
+      cameraFollowOffsetScenePixels: 107.134277,
     });
 
     const resolveBlend = resolveGet204CityWorldViewBlend as unknown as (
@@ -174,7 +178,46 @@ describe('GET-205 wet blue-black production treatment', () => {
     expect(resolveBlend(2, GET205_HIDZU_RUNTIME_VISUAL)).toEqual(expected);
     expect(resolveBlend(1.6, GET205_HIDZU_RUNTIME_VISUAL)).toEqual(expected);
     expect(resolveBlend(1.44, GET205_HIDZU_RUNTIME_VISUAL)).toEqual(expected);
-    expect(resolveGet204CityOverviewFitZoom(1280, 540, GET205_HIDZU_RUNTIME_VISUAL)).toBe(0.6);
+    expect(GET205_HIDZU_RUNTIME_PROFILES.desktop.manualOverviewZoom).toBe(1.4);
+    expect(GET205_HIDZU_RUNTIME_PROFILES.mobile.manualOverviewZoom).toBe(1.4);
+    expect(GET205_HIDZU_RUNTIME_PROFILES.desktop.cameraClamp).toEqual({
+      left: -1325.714285,
+      top: 6.285714,
+      right: 1469.714286,
+      bottom: 1345.714286,
+    });
+    expect(GET205_HIDZU_RUNTIME_PROFILES.mobile.cameraClamp).toEqual(
+      GET205_HIDZU_RUNTIME_PROFILES.desktop.cameraClamp
+    );
+    for (const visual of Object.values(GET205_HIDZU_RUNTIME_PROFILES)) {
+      for (const { width, height } of [
+        { width: 1280, height: 720 },
+        { width: 1440, height: 900 },
+        { width: 1920, height: 1080 },
+        { width: 390, height: 844 },
+      ]) {
+        expect(resolveGet204CityOverviewFitZoom(width, height, visual)).toBe(1.4);
+      }
+    }
+  });
+
+  it('centres the live junction on the accepted recovered-R2 camera target', () => {
+    const projection = createLevel0Projection(
+      GET205_HIDZU_RUNTIME_VISUAL.projection,
+      { x: 0, y: 0 }
+    );
+    const junctionScene = projection.layoutToScene(GET205_V6_REGISTRATION.targetLayout);
+    const cameraCenter = resolveGet204CityPlayerCameraCenter(
+      junctionScene,
+      GET205_HIDZU_RUNTIME_VISUAL.zoomPresentation
+    );
+    const acceptedTarget = projection.layoutToScene({
+      x: 19.491851806641,
+      y: 18.812255859375,
+    });
+
+    expect(cameraCenter.x).toBeCloseTo(acceptedTarget.x, 5);
+    expect(cameraCenter.y).toBeCloseTo(acceptedTarget.y, 5);
   });
 
   it('keeps page-stable desktop/mobile selection and the explicit GET-204 diagnostic route', () => {
@@ -203,14 +246,14 @@ describe('GET-205 wet blue-black production treatment', () => {
   it('uses schema v2 state plates as the only environment color authority', () => {
     expect(GET205_PRODUCTION_MANIFEST).toMatchObject({
       schemaVersion: 2,
-      id: 'get205-reference-native-production-v4',
+      id: 'get205-reference-native-production-v5',
       lightingStates,
       source: {
         pack: 'KitBash3D Neo Tokyo 2',
-        scene: 'art/references/get205/.generated/reference-native-v6-dense-r1-source-hero/get205-reference-native-v6-dense-r1-source-hero.blend',
-        sceneSha256: 'e8b0b44ba871d9dc70717943462bc1ab605f77ea69f64913bedb04640ef7cb1a',
-        geometryFingerprint: '15f2391130135ba39ac8e05b546f66fe382db24b172375d37394222dd43beda9',
-        postCleanupGeometryFingerprint: '15f2391130135ba39ac8e05b546f66fe382db24b172375d37394222dd43beda9',
+        scene: 'art/references/get205/.generated/reference-native-v6-dense-r2-source-hero/get205-reference-native-v6-dense-r2-source-hero.blend',
+        sceneSha256: '4ba49b363042dcdd98f3650ff58e9c9f521861080538fd62e90afad64c7b1d43',
+        geometryFingerprint: '99df6b8c58c0899b49ed07229d5d992db5262e1cc524258afc5c2e14c3e032c5',
+        postCleanupGeometryFingerprint: '99df6b8c58c0899b49ed07229d5d992db5262e1cc524258afc5c2e14c3e032c5',
         peopleBakedIntoPlate: false,
         authoring: 'blender-baked-kitbash-master',
       },
@@ -222,7 +265,7 @@ describe('GET-205 wet blue-black production treatment', () => {
     });
     expect(GET205_HIDZU_RUNTIME_TREATMENT).toMatchObject({
       baseVisualId: GET204_CITY_RUNTIME.id,
-      geometryOwner: 'GET-205 reference-native-v6-dense-r1',
+      geometryOwner: 'GET-205 reference-native-v6-dense-r2',
       populationOwner: 'separate-runtime-actors',
       lightingAuthority: 'state-specific-blender-plates',
       semanticColor: {

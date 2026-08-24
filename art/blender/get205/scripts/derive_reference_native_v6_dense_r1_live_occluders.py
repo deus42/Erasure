@@ -24,6 +24,7 @@ SOURCE_MANIFEST = Path(
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Derive dense-r1 live occluders")
     parser.add_argument("--repo-root", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path)
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     return parser.parse_args(argv)
 
@@ -170,7 +171,8 @@ def depth_anchor(bounds: dict[str, Any]) -> dict[str, float]:
 def main() -> None:
     args = parse_args()
     repo_root = args.repo_root.expanduser().resolve()
-    source_manifest = read_json(repo_root / SOURCE_MANIFEST)
+    manifest_path = args.manifest.expanduser().resolve() if args.manifest else repo_root / SOURCE_MANIFEST
+    source_manifest = read_json(manifest_path)
     layout_path = repo_root / source_manifest["authority"]["denseManifest"]["path"]
     layout = read_json(layout_path)
     ray_domain = layout["rayTestDomain"]
@@ -239,7 +241,7 @@ def main() -> None:
 
     report = {
         "schemaVersion": 1,
-        "id": "get205-reference-native-v6-dense-r1-live-occluders",
+        "id": f"{source_manifest['id']}-live-occluders",
         "ticket": "GET-205",
         "sourceScene": {
             "path": str(scene_path.relative_to(repo_root)),
@@ -260,7 +262,7 @@ def main() -> None:
     report_path = output_root / "live-occluders.json"
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(
-        "GET-205 dense-r1 live occluders derived: "
+        f"GET-205 {source_manifest['id']} live occluders derived: "
         f"{len(occluders)} from {body_ray_count} body rays -> {report_path}"
     )
 

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import re
@@ -43,8 +44,16 @@ def alpha_sha256(image: Image.Image) -> str:
     return hashlib.sha256(image.getchannel("A").tobytes()).hexdigest()
 
 
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Build selected GET-205 state sources")
+    parser.add_argument("--manifest", type=Path)
+    return parser.parse_args()
+
+
 def main() -> None:
-    contract = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
+    args = parse_args()
+    contract_path = args.manifest.expanduser().resolve() if args.manifest else CONTRACT_PATH
+    contract = json.loads(contract_path.read_text(encoding="utf-8"))
     source = contract["source"]
     output_root = REPOSITORY_ROOT / contract["outputRoot"] / "runtime"
     blue_source = REPOSITORY_ROOT / source["blueHourPlate"]["path"]
@@ -54,9 +63,10 @@ def main() -> None:
     mask_report = json.loads(mask_report_path.read_text(encoding="utf-8"))
     clusters = mask_report["clusters"]
     if len(clusters) != source["cutoutMasks"]["count"]:
-        raise RuntimeError("dense-r1 cutout count drifted")
+        raise RuntimeError(f"{contract['id']} cutout count drifted")
 
-    blue_target = output_root / "blue-hour/stable-plate-8516x5266.png"
+    plate_name = f"stable-plate-{contract['plate']['width']}x{contract['plate']['height']}.png"
+    blue_target = output_root / "blue-hour" / plate_name
     blue_target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(blue_source, blue_target)
 
@@ -65,7 +75,7 @@ def main() -> None:
     canonical_placement: str | None = None
     for state in contract["states"]:
         state_root = output_root / state
-        plate_path = state_root / "stable-plate-8516x5266.png"
+        plate_path = state_root / plate_name
         verify(plate_path)
         plate = Image.open(plate_path).convert("RGBA")
         if plate.size != expected_size:
@@ -151,7 +161,7 @@ def main() -> None:
 
     report = {
         "schemaVersion": 1,
-        "id": "get205-reference-native-v6-dense-r1-state-sources",
+        "id": f"{contract['id']}-sources",
         "states": state_reports,
         "geometryFingerprint": source["geometryFingerprint"],
         "peopleBakedIntoPlate": False,

@@ -47,6 +47,7 @@ import {
   resolveGet204CityLayerTopLeft,
   resolveGet204CityOverviewBounds,
   resolveGet204CityOverviewFitZoom,
+  resolveGet204CityPlayerCameraCenter,
   resolveGet204CityWorldViewBlend,
   type Get204CityRuntimeLayer,
 } from '../art/get204City';
@@ -1425,14 +1426,24 @@ export class Level0Scene extends Phaser.Scene {
   }
 
   private configureCamera(position: WorldPoint): void {
-    const overview = resolveGet204CityOverviewBounds(activeVisual);
-    const overviewTarget = projection.layoutToScene(overview.targetLayout);
-    this.cameras.main.setBounds(
-      overviewTarget.x + overview.left,
-      overviewTarget.y + overview.top,
-      overview.width,
-      overview.height
-    );
+    const cameraClamp = activeVisual.cameraClamp;
+    if (cameraClamp) {
+      this.cameras.main.setBounds(
+        origin.x + cameraClamp.left,
+        origin.y + cameraClamp.top,
+        cameraClamp.right - cameraClamp.left,
+        cameraClamp.bottom - cameraClamp.top
+      );
+    } else {
+      const overview = resolveGet204CityOverviewBounds(activeVisual);
+      const overviewTarget = projection.layoutToScene(overview.targetLayout);
+      this.cameras.main.setBounds(
+        overviewTarget.x + overview.left,
+        overviewTarget.y + overview.top,
+        overview.width,
+        overview.height
+      );
+    }
     this.minimumZoom = resolveGet204CityOverviewFitZoom(
       this.scale.width,
       this.scale.height,
@@ -1654,7 +1665,11 @@ export class Level0Scene extends Phaser.Scene {
     if (!this.movement || this.runtime.isObservationActive()) return;
     const playerPosition = projection.layoutToScene(this.movement.position);
     if (activeVisual.zoomPresentation.cameraFollowMode === 'player-locked') {
-      this.cameras.main.centerOn(playerPosition.x, playerPosition.y - 80);
+      const cameraCenter = resolveGet204CityPlayerCameraCenter(
+        playerPosition,
+        activeVisual.zoomPresentation
+      );
+      this.cameras.main.centerOn(cameraCenter.x, cameraCenter.y);
       return;
     }
     const overview = this.get204WorldLayers.get('overview')?.[0];

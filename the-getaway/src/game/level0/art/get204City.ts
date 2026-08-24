@@ -66,7 +66,17 @@ export interface Get204CityZoomPresentation {
   readonly actorWorldScale: number;
   readonly actorVisibility: 'zoom-fade' | 'always';
   readonly cameraFollowMode: 'overview-to-player' | 'player-locked';
+  readonly cameraFollowOffsetXScenePixels?: number;
+  readonly cameraFollowOffsetScenePixels?: number;
 }
+
+export const resolveGet204CityPlayerCameraCenter = (
+  playerScenePosition: WorldPoint,
+  presentation: Get204CityZoomPresentation
+): WorldPoint => ({
+  x: playerScenePosition.x + (presentation.cameraFollowOffsetXScenePixels ?? 0),
+  y: playerScenePosition.y - (presentation.cameraFollowOffsetScenePixels ?? 80),
+});
 
 export interface Get204CityRuntimeVisual {
   readonly id: string;
@@ -78,6 +88,13 @@ export interface Get204CityRuntimeVisual {
   readonly maxZoom: number;
   readonly maximumZoom: number;
   readonly manualOverviewZoom: number;
+  /** Projected scene bounds relative to layout origin; omitted by historical treatments. */
+  readonly cameraClamp?: {
+    readonly left: number;
+    readonly top: number;
+    readonly right: number;
+    readonly bottom: number;
+  };
   readonly actorScreenHeightTargetPx: {
     readonly min: number;
     readonly max: number;

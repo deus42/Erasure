@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render one immutable-geometry dense-r1 lighting state."""
+"""Render one immutable-geometry GET-205 lighting state."""
 
 from __future__ import annotations
 
@@ -27,8 +27,9 @@ WINDOW_MATERIALS = (
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Render a dense-r1 state plate")
+    parser = argparse.ArgumentParser(description="Render a selected GET-205 state plate")
     parser.add_argument("--repo-root", type=Path, required=True)
+    parser.add_argument("--manifest", type=Path)
     parser.add_argument("--state", choices=("dusk", "blue-hour", "curfew"), required=True)
     parser.add_argument("--scale", type=float, default=1.0)
     parser.add_argument("--samples", type=int)
@@ -207,7 +208,8 @@ def hide_presence(scene: bpy.types.Scene) -> list[str]:
 def main() -> None:
     args = parse_args()
     repo_root = args.repo_root.expanduser().resolve()
-    manifest = read_json(repo_root / MANIFEST)
+    manifest_path = args.manifest.expanduser().resolve() if args.manifest else repo_root / MANIFEST
+    manifest = read_json(manifest_path)
     scene_path = verify(repo_root, {
         "path": manifest["source"]["scene"],
         "sha256": manifest["source"]["sha256"],
@@ -216,7 +218,7 @@ def main() -> None:
     verify(repo_root, manifest["source"]["blueHourPlate"])
     camera_path = verify(repo_root, manifest["source"]["camera"])
     if Path(bpy.data.filepath).resolve() != scene_path.resolve():
-        raise RuntimeError(f"open the pinned dense-r1 scene: {scene_path}")
+        raise RuntimeError(f"open the pinned {manifest['id']} scene: {scene_path}")
     if manifest["source"]["peopleBakedIntoPlate"]:
         raise RuntimeError("state plates must be people-free")
 
@@ -226,7 +228,13 @@ def main() -> None:
     state_changes = apply_state(scene, args.state, manifest["states"][args.state])
     after = geometry_signature(scene)
     if before != after:
-        raise RuntimeError("dense-r1 state authoring changed geometry or transforms")
+        raise RuntimeError(f"{manifest['id']} state authoring changed geometry or transforms")
+    expected_geometry = manifest["source"].get("geometryFingerprint")
+    if expected_geometry and before["sha256"] != expected_geometry:
+        raise RuntimeError(
+            f"{manifest['id']} source geometry drifted: "
+            f"{before['sha256']} != {expected_geometry}"
+        )
 
     output_root = repo_root / manifest["outputRoot"] / "runtime" / args.state
     output_root.mkdir(parents=True, exist_ok=True)
@@ -234,7 +242,7 @@ def main() -> None:
     metadata_path = output_root / f"metadata{suffix}.json"
     report: dict[str, Any] = {
         "schemaVersion": 1,
-        "id": f"get205-reference-native-v6-dense-r1-{args.state}",
+        "id": f"{manifest['id']}-{args.state}",
         "state": args.state,
         "sourceScene": manifest["source"]["scene"],
         "sourceSceneSha256": manifest["source"]["sha256"],
@@ -260,7 +268,10 @@ def main() -> None:
         scene.render.resolution_x = round(manifest["plate"]["width"] * args.scale)
         scene.render.resolution_y = round(manifest["plate"]["height"] * args.scale)
         scene.render.resolution_percentage = 100
-        output = output_root / f"stable-plate-8516x5266{suffix}.png"
+        output = output_root / (
+            f"stable-plate-{manifest['plate']['width']}x{manifest['plate']['height']}"
+            f"{suffix}.png"
+        )
         scene.render.filepath = str(output)
         started = time.monotonic()
         bpy.ops.render.render(write_still=True)

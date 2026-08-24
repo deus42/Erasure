@@ -125,7 +125,7 @@ test('GET-205 has a reviewed closeout packet for the accepted city route', () =>
 
   assert.deepEqual(validatePlaytestPacketV1(closeout), { ok: true });
   assert.equal(closeout.ticket, 'GET-205');
-  assert.equal(closeout.revision, 14);
+  assert.equal(closeout.revision, 19);
   assert.equal(closeout.workerCount, 2);
   assert.equal(closeout.startState.kind, 'new-game');
   assert.equal(closeout.workerBudgetMs, 15 * 60_000);
@@ -135,18 +135,24 @@ test('GET-205 has a reviewed closeout packet for the accepted city route', () =>
   assert.match(closeout.visibleGoal, /closed barrier/i);
   assert.match(closeout.visibleGoal, /eastern.*service entrance/i);
   assert.match(closeout.visibleGoal, /1080×768 capture/i);
+  assert.match(closeout.visibleGoal, /fifteen separate downward scroll gestures/i);
+  assert.match(closeout.visibleGoal, /1\.40 overview floor/i);
   assert.match(closeout.visibleGoal, /small amber.*four-spoke.*disappears/i);
   assert.match(closeout.visibleGoal, /gray oval.*George/i);
-  assert.match(closeout.visibleGoal, /\(771,490\)/);
-  assert.match(closeout.visibleGoal, /\(715,590\)/);
-  assert.match(closeout.visibleGoal, /\(771,496\).*service entrance/i);
+  assert.match(closeout.visibleGoal, /pale circle.*cyan center.*player.*not.*movement target/i);
+  assert.match(closeout.visibleGoal, /\(1035,592\)/);
+  assert.match(closeout.visibleGoal, /\(842,471\)/);
+  assert.match(closeout.visibleGoal, /\(625,462\).*\(645,475\).*service entrance/i);
+  assert.match(closeout.visibleGoal, /close 2\.60.*not a live zoom readout/i);
   assert.match(closeout.visibleGoal, /do not click deeper into the façade/i);
   assert.doesNotMatch(closeout.visibleGoal, /\(701,540\)/);
   assert.match(closeout.visibleGoal, /get_app_state.*read-only/i);
   assert.match(closeout.visibleGoal, /as many read-only captures as needed/i);
+  assert.match(closeout.visibleGoal, /separate reasoning step.*same tool-call batch/i);
   assert.match(closeout.visibleGoal, /never press O/i);
   assert.match(closeout.visibleGoal, /never.*wait.*rest/i);
   assert.deepEqual(closeout.allowedControls, ['start', 'wait', 'restartAttempt']);
+  assert.deepEqual(closeout.computerUsePolicy.actionTools, ['click', 'scroll', 'press_key']);
   assert.deepEqual(closeout.computerUsePolicy.keys, ['e', 'escape']);
   assert.equal(closeout.allowedVisibleInputs.some((input) => /W\/A\/S\/D/i.test(input)), false);
   assert.equal(closeout.requiredInvariants.some(
@@ -155,6 +161,32 @@ test('GET-205 has a reviewed closeout packet for the accepted city route', () =>
   assert.equal(closeout.requiredInvariants.some(
     (invariant) => invariant.id === 'four-block-coverage'
   ), false);
+});
+
+test('GET-205 has a bounded affected packet for the accepted city route', () => {
+  const affected = resolvePlaytestPacket('GET-205', 'affected');
+
+  assert.deepEqual(validatePlaytestPacketV1(affected), { ok: true });
+  assert.equal(affected.ticket, 'GET-205');
+  assert.equal(affected.revision, 19);
+  assert.equal(affected.workerCount, 1);
+  assert.equal(affected.startState.kind, 'new-game');
+  assert.equal(affected.workerBudgetMs, 15 * 60_000);
+  assert.deepEqual(affected.requiredProbeIds, ['level0.creation']);
+  assert.match(affected.visibleGoal, /transit.*café/i);
+  assert.match(affected.visibleGoal, /terminal/i);
+  assert.match(affected.visibleGoal, /closed barrier/i);
+  assert.match(affected.visibleGoal, /eastern.*service entrance/i);
+  assert.match(affected.visibleGoal, /1080×768 capture/i);
+  assert.match(affected.visibleGoal, /fifteen separate downward scroll gestures/i);
+  assert.match(affected.visibleGoal, /1\.40 overview floor/i);
+  assert.match(affected.visibleGoal, /small amber.*four-spoke.*disappears/i);
+  assert.match(affected.visibleGoal, /gray oval.*George/i);
+  assert.match(affected.visibleGoal, /get_app_state.*read-only/i);
+  assert.match(affected.visibleGoal, /never press O/i);
+  assert.deepEqual(affected.computerUsePolicy.actionTools, ['click', 'scroll', 'press_key']);
+  assert.deepEqual(affected.computerUsePolicy.keys, ['e', 'escape']);
+  assert.equal(affected.allowedVisibleInputs.some((input) => /W\/A\/S\/D/i.test(input)), false);
 });
 
 test('worker gate markers carry the owning ticket identity', () => {

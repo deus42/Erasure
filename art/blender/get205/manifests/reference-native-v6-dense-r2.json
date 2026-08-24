@@ -1,0 +1,3280 @@
+{
+  "schemaVersion": 8,
+  "id": "get205-reference-native-v6-dense-r2",
+  "ticket": "GET-205",
+  "stage": "density-greybox",
+  "decision": "GDR-ART-020",
+  "openDecision": "OPEN-MOV-003",
+  "runtimeIdentity": {
+    "planned": "get205-reference-native-production-v5",
+    "currentPublic": "get205-reference-native-production-v4",
+    "published": false
+  },
+  "authority": {
+    "documentationCommit": "fb8a7cb0ef9b226a9475937c4f624d2a7627545b",
+    "contract": "memory-bank/01 MVP/32 GET-205 Reference-Native Layout Contract.md",
+    "implementationPlan": "docs/superpowers/plans/2026-08-12-get-205-reference-native-rebuild.md",
+    "reference": {
+      "role": "literal-plan-and-hero-composition",
+      "path": "art/references/get205/kitbash-reference2-blend-concept-v1.png",
+      "sha256": "b8e69fcbb4839cf2fb70fa80e03c42ff321e6a5ee00c2287f1f824f08e951c5d"
+    },
+    "historicManifests": [
+      "art/blender/get205/manifests/dense-four-block-v5.json",
+      "art/blender/get205/manifests/get205-preserved-topology-v1.json",
+      "art/blender/get205/manifests/get205-route-probes-v1.json"
+    ],
+    "baseManifest": {
+      "id": "get205-reference-native-v6",
+      "path": "art/blender/get205/manifests/reference-native-v6.json",
+      "sha256": "38395a299e0bdf1feafb9356126e26bf04491fb24f304eb2355c354430dce64e"
+    },
+    "referenceBoundary": "composition-density-proportion-only-no-reference-pixels-or-production-geometry"
+  },
+  "approval": {
+    "documentation": "committed-fb8a7cb",
+    "densityGreybox": "internal-gate-before-one-blue-hour-candidate",
+    "blueHour": "blocked-by-dense-r2-greybox",
+    "production": "blocked-by-blue-hour"
+  },
+  "gates": {
+    "densityManifestAllowed": true,
+    "neutralGreyboxAllowed": true,
+    "sourceArtAllowed": false,
+    "sourceRefitScope": null,
+    "runtimeMutationAllowed": false,
+    "stateBakeAllowed": false,
+    "publicationAllowed": false
+  },
+  "coordinateSystem": {
+    "bounds": {
+      "left": -3,
+      "top": 0,
+      "right": 44,
+      "bottom": 38
+    },
+    "unitMeters": 3,
+    "north": "decreasing-y",
+    "east": "increasing-x",
+    "cameraApproach": "south-west-to-north-east",
+    "coreBounds": {
+      "left": 4,
+      "top": 5.5,
+      "right": 33,
+      "bottom": 30
+    },
+    "safehouseExtension": {
+      "left": -3,
+      "top": 28.5,
+      "right": 20.5,
+      "bottom": 38
+    },
+    "logisticsDepth": {
+      "left": 18.5,
+      "top": 5.5,
+      "right": 33,
+      "bottom": 15.8
+    }
+  },
+  "walkableSurfaces": [
+    {
+      "id": "route.life-street",
+      "bounds": {
+        "left": 4,
+        "top": 20.5,
+        "right": 23,
+        "bottom": 23.5
+      },
+      "width": 3,
+      "role": "public-life-arm"
+    },
+    {
+      "id": "route.approach-street",
+      "bounds": {
+        "left": 21.5,
+        "top": 20.5,
+        "right": 24.5,
+        "bottom": 30
+      },
+      "width": 3,
+      "role": "safehouse-approach"
+    },
+    {
+      "id": "route.hidzu-public",
+      "bounds": {
+        "left": 21.5,
+        "top": 15.8,
+        "right": 24.5,
+        "bottom": 23.5
+      },
+      "width": 3,
+      "role": "public-gate-approach"
+    },
+    {
+      "id": "route.hidzu-private",
+      "bounds": {
+        "left": 21.5,
+        "top": 5.5,
+        "right": 24.5,
+        "bottom": 15.8
+      },
+      "width": 3,
+      "role": "controlled-street"
+    },
+    {
+      "id": "space.gate-public-apron",
+      "bounds": {
+        "left": 24.5,
+        "top": 17.2,
+        "right": 28,
+        "bottom": 18.5
+      },
+      "role": "public-gate-apron"
+    },
+    {
+      "id": "space.gate-operations-pad",
+      "bounds": {
+        "left": 26.2,
+        "top": 15.35,
+        "right": 28,
+        "bottom": 17.2
+      },
+      "role": "restricted-operations-pad"
+    },
+    {
+      "id": "space.transit-stop-apron",
+      "bounds": {
+        "left": 13,
+        "top": 23.5,
+        "right": 18,
+        "bottom": 25.4
+      },
+      "role": "transit-recess"
+    },
+    {
+      "id": "route.safehouse-lane",
+      "bounds": {
+        "left": 15.5,
+        "top": 28.5,
+        "right": 21.5,
+        "bottom": 31
+      },
+      "width": 2.5,
+      "role": "safehouse-connector"
+    },
+    {
+      "id": "space.safehouse-court",
+      "bounds": {
+        "left": 15.5,
+        "top": 31,
+        "right": 20.5,
+        "bottom": 35.5
+      },
+      "role": "safehouse-court"
+    },
+    {
+      "id": "route.service-alley",
+      "bounds": {
+        "left": 28,
+        "top": 5.5,
+        "right": 30,
+        "bottom": 30
+      },
+      "width": 2,
+      "role": "service-spine"
+    },
+    {
+      "id": "route.sneak-seam-a",
+      "bounds": {
+        "left": 24.5,
+        "top": 18.5,
+        "right": 30,
+        "bottom": 20.5
+      },
+      "width": 2,
+      "role": "visible-shadow-mouth"
+    },
+    {
+      "id": "route.sneak-seam-b",
+      "bounds": {
+        "left": 28,
+        "top": 5.5,
+        "right": 30,
+        "bottom": 20.5
+      },
+      "width": 2,
+      "role": "gate-bypass"
+    },
+    {
+      "id": "route.sneak-seam-c",
+      "bounds": {
+        "left": 24.5,
+        "top": 5.5,
+        "right": 30,
+        "bottom": 7
+      },
+      "width": 1.5,
+      "role": "private-side-landing"
+    },
+    {
+      "id": "route.service-return",
+      "bounds": {
+        "left": 24.5,
+        "top": 28,
+        "right": 30,
+        "bottom": 30
+      },
+      "width": 2,
+      "role": "safehouse-return"
+    }
+  ],
+  "junction": {
+    "id": "junction.reference2",
+    "point": {
+      "x": 23,
+      "y": 22
+    },
+    "arms": [
+      "route.life-street",
+      "route.approach-street",
+      "route.hidzu-public"
+    ]
+  },
+  "gate": {
+    "barrier": {
+      "id": "gate.hidzu.public",
+      "segment": {
+        "from": {
+          "x": 21.5,
+          "y": 15.8
+        },
+        "to": {
+          "x": 24.5,
+          "y": 15.8
+        }
+      },
+      "closedCollision": true,
+      "openCollision": false
+    },
+    "verificationLane": {
+      "id": "gate.verification-lane",
+      "bounds": {
+        "left": 22.2,
+        "top": 16,
+        "right": 24.3,
+        "bottom": 19.2
+      }
+    },
+    "guardBooth": {
+      "id": "gate.guard-booth",
+      "bounds": {
+        "left": 24.7,
+        "top": 15.3,
+        "right": 26.2,
+        "bottom": 17.2
+      }
+    },
+    "beacons": [
+      {
+        "id": "gate.beacon.west",
+        "point": {
+          "x": 21.8,
+          "y": 15.75
+        }
+      },
+      {
+        "id": "gate.beacon.east",
+        "point": {
+          "x": 24.25,
+          "y": 15.75
+        }
+      }
+    ],
+    "frontageFence": [
+      {
+        "from": {
+          "x": 18.5,
+          "y": 15.35
+        },
+        "to": {
+          "x": 21.5,
+          "y": 15.35
+        }
+      },
+      {
+        "from": {
+          "x": 24.5,
+          "y": 15.35
+        },
+        "to": {
+          "x": 24.7,
+          "y": 15.35
+        }
+      },
+      {
+        "from": {
+          "x": 26.2,
+          "y": 15.35
+        },
+        "to": {
+          "x": 27,
+          "y": 15.35
+        }
+      }
+    ],
+    "sightCorridor": {
+      "from": {
+        "x": 23,
+        "y": 22.3
+      },
+      "to": {
+        "x": 23,
+        "y": 15.8
+      },
+      "minimumLength": 6.5
+    },
+    "restrictedSpaceStarts": "north-of-barrier"
+  },
+  "parcels": [
+    {
+      "id": "life.west-residential",
+      "bounds": {
+        "left": 4,
+        "top": 16.5,
+        "right": 7,
+        "bottom": 20.5
+      },
+      "floors": 4,
+      "role": "lit-residential-edge",
+      "depthOwner": "life.west-residential",
+      "mergedWallOwner": false,
+      "disposition": "retained",
+      "sourceBounds": {
+        "left": 4,
+        "top": 16.5,
+        "right": 7,
+        "bottom": 20.5
+      },
+      "heightDisposition": "retained"
+    },
+    {
+      "id": "life.cafe",
+      "bounds": {
+        "left": 7,
+        "top": 16.5,
+        "right": 10,
+        "bottom": 20.5
+      },
+      "floors": 3,
+      "role": "cafe-and-patrons",
+      "depthOwner": "life.cafe",
+      "mergedWallOwner": false,
+      "disposition": "retained",
+      "sourceBounds": {
+        "left": 7,
+        "top": 16.5,
+        "right": 10,
+        "bottom": 20.5
+      },
+      "heightDisposition": "retained"
+    },
+    {
+      "id": "life.shop",
+      "bounds": {
+        "left": 10,
+        "top": 16.5,
+        "right": 13,
+        "bottom": 20.5
+      },
+      "floors": 5,
+      "role": "warm-cold-shop-front",
+      "depthOwner": "life.shop",
+      "mergedWallOwner": false,
+      "disposition": "retained",
+      "sourceBounds": {
+        "left": 10,
+        "top": 16.5,
+        "right": 13,
+        "bottom": 20.5
+      },
+      "heightDisposition": "retained"
+    },
+    {
+      "id": "life.mixed",
+      "bounds": {
+        "left": 13,
+        "top": 16.5,
+        "right": 16,
+        "bottom": 20.5
+      },
+      "floors": 4,
+      "role": "mixed-frontage",
+      "depthOwner": "life.mixed",
+      "mergedWallOwner": false,
+      "disposition": "retained",
+      "sourceBounds": {
+        "left": 13,
+        "top": 16.5,
+        "right": 16,
+        "bottom": 20.5
+      },
+      "heightDisposition": "retained"
+    },
+    {
+      "id": "life.transit-corner",
+      "bounds": {
+        "left": 16,
+        "top": 16.5,
+        "right": 19,
+        "bottom": 20.5
+      },
+      "floors": 6,
+      "role": "transit-frame",
+      "depthOwner": "life.transit-corner",
+      "mergedWallOwner": false,
+      "disposition": "retained",
+      "sourceBounds": {
+        "left": 16,
+        "top": 16.5,
+        "right": 19,
+        "bottom": 20.5
+      },
+      "heightDisposition": "retained"
+    },
+    {
+      "id": "life.junction-corner",
+      "bounds": {
+        "left": 19,
+        "top": 16.5,
+        "right": 21.5,
+        "bottom": 20.5
+      },
+      "floors": 5,
+      "role": "junction-turn",
+      "depthOwner": "life.junction-corner",
+      "mergedWallOwner": false,
+      "disposition": "retained",
+      "sourceBounds": {
+        "left": 19,
+        "top": 16.5,
+        "right": 21.5,
+        "bottom": 20.5
+      },
+      "heightDisposition": "retained"
+    },
+    {
+      "id": "life.south-west",
+      "bounds": {
+        "left": 4,
+        "top": 23.5,
+        "right": 7,
+        "bottom": 28.5
+      },
+      "floors": 7,
+      "role": "low-foreground-edge",
+      "depthOwner": "life.south-west",
+      "mergedWallOwner": false,
+      "disposition": "retained",
+      "sourceBounds": {
+        "left": 4,
+        "top": 23.5,
+        "right": 7,
+        "bottom": 28.5
+      },
+      "heightDisposition": "raised-for-dense-r1-frame",
+      "denseR2Disposition": "height-raised-off-sightline",
+      "denseR2SourceBounds": {
+        "left": 4,
+        "top": 23.5,
+        "right": 7,
+        "bottom": 28.5
+      }
+    },
+    {
+      "id": "life.south-market",
+      "bounds": {
+        "left": 7,
+        "top": 23.5,
+        "right": 10,
+        "bottom": 28.5
+      },
+      "floors": 6,
+      "role": "low-market-edge",
+      "depthOwner": "life.south-market",
+      "mergedWallOwner": false,
+      "disposition": "retained",
+      "sourceBounds": {
+        "left": 7,
+        "top": 23.5,
+        "right": 10,
+        "bottom": 28.5
+      },
+      "heightDisposition": "raised-for-dense-r1-frame",
+      "denseR2Disposition": "height-raised-off-sightline",
+      "denseR2SourceBounds": {
+        "left": 7,
+        "top": 23.5,
+        "right": 10,
+        "bottom": 28.5
+      }
+    },
+    {
+      "id": "life.south-service",
+      "bounds": {
+        "left": 8,
+        "top": 35.5,
+        "right": 9.5,
+        "bottom": 38
+      },
+      "floors": 7,
+      "role": "low-service-edge",
+      "depthOwner": "life.south-service",
+      "mergedWallOwner": false,
+      "disposition": "relocated",
+      "sourceBounds": {
+        "left": 10,
+        "top": 23.5,
+        "right": 13,
+        "bottom": 28.5
+      },
+      "heightDisposition": "raised-for-dense-r1-frame",
+      "denseR2Disposition": "height-raised-off-sightline",
+      "denseR2SourceBounds": {
+        "left": 8,
+        "top": 35.5,
+        "right": 9.5,
+        "bottom": 38
+      }
+    },
+    {
+      "id": "life.south-transit-west",
+      "bounds": {
+        "left": 13,
+        "top": 25.4,
+        "right": 15.5,
+        "bottom": 28.5
+      },
+      "floors": 3,
+      "role": "transit-backdrop-west",
+      "depthOwner": "life.south-transit-west",
+      "mergedWallOwner": false,
+      "disposition": "retained",
+      "sourceBounds": {
+        "left": 13,
+        "top": 25.4,
+        "right": 15.5,
+        "bottom": 28.5
+      },
+      "heightDisposition": "raised-for-dense-r1-frame"
+    },
+    {
+      "id": "life.south-transit-east",
+      "bounds": {
+        "left": 11,
+        "top": 35.5,
+        "right": 12.5,
+        "bottom": 38
+      },
+      "floors": 4,
+      "role": "transit-backdrop-east",
+      "depthOwner": "life.south-transit-east",
+      "mergedWallOwner": false,
+      "disposition": "relocated",
+      "sourceBounds": {
+        "left": 15.5,
+        "top": 25.4,
+        "right": 18,
+        "bottom": 28.5
+      },
+      "heightDisposition": "raised-for-dense-r1-frame"
+    },
+    {
+      "id": "life.south-corner",
+      "bounds": {
+        "left": 17,
+        "top": 35.5,
+        "right": 18.5,
+        "bottom": 38
+      },
+      "floors": 5,
+      "role": "crossing-visibility-edge",
+      "depthOwner": "life.south-corner",
+      "mergedWallOwner": false,
+      "disposition": "relocated",
+      "sourceBounds": {
+        "left": 18,
+        "top": 23.5,
+        "right": 21.5,
+        "bottom": 28.5
+      },
+      "heightDisposition": "raised-for-dense-r1-frame"
+    },
+    {
+      "id": "hidzu.west-north",
+      "bounds": {
+        "left": 18.5,
+        "top": 5.5,
+        "right": 21.5,
+        "bottom": 8.5
+      },
+      "floors": 5,
+      "role": "private-canyon-north",
+      "depthOwner": "hidzu.west-north",
+      "mergedWallOwner": false,
+      "disposition": "retained",
+      "sourceBounds": {
+        "left": 18.5,
+        "top": 5.5,
+        "right": 21.5,
+        "bottom": 8.5
+      },
+      "heightDisposition": "retained"
+    },
+    {
+      "id": "hidzu.west-mid",
+      "bounds": {
+        "left": 18.5,
+        "top": 8.5,
+        "right": 21.5,
+        "bottom": 11.5
+      },
+      "floors": 4,
+      "role": "private-canyon-mid",
+      "depthOwner": "hidzu.west-mid",
+      "mergedWallOwner": false,
+      "disposition": "retained",
+      "sourceBounds": {
+        "left": 18.5,
+        "top": 8.5,
+        "right": 21.5,
+        "bottom": 11.5
+      },
+      "heightDisposition": "retained"
+    },
+    {
+      "id": "hidzu.west-south",
+      "bounds": {
+        "left": 18.5,
+        "top": 11.5,
+        "right": 21.5,
+        "bottom": 15.35
+      },
+      "floors": 6,
+      "role": "checkpoint-frame",
+      "depthOwner": "hidzu.west-south",
+      "mergedWallOwner": false,
+      "disposition": "retained",
+      "sourceBounds": {
+        "left": 18.5,
+        "top": 11.5,
+        "right": 21.5,
+        "bottom": 15.35
+      },
+      "heightDisposition": "retained"
+    },
+    {
+      "id": "hidzu.landmark",
+      "bounds": {
+        "left": 24.5,
+        "top": 7,
+        "right": 28,
+        "bottom": 15.2
+      },
+      "floors": 10,
+      "role": "dominant-hidzu-tower",
+      "depthOwner": "hidzu.landmark",
+      "mergedWallOwner": false,
+      "disposition": "retained",
+      "sourceBounds": {
+        "left": 24.5,
+        "top": 7,
+        "right": 28,
+        "bottom": 15.2
+      },
+      "heightDisposition": "retained"
+    },
+    {
+      "id": "logistics.depth-north",
+      "bounds": {
+        "left": 30,
+        "top": 5.5,
+        "right": 33,
+        "bottom": 10
+      },
+      "floors": 7,
+      "role": "logistics-depth-north",
+      "depthOwner": "logistics.depth-north",
+      "mergedWallOwner": false,
+      "disposition": "retained",
+      "sourceBounds": {
+        "left": 30,
+        "top": 5.5,
+        "right": 33,
+        "bottom": 10
+      },
+      "heightDisposition": "retained",
+      "denseR2Disposition": "height-raised-off-sightline",
+      "denseR2SourceBounds": {
+        "left": 30,
+        "top": 5.5,
+        "right": 33,
+        "bottom": 10
+      }
+    },
+    {
+      "id": "logistics.depth-south",
+      "bounds": {
+        "left": 30,
+        "top": 10,
+        "right": 33,
+        "bottom": 14.5
+      },
+      "floors": 6,
+      "role": "service-entry-frame",
+      "depthOwner": "logistics.depth-south",
+      "mergedWallOwner": false,
+      "disposition": "retained",
+      "sourceBounds": {
+        "left": 30,
+        "top": 10,
+        "right": 33,
+        "bottom": 14.5
+      },
+      "heightDisposition": "retained",
+      "denseR2Disposition": "height-raised-off-sightline",
+      "denseR2SourceBounds": {
+        "left": 30,
+        "top": 10,
+        "right": 33,
+        "bottom": 14.5
+      }
+    },
+    {
+      "id": "service.north",
+      "bounds": {
+        "left": 30,
+        "top": 14.5,
+        "right": 34,
+        "bottom": 18
+      },
+      "floors": 4,
+      "role": "service-wall-north",
+      "depthOwner": "service.north",
+      "mergedWallOwner": false,
+      "disposition": "expanded",
+      "sourceBounds": {
+        "left": 30,
+        "top": 15,
+        "right": 33,
+        "bottom": 18
+      },
+      "heightDisposition": "retained",
+      "denseR2Disposition": "edge-expanded",
+      "denseR2SourceBounds": {
+        "left": 30,
+        "top": 14.5,
+        "right": 33,
+        "bottom": 18
+      }
+    },
+    {
+      "id": "service.terminal",
+      "bounds": {
+        "left": 31.4,
+        "top": 18,
+        "right": 33,
+        "bottom": 19.8
+      },
+      "floors": 3,
+      "role": "terminal-frontage",
+      "depthOwner": "service.terminal",
+      "mergedWallOwner": false,
+      "disposition": "contracted",
+      "sourceBounds": {
+        "left": 30,
+        "top": 18,
+        "right": 33,
+        "bottom": 21
+      },
+      "heightDisposition": "raised-for-dense-r1-frame"
+    },
+    {
+      "id": "service.mid",
+      "bounds": {
+        "left": 36,
+        "top": 20,
+        "right": 39,
+        "bottom": 23
+      },
+      "floors": 7,
+      "role": "right-frame-identity",
+      "depthOwner": "service.mid",
+      "mergedWallOwner": false,
+      "disposition": "relocated",
+      "sourceBounds": {
+        "left": 30,
+        "top": 21,
+        "right": 33,
+        "bottom": 24
+      },
+      "heightDisposition": "raised-for-dense-r1-frame",
+      "denseR2Disposition": "height-raised-off-sightline",
+      "denseR2SourceBounds": {
+        "left": 36,
+        "top": 20,
+        "right": 39,
+        "bottom": 23
+      }
+    },
+    {
+      "id": "service.workshop",
+      "bounds": {
+        "left": 39.5,
+        "top": 23,
+        "right": 43,
+        "bottom": 26
+      },
+      "floors": 6,
+      "role": "service-workshop",
+      "depthOwner": "service.workshop",
+      "mergedWallOwner": false,
+      "disposition": "relocated",
+      "sourceBounds": {
+        "left": 30,
+        "top": 24,
+        "right": 33,
+        "bottom": 27
+      },
+      "heightDisposition": "raised-for-dense-r1-frame",
+      "denseR2Disposition": "height-raised-off-sightline",
+      "denseR2SourceBounds": {
+        "left": 39.5,
+        "top": 23,
+        "right": 43,
+        "bottom": 26
+      }
+    },
+    {
+      "id": "service.shrine-wall",
+      "bounds": {
+        "left": 30,
+        "top": 27,
+        "right": 33,
+        "bottom": 30
+      },
+      "floors": 3,
+      "role": "shrine-threshold",
+      "depthOwner": "service.shrine-wall",
+      "mergedWallOwner": false,
+      "disposition": "retained",
+      "sourceBounds": {
+        "left": 30,
+        "top": 27,
+        "right": 33,
+        "bottom": 30
+      },
+      "heightDisposition": "retained"
+    },
+    {
+      "id": "safehouse.workshop",
+      "bounds": {
+        "left": 12,
+        "top": 28.5,
+        "right": 15.5,
+        "bottom": 31
+      },
+      "floors": 4,
+      "role": "safehouse-workshop",
+      "depthOwner": "safehouse.workshop",
+      "mergedWallOwner": false,
+      "disposition": "retained",
+      "sourceBounds": {
+        "left": 12,
+        "top": 28.5,
+        "right": 15.5,
+        "bottom": 31
+      },
+      "heightDisposition": "raised-for-dense-r1-frame"
+    },
+    {
+      "id": "safehouse.home",
+      "bounds": {
+        "left": 0.5,
+        "top": 28.5,
+        "right": 4,
+        "bottom": 38
+      },
+      "floors": 7,
+      "role": "safehouse-home",
+      "depthOwner": "safehouse.home",
+      "mergedWallOwner": false,
+      "disposition": "expanded",
+      "sourceBounds": {
+        "left": 0.5,
+        "top": 32,
+        "right": 4,
+        "bottom": 38
+      },
+      "heightDisposition": "retained",
+      "denseR2Disposition": "height-raised-off-sightline",
+      "denseR2SourceBounds": {
+        "left": 0.5,
+        "top": 28.5,
+        "right": 4,
+        "bottom": 38
+      }
+    },
+    {
+      "id": "safehouse.corner",
+      "bounds": {
+        "left": 4,
+        "top": 28.5,
+        "right": 8,
+        "bottom": 38
+      },
+      "floors": 6,
+      "role": "safehouse-court-frame",
+      "depthOwner": "safehouse.corner",
+      "mergedWallOwner": false,
+      "disposition": "expanded",
+      "sourceBounds": {
+        "left": 4,
+        "top": 32,
+        "right": 8,
+        "bottom": 38
+      },
+      "heightDisposition": "retained",
+      "denseR2Disposition": "height-raised-off-sightline",
+      "denseR2SourceBounds": {
+        "left": 4,
+        "top": 28.5,
+        "right": 8,
+        "bottom": 38
+      }
+    },
+    {
+      "id": "safehouse.service-edge",
+      "bounds": {
+        "left": -3,
+        "top": 31,
+        "right": 0.5,
+        "bottom": 38
+      },
+      "floors": 3,
+      "role": "service-return-boundary",
+      "depthOwner": "safehouse.service-edge",
+      "mergedWallOwner": false,
+      "disposition": "retained",
+      "sourceBounds": {
+        "left": -3,
+        "top": 31,
+        "right": 0.5,
+        "bottom": 38
+      },
+      "heightDisposition": "retained"
+    },
+    {
+      "id": "dense.northwest.north-01",
+      "bounds": {
+        "left": 4,
+        "top": 5.5,
+        "right": 7.5,
+        "bottom": 11
+      },
+      "floors": 5,
+      "role": "northwest-city-depth",
+      "depthOwner": "dense.northwest.north-01",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.northwest.north-02",
+      "bounds": {
+        "left": 7.5,
+        "top": 5.5,
+        "right": 11,
+        "bottom": 11
+      },
+      "floors": 4,
+      "role": "northwest-city-depth",
+      "depthOwner": "dense.northwest.north-02",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.northwest.north-03",
+      "bounds": {
+        "left": 11,
+        "top": 5.5,
+        "right": 14.5,
+        "bottom": 11
+      },
+      "floors": 6,
+      "role": "northwest-city-depth",
+      "depthOwner": "dense.northwest.north-03",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.northwest.north-04",
+      "bounds": {
+        "left": 14.5,
+        "top": 5.5,
+        "right": 18.5,
+        "bottom": 11
+      },
+      "floors": 3,
+      "role": "northwest-city-depth",
+      "depthOwner": "dense.northwest.north-04",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.northwest.south-01",
+      "bounds": {
+        "left": 4,
+        "top": 11,
+        "right": 7.5,
+        "bottom": 16.5
+      },
+      "floors": 4,
+      "role": "northwest-city-wall",
+      "depthOwner": "dense.northwest.south-01",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.northwest.south-02",
+      "bounds": {
+        "left": 7.5,
+        "top": 11,
+        "right": 11,
+        "bottom": 16.5
+      },
+      "floors": 6,
+      "role": "northwest-city-wall",
+      "depthOwner": "dense.northwest.south-02",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.northwest.south-03",
+      "bounds": {
+        "left": 11,
+        "top": 11,
+        "right": 14.5,
+        "bottom": 16.5
+      },
+      "floors": 3,
+      "role": "northwest-city-wall",
+      "depthOwner": "dense.northwest.south-03",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.northwest.south-04",
+      "bounds": {
+        "left": 14.5,
+        "top": 11,
+        "right": 18.5,
+        "bottom": 16.5
+      },
+      "floors": 5,
+      "role": "northwest-city-wall",
+      "depthOwner": "dense.northwest.south-04",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.safehouse.west",
+      "bounds": {
+        "left": -3,
+        "top": 28.5,
+        "right": 0.5,
+        "bottom": 31
+      },
+      "floors": 4,
+      "role": "lower-left-city-frame",
+      "depthOwner": "dense.safehouse.west",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.safehouse.north-east",
+      "bounds": {
+        "left": 8,
+        "top": 28.5,
+        "right": 12,
+        "bottom": 31
+      },
+      "floors": 6,
+      "role": "lower-city-frame",
+      "depthOwner": "dense.safehouse.north-east",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance",
+      "denseR2Disposition": "height-raised-off-sightline",
+      "denseR2SourceBounds": {
+        "left": 8,
+        "top": 28.5,
+        "right": 12,
+        "bottom": 31
+      }
+    },
+    {
+      "id": "dense.safehouse.mid-west",
+      "bounds": {
+        "left": 8,
+        "top": 31,
+        "right": 12,
+        "bottom": 35.5
+      },
+      "floors": 7,
+      "role": "lower-city-frame",
+      "depthOwner": "dense.safehouse.mid-west",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance",
+      "denseR2Disposition": "height-raised-off-sightline",
+      "denseR2SourceBounds": {
+        "left": 8,
+        "top": 31,
+        "right": 12,
+        "bottom": 35.5
+      }
+    },
+    {
+      "id": "dense.safehouse.mid-east",
+      "bounds": {
+        "left": 12,
+        "top": 31,
+        "right": 15.5,
+        "bottom": 35.5
+      },
+      "floors": 4,
+      "role": "safehouse-court-frame",
+      "depthOwner": "dense.safehouse.mid-east",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.safehouse.south-01",
+      "bounds": {
+        "left": 9.5,
+        "top": 35.5,
+        "right": 11,
+        "bottom": 38
+      },
+      "floors": 5,
+      "role": "south-city-depth",
+      "depthOwner": "dense.safehouse.south-01",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.safehouse.south-02",
+      "bounds": {
+        "left": 12.5,
+        "top": 35.5,
+        "right": 14,
+        "bottom": 38
+      },
+      "floors": 4,
+      "role": "south-city-depth",
+      "depthOwner": "dense.safehouse.south-02",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.safehouse.south-03",
+      "bounds": {
+        "left": 14,
+        "top": 35.5,
+        "right": 17,
+        "bottom": 38
+      },
+      "floors": 6,
+      "role": "south-city-depth",
+      "depthOwner": "dense.safehouse.south-03",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.safehouse.south-04",
+      "bounds": {
+        "left": 18.5,
+        "top": 35.5,
+        "right": 20.5,
+        "bottom": 38
+      },
+      "floors": 5,
+      "role": "south-city-depth",
+      "depthOwner": "dense.safehouse.south-04",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.east.junction",
+      "bounds": {
+        "left": 34,
+        "top": 17,
+        "right": 36,
+        "bottom": 20
+      },
+      "floors": 6,
+      "role": "east-junction-edge-identity",
+      "depthOwner": "dense.east.junction",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance",
+      "denseR2Disposition": "height-raised-off-sightline",
+      "denseR2SourceBounds": {
+        "left": 34,
+        "top": 17,
+        "right": 36,
+        "bottom": 20
+      }
+    },
+    {
+      "id": "dense.east.mid",
+      "bounds": {
+        "left": 24.5,
+        "top": 23,
+        "right": 26.8,
+        "bottom": 25.5
+      },
+      "floors": 6,
+      "role": "east-approach-wall",
+      "depthOwner": "dense.east.mid",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.east.south",
+      "bounds": {
+        "left": 24.5,
+        "top": 25.5,
+        "right": 28,
+        "bottom": 28
+      },
+      "floors": 5,
+      "role": "east-return-wall",
+      "depthOwner": "dense.east.south",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.r2.frame.southwest-01",
+      "bounds": {
+        "left": 4,
+        "top": 38,
+        "right": 10,
+        "bottom": 44
+      },
+      "floors": 7,
+      "role": "outside-bounds-lower-left-frame",
+      "depthOwner": "dense.r2.frame.southwest-01",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "denseR2Disposition": "outside-bounds-frame-extension",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.r2.frame.southwest-02",
+      "bounds": {
+        "left": 10,
+        "top": 38,
+        "right": 16,
+        "bottom": 44
+      },
+      "floors": 6,
+      "role": "outside-bounds-lower-left-frame",
+      "depthOwner": "dense.r2.frame.southwest-02",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "denseR2Disposition": "outside-bounds-frame-extension",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.r2.frame.south-03",
+      "bounds": {
+        "left": 16,
+        "top": 38,
+        "right": 22,
+        "bottom": 44
+      },
+      "floors": 7,
+      "role": "outside-bounds-lower-frame",
+      "depthOwner": "dense.r2.frame.south-03",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "denseR2Disposition": "outside-bounds-frame-extension",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.r2.frame.east-north-01",
+      "bounds": {
+        "left": 33,
+        "top": 5.5,
+        "right": 39,
+        "bottom": 14.5
+      },
+      "floors": 7,
+      "role": "outside-bounds-upper-right-frame",
+      "depthOwner": "dense.r2.frame.east-north-01",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "denseR2Disposition": "outside-bounds-frame-extension",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.r2.frame.east-north-02",
+      "bounds": {
+        "left": 39,
+        "top": 5.5,
+        "right": 45,
+        "bottom": 14
+      },
+      "floors": 6,
+      "role": "outside-bounds-upper-right-frame",
+      "depthOwner": "dense.r2.frame.east-north-02",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "denseR2Disposition": "outside-bounds-frame-extension",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.r2.frame.east-mid-03",
+      "bounds": {
+        "left": 34,
+        "top": 14.5,
+        "right": 40,
+        "bottom": 17
+      },
+      "floors": 7,
+      "role": "outside-bounds-upper-right-mid-frame",
+      "depthOwner": "dense.r2.frame.east-mid-03",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "denseR2Disposition": "outside-bounds-frame-extension",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.r2.frame.east-south-01",
+      "bounds": {
+        "left": 43,
+        "top": 20,
+        "right": 49,
+        "bottom": 27
+      },
+      "floors": 7,
+      "role": "outside-bounds-lower-right-frame",
+      "depthOwner": "dense.r2.frame.east-south-01",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "denseR2Disposition": "outside-bounds-frame-extension",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.r2.frame.east-south-02",
+      "bounds": {
+        "left": 49,
+        "top": 27,
+        "right": 55,
+        "bottom": 34
+      },
+      "floors": 6,
+      "role": "outside-bounds-lower-right-depth",
+      "depthOwner": "dense.r2.frame.east-south-02",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "denseR2Disposition": "outside-bounds-frame-extension",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.r2.frame.north-hidzu-04",
+      "bounds": {
+        "left": 18.5,
+        "top": -1,
+        "right": 24.5,
+        "bottom": 5.5
+      },
+      "floors": 7,
+      "role": "outside-bounds-upper-right-hidzu-depth",
+      "depthOwner": "dense.r2.frame.north-hidzu-04",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "denseR2Disposition": "outside-bounds-frame-extension",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.r2.frame.south-04",
+      "bounds": {
+        "left": 22,
+        "top": 38,
+        "right": 29,
+        "bottom": 44
+      },
+      "floors": 7,
+      "role": "outside-bounds-lower-left-frame",
+      "depthOwner": "dense.r2.frame.south-04",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "denseR2Disposition": "outside-bounds-frame-extension",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    },
+    {
+      "id": "dense.r2.frame.south-05",
+      "bounds": {
+        "left": 29,
+        "top": 38,
+        "right": 36,
+        "bottom": 44
+      },
+      "floors": 6,
+      "role": "outside-bounds-lower-left-frame",
+      "depthOwner": "dense.r2.frame.south-05",
+      "mergedWallOwner": false,
+      "disposition": "added",
+      "denseR2Disposition": "outside-bounds-frame-extension",
+      "sourceBounds": null,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "fixture.transit-shelter",
+      "kind": "shelter",
+      "bounds": {
+        "left": 14.2,
+        "top": 23.5,
+        "right": 16.8,
+        "bottom": 25.4
+      },
+      "presentation": {
+        "bench": true,
+        "timetableFaces": "camera",
+        "seatedSlots": 2,
+        "standingSlots": 1
+      }
+    },
+    {
+      "id": "fixture.cafe-terrace",
+      "kind": "terrace",
+      "bounds": {
+        "left": 7.3,
+        "top": 20.6,
+        "right": 9.8,
+        "bottom": 21.4
+      },
+      "presentation": {
+        "awning": true,
+        "tables": 2,
+        "seatedSlots": 2
+      }
+    },
+    {
+      "id": "fixture.terminal.outbound-transit",
+      "kind": "terminal",
+      "centre": {
+        "x": 17.5,
+        "y": 22.9
+      },
+      "dimensions": {
+        "width": 1,
+        "depth": 0.6,
+        "height": 1.6
+      },
+      "anchorId": "terminal.outbound_transit",
+      "screenFaces": "camera"
+    },
+    {
+      "id": "fixture.terminal.cache-locker",
+      "kind": "terminal",
+      "centre": {
+        "x": 25.2,
+        "y": 18
+      },
+      "dimensions": {
+        "width": 1,
+        "depth": 0.6,
+        "height": 1.6
+      },
+      "anchorId": "terminal.cache_locker",
+      "screenFaces": "camera"
+    },
+    {
+      "id": "fixture.terminal.camera-loop",
+      "kind": "terminal",
+      "centre": {
+        "x": 29,
+        "y": 19.2
+      },
+      "dimensions": {
+        "width": 1,
+        "depth": 0.6,
+        "height": 1.6
+      },
+      "anchorId": "terminal.camera_loop",
+      "screenFaces": "camera"
+    }
+  ],
+  "runtimePresence": [
+    {
+      "id": "presence.transit.seated-west",
+      "point": {
+        "x": 14.8,
+        "y": 24
+      },
+      "mode": "seated",
+      "collisionOwner": "fixture.transit-shelter"
+    },
+    {
+      "id": "presence.transit.seated-east",
+      "point": {
+        "x": 15.6,
+        "y": 24
+      },
+      "mode": "seated",
+      "collisionOwner": "fixture.transit-shelter"
+    },
+    {
+      "id": "presence.transit.standing",
+      "point": {
+        "x": 16.5,
+        "y": 24
+      },
+      "mode": "standing",
+      "collision": {
+        "radius": 0.22
+      }
+    },
+    {
+      "id": "presence.cafe.seated-west",
+      "point": {
+        "x": 8.1,
+        "y": 21
+      },
+      "mode": "seated",
+      "collisionOwner": "fixture.cafe-terrace"
+    },
+    {
+      "id": "presence.cafe.seated-east",
+      "point": {
+        "x": 9,
+        "y": 21
+      },
+      "mode": "seated",
+      "collisionOwner": "fixture.cafe-terrace"
+    },
+    {
+      "id": "presence.guard.public",
+      "point": {
+        "x": 26.6,
+        "y": 17.8
+      },
+      "mode": "static-guard",
+      "collision": {
+        "radius": 0.22
+      }
+    },
+    {
+      "id": "presence.needle.launch",
+      "point": {
+        "x": 27.2,
+        "y": 16.4
+      },
+      "mode": "drone-origin",
+      "collision": null
+    }
+  ],
+  "populationPolicy": {
+    "randomAmbientAllocation": "prohibited",
+    "peopleBakedIntoPlates": false,
+    "authoredMissionPresenceOnly": true,
+    "deliveryBlendAvailable": false
+  },
+  "anchors": [
+    {
+      "id": "safehouse.boundary",
+      "point": {
+        "x": 18,
+        "y": 32.5
+      },
+      "role": "safehouse-boundary-centre",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "safehouse.spawn",
+      "point": {
+        "x": 17.8,
+        "y": 33
+      },
+      "role": "attempt-reset-spawn",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "safehouse.departure",
+      "point": {
+        "x": 20.8,
+        "y": 29.6
+      },
+      "role": "departure-threshold",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "contact.lira",
+      "point": {
+        "x": 16.6,
+        "y": 32.5
+      },
+      "role": "safehouse-contact",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "contact.naila",
+      "point": {
+        "x": 9,
+        "y": 22.7
+      },
+      "role": "life-street-contact",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "contact.brant",
+      "point": {
+        "x": 13,
+        "y": 22.7
+      },
+      "role": "life-street-contact",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "entrance.logistics.public",
+      "point": {
+        "x": 23,
+        "y": 16.4
+      },
+      "role": "public-verification",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "entrance.logistics.service",
+      "point": {
+        "x": 29.2,
+        "y": 13.8
+      },
+      "role": "service-entry",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "entrance.safehouse",
+      "point": {
+        "x": 15.9,
+        "y": 34.5
+      },
+      "role": "safehouse-threshold",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "terminal.camera_loop",
+      "point": {
+        "x": 29,
+        "y": 19.2
+      },
+      "role": "service-terminal",
+      "clearanceRadius": 0.32,
+      "ownFixture": "fixture.terminal.camera-loop"
+    },
+    {
+      "id": "terminal.cache_locker",
+      "point": {
+        "x": 25.2,
+        "y": 18
+      },
+      "role": "gate-terminal",
+      "clearanceRadius": 0.32,
+      "ownFixture": "fixture.terminal.cache-locker"
+    },
+    {
+      "id": "terminal.outbound_transit",
+      "point": {
+        "x": 17.5,
+        "y": 22.9
+      },
+      "role": "transit-terminal",
+      "clearanceRadius": 0.32,
+      "ownFixture": "fixture.terminal.outbound-transit"
+    },
+    {
+      "id": "camera.public_approach",
+      "point": {
+        "x": 22.4,
+        "y": 19.2
+      },
+      "role": "public-approach-camera",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "camera.public_gate",
+      "point": {
+        "x": 24.35,
+        "y": 16.2
+      },
+      "role": "gate-camera",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "camera.service_gate",
+      "point": {
+        "x": 29.3,
+        "y": 14.2
+      },
+      "role": "service-entry-camera",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "camera.service_alley",
+      "point": {
+        "x": 29,
+        "y": 22.5
+      },
+      "role": "service-alley-camera",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "drone.launch",
+      "point": {
+        "x": 27.2,
+        "y": 16.4
+      },
+      "role": "needle-origin",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "hide.service_recess",
+      "point": {
+        "x": 28.5,
+        "y": 20
+      },
+      "role": "sneak-recess",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "hide.maintenance_bay",
+      "point": {
+        "x": 29,
+        "y": 25.8
+      },
+      "role": "service-recess",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "hide.transit_structure",
+      "point": {
+        "x": 20.8,
+        "y": 20.9
+      },
+      "role": "junction-recess",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "blend.delivery_activity",
+      "point": {
+        "x": 29,
+        "y": 23
+      },
+      "role": "deferred-delivery-blend",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "blend.public_queue",
+      "point": {
+        "x": 15.5,
+        "y": 23
+      },
+      "role": "transit-blend",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "objective.medkits",
+      "point": {
+        "x": 23.2,
+        "y": 11.5
+      },
+      "role": "primary-objective",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "objective.manifest",
+      "point": {
+        "x": 29.2,
+        "y": 13.2
+      },
+      "role": "optional-objective",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "interaction.safehouse.wait",
+      "point": {
+        "x": 17.2,
+        "y": 32.8
+      },
+      "role": "wait",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "interaction.safehouse.rest",
+      "point": {
+        "x": 18.6,
+        "y": 32.8
+      },
+      "role": "rest",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "interaction.grounding.vending_coffee",
+      "point": {
+        "x": 9.8,
+        "y": 22.7
+      },
+      "role": "coffee-grounding",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "interaction.grounding.shrine",
+      "point": {
+        "x": 29,
+        "y": 27.2
+      },
+      "role": "shrine-grounding",
+      "clearanceRadius": 0.32
+    },
+    {
+      "id": "proof.hero.approach",
+      "point": {
+        "x": 23,
+        "y": 25.8
+      },
+      "role": "plan-greybox-proof-start",
+      "clearanceRadius": 0.32
+    }
+  ],
+  "traversalLoops": [
+    {
+      "id": "loop.public-contact",
+      "name": "Transit Road",
+      "path": [
+        "safehouse.departure",
+        "proof.hero.approach",
+        "junction.reference2",
+        "route.life-street",
+        "space.transit-stop-apron",
+        "junction.reference2",
+        "route.approach-street",
+        "safehouse.departure"
+      ]
+    },
+    {
+      "id": "loop.logistics-service",
+      "name": "Market Ring",
+      "path": [
+        "junction.reference2",
+        "entrance.logistics.public",
+        "gate.hidzu.public",
+        "route.hidzu-private",
+        "objective.medkits",
+        "entrance.logistics.service",
+        "route.sneak-seam-b",
+        "route.sneak-seam-a",
+        "junction.reference2"
+      ],
+      "conditionalEdge": "gate.hidzu.public"
+    },
+    {
+      "id": "loop.outer-escape",
+      "name": "Outer Space",
+      "path": [
+        "safehouse.departure",
+        "route.approach-street",
+        "junction.reference2",
+        "route.sneak-seam-a",
+        "route.service-alley",
+        "route.service-return",
+        "route.safehouse-lane",
+        "safehouse.departure"
+      ]
+    }
+  ],
+  "camera": {
+    "family": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "projection": "orthographic-isometric",
+      "azimuthDegrees": 45,
+      "elevationDegrees": 30
+    },
+    "historicalV6": {
+      "status": "frozen-requester-approved-greybox",
+      "targetLayout": {
+        "x": 21.177121,
+        "y": 17.126983,
+        "z": 1.621967
+      },
+      "orthographicScale": 25.687085,
+      "frozen": true,
+      "approvedAt": "2026-08-13",
+      "planProjection": {
+        "horizontal": "x-y",
+        "verticalGround": "0.5*(x+y)",
+        "lifeStreetDirection": "up-left",
+        "hidzuStreetDirection": "up-right"
+      },
+      "freezeAt": "approved-raw-greybox",
+      "failedGreyboxTargetLayout": {
+        "x": 21.734958,
+        "y": 18.626983,
+        "z": 2.499995
+      },
+      "failedGreyboxOrthographicScale": 25.661101,
+      "northwardTargetAmendment": {
+        "minimum": 1.5,
+        "maximum": 2,
+        "axis": "decreasing-y"
+      }
+    },
+    "status": "reopened-by-GDR-ART-020",
+    "accepted": null
+  },
+  "probeOwnershipZones": [
+    {
+      "ownerId": "route.sneak-seam-b",
+      "bounds": {
+        "left": 28,
+        "top": 10,
+        "right": 30,
+        "bottom": 20.5
+      }
+    },
+    {
+      "ownerId": "route.service-alley",
+      "bounds": {
+        "left": 28,
+        "top": 5.5,
+        "right": 30,
+        "bottom": 10
+      }
+    },
+    {
+      "ownerId": "route.service-alley",
+      "bounds": {
+        "left": 28,
+        "top": 20.5,
+        "right": 30,
+        "bottom": 30
+      }
+    }
+  ],
+  "probes": {
+    "clearanceRadius": 0.32,
+    "historicFixtureStatus": "retired-with-v4-v5",
+    "status": "frozen-requester-approved-greybox",
+    "approvedAt": "2026-08-13",
+    "baselineRawHeroSha256": "ddf5a224da0eec2fe8af5b1c0bf2f7ca8f5e618080ef1d63b4a18c4c72aa7369",
+    "static": [
+      {
+        "number": 1,
+        "point": {
+          "x": 6,
+          "y": 22
+        },
+        "expected": {
+          "verdict": "walkable",
+          "ownerId": "route.life-street"
+        }
+      },
+      {
+        "number": 2,
+        "point": {
+          "x": 9,
+          "y": 22
+        },
+        "expected": {
+          "verdict": "walkable",
+          "ownerId": "route.life-street"
+        }
+      },
+      {
+        "number": 3,
+        "point": {
+          "x": 15.5,
+          "y": 22.8
+        },
+        "expected": {
+          "verdict": "walkable",
+          "ownerId": "route.life-street"
+        }
+      },
+      {
+        "number": 4,
+        "point": {
+          "x": 23,
+          "y": 22
+        },
+        "expected": {
+          "verdict": "walkable",
+          "ownerId": "junction.reference2"
+        }
+      },
+      {
+        "number": 5,
+        "point": {
+          "x": 23,
+          "y": 19
+        },
+        "expected": {
+          "verdict": "walkable",
+          "ownerId": "route.hidzu-public"
+        }
+      },
+      {
+        "number": 6,
+        "point": {
+          "x": 23,
+          "y": 28
+        },
+        "expected": {
+          "verdict": "walkable",
+          "ownerId": "route.approach-street"
+        }
+      },
+      {
+        "number": 7,
+        "point": {
+          "x": 18,
+          "y": 29.5
+        },
+        "expected": {
+          "verdict": "walkable",
+          "ownerId": "route.safehouse-lane"
+        }
+      },
+      {
+        "number": 8,
+        "point": {
+          "x": 18,
+          "y": 33
+        },
+        "expected": {
+          "verdict": "walkable",
+          "ownerId": "space.safehouse-court"
+        }
+      },
+      {
+        "number": 9,
+        "point": {
+          "x": 26,
+          "y": 19.5
+        },
+        "expected": {
+          "verdict": "walkable",
+          "ownerId": "route.sneak-seam-a"
+        }
+      },
+      {
+        "number": 10,
+        "point": {
+          "x": 29,
+          "y": 14
+        },
+        "expected": {
+          "verdict": "walkable",
+          "ownerId": "route.sneak-seam-b"
+        }
+      },
+      {
+        "number": 11,
+        "point": {
+          "x": 29,
+          "y": 8
+        },
+        "expected": {
+          "verdict": "walkable",
+          "ownerId": "route.service-alley"
+        }
+      },
+      {
+        "number": 12,
+        "point": {
+          "x": 29,
+          "y": 26
+        },
+        "expected": {
+          "verdict": "walkable",
+          "ownerId": "route.service-alley"
+        }
+      },
+      {
+        "number": 13,
+        "point": {
+          "x": 23,
+          "y": 12
+        },
+        "expected": {
+          "verdict": "walkable",
+          "ownerId": "route.hidzu-private"
+        }
+      },
+      {
+        "number": 14,
+        "point": {
+          "x": 26,
+          "y": 6.2
+        },
+        "expected": {
+          "verdict": "walkable",
+          "ownerId": "route.sneak-seam-c"
+        }
+      },
+      {
+        "number": 15,
+        "point": {
+          "x": 8.5,
+          "y": 18.5
+        },
+        "expected": {
+          "verdict": "rejected",
+          "ownerId": "life.cafe"
+        }
+      },
+      {
+        "number": 16,
+        "point": {
+          "x": 20,
+          "y": 18.5
+        },
+        "expected": {
+          "verdict": "rejected",
+          "ownerId": "life.junction-corner"
+        }
+      },
+      {
+        "number": 17,
+        "point": {
+          "x": 26,
+          "y": 11
+        },
+        "expected": {
+          "verdict": "rejected",
+          "ownerId": "hidzu.landmark"
+        }
+      },
+      {
+        "number": 18,
+        "point": {
+          "x": 31.5,
+          "y": 19.5
+        },
+        "expected": {
+          "verdict": "rejected",
+          "ownerId": "service.terminal"
+        }
+      },
+      {
+        "number": 19,
+        "point": {
+          "x": 2.2,
+          "y": 34.5
+        },
+        "expected": {
+          "verdict": "rejected",
+          "ownerId": "safehouse.home"
+        }
+      },
+      {
+        "number": 20,
+        "point": {
+          "x": 25.5,
+          "y": 16.2
+        },
+        "expected": {
+          "verdict": "rejected",
+          "ownerId": "gate.guard-booth"
+        }
+      },
+      {
+        "number": 21,
+        "point": {
+          "x": -3.5,
+          "y": 22
+        },
+        "expected": {
+          "verdict": "rejected",
+          "ownerId": "outside-district"
+        }
+      },
+      {
+        "number": 22,
+        "point": {
+          "x": 23,
+          "y": 38.5
+        },
+        "expected": {
+          "verdict": "rejected",
+          "ownerId": "outside-district"
+        }
+      }
+    ],
+    "dynamic": [
+      {
+        "id": "gate.closed-direct-blocks",
+        "gateState": "closed",
+        "from": {
+          "x": 23,
+          "y": 17
+        },
+        "to": {
+          "x": 23,
+          "y": 14
+        },
+        "expected": "blocked-south-of-15.8"
+      },
+      {
+        "id": "gate.open-direct-crosses",
+        "gateState": "open",
+        "from": {
+          "x": 23,
+          "y": 17
+        },
+        "to": {
+          "x": 23,
+          "y": 14
+        },
+        "expected": "crosses-into-hidzu-private"
+      },
+      {
+        "id": "gate.closed-sneak-bypasses",
+        "gateState": "closed",
+        "from": {
+          "x": 23,
+          "y": 22
+        },
+        "toAnchor": "entrance.logistics.service",
+        "via": [
+          "space.gate-public-apron",
+          "route.sneak-seam-a",
+          "route.sneak-seam-b"
+        ],
+        "expected": "reachable-without-barrier-crossing"
+      },
+      {
+        "id": "restart-restores-closed-gate-and-spawn",
+        "event": "restart-attempt",
+        "expectedGateState": "closed",
+        "expectedSpawnAnchor": "safehouse.spawn",
+        "expected": "static-and-dynamic-verdicts-restored"
+      }
+    ]
+  },
+  "identityContributionGate": {
+    "heroMinimumVisibleIdentities": 10,
+    "minimumFrameFractionPerIdentity": 0.005,
+    "maximumFrameFractionPerIdentity": 0.15,
+    "evidence": "occlusion-aware-rendered-masks",
+    "declaredRecipeCountIsEvidence": false
+  },
+  "greyboxContract": {
+    "neutralMaterialsOnly": true,
+    "rawFrameLabelsAllowed": false,
+    "facadeDetailAllowed": false,
+    "productionLightingAllowed": false,
+    "randomAmbientPopulationAllowed": false,
+    "requiredFixtureIds": [
+      "fixture.transit-shelter",
+      "fixture.cafe-terrace",
+      "fixture.terminal.outbound-transit",
+      "fixture.terminal.cache-locker",
+      "fixture.terminal.camera-loop",
+      "gate.guard-booth",
+      "gate.hidzu.public"
+    ],
+    "requiredPresenceIds": [
+      "presence.transit.seated-west",
+      "presence.transit.seated-east",
+      "presence.transit.standing",
+      "presence.cafe.seated-west",
+      "presence.cafe.seated-east",
+      "presence.guard.public",
+      "presence.needle.launch"
+    ],
+    "blindRead": [
+      "destination",
+      "obstacle",
+      "blend",
+      "hack",
+      "sneak"
+    ],
+    "maximumForegroundRoofFrameHeightFraction": null,
+    "cameraCandidateMayFreeze": true,
+    "retiredForegroundRule": "v6-one-floor-roof-sliver-cap-superseded-by-GDR-ART-020-dense-lower-left-architecture",
+    "requiredFrames": [
+      "1440x900-normal-play",
+      "1440x900-maximum-zoom-out",
+      "390x844-sanity"
+    ],
+    "referenceDirectionalRequirement": "substantial-lower-and-left-architecture-with-no-one-floor-filler"
+  },
+  "outputs": {
+    "dimensionedPlan": "art/references/get205/v6-reference-native-dimensioned-plan-2400x1600.png",
+    "anchorOverlay": "art/references/get205/v6-reference-native-anchor-overlay-2400x1600.png",
+    "referenceComparison": "art/references/get205/v6-reference-native-plan-vs-reference2-2880x900.png",
+    "validationReport": "art/references/get205/v6-reference-native-plan-validation.json",
+    "greybox": {
+      "root": "art/references/get205/.generated/reference-native-v6-dense-r2-greybox",
+      "scene": "get205-reference-native-v6-dense-r2-greybox.blend",
+      "normalPlay": "dense-r2-normal-play-1440x900.png",
+      "maximumZoomOut": "dense-r2-maximum-zoom-out-1440x900.png",
+      "mobileSanity": "dense-r2-mobile-sanity-390x844.png",
+      "routeOverlay": "dense-r2-route-overlay-1440x900.png",
+      "namedGroundMask": "dense-r2-named-ground-mask-1440x900.png",
+      "identitySegmentation": "dense-r2-identity-segmentation-1440x900.png",
+      "perimeterMask": "dense-r2-perimeter-mask-1440x900.png",
+      "hiddenMissionKey": "dense-r2-mission-key-1440x900.png",
+      "referenceComparison": "dense-r2-reference2-vs-normal-play-2880x900.png",
+      "recoveredComparison": "dense-r2-reference2-recovered-r2-candidate-4320x900.png",
+      "sightlineReport": "sightline-diagnostics.json",
+      "cameraReport": "camera-report.json",
+      "identityReport": "identity-report.json",
+      "validationReport": "greybox-validation.json",
+      "metadata": "metadata.json"
+    }
+  },
+  "projectionPreflight": {
+    "evidence": "dense-r2-real-open-ground-and-reference-mask-gate",
+    "foregroundParcelIds": [
+      "safehouse.workshop",
+      "safehouse.home",
+      "safehouse.corner",
+      "safehouse.service-edge",
+      "dense.r2.frame.southwest-01",
+      "dense.r2.frame.southwest-02",
+      "dense.r2.frame.south-03"
+    ],
+    "roofBandParcelIds": [
+      "life.south-west",
+      "life.south-market",
+      "life.south-service",
+      "life.south-transit-west",
+      "life.south-transit-east",
+      "life.south-corner",
+      "safehouse.workshop"
+    ],
+    "maximumForegroundFloors": 6,
+    "maximumRoofPropHeight": 0.5,
+    "displacedSafehouseParcelIds": [
+      "safehouse.home",
+      "safehouse.corner",
+      "safehouse.service-edge"
+    ],
+    "lowerBandTop": 0.67,
+    "visibilityWedges": [
+      {
+        "id": "transit-apron",
+        "polygon": [
+          {
+            "x": 13,
+            "y": 23.5
+          },
+          {
+            "x": 18,
+            "y": 23.5
+          },
+          {
+            "x": 23,
+            "y": 31
+          },
+          {
+            "x": 8,
+            "y": 31
+          }
+        ],
+        "targetPolygon": [
+          {
+            "x": 14.2,
+            "y": 23.5
+          },
+          {
+            "x": 16.8,
+            "y": 23.5
+          },
+          {
+            "x": 16.8,
+            "y": 25.4
+          },
+          {
+            "x": 14.2,
+            "y": 25.4
+          }
+        ],
+        "maximumIntersectingFloors": 1,
+        "minimumProjectedPixels": 80
+      },
+      {
+        "id": "cafe-patio",
+        "polygon": [
+          {
+            "x": 7.3,
+            "y": 20.6
+          },
+          {
+            "x": 9.8,
+            "y": 20.6
+          },
+          {
+            "x": 13,
+            "y": 28.5
+          },
+          {
+            "x": 4.5,
+            "y": 28.5
+          }
+        ],
+        "targetPolygon": [
+          {
+            "x": 7.3,
+            "y": 20.6
+          },
+          {
+            "x": 9.8,
+            "y": 20.6
+          },
+          {
+            "x": 9.8,
+            "y": 21.4
+          },
+          {
+            "x": 7.3,
+            "y": 21.4
+          }
+        ],
+        "maximumIntersectingFloors": 1,
+        "minimumProjectedPixels": 60
+      },
+      {
+        "id": "sneak-mouth",
+        "polygon": [
+          {
+            "x": 24.5,
+            "y": 18.5
+          },
+          {
+            "x": 30,
+            "y": 18.5
+          },
+          {
+            "x": 33,
+            "y": 24
+          },
+          {
+            "x": 27.5,
+            "y": 24
+          }
+        ],
+        "targetPolygon": [
+          {
+            "x": 24.5,
+            "y": 18.5
+          },
+          {
+            "x": 30,
+            "y": 18.5
+          },
+          {
+            "x": 30,
+            "y": 20.5
+          },
+          {
+            "x": 24.5,
+            "y": 20.5
+          }
+        ],
+        "maximumIntersectingFloors": 1,
+        "minimumProjectedPixels": 2500
+      }
+    ],
+    "fixtureOccluders": [
+      {
+        "id": "fixture.transit-shelter",
+        "bounds": {
+          "left": 14.2,
+          "top": 23.5,
+          "right": 16.8,
+          "bottom": 25.4
+        },
+        "heightFloors": 1
+      },
+      {
+        "id": "fixture.cafe-terrace",
+        "bounds": {
+          "left": 7.3,
+          "top": 20.6,
+          "right": 9.8,
+          "bottom": 21.4
+        },
+        "heightFloors": 1
+      },
+      {
+        "id": "gate.guard-booth",
+        "bounds": {
+          "left": 24.7,
+          "top": 15.3,
+          "right": 26.2,
+          "bottom": 17.2
+        },
+        "heightFloors": 1
+      }
+    ]
+  },
+  "perimeterBackdrop": [
+    {
+      "id": "north-west-a",
+      "bounds": {
+        "left": -2.5,
+        "top": -5,
+        "right": 3,
+        "bottom": 4
+      },
+      "floors": 4
+    },
+    {
+      "id": "north-west-b",
+      "bounds": {
+        "left": 6,
+        "top": -5,
+        "right": 12,
+        "bottom": 3
+      },
+      "floors": 5
+    },
+    {
+      "id": "north-mid",
+      "bounds": {
+        "left": 16,
+        "top": -5,
+        "right": 22,
+        "bottom": 3
+      },
+      "floors": 4
+    },
+    {
+      "id": "north-east",
+      "bounds": {
+        "left": 28,
+        "top": -5,
+        "right": 34,
+        "bottom": 3
+      },
+      "floors": 5
+    },
+    {
+      "id": "west-a",
+      "bounds": {
+        "left": -2.5,
+        "top": 9,
+        "right": 3,
+        "bottom": 17
+      },
+      "floors": 4
+    },
+    {
+      "id": "west-b",
+      "bounds": {
+        "left": -2.5,
+        "top": 23,
+        "right": 3,
+        "bottom": 30
+      },
+      "floors": 1
+    },
+    {
+      "id": "east-a",
+      "bounds": {
+        "left": 34,
+        "top": 4,
+        "right": 40,
+        "bottom": 12
+      },
+      "floors": 5
+    },
+    {
+      "id": "east-b",
+      "bounds": {
+        "left": 34,
+        "top": 17,
+        "right": 40,
+        "bottom": 24
+      },
+      "floors": 1
+    },
+    {
+      "id": "east-c",
+      "bounds": {
+        "left": 34,
+        "top": 28,
+        "right": 40,
+        "bottom": 35
+      },
+      "floors": 1
+    }
+  ],
+  "protectedInput": {
+    "baseId": "get205-reference-native-v6",
+    "fields": [
+      "coordinateSystem",
+      "walkableSurfaces",
+      "junction",
+      "gate",
+      "fixtures",
+      "runtimePresence",
+      "populationPolicy",
+      "anchors",
+      "traversalLoops",
+      "probeOwnershipZones",
+      "probes",
+      "visibilityWedges"
+    ],
+    "sha256": "1298cf804e9e5a8525b019f0f5d9c0f6de5cef3446e46b4b95362e48bed2dac1"
+  },
+  "namedGroundSurfaces": [
+    {
+      "id": "route.life-street",
+      "bounds": {
+        "left": 4,
+        "top": 20.5,
+        "right": 23,
+        "bottom": 23.5
+      },
+      "width": 3,
+      "role": "public-life-arm"
+    },
+    {
+      "id": "route.approach-street",
+      "bounds": {
+        "left": 21.5,
+        "top": 20.5,
+        "right": 24.5,
+        "bottom": 30
+      },
+      "width": 3,
+      "role": "safehouse-approach"
+    },
+    {
+      "id": "route.hidzu-public",
+      "bounds": {
+        "left": 21.5,
+        "top": 15.8,
+        "right": 24.5,
+        "bottom": 23.5
+      },
+      "width": 3,
+      "role": "public-gate-approach"
+    },
+    {
+      "id": "route.hidzu-private",
+      "bounds": {
+        "left": 21.5,
+        "top": 5.5,
+        "right": 24.5,
+        "bottom": 15.8
+      },
+      "width": 3,
+      "role": "controlled-street"
+    },
+    {
+      "id": "space.gate-public-apron",
+      "bounds": {
+        "left": 24.5,
+        "top": 17.2,
+        "right": 28,
+        "bottom": 18.5
+      },
+      "role": "public-gate-apron"
+    },
+    {
+      "id": "space.gate-operations-pad",
+      "bounds": {
+        "left": 26.2,
+        "top": 15.35,
+        "right": 28,
+        "bottom": 17.2
+      },
+      "role": "restricted-operations-pad"
+    },
+    {
+      "id": "space.transit-stop-apron",
+      "bounds": {
+        "left": 13,
+        "top": 23.5,
+        "right": 18,
+        "bottom": 25.4
+      },
+      "role": "transit-recess"
+    },
+    {
+      "id": "route.safehouse-lane",
+      "bounds": {
+        "left": 15.5,
+        "top": 28.5,
+        "right": 21.5,
+        "bottom": 31
+      },
+      "width": 2.5,
+      "role": "safehouse-connector"
+    },
+    {
+      "id": "space.safehouse-court",
+      "bounds": {
+        "left": 15.5,
+        "top": 31,
+        "right": 20.5,
+        "bottom": 35.5
+      },
+      "role": "safehouse-court"
+    },
+    {
+      "id": "route.service-alley",
+      "bounds": {
+        "left": 28,
+        "top": 5.5,
+        "right": 30,
+        "bottom": 30
+      },
+      "width": 2,
+      "role": "service-spine"
+    },
+    {
+      "id": "route.sneak-seam-a",
+      "bounds": {
+        "left": 24.5,
+        "top": 18.5,
+        "right": 30,
+        "bottom": 20.5
+      },
+      "width": 2,
+      "role": "visible-shadow-mouth"
+    },
+    {
+      "id": "route.sneak-seam-b",
+      "bounds": {
+        "left": 28,
+        "top": 5.5,
+        "right": 30,
+        "bottom": 20.5
+      },
+      "width": 2,
+      "role": "gate-bypass"
+    },
+    {
+      "id": "route.sneak-seam-c",
+      "bounds": {
+        "left": 24.5,
+        "top": 5.5,
+        "right": 30,
+        "bottom": 7
+      },
+      "width": 1.5,
+      "role": "private-side-landing"
+    },
+    {
+      "id": "route.service-return",
+      "bounds": {
+        "left": 24.5,
+        "top": 28,
+        "right": 30,
+        "bottom": 30
+      },
+      "width": 2,
+      "role": "safehouse-return"
+    },
+    {
+      "id": "space.hidzu-west-frontage",
+      "bounds": {
+        "left": 18.5,
+        "top": 15.35,
+        "right": 21.5,
+        "bottom": 16.5
+      },
+      "role": "checkpoint-west-frontage"
+    },
+    {
+      "id": "space.hidzu-landmark-threshold",
+      "bounds": {
+        "left": 24.5,
+        "top": 15.2,
+        "right": 28,
+        "bottom": 15.35
+      },
+      "role": "landmark-threshold-strip"
+    },
+    {
+      "id": "space.guard-booth-foundation",
+      "bounds": {
+        "left": 24.5,
+        "top": 15.35,
+        "right": 26.2,
+        "bottom": 17.2
+      },
+      "role": "guard-booth-structure-ground"
+    },
+    {
+      "id": "space.life-camera-court",
+      "bounds": {
+        "left": 10,
+        "top": 23.5,
+        "right": 13,
+        "bottom": 28.5
+      },
+      "role": "cafe-sightline-and-life-street-court"
+    },
+    {
+      "id": "space.transit-camera-apron",
+      "bounds": {
+        "left": 15.5,
+        "top": 25.4,
+        "right": 18,
+        "bottom": 28.5
+      },
+      "role": "transit-presence-sightline"
+    },
+    {
+      "id": "space.junction-camera-apron",
+      "bounds": {
+        "left": 18,
+        "top": 23.5,
+        "right": 21.5,
+        "bottom": 28.5
+      },
+      "role": "junction-terminal-sightline"
+    },
+    {
+      "id": "space.service-visibility-strip",
+      "bounds": {
+        "left": 30,
+        "top": 18,
+        "right": 31.4,
+        "bottom": 19.8
+      },
+      "role": "service-terminal-and-sneak-sightline"
+    },
+    {
+      "id": "space.service-yard",
+      "bounds": {
+        "left": 30,
+        "top": 19.8,
+        "right": 33,
+        "bottom": 27
+      },
+      "role": "service-route-visibility-and-source-building-setback"
+    },
+    {
+      "id": "space.sneak-visibility-court",
+      "bounds": {
+        "left": 25.5,
+        "top": 20.5,
+        "right": 28,
+        "bottom": 23
+      },
+      "role": "shadow-bypass-mouth-sightline"
+    },
+    {
+      "id": "space.sneak-west-apron",
+      "bounds": {
+        "left": 24.5,
+        "top": 20.5,
+        "right": 25.5,
+        "bottom": 23
+      },
+      "role": "shadow-bypass-west-sightline"
+    },
+    {
+      "id": "space.east-approach-buffer",
+      "bounds": {
+        "left": 26.8,
+        "top": 23,
+        "right": 28,
+        "bottom": 25.5
+      },
+      "role": "shadow-route-projection-clearance"
+    }
+  ],
+  "densityContract": {
+    "districtMask": [
+      {
+        "left": 4,
+        "top": 5.5,
+        "right": 33,
+        "bottom": 30
+      },
+      {
+        "left": -3,
+        "top": 28.5,
+        "right": 20.5,
+        "bottom": 38
+      }
+    ],
+    "maximumUnnamedFraction": 0.1,
+    "gridAuditStep": 0.05,
+    "maximumStreetSetback": 0.5,
+    "contiguousVoidRunsAllowed": false,
+    "exposedRoadTerminiAllowed": false,
+    "expectedPreflight": {
+      "parcelCount": 57,
+      "totalArea": 909,
+      "parcelArea": 577.63,
+      "walkableArea": 248.13,
+      "namedGroundArea": 331.37,
+      "extraOpenArea": 83.24,
+      "unnamedArea": 0,
+      "parcelFraction": 0.635456546,
+      "extraOpenFraction": 0.091573157,
+      "unnamedFraction": 0
+    }
+  },
+  "cameraDerivation": {
+    "projectionFamily": {
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "projection": "orthographic-isometric",
+      "azimuthDegrees": 45,
+      "elevationDegrees": 30
+    },
+    "actorSourcePx": 62,
+    "actorWorldScale": 0.96,
+    "actorBodyTargetPx": {
+      "minimum": 140,
+      "nominal": 150,
+      "maximum": 160
+    },
+    "desktopTrials": [
+      {
+        "zoom": 2.6,
+        "actorBodyPx": 154.752
+      },
+      {
+        "zoom": 2.8,
+        "actorBodyPx": 166.656
+      },
+      {
+        "zoom": 3,
+        "actorBodyPx": 178.56
+      }
+    ],
+    "firstDesktopTrial": {
+      "zoom": 2.6,
+      "actorBodyPx": 154.752
+    },
+    "documentedNominalTrial": {
+      "zoom": 2.8,
+      "actorBodyPx": 166.656
+    },
+    "mobileTrial": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "zoom": 2.36,
+      "actorBodyPx": 140.467
+    },
+    "accepted": {
+      "role": "live-player-follow",
+      "basis": "accepted-v6-recovery-r8-camera",
+      "targetLayout": {
+        "x": 19.491851806641,
+        "y": 18.812255859375,
+        "z": 1.62196858724
+      },
+      "desktopZoom": 2.6,
+      "mobileZoom": 2.36,
+      "mobileFollowOffsetScenePixels": 28
+    },
+    "freezeAt": "requester-approved-density-greybox-and-live-blue-hour"
+  },
+  "edgeSafety": {
+    "supportedViewports": [
+      {
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "width": 1920,
+        "height": 1080
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "maximumZoomOutTrial": 1.4,
+    "largestViewport": {
+      "width": 1920,
+      "height": 1080
+    },
+    "largestViewportScene": {
+      "width": 1371.428571,
+      "height": 771.428571
+    },
+    "protectedPlayableProjectedBounds": {
+      "minimum": {
+        "x": -640,
+        "y": 392
+      },
+      "maximum": {
+        "x": 784,
+        "y": 960
+      }
+    },
+    "marginRule": "one-full-maximum-zoom-viewport",
+    "requiredProjectedDomain": {
+      "minimum": {
+        "x": -2011.428571,
+        "y": -379.428571
+      },
+      "maximum": {
+        "x": 2155.428571,
+        "y": 1731.428571
+      }
+    },
+    "requiredLayoutDiamond": [
+      {
+        "x": -43.285714,
+        "y": 19.571429
+      },
+      {
+        "x": 21.821429,
+        "y": -45.535714
+      },
+      {
+        "x": 87.785714,
+        "y": 20.428571
+      },
+      {
+        "x": 22.678571,
+        "y": 85.535714
+      }
+    ],
+    "requiredMasterPixels": {
+      "width": 8384,
+      "height": 4224,
+      "renderZoom": 2,
+      "tileWidth": 64,
+      "tileHeight": 32
+    },
+    "cameraAndCanvasFrozen": false,
+    "perimeterRule": {
+      "sourceBacked": true,
+      "walkable": false,
+      "semanticAnchorsAllowed": false,
+      "interactiveFrontageAllowed": false,
+      "coverage": "continuous-across-required-projected-domain",
+      "minimumFloors": 3,
+      "oneFloorFillerAllowed": false
+    }
+  },
+  "perimeterCity": {
+    "id": "get205-dense-r1-source-perimeter",
+    "stage": "greybox-generator-input",
+    "requiredProjectedDomain": {
+      "minimum": {
+        "x": -2011.428571,
+        "y": -379.428571
+      },
+      "maximum": {
+        "x": 2155.428571,
+        "y": 1731.428571
+      }
+    },
+    "requiredLayoutDiamond": [
+      {
+        "x": -43.285714,
+        "y": 19.571429
+      },
+      {
+        "x": 21.821429,
+        "y": -45.535714
+      },
+      {
+        "x": 87.785714,
+        "y": 20.428571
+      },
+      {
+        "x": 22.678571,
+        "y": 85.535714
+      }
+    ],
+    "segmentation": {
+      "maximumLayoutCell": 8,
+      "independentDepthOwners": true,
+      "minimumFloors": 3,
+      "maximumFloors": 7,
+      "repeatedVisibleSourceCollectionAllowed": false,
+      "sourceAssignment": "required-after-greybox-acceptance"
+    }
+  },
+  "edgeSafetySamples": {
+    "viewports": [
+      {
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "width": 1920,
+        "height": 1080
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "zooms": [
+      1.4,
+      2.6,
+      2.8,
+      3
+    ],
+    "clampSamples": [
+      "north",
+      "north-east",
+      "east",
+      "south-east",
+      "south",
+      "south-west",
+      "west",
+      "north-west",
+      "centre"
+    ],
+    "failOn": [
+      "plate-edge",
+      "floor-diamond",
+      "void-run",
+      "road-terminus",
+      "unassigned-exterior"
+    ]
+  },
+  "rayTestDomain": {
+    "actorBodySourcePx": 62,
+    "actorWorldScale": 0.96,
+    "routeSampleStep": 0.25,
+    "viewports": [
+      {
+        "width": 1280,
+        "height": 720
+      },
+      {
+        "width": 1440,
+        "height": 900
+      },
+      {
+        "width": 1920,
+        "height": 1080
+      },
+      {
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "zooms": [
+      1.4,
+      2.6
+    ],
+    "clampExtremes": true,
+    "fixedLayerCap": null,
+    "stage": "derive-after-blue-hour-approval"
+  },
+  "parentPlan": {
+    "id": "get205-reference-native-v6-dense-r1",
+    "path": "art/blender/get205/manifests/reference-native-v6-dense-r1.json",
+    "sha256": "3758b56a91e2df510b49a271d8d815966a256230d0476ccb7bbc4cd0887a381f",
+    "relationship": "corrective-parcel-edge-derivative-not-a-layout-rebuild"
+  },
+  "actualOpenGroundContract": {
+    "evidence": "layout-cell-ownership-plus-reference-building-mask",
+    "semanticNameDoesNotSatisfyDensity": true,
+    "rootCauseRevision": "two central-infill trials proved the protected cafe-transit-sneak rays and 70-percent footprint target mutually exclusive",
+    "authoritativeDensityGate": "camera-visible-reference-mask-ratios",
+    "maximumExtraOpenFraction": 0.1,
+    "minimumParcelFraction": 0.63,
+    "maximumSingleCorrectiveOpenArea": null,
+    "referenceMask": "art/references/get205/masks/kitbash-reference2-building-mask-v1.png",
+    "referenceMaskRatios": {
+      "upperLeft": 0.75,
+      "upperRight": 0.75,
+      "lowerLeft": 0.75,
+      "lowerRight": 0.75,
+      "lowerHalf": 0.75
+    },
+    "prohibitedSightlineParcelIds": [
+      "dense.r2.life-foreground",
+      "dense.r2.junction-foreground",
+      "dense.r2.sneak-corner",
+      "dense.r2.service-yard-north",
+      "dense.r2.service-yard-south"
+    ]
+  }
+}

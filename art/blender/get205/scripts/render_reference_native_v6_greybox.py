@@ -314,26 +314,56 @@ def render_identity_segmentation(
     pixels = np.asarray(image.pixels[:], dtype=np.float32).reshape((-1, 4))[:, :3]
     palette_array = np.asarray([color[:3] for color in palette], dtype=np.float32)
     visible = np.max(pixels, axis=1) > 0.08
+    visible_indices = np.flatnonzero(visible)
     visible_pixels = pixels[visible]
     counts = np.zeros(len(parcel_ids), dtype=np.int64)
+    owners = np.full(len(pixels), -1, dtype=np.int16)
     batch_size = 50000
     for start in range(0, len(visible_pixels), batch_size):
         batch = visible_pixels[start:start + batch_size]
         distances = np.sum((batch[:, None, :] - palette_array[None, :, :]) ** 2, axis=2)
         nearest = np.argmin(distances, axis=1)
         counts += np.bincount(nearest, minlength=len(parcel_ids))
+        owners[visible_indices[start:start + batch_size]] = nearest
     bpy.data.images.remove(image)
 
     frame_pixels = 1440 * 900
     identities = []
     for index, parcel_id in enumerate(parcel_ids):
         fraction = int(counts[index]) / frame_pixels
+        identity_indices = np.flatnonzero(owners == index)
+        columns = identity_indices % 1440
+        rows = 899 - identity_indices // 1440
+        bounding_box = None
+        directional_pixels = {
+            "upperLeft": 0,
+            "upperRight": 0,
+            "lowerLeft": 0,
+            "lowerRight": 0,
+        }
+        if len(identity_indices) > 0:
+            bounding_box = {
+                "left": round(float(np.min(columns)) / 1440, 6),
+                "top": round(float(np.min(rows)) / 900, 6),
+                "right": round(float(np.max(columns) + 1) / 1440, 6),
+                "bottom": round(float(np.max(rows) + 1) / 900, 6),
+            }
+            upper = rows < 450
+            left = columns < 720
+            directional_pixels = {
+                "upperLeft": int(np.count_nonzero(upper & left)),
+                "upperRight": int(np.count_nonzero(upper & ~left)),
+                "lowerLeft": int(np.count_nonzero(~upper & left)),
+                "lowerRight": int(np.count_nonzero(~upper & ~left)),
+            }
         identities.append({
             "id": parcel_id,
             "pixels": int(counts[index]),
             "frameFraction": fraction,
             "meaningful": fraction >= minimum_fraction,
             "maskColorLinear": [round(value, 6) for value in palette[index][:3]],
+            "boundingBox": bounding_box,
+            "directionalPixels": directional_pixels,
         })
     meaningful = [identity for identity in identities if identity["meaningful"]]
     return {

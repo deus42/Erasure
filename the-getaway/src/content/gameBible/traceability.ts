@@ -31,6 +31,7 @@ export const GAME_BIBLE_DECISION_COVERAGE: GameBibleDecisionCoverage = {
   ...cover('time.recovery', ['GDR-SAFE-001']),
   ...cover('movement.in-play', [
     'GDR-MOV-001', 'GDR-MOV-002', 'GDR-INT-001', 'GDR-INT-002', 'GDR-OBS-001', 'GDR-OBS-002',
+    'GDR-SUP-005',
   ]),
   ...cover('surveillance.in-play', [
     'GDR-SUR-001', 'GDR-SUR-002', 'GDR-SUR-003', 'GDR-SUR-004', 'GDR-SUR-005',

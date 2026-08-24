@@ -1,0 +1,665 @@
+{
+  "schemaVersion": 2,
+  "id": "get205-reference-native-v6-dense-r2-source-hero",
+  "ticket": "GET-205",
+  "stage": "blue-hour-source-refit-dense-r2",
+  "authority": {
+    "decision": "GDR-ART-020",
+    "denseGreyboxAccepted": true,
+    "acceptanceBasis": "internally-green-reference-directional-density-and-mission-gate",
+    "denseManifest": {
+      "path": "art/blender/get205/manifests/reference-native-v6-dense-r2.json",
+      "sha256": "76ffc388ed376093c20e5e82826b1aa8844f34f1be0f4b05987992de714b6f69"
+    },
+    "denseValidation": {
+      "path": "art/references/get205/.generated/reference-native-v6-dense-r2-greybox/greybox-validation.json",
+      "sha256": "4dab47d59a11e45d12d11a5920c88691250362c95211a79b12bafd57b80e9d1e"
+    },
+    "denseScene": {
+      "path": "art/references/get205/.generated/reference-native-v6-dense-r2-greybox/get205-reference-native-v6-dense-r2-greybox.blend",
+      "sha256": "18c8c3606ecbb29ac0ae5d980984fc7aa8e97c87ad397dc814f85f95814bac31"
+    },
+    "denseIdentityMask": {
+      "path": "art/references/get205/.generated/reference-native-v6-dense-r2-source-hero/dense-r2-source-gate-greybox-mask-1440x900.png",
+      "sha256": "2d9c795a3da09d0b80ccb5c03fe0fdb4e83f95ec5b43728e9f0d06ebae198f72"
+    },
+    "referenceBuildingMask": {
+      "path": "art/references/get205/masks/kitbash-reference2-building-mask-v1.png",
+      "sha256": "8effb262880060a8f6f685f3bc394afbd314063d26fb619129372f94b5f96197"
+    }
+  },
+  "source": {
+    "pack": "KitBash3D Neo Tokyo 2",
+    "referencePixelsUsedInProduction": false,
+    "baseScene": {
+      "path": "art/references/get205/.generated/reference-native-v6-source-hero-calm/get205-v6-blue-hour-recovery-r8.blend",
+      "sha256": "6a0cc1376811dcc6a983d624540eb6a1a4214dc8b5b95568308bd130ae7eacb0",
+      "role": "accepted-r8-wet-blue-black-master"
+    },
+    "catalog": {
+      "path": "art/blender/get204/.generated/get204-source-catalog.blend",
+      "sha256": "f516a6390393c062c46d5f316716ecd003c7d6b4bae318c1fae94032af3ee625"
+    },
+    "catalogInventory": "art/blender/get204/.generated/catalog-inventory.json",
+    "durableTextureRoot": "art/blender/get204/.staging/get205-v6-texture-cache/Textures",
+    "immutableInputs": true,
+    "saveReopenRequired": true,
+    "maximumMissingExternalImages": 0
+  },
+  "camera": {
+    "width": 1440,
+    "height": 900,
+    "projection": "orthographic-isometric",
+    "azimuthDegrees": 45,
+    "elevationDegrees": 30,
+    "targetLayout": {
+      "x": 16.491851806641,
+      "y": 15.812255859375,
+      "z": 1.62196858724
+    },
+    "verticalSpanMeters": 55,
+    "scaleSemantics": "blender-vertical-span-meters",
+    "basis": "dense-r2-reference-balanced-lower-frame-target",
+    "frozenForSourceGate": true,
+    "role": "offline-reference-density-overview",
+    "targetSumDeltaFromAcceptedR8": -6
+  },
+  "lookAdjustments": {
+    "basis": "unchanged-ART-016-preflight-before-final-render",
+    "coolAmbientEnergyScale": 0.65,
+    "coolAmbientSources": [
+      "GET205 V6 candidate background readability",
+      "GET205 V6 source hero cool moon",
+      "GET205 V6 source hero readable blue fill",
+      "GET205 V6 source hero reverse blue fill",
+      "GET205 V6 candidate foreground-right ambient readability"
+    ],
+    "worldBackgroundStrengthScale": 0.65,
+    "warmPracticalEnergyScale": 1.3,
+    "warmPracticalSources": [
+      "GET205 V6 warm pool cafe",
+      "GET205 V6 warm pool market",
+      "GET205 V6 warm pool transit",
+      "GET205 V6 warm pool junction",
+      "GET205 V6 warm pool gate-public",
+      "GET205 V6 warm pool hidzu-entry",
+      "GET205 V6 candidate practical cafe",
+      "GET205 V6 candidate practical market",
+      "GET205 V6 candidate practical gate booth",
+      "GET205 V6 candidate pool cafe facade",
+      "GET205 V6 candidate pool market facade",
+      "GET205 V6 candidate pool gate entry"
+    ],
+    "warmWindowMaterial": "GET205 V6 source windows warm clustered",
+    "warmWindowEmissionScale": 1.15,
+    "deviceCyanEnergyScale": 1,
+    "redThreatEnergyScale": 1,
+    "wetMaterialRoughnessLinks": [
+      "GET205 V6 subdued empty safehouse apron",
+      "GET205 V6 wet asphalt",
+      "GET205 V6 wet district pavers candidate",
+      "GET205 V6 wet sidewalk"
+    ]
+  },
+  "architecture": {
+    "unitMeters": 3,
+    "floorHeightMeters": 3,
+    "sourceFitScale": 1.08,
+    "insetSourceSupport": {
+      "mode": "rotated-real-source-assembly",
+      "rotationDegrees": 180,
+      "xyScale": 0.96,
+      "zScale": 0.98,
+      "requiredInstances": 57,
+      "proceduralGeometryAllowed": false
+    },
+    "retainedParcels": [
+      {
+        "id": "life.west-residential",
+        "sourceCollection": "GET205_V6_SOURCE_LIFE_WEST-RESIDENTIAL",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "life.cafe",
+        "sourceCollection": "GET205_V6_SOURCE_LIFE_CAFE",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "life.shop",
+        "sourceCollection": "GET205_V6_SOURCE_LIFE_SHOP",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "life.mixed",
+        "sourceCollection": "GET205_V6_SOURCE_LIFE_MIXED",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "life.transit-corner",
+        "sourceCollection": "GET205_V6_SOURCE_LIFE_TRANSIT-CORNER",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "life.junction-corner",
+        "sourceCollection": "GET205_V6_SOURCE_LIFE_JUNCTION-CORNER",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "life.south-west",
+        "sourceCollection": "GET205_V6_SOURCE_LIFE_SOUTH-WEST",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "life.south-market",
+        "sourceCollection": "GET205_V6_SOURCE_LIFE_SOUTH-MARKET",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "life.south-service",
+        "sourceCollection": "GET205_V6_SOURCE_LIFE_SOUTH-SERVICE",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "life.south-transit-west",
+        "sourceCollection": "GET205_V6_SOURCE_LIFE_SOUTH-TRANSIT-WEST",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "life.south-transit-east",
+        "sourceCollection": "GET205_V6_SOURCE_LIFE_SOUTH-TRANSIT-EAST",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "life.south-corner",
+        "sourceCollection": "GET205_V6_SOURCE_LIFE_SOUTH-CORNER",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "hidzu.west-north",
+        "sourceCollection": "GET205_V6_SOURCE_HIDZU_WEST-NORTH",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "hidzu.west-mid",
+        "sourceCollection": "GET205_V6_SOURCE_HIDZU_WEST-MID",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "hidzu.west-south",
+        "sourceCollection": "GET205_V6_SOURCE_HIDZU_WEST-SOUTH",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "hidzu.landmark",
+        "sourceCollection": "GET205_V6_SOURCE_HIDZU_LANDMARK",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "logistics.depth-north",
+        "sourceCollection": "GET205_V6_SOURCE_LOGISTICS_DEPTH-NORTH",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "logistics.depth-south",
+        "sourceCollection": "GET205_V6_SOURCE_LOGISTICS_DEPTH-SOUTH",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "service.north",
+        "sourceCollection": "GET205_V6_SOURCE_SERVICE_NORTH",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "service.terminal",
+        "sourceCollection": "GET205_V6_SOURCE_SERVICE_TERMINAL",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "service.mid",
+        "sourceCollection": "GET205_V6_SOURCE_SERVICE_MID",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "service.workshop",
+        "sourceCollection": "GET205_V6_SOURCE_SERVICE_WORKSHOP",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "service.shrine-wall",
+        "sourceCollection": "GET205_V6_SOURCE_SERVICE_SHRINE-WALL",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "safehouse.workshop",
+        "sourceCollection": "GET205_V6_SOURCE_SAFEHOUSE_WORKSHOP",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "safehouse.home",
+        "sourceCollection": "GET205_V6_SOURCE_SAFEHOUSE_HOME",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "safehouse.corner",
+        "sourceCollection": "GET205_V6_SOURCE_SAFEHOUSE_CORNER",
+        "operation": "refit-existing-assembly"
+      },
+      {
+        "id": "safehouse.service-edge",
+        "sourceCollection": "GET205_V6_SOURCE_SAFEHOUSE_SERVICE-EDGE",
+        "operation": "refit-existing-assembly"
+      }
+    ],
+    "addedParcels": [
+      {
+        "id": "dense.northwest.north-01",
+        "sourcePrefix": "SmallC",
+        "streetFace": "south",
+        "rotationDegrees": 0,
+        "assemblyIdentity": "NT2-SmallC-nw-n01",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.northwest.north-02",
+        "sourcePrefix": "SmallI",
+        "streetFace": "south",
+        "rotationDegrees": 0,
+        "assemblyIdentity": "NT2-SmallI-nw-n02",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.northwest.north-03",
+        "sourcePrefix": "SmallJ",
+        "streetFace": "south",
+        "rotationDegrees": 0,
+        "assemblyIdentity": "NT2-SmallJ-nw-n03",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.northwest.north-04",
+        "sourcePrefix": "MediumA",
+        "streetFace": "south",
+        "rotationDegrees": 0,
+        "assemblyIdentity": "NT2-MediumA-nw-n04",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.northwest.south-01",
+        "sourcePrefix": "MediumB",
+        "streetFace": "south",
+        "rotationDegrees": 0,
+        "assemblyIdentity": "NT2-MediumB-nw-s01",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.northwest.south-02",
+        "sourcePrefix": "MediumC",
+        "streetFace": "south",
+        "rotationDegrees": 0,
+        "assemblyIdentity": "NT2-MediumC-nw-s02",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.northwest.south-03",
+        "sourcePrefix": "MediumD",
+        "streetFace": "south",
+        "rotationDegrees": 0,
+        "assemblyIdentity": "NT2-MediumD-nw-s03",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.northwest.south-04",
+        "sourcePrefix": "MediumE",
+        "streetFace": "south",
+        "rotationDegrees": 0,
+        "assemblyIdentity": "NT2-MediumE-nw-s04",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.safehouse.west",
+        "sourcePrefix": "MediumF",
+        "streetFace": "east",
+        "rotationDegrees": 90,
+        "assemblyIdentity": "NT2-MediumF-safe-west",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.safehouse.north-east",
+        "sourcePrefix": "MediumG",
+        "streetFace": "south",
+        "rotationDegrees": 0,
+        "assemblyIdentity": "NT2-MediumG-safe-ne",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.safehouse.mid-west",
+        "sourcePrefix": "MediumH",
+        "streetFace": "east",
+        "rotationDegrees": 90,
+        "assemblyIdentity": "NT2-MediumH-safe-mw",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.safehouse.mid-east",
+        "sourcePrefix": "MediumI",
+        "streetFace": "west",
+        "rotationDegrees": 90,
+        "assemblyIdentity": "NT2-MediumI-safe-me",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.safehouse.south-01",
+        "sourcePrefix": "MediumJ",
+        "streetFace": "north",
+        "rotationDegrees": 0,
+        "assemblyIdentity": "NT2-MediumJ-safe-s01",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.safehouse.south-02",
+        "sourcePrefix": "LargeB",
+        "streetFace": "north",
+        "rotationDegrees": 0,
+        "assemblyIdentity": "NT2-LargeB-safe-s02",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.safehouse.south-03",
+        "sourcePrefix": "LargeC",
+        "streetFace": "north",
+        "rotationDegrees": 0,
+        "assemblyIdentity": "NT2-LargeC-safe-s03",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.safehouse.south-04",
+        "sourcePrefix": "LargeD",
+        "streetFace": "north",
+        "rotationDegrees": 0,
+        "assemblyIdentity": "NT2-LargeD-safe-s04",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.east.junction",
+        "sourcePrefix": "LargeE",
+        "streetFace": "west",
+        "rotationDegrees": 90,
+        "assemblyIdentity": "NT2-LargeE-east-junction",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.east.mid",
+        "sourcePrefix": "LargeF",
+        "streetFace": "west",
+        "rotationDegrees": 90,
+        "assemblyIdentity": "NT2-LargeF-east-mid",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.east.south",
+        "sourcePrefix": "LargeG",
+        "streetFace": "west",
+        "rotationDegrees": 90,
+        "assemblyIdentity": "NT2-LargeG-east-south",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.r2.frame.southwest-01",
+        "sourcePrefix": "SmallA",
+        "streetFace": "north",
+        "rotationDegrees": 0,
+        "assemblyIdentity": "NT2-SmallA-r2-southwest-01",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.r2.frame.southwest-02",
+        "sourcePrefix": "SmallB",
+        "streetFace": "north",
+        "rotationDegrees": 0,
+        "assemblyIdentity": "NT2-SmallB-r2-southwest-02",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.r2.frame.south-03",
+        "sourcePrefix": "SmallD",
+        "streetFace": "north",
+        "rotationDegrees": 0,
+        "assemblyIdentity": "NT2-SmallD-r2-south-03",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.r2.frame.east-north-01",
+        "sourcePrefix": "SmallE",
+        "streetFace": "west",
+        "rotationDegrees": 90,
+        "assemblyIdentity": "NT2-SmallE-r2-east-north-01",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.r2.frame.east-north-02",
+        "sourcePrefix": "SmallF",
+        "streetFace": "west",
+        "rotationDegrees": 90,
+        "assemblyIdentity": "NT2-SmallF-r2-east-north-02",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.r2.frame.east-mid-03",
+        "sourcePrefix": "SmallG",
+        "streetFace": "west",
+        "rotationDegrees": 90,
+        "assemblyIdentity": "NT2-SmallG-r2-east-mid-03",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.r2.frame.east-south-01",
+        "sourcePrefix": "SmallH",
+        "streetFace": "west",
+        "rotationDegrees": 90,
+        "assemblyIdentity": "NT2-SmallH-r2-east-south-01",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.r2.frame.east-south-02",
+        "sourcePrefix": "LargeA",
+        "streetFace": "west",
+        "rotationDegrees": 90,
+        "assemblyIdentity": "NT2-LargeA-r2-east-south-02",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.r2.frame.north-hidzu-04",
+        "sourcePrefix": "LargeH",
+        "streetFace": "south",
+        "rotationDegrees": 0,
+        "assemblyIdentity": "NT2-LargeH-r2-north-hidzu-04",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.r2.frame.south-04",
+        "sourcePrefix": "LargeI",
+        "streetFace": "north",
+        "rotationDegrees": 0,
+        "assemblyIdentity": "NT2-LargeI-r2-south-04",
+        "operation": "catalog-source-collection-instance"
+      },
+      {
+        "id": "dense.r2.frame.south-05",
+        "sourcePrefix": "LargeJ",
+        "streetFace": "north",
+        "rotationDegrees": 0,
+        "assemblyIdentity": "NT2-LargeJ-r2-south-05",
+        "operation": "catalog-source-collection-instance"
+      }
+    ]
+  },
+  "perimeter": {
+    "expectedBuildings": 463,
+    "sourcePrefixes": [
+      "LargeA",
+      "LargeB",
+      "LargeC",
+      "LargeD",
+      "LargeE",
+      "LargeF",
+      "LargeG",
+      "LargeH",
+      "LargeI",
+      "LargeJ",
+      "MediumA",
+      "MediumB",
+      "MediumC",
+      "MediumD",
+      "MediumE",
+      "MediumF",
+      "MediumG",
+      "MediumH",
+      "MediumI",
+      "MediumJ",
+      "SmallA",
+      "SmallB",
+      "SmallC",
+      "SmallD",
+      "SmallE",
+      "SmallF",
+      "SmallG",
+      "SmallH",
+      "SmallI",
+      "SmallJ"
+    ],
+    "foregroundFrame": [
+      {
+        "id": "perimeter.foreground.mid-01",
+        "bounds": {
+          "left": 24,
+          "top": 30,
+          "right": 30,
+          "bottom": 36
+        },
+        "floors": 5,
+        "baseSourcePrefix": "LargeA",
+        "capSourcePrefix": "MediumD"
+      },
+      {
+        "id": "perimeter.foreground.mid-02",
+        "bounds": {
+          "left": 30,
+          "top": 30,
+          "right": 36,
+          "bottom": 36
+        },
+        "floors": 3,
+        "baseSourcePrefix": "LargeC",
+        "capSourcePrefix": "MediumJ"
+      },
+      {
+        "id": "perimeter.foreground.mid-03",
+        "bounds": {
+          "left": 36,
+          "top": 30,
+          "right": 42,
+          "bottom": 36
+        },
+        "floors": 6,
+        "baseSourcePrefix": "LargeE",
+        "capSourcePrefix": "SmallB"
+      },
+      {
+        "id": "perimeter.foreground.mid-04",
+        "bounds": {
+          "left": 42,
+          "top": 30,
+          "right": 48,
+          "bottom": 36
+        },
+        "floors": 4,
+        "baseSourcePrefix": "LargeG",
+        "capSourcePrefix": "SmallI"
+      },
+      {
+        "id": "perimeter.foreground.south-03",
+        "bounds": {
+          "left": 36,
+          "top": 36,
+          "right": 42,
+          "bottom": 42
+        },
+        "floors": 3,
+        "baseSourcePrefix": "LargeF",
+        "capSourcePrefix": "SmallC"
+      }
+    ],
+    "recipe": "unique-base-cap-rotation-scale-combination",
+    "uniqueAssemblyIdentityRequired": true,
+    "independentDepthOwnerRequired": true,
+    "proceduralEnvelopeAllowed": false,
+    "minimumFloors": 3,
+    "maximumFloors": 7
+  },
+  "identity": {
+    "hidzu": {
+      "copy": "HIDZU",
+      "font": "DIN Alternate Bold",
+      "fontPath": "/System/Library/Fonts/Supplemental/DIN Alternate Bold.ttf",
+      "towerGlyphSizeMeters": 1.3,
+      "denseSceneTowerCurveSize": 1.88,
+      "minimumProjectedDWorldWidthMeters": 0.68,
+      "readabilityRevision": "wide-mounted-r1",
+      "dimensionalGeometryRequired": true,
+      "nonMirroredGlyphProofRequired": true,
+      "bannerPlanesAllowed": false,
+      "decalsAllowed": false
+    }
+  },
+  "render": {
+    "engine": "CYCLES",
+    "device": "METAL",
+    "samples": 96,
+    "adaptiveSampling": true,
+    "denoising": true,
+    "colorManagement": "AgX-Medium-High-Contrast"
+  },
+  "acceptance": {
+    "minimumSilhouetteIoU": 0.85,
+    "requiredRetainedParcels": 27,
+    "requiredAddedParcels": 30,
+    "requiredPlayableParcels": 57,
+    "requiredPerimeterBuildings": 463,
+    "maximumMissingExternalImages": 0,
+    "minimumMissionMasks": {
+      "barrier": 180,
+      "terminals": 700,
+      "transitPresence": 80,
+      "cafePresence": 60,
+      "drone": 180,
+      "sneakMouth": 2500
+    },
+    "directionalBuildingRatio": {
+      "minimum": 0.75,
+      "maximum": 1.25
+    }
+  },
+  "gates": {
+    "blueHourSourceHeroAllowed": true,
+    "stateBakesAllowed": false,
+    "runtimeMutationAllowed": false,
+    "publicationAllowed": false
+  },
+  "outputs": {
+    "root": "art/references/get205/.generated/reference-native-v6-dense-r2-source-hero",
+    "scene": "get205-reference-native-v6-dense-r2-source-hero.blend",
+    "rawHero": "dense-r2-blue-hour-source-hero-1440x900.png",
+    "referenceComparison": "dense-r2-reference2-vs-blue-hour-source-hero-2880x900.png",
+    "sourceGateGreyboxMask": "dense-r2-source-gate-greybox-mask-1440x900.png",
+    "sourceIdentityMask": "dense-r2-source-identity-mask-1440x900.png",
+    "missionMaskPrefix": "dense-r2-mission",
+    "hidzuGlyphPreview": "dense-r2-hidzu-glyph-preview.png",
+    "roadCrop": "dense-r2-road-crop-200.png",
+    "facadeCrop": "dense-r2-facade-crop-200.png",
+    "dependencyReport": "dependency-report.json",
+    "provenanceReport": "provenance-report.json",
+    "renderReport": "render-report.json",
+    "lookValidationReport": "art016-validation.json",
+    "validationReport": "validation-report.json"
+  }
+}

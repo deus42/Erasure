@@ -1,4 +1,4 @@
-import productionManifestJson from '../../../../../art/blender/get205/manifests/reference-native-production-v4.json';
+import productionManifestJson from '../../../../../art/blender/get205/manifests/reference-native-production-v5.json';
 import { LEVEL0_ACTOR_WORLD_SCALE } from '../../../content/characters/spriteManifest';
 import {
   GET204_CITY_RUNTIME,
@@ -34,6 +34,15 @@ export interface Get205ProductionProfile {
   readonly fullPlate: { readonly width: number; readonly height: number };
   readonly renderZoom: number;
   readonly initialZoom: number;
+  readonly minimumZoom: number;
+  readonly cameraFollowOffsetXScenePixels: number;
+  readonly cameraFollowOffsetScenePixels: number;
+  readonly cameraClamp: {
+    readonly left: number;
+    readonly top: number;
+    readonly right: number;
+    readonly bottom: number;
+  };
   readonly assets: readonly Get205ProductionAsset[];
   readonly residency: {
     readonly perStateTransferBytes: Record<Level0LightingState, number>;
@@ -44,7 +53,7 @@ export interface Get205ProductionProfile {
 
 export interface Get205ProductionManifest {
   readonly schemaVersion: 2;
-  readonly id: 'get205-reference-native-production-v4';
+  readonly id: 'get205-reference-native-production-v5';
   readonly lightingStates: readonly Level0LightingState[];
   readonly source: {
     readonly pack: string;
@@ -79,7 +88,7 @@ export interface Get205ProductionManifest {
 const productionManifest = productionManifestJson as unknown as Get205ProductionManifest;
 if (
   productionManifest.schemaVersion !== 2 ||
-  productionManifest.id !== 'get205-reference-native-production-v4' ||
+  productionManifest.id !== 'get205-reference-native-production-v5' ||
   productionManifest.lightingStates.join('|') !== 'dusk|blue-hour|curfew'
 ) {
   throw new Error('GET-205 requires the schema-v2 three-state production manifest');
@@ -155,12 +164,16 @@ const createRuntimeProfile = (
   population: GET205_V6_POPULATION,
   overviewCanvas: { ...profile.fullPlate },
   defaultZoom: profile.initialZoom,
+  manualOverviewZoom: profile.minimumZoom,
+  cameraClamp: { ...profile.cameraClamp },
   zoomPresentation: {
     geometryMode: 'single-registered-plate',
     actorScaleMode: 'world-locked',
     actorWorldScale: LEVEL0_ACTOR_WORLD_SCALE,
     actorVisibility: 'always',
     cameraFollowMode: 'player-locked',
+    cameraFollowOffsetXScenePixels: profile.cameraFollowOffsetXScenePixels,
+    cameraFollowOffsetScenePixels: profile.cameraFollowOffsetScenePixels,
   },
   // Geometry consumers need one stable layer graph. Texture loading resolves the
   // run's actual state through resolveGet205LightingLayers instead.
@@ -196,9 +209,9 @@ export const resolveGet205LightingLayers = (
 };
 
 export const GET205_HIDZU_RUNTIME_TREATMENT = {
-  id: 'get205-reference-native-production-treatment-v4',
+  id: 'get205-reference-native-production-treatment-v5',
   baseVisualId: GET204_CITY_RUNTIME.id,
-  geometryOwner: 'GET-205 reference-native-v6-dense-r1',
+  geometryOwner: 'GET-205 reference-native-v6-dense-r2',
   populationOwner: GET204_CITY_RUNTIME.populationOwnership,
   lightingAuthority: 'state-specific-blender-plates',
   sourcePack: productionManifest.source.pack,
