@@ -15,7 +15,11 @@ import {
   type PlaytestGateReportV2,
   type PlaytestPacketPersonaV1,
 } from '../../../the-getaway/src/game/playtest/playtestContractV2.ts';
-import { launchWorkerBrowser, reserveLiveBrowserTargets } from './browserRuntime.ts';
+import {
+  createWorkerGateRunMarker,
+  launchWorkerBrowser,
+  reserveLiveBrowserTargets,
+} from './browserRuntime.ts';
 import {
   browserTargetsRequireSequentialExecution,
   type BrowserTarget,
@@ -174,7 +178,7 @@ const runWorkerGroup = async (input: {
       const browser = await launchWorkerBrowser({
         target: input.targets[index],
         baseUrl: input.baseUrl,
-        marker: randomUUID(),
+        marker: createWorkerGateRunMarker(input.packet.ticket, randomUUID()),
         viewport: input.packet.viewport,
         locale: input.packet.locale,
         checkpointStorageEntries: input.checkpoint?.storageEntries,

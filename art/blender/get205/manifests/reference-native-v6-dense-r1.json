@@ -7,8 +7,8 @@
   "openDecision": "OPEN-MOV-003",
   "runtimeIdentity": {
     "planned": "get205-reference-native-production-v4",
-    "currentPublic": "get205-hidzu-production-v1",
-    "published": false
+    "currentPublic": "get205-reference-native-production-v4",
+    "published": true
   },
   "authority": {
     "documentationCommit": "fb8a7cb0ef9b226a9475937c4f624d2a7627545b",

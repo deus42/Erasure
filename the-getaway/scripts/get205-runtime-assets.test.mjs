@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
+import * as runtimeAssetBuilder from './build-get205-runtime-assets.mjs';
+
+const {
   GET205_LIGHTING_STATES,
   combineStateAssets,
   summarizeProfileResidency,
-} from './build-get205-runtime-assets.mjs';
+} = runtimeAssetBuilder;
 
 const placement = {
   id: 'background.full',
@@ -17,9 +19,30 @@ const placement = {
 
 const stateAsset = (state, bytes = 100) => ({
   ...placement,
-  path: `environment/level0/get205-hidzu-production-v1/mobile/${state}/background.webp`,
+  path: `environment/level0/get205-reference-native-production-v4/mobile/${state}/background.webp`,
   sha256: state[0].repeat(64),
   bytes,
+});
+
+test('publishes dense-r1 under one replacement production identity and measured budgets', () => {
+  assert.equal(
+    runtimeAssetBuilder.GET205_PRODUCTION_ID,
+    'get205-reference-native-production-v4'
+  );
+  assert.deepEqual(runtimeAssetBuilder.GET205_PROFILE_CONTRACTS, {
+    desktop: {
+      expectedAssets: 25,
+      encodingQuality: 92,
+      maximumTransferBytes: 7 * 1024 * 1024,
+      maximumOneSetDecodedBytes: 200 * 1024 * 1024,
+    },
+    mobile: {
+      expectedAssets: 21,
+      encodingQuality: 90,
+      maximumTransferBytes: 5 * 1024 * 1024 / 2,
+      maximumOneSetDecodedBytes: 50 * 1024 * 1024,
+    },
+  });
 });
 
 test('nests state files under one immutable placement contract', () => {

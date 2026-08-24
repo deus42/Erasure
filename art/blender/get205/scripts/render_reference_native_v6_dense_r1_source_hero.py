@@ -364,6 +364,16 @@ def render_hidzu_preview(
         key=lambda obj: float(obj.location.z), reverse=True,
     )
     tower_copy = "".join(obj.data.body for obj in tower_faces)
+    d_face = next((obj for obj in tower_faces if obj.data.body == "D"), None)
+    d_world_width = float(d_face.dimensions.x) if d_face is not None else 0.0
+    minimum_d_width = float(
+        manifest["identity"]["hidzu"]["minimumProjectedDWorldWidthMeters"]
+    )
+    if d_world_width < minimum_d_width:
+        raise RuntimeError(
+            "HIDZU D is too narrow for gameplay-scale readability: "
+            f"{d_world_width:.4f} m < {minimum_d_width:.4f} m"
+        )
     component_counts: dict[str, int] = {}
     for obj in sign_objects:
         component = str(obj.get("get205_hidzu_component"))
@@ -374,6 +384,9 @@ def render_hidzu_preview(
         "bytes": output.stat().st_size,
         "towerCopy": tower_copy,
         "font": manifest["identity"]["hidzu"]["font"],
+        "readabilityRevision": manifest["identity"]["hidzu"]["readabilityRevision"],
+        "dWorldWidthMeters": round(d_world_width, 6),
+        "minimumDWorldWidthMeters": minimum_d_width,
         "componentCounts": component_counts,
         "dimensional": True,
         "bannerPlaneCount": len([obj for obj in sign_objects if obj.get("get205_banner_plane")]),

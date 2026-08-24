@@ -10,14 +10,12 @@ import {
 } from '../get204City';
 import { GET205_V6_REGISTRATION } from '../get205ReferenceNativeCity';
 import {
-  GET205_DENSE_R1_DIAGNOSTIC_VISUAL,
   GET205_HIDZU_RUNTIME_PROFILES,
   GET205_HIDZU_RUNTIME_TREATMENT,
   GET205_HIDZU_RUNTIME_VISUAL,
   GET205_PRODUCTION_MANIFEST,
   GET205_TRANSITION_CONTRACT,
   resolveGet205AssetState,
-  resolveGet205FinishDiagnosticStart,
   resolveGet205LightingLayers,
   resolveLevel0RuntimeVisual,
 } from '../get205HidzuRuntime';
@@ -35,12 +33,12 @@ const readAsset = (assetPath: string): Buffer =>
 describe('GET-205 wet blue-black production treatment', () => {
   it('inherits the accepted GET-204 geometry, camera, and runtime population', () => {
     expect(GET205_HIDZU_RUNTIME_VISUAL).toMatchObject({
-      id: 'get205-hidzu-production-v1-desktop',
+      id: 'get205-reference-native-production-v4-desktop',
       runtimeEnabled: true,
       projection: GET204_CITY_RUNTIME.projection,
       canvas: GET204_CITY_RUNTIME.canvas,
       overviewCanvas: { width: 8516, height: 5266 },
-      defaultZoom: GET204_CITY_RUNTIME.defaultZoom,
+      defaultZoom: 2.6,
       maxZoom: GET204_CITY_RUNTIME.maxZoom,
       populationOwnership: GET204_CITY_RUNTIME.populationOwnership,
     });
@@ -74,7 +72,7 @@ describe('GET-205 wet blue-black production treatment', () => {
 
     lightingStates.forEach((state) => {
       const layers = resolveGet205LightingLayers(GET205_HIDZU_RUNTIME_VISUAL, state);
-      expect(layers).toHaveLength(23);
+      expect(layers).toHaveLength(25);
       layers.forEach((layer, index) => {
         const blue = blueLayers[index]!;
         expect(layer).toMatchObject({
@@ -92,7 +90,7 @@ describe('GET-205 wet blue-black production treatment', () => {
         });
         expect(layer.textureKey).toContain(`:${state}:`);
         expect(layer.path).toMatch(
-          new RegExp(`^environment/level0/get205-hidzu-production-v1/desktop/${state}/.+\\.webp$`)
+          new RegExp(`^environment/level0/get205-reference-native-production-v4/desktop/${state}/.+\\.webp$`)
         );
         const asset = readAsset(layer.path);
         expect(createHash('sha256').update(asset).digest('hex')).toBe(layer.sha256);
@@ -110,10 +108,10 @@ describe('GET-205 wet blue-black production treatment', () => {
       .map((layer) => layer.occlusion?.clusterId)
       .sort();
 
-    expect(canonicalClusterIds).toHaveLength(17);
-    expect(new Set(canonicalClusterIds).size).toBe(17);
+    expect(canonicalClusterIds).toHaveLength(19);
+    expect(new Set(canonicalClusterIds).size).toBe(19);
     canonicalClusterIds.forEach((clusterId) => {
-      expect(clusterId).toMatch(/^(parcel\.|fixture\.|gate\.|ring\.)/);
+      expect(clusterId).toMatch(/^(life\.|hidzu\.|logistics\.|safehouse\.|service\.)/);
     });
 
     lightingStates.forEach((state) => {
@@ -121,7 +119,7 @@ describe('GET-205 wet blue-black production treatment', () => {
         GET205_HIDZU_RUNTIME_VISUAL,
         state
       ).filter(({ kind }) => kind === 'architecture-front');
-      expect(foregroundLayers).toHaveLength(17);
+      expect(foregroundLayers).toHaveLength(19);
       expect(
         foregroundLayers.map((layer) => layer.occlusion?.clusterId).sort()
       ).toEqual(canonicalClusterIds);
@@ -191,157 +189,28 @@ describe('GET-205 wet blue-black production treatment', () => {
     );
   });
 
-  it('selects the corrected v6 blue-hour plate only through its temporary live-proof route', () => {
-    const diagnostic = resolveLevel0RuntimeVisual(
-      '?visualTreatment=get205-v6-finish',
+  it('retires temporary GET-205 proof routes after production promotion', () => {
+    expect(resolveLevel0RuntimeVisual(
+      '?visualTreatment=get205-v6-finish&get205Proof=junction',
       1440
-    );
-    const mobileDiagnostic = resolveLevel0RuntimeVisual(
-      '?visualTreatment=get205-v6-finish',
+    )).toBe(GET205_HIDZU_RUNTIME_PROFILES.desktop);
+    expect(resolveLevel0RuntimeVisual(
+      '?visualTreatment=get205-dense-r1&get205Proof=gate',
       390
-    );
-
-    expect(diagnostic).toMatchObject({
-      id: 'get205-reference-native-v6-finish-diagnostic',
-      overviewCanvas: { width: 8516, height: 5266 },
-      defaultZoom: 2,
-      population: GET205_HIDZU_RUNTIME_PROFILES.desktop.population,
-    });
-    expect(mobileDiagnostic).toMatchObject({
-      id: 'get205-reference-native-v6-finish-diagnostic',
-      defaultZoom: GET205_HIDZU_RUNTIME_PROFILES.mobile.defaultZoom,
-      population: diagnostic.population,
-      layers: diagnostic.layers,
-    });
-    expect(diagnostic.layers).toHaveLength(17);
-    expect(diagnostic.layers[0]).toMatchObject({
-      kind: 'architecture-back',
-      path: 'environment/level0/get205-reference-native-v6-finish-r9j3-diagnostic/blue-hour-full.webp',
-      width: 8516,
-      height: 5266,
-      renderZoom: 2,
-      targetLayout: GET205_V6_REGISTRATION.targetLayout,
-      focusPixel: {
-        x: 4278.510824203491,
-        y: 2974.4798681735992,
-      },
-      peopleBakedIntoPlate: false,
-    });
-    const plate = readAsset(diagnostic.layers[0]!.path);
-    expect(createHash('sha256').update(plate).digest('hex')).toBe(
-      diagnostic.layers[0]!.sha256
-    );
-    const foregrounds = diagnostic.layers.filter(
-      ({ kind }) => kind === 'architecture-front'
-    );
-    expect(foregrounds).toHaveLength(16);
-    expect(new Set(foregrounds.map((layer) => layer.occlusion?.clusterId)).size)
-      .toBe(16);
-    foregrounds.forEach((layer) => {
-      expect(layer).toMatchObject({
-        view: 'overview',
-        renderZoom: 2,
-        targetLayout: GET205_V6_REGISTRATION.targetLayout,
-        peopleBakedIntoPlate: false,
-        colorSource: 'registered-stable-runtime-plate',
-        occlusion: { mode: 'hard' },
-      });
-      const asset = readAsset(layer.path);
-      expect(createHash('sha256').update(asset).digest('hex')).toBe(layer.sha256);
-    });
-    lightingStates.forEach((state) => {
-      expect(resolveGet205LightingLayers(diagnostic, state)).toEqual(
-        diagnostic.layers
-      );
-    });
-  });
-
-  it('selects the dense-r1 blue-hour source hero through its own page-stable route', () => {
-    const diagnostic = resolveLevel0RuntimeVisual(
-      '?visualTreatment=get205-dense-r1',
-      1440
-    );
-    const mobileDiagnostic = resolveLevel0RuntimeVisual(
-      '?visualTreatment=get205-dense-r1',
-      390
-    );
-
-    expect(diagnostic).toBe(GET205_DENSE_R1_DIAGNOSTIC_VISUAL);
-    expect(diagnostic).toMatchObject({
-      id: 'get205-reference-native-v6-dense-r1-diagnostic',
-      overviewCanvas: { width: 8516, height: 5266 },
-      defaultZoom: 2.6,
-      population: GET205_HIDZU_RUNTIME_PROFILES.desktop.population,
-    });
-    expect(mobileDiagnostic).toMatchObject({
-      id: 'get205-reference-native-v6-dense-r1-diagnostic',
-      defaultZoom: 1.05,
-      population: diagnostic.population,
-      layers: diagnostic.layers,
-    });
-    expect(diagnostic.layers).toHaveLength(20);
-    expect(diagnostic.layers[0]).toMatchObject({
-      kind: 'architecture-back',
-      path: 'environment/level0/get205-reference-native-v6-dense-r1-diagnostic/blue-hour-full.webp',
-      width: 8516,
-      height: 5266,
-      renderZoom: 2,
-      targetLayout: { x: 23, y: 22 },
-      focusPixel: { x: 4139.71, y: 3254.95 },
-      peopleBakedIntoPlate: false,
-    });
-    expect(readAsset(diagnostic.layers[0]!.path)).not.toHaveLength(0);
-    const foregrounds = diagnostic.layers.filter(
-      ({ kind }) => kind === 'architecture-front'
-    );
-    expect(foregrounds).toHaveLength(19);
-    expect(new Set(foregrounds.map((layer) => layer.occlusion?.clusterId)).size)
-      .toBe(19);
-    foregrounds.forEach((layer) => {
-      expect(layer).toMatchObject({
-        view: 'overview',
-        renderZoom: 2,
-        targetLayout: { x: 23, y: 22 },
-        peopleBakedIntoPlate: false,
-        colorSource: 'registered-stable-runtime-plate',
-        occlusion: { mode: 'hard' },
-      });
-      const asset = readAsset(layer.path);
-      expect(createHash('sha256').update(asset).digest('hex')).toBe(layer.sha256);
-    });
-  });
-
-  it('keeps temporary proof starts scoped to the two v6 live-art routes', () => {
-    const fallback = { x: 17.8, y: 33 };
-    expect(resolveGet205FinishDiagnosticStart(
-      fallback,
-      '?visualTreatment=get205-v6-finish&get205Proof=junction'
-    )).toEqual({ x: 23, y: 22 });
-    expect(resolveGet205FinishDiagnosticStart(
-      fallback,
-      '?visualTreatment=get205-dense-r1&get205Proof=gate'
-    )).toEqual({ x: 23, y: 19 });
-    expect(resolveGet205FinishDiagnosticStart(
-      fallback,
-      '?visualTreatment=get204-1&get205Proof=junction'
-    )).toEqual(fallback);
-    expect(resolveGet205FinishDiagnosticStart(
-      fallback,
-      '?visualTreatment=get205-v6-finish&get205Proof=unknown'
-    )).toEqual(fallback);
+    )).toBe(GET205_HIDZU_RUNTIME_PROFILES.mobile);
   });
 
   it('uses schema v2 state plates as the only environment color authority', () => {
     expect(GET205_PRODUCTION_MANIFEST).toMatchObject({
       schemaVersion: 2,
-      id: 'get205-hidzu-production-v1',
+      id: 'get205-reference-native-production-v4',
       lightingStates,
       source: {
         pack: 'KitBash3D Neo Tokyo 2',
-        scene: 'art/references/get205/.generated/reference-native-v6-source-hero-calm/get205-reference-native-v6-source-hero-calm2.blend',
-        sceneSha256: 'd7a1abe92aa9356b34591f2c4bab8902075fec450051b5316c55050ce7fc03cc',
-        geometryFingerprint: '5683e3bae7c49d946cf632a47670281b3f8217a5ba47393187ed87e726294fe1',
-        postCleanupGeometryFingerprint: '5683e3bae7c49d946cf632a47670281b3f8217a5ba47393187ed87e726294fe1',
+        scene: 'art/references/get205/.generated/reference-native-v6-dense-r1-source-hero/get205-reference-native-v6-dense-r1-source-hero.blend',
+        sceneSha256: 'e8b0b44ba871d9dc70717943462bc1ab605f77ea69f64913bedb04640ef7cb1a',
+        geometryFingerprint: '15f2391130135ba39ac8e05b546f66fe382db24b172375d37394222dd43beda9',
+        postCleanupGeometryFingerprint: '15f2391130135ba39ac8e05b546f66fe382db24b172375d37394222dd43beda9',
         peopleBakedIntoPlate: false,
         authoring: 'blender-baked-kitbash-master',
       },
@@ -353,7 +222,7 @@ describe('GET-205 wet blue-black production treatment', () => {
     });
     expect(GET205_HIDZU_RUNTIME_TREATMENT).toMatchObject({
       baseVisualId: GET204_CITY_RUNTIME.id,
-      geometryOwner: 'GET-204',
+      geometryOwner: 'GET-205 reference-native-v6-dense-r1',
       populationOwner: 'separate-runtime-actors',
       lightingAuthority: 'state-specific-blender-plates',
       semanticColor: {

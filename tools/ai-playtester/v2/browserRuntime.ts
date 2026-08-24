@@ -59,6 +59,9 @@ export interface LaunchedWorkerBrowser {
   close(): Promise<void>;
 }
 
+export const createWorkerGateRunMarker = (ticket: string, nonce: string): string =>
+  `${ticket}.${nonce}`;
+
 export const readBrowserProcessList = async (): Promise<string> => {
   const result = await execFileAsync('/bin/ps', ['-axo', 'pid=,command='], {
     maxBuffer: 4 * 1024 * 1024,

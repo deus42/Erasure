@@ -173,11 +173,48 @@ const get204CloseoutPacket: ReviewedPlaytestPacketV1 = {
   workerBudgetMs: 8 * 60_000,
 };
 
+const get205CloseoutPacket: ReviewedPlaytestPacketV1 = {
+  ...common,
+  revision: 14,
+  ticket: 'GET-205',
+  packetId: 'get-205.reference-native-city.closeout.v1',
+  mode: 'closeout',
+  visibleGoal:
+    'From New Game as The Neighbor, enter the district and remain in that same attempt. Never press O or open Observation: pausing during a walk freezes the protagonist short of the destination and the next click cancels that route segment. After every movement click, use get_app_state for as many read-only captures as needed and take no new action until the small amber four-spoke movement target disappears and the main human protagonist has stopped. The large gray oval with a cyan center is George, the companion, not the movement target; ignore it when deciding arrival. Never click Wait, Rest, Begin Operation, Character, Menu, or Restart Attempt, and never use WASD. Computer Use shows this fixed 1440×900 page as a 1080×768 capture including the browser toolbar. The coordinates below are exact capture-space points already scaled for that view: do not rescale them and do not recompute them from the character sprite. Click in this order to reach the junction: (771,490), (696,577), (715,590), (802,493), (715,475). Reach the transit-and-café life street at (172,421). At the visible cyan outbound terminal, press E once and wait for the status change. Return to the junction through (677,592), (646,592), (634,577), (590,592). Reach the HIDZU gate at (783,440), then click (790,437) beyond the barrier and confirm the protagonist stops before the closed barrier arm. Return down the public road through (491,584), (490,584), (490,584), (490,584). Enter the dark eastern bypass through (609,592), (590,590), (665,590), (596,582), (596,587). Click (771,496) to reach the service entrance through the service alley. After its amber movement target disappears, stop and inspect the service-side architecture; do not click deeper into the façade. If a point is rejected, retry that exact point once only after the previous movement has fully completed; do not estimate a replacement and do not explore elsewhere. Judge the city in normal play: destination, obstacle, the authored transit/café blend context, hack point, and sneak route must remain visually legible; source-built architecture must fill the lower and left frame as well as the upper city; no plate edge, empty floor diamond, extra roaming population, or runtime error may appear. The staged transit three, café two, public guard, Needle, and mission contacts are authored presence, not random civilians. Do not use a diagnostic route, developer tool, hidden store mutation, teleport, reload, or explanatory overlay.',
+  startState: { kind: 'new-game' },
+  playerPersonas: [
+    {
+      id: 'systematic-mission-route-tester',
+      brief: 'Follow the reviewed screen-relative route literally and verify each visible spatial affordance before continuing.',
+    },
+    {
+      id: 'impatient-visual-player',
+      brief: 'Use the reviewed short clicks efficiently while checking the dense city, landmark, gate, and shadow bypass.',
+    },
+  ],
+  workerCount: 2,
+  requiredProbeIds: ['level0.creation'],
+  requiredInvariants: get204CollisionInvariants,
+  computerUsePolicy: {
+    actionTools: ['click', 'press_key'],
+    keys: ['e', 'escape'],
+  },
+  allowedVisibleInputs: [
+    'Left click on visible New Game and cover controls',
+    'Left click on visible walkable ground to move',
+    'E or the visible Interact control',
+    'Escape only to close an accidentally opened visible surface',
+  ],
+  reviewedAt: '2026-08-24T10:05:00.000Z',
+  workerBudgetMs: 15 * 60_000,
+};
+
 const packetCatalog = new Map<string, ReviewedPlaytestPacketV1>([
   [`GET-179:affected`, affectedPacket],
   [`GET-179:closeout`, closeoutPacket],
   [`GET-204:affected`, get204AffectedPacket],
   [`GET-204:closeout`, get204CloseoutPacket],
+  [`GET-205:closeout`, get205CloseoutPacket],
 ]);
 
 export const resolvePlaytestPacket = (

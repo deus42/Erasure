@@ -864,13 +864,17 @@ def build_dimensional_hidzu(
         materials["face"],
         "tower",
     ))
+    # Keep the mounted wordmark legible after the frozen isometric projection.
+    # The earlier 1.02 m faces compressed the D bowl into a dash-like stroke at
+    # gameplay scale even though the source glyph itself was correct.
+    tower_glyph_size = 1.30
     letter_z = [center_z + 2.75, center_z + 1.35, center_z - 0.05, center_z - 1.45, center_z - 2.85]
     for letter, z in zip("HIDZU", letter_z, strict=True):
         created.append(add_glyph(
             f"GET205.V6.HIDZU.TOWER.{letter}.return",
             letter,
             (center_x, facade_y + 0.22, z),
-            1.02,
+            tower_glyph_size,
             0.12,
             collection,
             materials["return"],
@@ -881,7 +885,7 @@ def build_dimensional_hidzu(
             f"GET205.V6.HIDZU.TOWER.{letter}.face",
             letter,
             (center_x, facade_y + 0.37, z),
-            1.02,
+            tower_glyph_size,
             0.025,
             collection,
             materials["face"],

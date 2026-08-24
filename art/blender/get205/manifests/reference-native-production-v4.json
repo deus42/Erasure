@@ -1,0 +1,1486 @@
+{
+  "schemaVersion": 2,
+  "id": "get205-reference-native-production-v4",
+  "ticket": "GET-205",
+  "lightingStates": [
+    "dusk",
+    "blue-hour",
+    "curfew"
+  ],
+  "source": {
+    "pack": "KitBash3D Neo Tokyo 2",
+    "scene": "art/references/get205/.generated/reference-native-v6-dense-r1-source-hero/get205-reference-native-v6-dense-r1-source-hero.blend",
+    "sceneSha256": "e8b0b44ba871d9dc70717943462bc1ab605f77ea69f64913bedb04640ef7cb1a",
+    "geometryFingerprint": "15f2391130135ba39ac8e05b546f66fe382db24b172375d37394222dd43beda9",
+    "postCleanupGeometryFingerprint": "15f2391130135ba39ac8e05b546f66fe382db24b172375d37394222dd43beda9",
+    "peopleBakedIntoPlate": false,
+    "authoring": "blender-baked-kitbash-master",
+    "stablePlates": {
+      "dusk": {
+        "path": "art/references/get205/.generated/reference-native-v6-dense-r1-states/runtime/dusk/stable-plate-8516x5266.png",
+        "sha256": "769d7e2cc2c6ad86e14ddf9ec9cd508ca806c41081d74430b962e87bf812bb83",
+        "bytes": 67859658,
+        "width": 8516,
+        "height": 5266
+      },
+      "blue-hour": {
+        "path": "art/references/get205/.generated/reference-native-v6-dense-r1-states/runtime/blue-hour/stable-plate-8516x5266.png",
+        "sha256": "9c64f8c340136123b08fdeebf5c6cbc6cd1dcac4f645e983f178696a291b31f7",
+        "bytes": 66361164,
+        "width": 8516,
+        "height": 5266
+      },
+      "curfew": {
+        "path": "art/references/get205/.generated/reference-native-v6-dense-r1-states/runtime/curfew/stable-plate-8516x5266.png",
+        "sha256": "b816f504e554b89e63fb56c2814485921613831865f699ffcf7942d616ea4bb3",
+        "bytes": 63369108,
+        "width": 8516,
+        "height": 5266
+      }
+    },
+    "stateScenes": {
+      "dusk": {
+        "path": "art/references/get205/.generated/reference-native-v6-dense-r1-source-hero/get205-reference-native-v6-dense-r1-source-hero.blend",
+        "sha256": "e8b0b44ba871d9dc70717943462bc1ab605f77ea69f64913bedb04640ef7cb1a",
+        "bytes": 107045945
+      },
+      "blue-hour": {
+        "path": "art/references/get205/.generated/reference-native-v6-dense-r1-source-hero/get205-reference-native-v6-dense-r1-source-hero.blend",
+        "sha256": "e8b0b44ba871d9dc70717943462bc1ab605f77ea69f64913bedb04640ef7cb1a",
+        "bytes": 107045945
+      },
+      "curfew": {
+        "path": "art/references/get205/.generated/reference-native-v6-dense-r1-source-hero/get205-reference-native-v6-dense-r1-source-hero.blend",
+        "sha256": "e8b0b44ba871d9dc70717943462bc1ab605f77ea69f64913bedb04640ef7cb1a",
+        "bytes": 107045945
+      }
+    }
+  },
+  "transition": {
+    "crossfadeMilliseconds": 750,
+    "phaseBoundaryMinutes": {
+      "blue-hour": 1200,
+      "curfew": 1320
+    },
+    "prefetchMinutes": {
+      "blue-hour": 1190,
+      "curfew": 1310
+    }
+  },
+  "encoding": {
+    "format": "webp",
+    "method": 6,
+    "desktopQuality": 92,
+    "mobileQuality": 90
+  },
+  "budgets": {
+    "desktop": {
+      "basis": "dense-r1 measured-production budget authorized 2026-08-23",
+      "maximumTransferBytes": 7340032,
+      "maximumOneSetDecodedBytes": 209715200,
+      "actualTransferBytes": {
+        "dusk": 6319638,
+        "blue-hour": 5877694,
+        "curfew": 5185328
+      },
+      "oneSetDecodedBytes": 203324252,
+      "twoSetTransitionPeakBytes": 406648504
+    },
+    "mobile": {
+      "basis": "dense-r1 measured-production budget authorized 2026-08-23",
+      "maximumTransferBytes": 2621440,
+      "maximumOneSetDecodedBytes": 52428800,
+      "actualTransferBytes": {
+        "dusk": 2126818,
+        "blue-hour": 1975104,
+        "curfew": 1681524
+      },
+      "oneSetDecodedBytes": 50796344,
+      "twoSetTransitionPeakBytes": 101592688
+    }
+  },
+  "profiles": [
+    {
+      "id": "desktop",
+      "selection": "viewport-width-greater-than-820",
+      "fullPlate": {
+        "width": 8516,
+        "height": 5266
+      },
+      "renderZoom": 2,
+      "initialZoom": 2.6,
+      "assets": [
+        {
+          "id": "background.north-west",
+          "role": "architecture-back",
+          "left": 0,
+          "top": 0,
+          "width": 2842,
+          "height": 2635,
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/background-north-west.webp",
+              "sha256": "db5b656e9193df624dbb7b060bbd473029c84dedbd8e10bd124051d74566ca62",
+              "bytes": 792070
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/background-north-west.webp",
+              "sha256": "bd693f499a31860fb5053e3adc21d4546009dc97c4ba3f72075d6b5e5e55c1ac",
+              "bytes": 737818
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/background-north-west.webp",
+              "sha256": "547b7fb6caf4672450fe822b14f9c940d8b3dbfac0184611f593f38add64d9c5",
+              "bytes": 648782
+            }
+          }
+        },
+        {
+          "id": "background.north-centre",
+          "role": "architecture-back",
+          "left": 2838,
+          "top": 0,
+          "width": 2842,
+          "height": 2635,
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/background-north-centre.webp",
+              "sha256": "6341ce7d39eb356049818abb816d1fe529abfc6d92ae2ac070b337afe11cddcb",
+              "bytes": 930100
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/background-north-centre.webp",
+              "sha256": "1a3535770021a863b7229a3f252969fd66a452705d52e2ab2e0e611c16f89786",
+              "bytes": 866960
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/background-north-centre.webp",
+              "sha256": "bd06c3040debba36f0a9059f229b8c8a5e352bc464b8579a7a356918f15ca590",
+              "bytes": 761528
+            }
+          }
+        },
+        {
+          "id": "background.north-east",
+          "role": "architecture-back",
+          "left": 5674,
+          "top": 0,
+          "width": 2842,
+          "height": 2635,
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/background-north-east.webp",
+              "sha256": "9bed81a30e3fa1534228a828120be5966fd5ed2d2c9bcf86360e7cca1045f9c2",
+              "bytes": 828452
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/background-north-east.webp",
+              "sha256": "065ce5c6f75fa0a15fa1436493a361464ebe4d2f9c5e266f7cd6c6b131dc238f",
+              "bytes": 770256
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/background-north-east.webp",
+              "sha256": "e8130b8d3d434da90bc3cdb31568bf0debb506ed1df8c026f023a70e8fd81454",
+              "bytes": 687662
+            }
+          }
+        },
+        {
+          "id": "background.south-west",
+          "role": "architecture-back",
+          "left": 0,
+          "top": 2631,
+          "width": 2842,
+          "height": 2635,
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/background-south-west.webp",
+              "sha256": "8da2b240e3756062a694fd3677c943a33395a4f42f631dc3e3c3860b2ebed7cc",
+              "bytes": 922246
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/background-south-west.webp",
+              "sha256": "8cb4ccfe60d941b711c781695132345edff3cfb7a70f4abab3b1ec50a8e2b71c",
+              "bytes": 856530
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/background-south-west.webp",
+              "sha256": "043d18cb4a12fd8fbfa30484541432b85fcc4517655f620116ae86f5c8b20305",
+              "bytes": 758260
+            }
+          }
+        },
+        {
+          "id": "background.south-centre",
+          "role": "architecture-back",
+          "left": 2838,
+          "top": 2631,
+          "width": 2842,
+          "height": 2635,
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/background-south-centre.webp",
+              "sha256": "9586b9592fbbddb3e54cfb7017cde43d0b8bd5d3b03439cff1ff1b0984b432d7",
+              "bytes": 923900
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/background-south-centre.webp",
+              "sha256": "e5d89a8d3c384d43bd4d2e4f03f0e6dc9c74ae069985268aacf59f4b5c700d25",
+              "bytes": 834976
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/background-south-centre.webp",
+              "sha256": "3a43f4019b32cce327f74e3e63d199d20bec620b24f065eb3a439dd63d755c1e",
+              "bytes": 722558
+            }
+          }
+        },
+        {
+          "id": "background.south-east",
+          "role": "architecture-back",
+          "left": 5674,
+          "top": 2631,
+          "width": 2842,
+          "height": 2635,
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/background-south-east.webp",
+              "sha256": "e25b608bcb02db1d6b553677a4ae6b3ccff7bc7bb1b64ef51102ff59b1dafc58",
+              "bytes": 849544
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/background-south-east.webp",
+              "sha256": "16263544ed4bd4aba07337698d3ff5ba06f70d5d23095b071bd364242b016522",
+              "bytes": 788456
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/background-south-east.webp",
+              "sha256": "c23c314be7ef0cb3c54e17f4f0a312ae9b9ef22c687921529b8e539fc5ec4646",
+              "bytes": 678796
+            }
+          }
+        },
+        {
+          "id": "foreground.life.west-residential",
+          "role": "architecture-front",
+          "left": 3023,
+          "top": 2148,
+          "width": 450,
+          "height": 564,
+          "clusterId": "life.west-residential",
+          "depthAnchor": {
+            "x": 7,
+            "y": 20.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/foreground/life-west-residential.webp",
+              "sha256": "8a62cd7815e78cfd07d0121c5b0b47baf76176a8e494d6604e15a6af54df5062",
+              "bytes": 59932
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/foreground/life-west-residential.webp",
+              "sha256": "41a403dfad889ec31a0800519d0e59bdf3d56e3ecd7eb457974bc71e54bd784b",
+              "bytes": 56540
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/foreground/life-west-residential.webp",
+              "sha256": "1b4a966a8655e8b3197cc39c24981cec4a78f4424b0258ae404b7271f7b41374",
+              "bytes": 53024
+            }
+          }
+        },
+        {
+          "id": "foreground.hidzu.west-north",
+          "role": "architecture-front",
+          "left": 4668,
+          "top": 2253,
+          "width": 471,
+          "height": 525,
+          "clusterId": "hidzu.west-north",
+          "depthAnchor": {
+            "x": 21.5,
+            "y": 8.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/foreground/hidzu-west-north.webp",
+              "sha256": "7804edc5f330fd3a78425f89521427d94faba177e4ee5b6f192cf1154926b0a0",
+              "bytes": 41980
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/foreground/hidzu-west-north.webp",
+              "sha256": "d16796d91cc873968f9b22564273f054a35f318bba077ba85f4910b4ade9e7a3",
+              "bytes": 40370
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/foreground/hidzu-west-north.webp",
+              "sha256": "4b50f93f12aef1aea0b82abb14033919bbff9227c7fb3ceda1de45608d410c83",
+              "bytes": 36840
+            }
+          }
+        },
+        {
+          "id": "foreground.life.cafe",
+          "role": "architecture-front",
+          "left": 3172,
+          "top": 2376,
+          "width": 538,
+          "height": 435,
+          "clusterId": "life.cafe",
+          "depthAnchor": {
+            "x": 10,
+            "y": 20.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/foreground/life-cafe.webp",
+              "sha256": "1b6185883a1ad0e7e6bbb1a7ad894d2509273a4fe1fdc98da6d2f358c4f6d86d",
+              "bytes": 54750
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/foreground/life-cafe.webp",
+              "sha256": "b0809cf4f7e61fcf20339d60053ae28c0ed0f8fbe39a4a2a815a52536968ddeb",
+              "bytes": 52380
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/foreground/life-cafe.webp",
+              "sha256": "12b4d194a2d060a2f29810f89e7eedf847829b0bb8ebeb7ec10e64a637c5df9c",
+              "bytes": 47590
+            }
+          }
+        },
+        {
+          "id": "foreground.hidzu.west-mid",
+          "role": "architecture-front",
+          "left": 4499,
+          "top": 2403,
+          "width": 425,
+          "height": 469,
+          "clusterId": "hidzu.west-mid",
+          "depthAnchor": {
+            "x": 21.5,
+            "y": 11.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/foreground/hidzu-west-mid.webp",
+              "sha256": "550644724e35f8c1597ba5f42919f285cd7ca8189c29eb70aec48333d60583a4",
+              "bytes": 31374
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/foreground/hidzu-west-mid.webp",
+              "sha256": "bb7fb604d717ec509ae65c25d7115eaf5f93c71f120f3712de6583c87b25673d",
+              "bytes": 30314
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/foreground/hidzu-west-mid.webp",
+              "sha256": "cdc40e4c2b85326b232c822f30298e6fc0da626323863354707556abe01d12e8",
+              "bytes": 26458
+            }
+          }
+        },
+        {
+          "id": "foreground.life.shop",
+          "role": "architecture-front",
+          "left": 3377,
+          "top": 2330,
+          "width": 512,
+          "height": 564,
+          "clusterId": "life.shop",
+          "depthAnchor": {
+            "x": 13,
+            "y": 20.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/foreground/life-shop.webp",
+              "sha256": "4d6c0b57a89865d687b43be2195d1f6a83450b4a3f2233353b505499cf9d2383",
+              "bytes": 56516
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/foreground/life-shop.webp",
+              "sha256": "3be545f60c9f62434e9b538d7a393141eda85aa1d06ba5382425bb5ddeaaf956",
+              "bytes": 54414
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/foreground/life-shop.webp",
+              "sha256": "82f19becb4094351c736722928825933af23e4993f70c514c6f49c50d7da276e",
+              "bytes": 49140
+            }
+          }
+        },
+        {
+          "id": "foreground.life.south-west",
+          "role": "architecture-front",
+          "left": 2436,
+          "top": 2262,
+          "width": 642,
+          "height": 698,
+          "clusterId": "life.south-west",
+          "depthAnchor": {
+            "x": 7,
+            "y": 28.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/foreground/life-south-west.webp",
+              "sha256": "ff71ee1927720a9576a08f9c72aafcdb733543c1152a25eab52ac5748915b57e",
+              "bytes": 73926
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/foreground/life-south-west.webp",
+              "sha256": "b48e88d6c6a645bc775b229aeda69d0eb5ec1f1192120b54b40857c5cf15acd4",
+              "bytes": 69906
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/foreground/life-south-west.webp",
+              "sha256": "071000df6139a2f14adce10e289694e97b16e67ecc78094e6cda5a232857e6f0",
+              "bytes": 66512
+            }
+          }
+        },
+        {
+          "id": "foreground.life.mixed",
+          "role": "architecture-front",
+          "left": 3556,
+          "top": 2501,
+          "width": 538,
+          "height": 494,
+          "clusterId": "life.mixed",
+          "depthAnchor": {
+            "x": 16,
+            "y": 20.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/foreground/life-mixed.webp",
+              "sha256": "cb8ab9b602490b40d369b6ab468ccb637e68ff5a9ecb4e6dae6c9b930a9221f5",
+              "bytes": 58358
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/foreground/life-mixed.webp",
+              "sha256": "8a10d8651af4a175d47ce3252349dc5ef7763b47daaa384f811e92d85bb14d3e",
+              "bytes": 55812
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/foreground/life-mixed.webp",
+              "sha256": "f2852099497f0d1f02a7dcc4562b4a108c731afc2cfe31101c3d1b7dfe1f5eac",
+              "bytes": 50080
+            }
+          }
+        },
+        {
+          "id": "foreground.hidzu.west-south",
+          "role": "architecture-front",
+          "left": 4227,
+          "top": 2339,
+          "width": 528,
+          "height": 669,
+          "clusterId": "hidzu.west-south",
+          "depthAnchor": {
+            "x": 21.5,
+            "y": 15.35
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/foreground/hidzu-west-south.webp",
+              "sha256": "c91b38ba3abed384ac3a4de515638a3a02a3c9e49582df6bbee5ca8910e5362f",
+              "bytes": 54910
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/foreground/hidzu-west-south.webp",
+              "sha256": "291c35ae93465ef986c8133878c563834c58e2b6f1b579647383cb1ba902001c",
+              "bytes": 53194
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/foreground/hidzu-west-south.webp",
+              "sha256": "d41cbb4b4e1212ab395c28acc456cf0efdf776a4bb238de0c9d445971c338942",
+              "bytes": 46042
+            }
+          }
+        },
+        {
+          "id": "foreground.life.south-market",
+          "role": "architecture-front",
+          "left": 2647,
+          "top": 2490,
+          "width": 605,
+          "height": 556,
+          "clusterId": "life.south-market",
+          "depthAnchor": {
+            "x": 10,
+            "y": 28.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/foreground/life-south-market.webp",
+              "sha256": "6530d1ca0418be717983b8e808fa88e8246e7f810e9dee495a9ee394a996f75e",
+              "bytes": 67284
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/foreground/life-south-market.webp",
+              "sha256": "9698c37cad0721e635fea9a674dba12db57e929dfeb8132574d7c1051227d0c5",
+              "bytes": 64666
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/foreground/life-south-market.webp",
+              "sha256": "35e747b264eb1e1322d0f339c7e8ff823f563a5a3ac697199e620544b50c092e",
+              "bytes": 59324
+            }
+          }
+        },
+        {
+          "id": "foreground.life.transit-corner",
+          "role": "architecture-front",
+          "left": 3747,
+          "top": 2422,
+          "width": 539,
+          "height": 670,
+          "clusterId": "life.transit-corner",
+          "depthAnchor": {
+            "x": 19,
+            "y": 20.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/foreground/life-transit-corner.webp",
+              "sha256": "dbb02988fef147b6758a0c181a449f1bc63491c45d6e425c6145a3714cae1cc6",
+              "bytes": 66116
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/foreground/life-transit-corner.webp",
+              "sha256": "339b49124b8321d07f3630dfcde7cf7cf02ab9e4d56a601c2edc7958946b4741",
+              "bytes": 62668
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/foreground/life-transit-corner.webp",
+              "sha256": "6bbeb98dc38f463cd43fbf5e62892f6b5fc5b92e32b75a7adbb9a62c9ccb7c83",
+              "bytes": 56624
+            }
+          }
+        },
+        {
+          "id": "foreground.life.junction-corner",
+          "role": "architecture-front",
+          "left": 3941,
+          "top": 2569,
+          "width": 502,
+          "height": 604,
+          "clusterId": "life.junction-corner",
+          "depthAnchor": {
+            "x": 21.5,
+            "y": 20.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/foreground/life-junction-corner.webp",
+              "sha256": "df95c837cc2b9ba3ae17973124d8022483a13a13610d69eb37c63fdd438a97d7",
+              "bytes": 57482
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/foreground/life-junction-corner.webp",
+              "sha256": "8ade9d12bd0607307ae84566704736fc0423b5bdbeb06e4b44d894037a42a3f6",
+              "bytes": 54554
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/foreground/life-junction-corner.webp",
+              "sha256": "c6164094b889c14efa9daf4caa27ee0491e8f36bf4d933010874afafa1ee29db",
+              "bytes": 47774
+            }
+          }
+        },
+        {
+          "id": "foreground.logistics.depth-north",
+          "role": "architecture-front",
+          "left": 5316,
+          "top": 2541,
+          "width": 570,
+          "height": 665,
+          "clusterId": "logistics.depth-north",
+          "depthAnchor": {
+            "x": 33,
+            "y": 10
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/foreground/logistics-depth-north.webp",
+              "sha256": "6c6e94e9c26191c58eb9292a86df8b9cbf6209d5e9cc401e3dc043343ecfa872",
+              "bytes": 68170
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/foreground/logistics-depth-north.webp",
+              "sha256": "3c450cabd1bfc085dc0a39794c87c0fcd168261756715d33d8370c5c79731c21",
+              "bytes": 60120
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/foreground/logistics-depth-north.webp",
+              "sha256": "d83ea430edfca168826566eeea3731f536e2338bb6cfcf9b45be5fbd89c8e98f",
+              "bytes": 55898
+            }
+          }
+        },
+        {
+          "id": "foreground.hidzu.landmark",
+          "role": "architecture-front",
+          "left": 4625,
+          "top": 2148,
+          "width": 857,
+          "height": 1080,
+          "clusterId": "hidzu.landmark",
+          "depthAnchor": {
+            "x": 28,
+            "y": 15.2
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/foreground/hidzu-landmark.webp",
+              "sha256": "2a7f0bcdabc34c4f65258f786f1a2adf27ea2c89b6a319c4d4a89b2433abc339",
+              "bytes": 128794
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/foreground/hidzu-landmark.webp",
+              "sha256": "9159ca943aaa8d8b77c165157a6ab25e76049593b3dadcdf7d104218efa05421",
+              "bytes": 122346
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/foreground/hidzu-landmark.webp",
+              "sha256": "12efcf47556f1dafb3351ef8fefbdfcc2fed746a1c823574a385430bef920f27",
+              "bytes": 108068
+            }
+          }
+        },
+        {
+          "id": "foreground.life.south-transit-west",
+          "role": "architecture-front",
+          "left": 3078,
+          "top": 2829,
+          "width": 376,
+          "height": 408,
+          "clusterId": "life.south-transit-west",
+          "depthAnchor": {
+            "x": 15.5,
+            "y": 28.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/foreground/life-south-transit-west.webp",
+              "sha256": "b79dca3f86d4ac402927747b0520f9048c085b8dc23b1cebfcc4329da2501a54",
+              "bytes": 26326
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/foreground/life-south-transit-west.webp",
+              "sha256": "d2c33775e5f48c6bb4f05ae5b4327cdb5ca14bd6a93a43c024b1377a3d6f3f09",
+              "bytes": 25954
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/foreground/life-south-transit-west.webp",
+              "sha256": "629b96c502eba23e64c56f0038b86684ae49108eace6390ad31378d4dc193a05",
+              "bytes": 24524
+            }
+          }
+        },
+        {
+          "id": "foreground.safehouse.workshop",
+          "role": "architecture-front",
+          "left": 2825,
+          "top": 2793,
+          "width": 443,
+          "height": 534,
+          "clusterId": "safehouse.workshop",
+          "depthAnchor": {
+            "x": 15.5,
+            "y": 31
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/foreground/safehouse-workshop.webp",
+              "sha256": "adb6abb371754dbc5d0af8264278f4f2f1734616054a16a87756f31d8bb95ec6",
+              "bytes": 49556
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/foreground/safehouse-workshop.webp",
+              "sha256": "1356b3116c545eeb3eedb4e57d61c3616a2f1428eaa2a0bb962031f01a03ab62",
+              "bytes": 47894
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/foreground/safehouse-workshop.webp",
+              "sha256": "ca41bca47ef58f1c5b8334337512c296ed7e7e8523220f4f60d0259866647a6b",
+              "bytes": 44206
+            }
+          }
+        },
+        {
+          "id": "foreground.logistics.depth-south",
+          "role": "architecture-front",
+          "left": 5036,
+          "top": 2776,
+          "width": 555,
+          "height": 557,
+          "clusterId": "logistics.depth-south",
+          "depthAnchor": {
+            "x": 33,
+            "y": 14.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/foreground/logistics-depth-south.webp",
+              "sha256": "bb4754f5af11c51ca76ccf59a1ef861bcf7bbdec25e226f3465e9a992f05ca55",
+              "bytes": 63558
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/foreground/logistics-depth-south.webp",
+              "sha256": "cd223ee0ac863c1739c79d31b1ee2c5bcb8f4e74447ca5dd83972aa3875198d1",
+              "bytes": 60810
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/foreground/logistics-depth-south.webp",
+              "sha256": "eac1563e927af45031493027e59f2b65546c64c5a80792405f7bcdfc6879ba9f",
+              "bytes": 56020
+            }
+          }
+        },
+        {
+          "id": "foreground.service.north",
+          "role": "architecture-front",
+          "left": 4804,
+          "top": 2967,
+          "width": 507,
+          "height": 481,
+          "clusterId": "service.north",
+          "depthAnchor": {
+            "x": 33,
+            "y": 18
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/foreground/service-north.webp",
+              "sha256": "9b8112465567a3dcab437d49e4cf8e00d55db3510121f53618d69f6545edc988",
+              "bytes": 47674
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/foreground/service-north.webp",
+              "sha256": "6df360bae41028121a68b8af3d0fdd06436afc350a68f19b65c4446671a80245",
+              "bytes": 45592
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/foreground/service-north.webp",
+              "sha256": "7837b3185e685cd08dab840b98970f7bf95819a7368cd6fe98ca18f30833abcf",
+              "bytes": 41254
+            }
+          }
+        },
+        {
+          "id": "foreground.life.south-corner",
+          "role": "architecture-front",
+          "left": 2712,
+          "top": 3068,
+          "width": 295,
+          "height": 562,
+          "clusterId": "life.south-corner",
+          "depthAnchor": {
+            "x": 18.5,
+            "y": 38
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/foreground/life-south-corner.webp",
+              "sha256": "1415b4e0b8d7432b5b865133a7c1b468946ae41cdc7a7a711f14bc6dba7025d6",
+              "bytes": 31604
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/foreground/life-south-corner.webp",
+              "sha256": "ea8e14c63b2ce77ca2f83b2d35e865f36c0b5074ce69859a0fa7a1c26e9b5bad",
+              "bytes": 31214
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/foreground/life-south-corner.webp",
+              "sha256": "328a88ce13f3968e12fb237bd09b5c48d96f8385d5781f52da09c3419c26827c",
+              "bytes": 27046
+            }
+          }
+        },
+        {
+          "id": "foreground.service.shrine-wall",
+          "role": "architecture-front",
+          "left": 4037,
+          "top": 3439,
+          "width": 469,
+          "height": 415,
+          "clusterId": "service.shrine-wall",
+          "depthAnchor": {
+            "x": 33,
+            "y": 30
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/dusk/foreground/service-shrine-wall.webp",
+              "sha256": "8b588f58bb7754f70e44082909a6fefd7c451c4235d7d20658f4b2806da81a48",
+              "bytes": 35016
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/blue-hour/foreground/service-shrine-wall.webp",
+              "sha256": "7faf5004372c5f20418c84667d00e0154a0b8f2343e4ed8d009f8e251de0de88",
+              "bytes": 33950
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/desktop/curfew/foreground/service-shrine-wall.webp",
+              "sha256": "5a43ec6cee1b285ac72bfe97ea3700f0286db4e40d238c45194d9dcdb410a02f",
+              "bytes": 31318
+            }
+          }
+        }
+      ],
+      "residency": {
+        "perStateTransferBytes": {
+          "dusk": 6319638,
+          "blue-hour": 5877694,
+          "curfew": 5185328
+        },
+        "oneSetDecodedBytes": 203324252,
+        "twoSetTransitionPeakBytes": 406648504
+      }
+    },
+    {
+      "id": "mobile",
+      "selection": "viewport-width-at-most-820",
+      "fullPlate": {
+        "width": 4258,
+        "height": 2633
+      },
+      "renderZoom": 1,
+      "initialZoom": 1.05,
+      "assets": [
+        {
+          "id": "background.west",
+          "role": "architecture-back",
+          "left": 0,
+          "top": 0,
+          "width": 2131,
+          "height": 2633,
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/dusk/background-west.webp",
+              "sha256": "99852967c4d5e8554ebdb270f1eb3ad64d7bd13ca055bdc8eea521034f6f2a51",
+              "bytes": 921162
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/blue-hour/background-west.webp",
+              "sha256": "f1ebc7e999d6289d4d554103ca33fbce2558a73cfdd8f56a6df8192a502b4d70",
+              "bytes": 840868
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/curfew/background-west.webp",
+              "sha256": "65b6bf1622becf040887e1272f74540ac895119e7c464c78056f23e63597f907",
+              "bytes": 706564
+            }
+          }
+        },
+        {
+          "id": "background.east",
+          "role": "architecture-back",
+          "left": 2127,
+          "top": 0,
+          "width": 2131,
+          "height": 2633,
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/dusk/background-east.webp",
+              "sha256": "847fa8d54938aaa5a3b5c502bc620fcf7f9ea418c44f7f6c18338c146fdb7668",
+              "bytes": 851084
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/blue-hour/background-east.webp",
+              "sha256": "cc2d6cfc64d4372c9ad75ecc0fc29a8d8340f602e0e90a5b0dd82c175081a4b1",
+              "bytes": 795012
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/curfew/background-east.webp",
+              "sha256": "47875194f3ac0d82b8c4cd8d61d293b90b9c231cefb17da6d958cfeaec2e7113",
+              "bytes": 665284
+            }
+          }
+        },
+        {
+          "id": "foreground.life.west-residential",
+          "role": "architecture-front",
+          "left": 1512,
+          "top": 1074,
+          "width": 225,
+          "height": 282,
+          "clusterId": "life.west-residential",
+          "depthAnchor": {
+            "x": 7,
+            "y": 20.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/dusk/foreground/life-west-residential.webp",
+              "sha256": "d12bbcd8893554ce4c30c3392a8b1dbb874b459053039ae4f14e773277aca68f",
+              "bytes": 18898
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/blue-hour/foreground/life-west-residential.webp",
+              "sha256": "453705e37b003372d21b6e5e6fb11e9396dfd7dd0352158c0f82f9d5d1911abd",
+              "bytes": 17624
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/curfew/foreground/life-west-residential.webp",
+              "sha256": "358a506ae40765b74979f00f5b121d58668b8b9b89363014beb970890ee2c558",
+              "bytes": 16494
+            }
+          }
+        },
+        {
+          "id": "foreground.hidzu.west-north",
+          "role": "architecture-front",
+          "left": 2334,
+          "top": 1127,
+          "width": 236,
+          "height": 263,
+          "clusterId": "hidzu.west-north",
+          "depthAnchor": {
+            "x": 21.5,
+            "y": 8.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/dusk/foreground/hidzu-west-north.webp",
+              "sha256": "01bf9400257d8cc38cd069b784e4bb47d6a18c63cd42566b9c571ad4c7effb6a",
+              "bytes": 14446
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/blue-hour/foreground/hidzu-west-north.webp",
+              "sha256": "4f2b8600fcae8e4f4070b2127baf8e26774378854de8a1783054493ea982c8b9",
+              "bytes": 13742
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/curfew/foreground/hidzu-west-north.webp",
+              "sha256": "db99bebd56b2c4a0de5ad0035f103a737a824a54cdb3323d7e26183ac86c36bf",
+              "bytes": 13242
+            }
+          }
+        },
+        {
+          "id": "foreground.life.cafe",
+          "role": "architecture-front",
+          "left": 1586,
+          "top": 1188,
+          "width": 269,
+          "height": 218,
+          "clusterId": "life.cafe",
+          "depthAnchor": {
+            "x": 10,
+            "y": 20.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/dusk/foreground/life-cafe.webp",
+              "sha256": "1561b095d68b84137959826e239758ff15ff8954c95e6510cd69503789b0128a",
+              "bytes": 17784
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/blue-hour/foreground/life-cafe.webp",
+              "sha256": "848a2a8e7732f72f6c69eec76c1167c680f024cfb3da7b3002dfee936be51d92",
+              "bytes": 17090
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/curfew/foreground/life-cafe.webp",
+              "sha256": "9aa49fd0897468642d16ab37d0a3682821b84c129150e4bdf87dd33aefb5c1ca",
+              "bytes": 15738
+            }
+          }
+        },
+        {
+          "id": "foreground.hidzu.west-mid",
+          "role": "architecture-front",
+          "left": 2250,
+          "top": 1202,
+          "width": 213,
+          "height": 235,
+          "clusterId": "hidzu.west-mid",
+          "depthAnchor": {
+            "x": 21.5,
+            "y": 11.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/dusk/foreground/hidzu-west-mid.webp",
+              "sha256": "c2fe4b2b874bbdd7ab4d15e0ec67dcfba30c2bbf73b44e7fac24fb4a96cb49b5",
+              "bytes": 12068
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/blue-hour/foreground/hidzu-west-mid.webp",
+              "sha256": "1d90c669e0251cedec778356dbb1c61fa8edad11b443d468865d588b7dfd00b2",
+              "bytes": 11582
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/curfew/foreground/hidzu-west-mid.webp",
+              "sha256": "0ec310f0f13af31f60a557a9195801bb8aa5cf8d1f56488341309448f0927e9f",
+              "bytes": 10596
+            }
+          }
+        },
+        {
+          "id": "foreground.life.shop",
+          "role": "architecture-front",
+          "left": 1689,
+          "top": 1165,
+          "width": 256,
+          "height": 282,
+          "clusterId": "life.shop",
+          "depthAnchor": {
+            "x": 13,
+            "y": 20.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/dusk/foreground/life-shop.webp",
+              "sha256": "b4098e1f91cb4161d8b886b0db59315f314cb91afd5d7743f88c8137ae32f5f7",
+              "bytes": 20476
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/blue-hour/foreground/life-shop.webp",
+              "sha256": "eca4f9fba9b84841758e4fed7df21cd7233f4e5c4799a48dacf9a47c4b25a6e2",
+              "bytes": 19102
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/curfew/foreground/life-shop.webp",
+              "sha256": "81c291f2bbdc2dc05af81dcb8892f9fb48d56cec1a3eb96ac496e4c4305677dd",
+              "bytes": 17130
+            }
+          }
+        },
+        {
+          "id": "foreground.life.south-west",
+          "role": "architecture-front",
+          "left": 1218,
+          "top": 1131,
+          "width": 321,
+          "height": 349,
+          "clusterId": "life.south-west",
+          "depthAnchor": {
+            "x": 7,
+            "y": 28.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/dusk/foreground/life-south-west.webp",
+              "sha256": "97bafd8e85e5614571384f447daac6973e24bf44671aab430d9a11112fbaa2a5",
+              "bytes": 20768
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/blue-hour/foreground/life-south-west.webp",
+              "sha256": "352aab492ec55d6591e1437e88866b4ff2dc73926fa96191642241afea275b06",
+              "bytes": 19860
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/curfew/foreground/life-south-west.webp",
+              "sha256": "d307b9b4db8b8765245f87724634a6504873b1e78346f8ea126ab7577bd6caf9",
+              "bytes": 17842
+            }
+          }
+        },
+        {
+          "id": "foreground.life.mixed",
+          "role": "architecture-front",
+          "left": 1778,
+          "top": 1251,
+          "width": 269,
+          "height": 247,
+          "clusterId": "life.mixed",
+          "depthAnchor": {
+            "x": 16,
+            "y": 20.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/dusk/foreground/life-mixed.webp",
+              "sha256": "7844615c220f12a43db0d7710d751eafc59e356bda9290578959616c155902d8",
+              "bytes": 18398
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/blue-hour/foreground/life-mixed.webp",
+              "sha256": "5ade087b623e93b2845d88a2bfda6e0b5a07d619a67ec4588a911c1c0ea6ede9",
+              "bytes": 17546
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/curfew/foreground/life-mixed.webp",
+              "sha256": "d484849d21190a4b783c17e83ce188c73f93cdea65d37d75fb06e6a06d7cb05a",
+              "bytes": 15956
+            }
+          }
+        },
+        {
+          "id": "foreground.hidzu.west-south",
+          "role": "architecture-front",
+          "left": 2114,
+          "top": 1170,
+          "width": 264,
+          "height": 335,
+          "clusterId": "hidzu.west-south",
+          "depthAnchor": {
+            "x": 21.5,
+            "y": 15.35
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/dusk/foreground/hidzu-west-south.webp",
+              "sha256": "14bd9a8bafdfac9c70b5bc8f5ede7bb076022cce568021d7548f664b686b8608",
+              "bytes": 19284
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/blue-hour/foreground/hidzu-west-south.webp",
+              "sha256": "3be5f3acdbfed46894b7be6a9d72d1cb004134260029d9baa2612f4aa2d7d335",
+              "bytes": 18200
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/curfew/foreground/hidzu-west-south.webp",
+              "sha256": "b4a55a90c53aaaf645fade3b6e91059171fe53b1138ce08d427b3a99cc92266a",
+              "bytes": 16816
+            }
+          }
+        },
+        {
+          "id": "foreground.life.south-market",
+          "role": "architecture-front",
+          "left": 1324,
+          "top": 1245,
+          "width": 303,
+          "height": 278,
+          "clusterId": "life.south-market",
+          "depthAnchor": {
+            "x": 10,
+            "y": 28.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/dusk/foreground/life-south-market.webp",
+              "sha256": "904f17e33bf7cb779cc1a805cd534102ca483e58f37c6e3d6fe0264f76ee6dcb",
+              "bytes": 22180
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/blue-hour/foreground/life-south-market.webp",
+              "sha256": "487ae75941998c224bc81802f02188d510a60cc24a9df64468afffc3002336b2",
+              "bytes": 21564
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/curfew/foreground/life-south-market.webp",
+              "sha256": "c9ce66fcd057f84c4e042ef2d85de64037abf57d70215b6e7f4897889c1a474f",
+              "bytes": 19914
+            }
+          }
+        },
+        {
+          "id": "foreground.life.transit-corner",
+          "role": "architecture-front",
+          "left": 1874,
+          "top": 1211,
+          "width": 270,
+          "height": 335,
+          "clusterId": "life.transit-corner",
+          "depthAnchor": {
+            "x": 19,
+            "y": 20.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/dusk/foreground/life-transit-corner.webp",
+              "sha256": "99271b1d950cbb5b6da9f06c39f4c381577a3392778a90f016c23303e6604313",
+              "bytes": 20722
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/blue-hour/foreground/life-transit-corner.webp",
+              "sha256": "983d58deebbbbd36a84e35d61da0edf5ff3afe4f01872b22c5f87dbe8e49fc95",
+              "bytes": 19850
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/curfew/foreground/life-transit-corner.webp",
+              "sha256": "0be3d043d1881e89f9ce94a20b5e3bbccb6625779288a9f1628d0145fc9b3bfb",
+              "bytes": 17702
+            }
+          }
+        },
+        {
+          "id": "foreground.life.junction-corner",
+          "role": "architecture-front",
+          "left": 1971,
+          "top": 1285,
+          "width": 251,
+          "height": 302,
+          "clusterId": "life.junction-corner",
+          "depthAnchor": {
+            "x": 21.5,
+            "y": 20.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/dusk/foreground/life-junction-corner.webp",
+              "sha256": "3261c88e34474cc0d51575cc97e4e7c6b200ec230088f5bb6de3aeeb97a6e3f6",
+              "bytes": 20454
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/blue-hour/foreground/life-junction-corner.webp",
+              "sha256": "fb78ac97693fd0d96fe574bbb46e8dc172f266863c33ebb8357f8bdc324fd454",
+              "bytes": 19600
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/curfew/foreground/life-junction-corner.webp",
+              "sha256": "42eb5c8fc98cdd21c59e8396d3b6ad0f4378af6d17a0a9d8f8f72b11727627a2",
+              "bytes": 17234
+            }
+          }
+        },
+        {
+          "id": "foreground.logistics.depth-north",
+          "role": "architecture-front",
+          "left": 2658,
+          "top": 1271,
+          "width": 285,
+          "height": 333,
+          "clusterId": "logistics.depth-north",
+          "depthAnchor": {
+            "x": 33,
+            "y": 10
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/dusk/foreground/logistics-depth-north.webp",
+              "sha256": "81fbf3531ea79b604d682c919574edc56421400c15f6dcef9b8b47794dd308ae",
+              "bytes": 20912
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/blue-hour/foreground/logistics-depth-north.webp",
+              "sha256": "8a9c5931bad520361af9a3c0d25c782ab84563f30f45bdad0467504cfa47485d",
+              "bytes": 20726
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/curfew/foreground/logistics-depth-north.webp",
+              "sha256": "c3f1cdb37ac6ab0b85d36cc9a9e8034db8bfb8b0cecfeadfc0d80bc81acaa8b1",
+              "bytes": 18828
+            }
+          }
+        },
+        {
+          "id": "foreground.hidzu.landmark",
+          "role": "architecture-front",
+          "left": 2313,
+          "top": 1074,
+          "width": 429,
+          "height": 540,
+          "clusterId": "hidzu.landmark",
+          "depthAnchor": {
+            "x": 28,
+            "y": 15.2
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/dusk/foreground/hidzu-landmark.webp",
+              "sha256": "ad94cf021b00e5eed6e553c8de6a9e3203ca04a9521df42b4f91e79eef2a8cd9",
+              "bytes": 40474
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/blue-hour/foreground/hidzu-landmark.webp",
+              "sha256": "f245c2dcfabb561e1ecbaff5afbbd4f8ef84fd62ab20a08a869d231a9313958d",
+              "bytes": 38420
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/curfew/foreground/hidzu-landmark.webp",
+              "sha256": "af49631aa0b641c9fe3f3616dd116efbba16b6eb4d8ca1edb1e78bd184e96809",
+              "bytes": 34684
+            }
+          }
+        },
+        {
+          "id": "foreground.life.south-transit-west",
+          "role": "architecture-front",
+          "left": 1539,
+          "top": 1415,
+          "width": 188,
+          "height": 204,
+          "clusterId": "life.south-transit-west",
+          "depthAnchor": {
+            "x": 15.5,
+            "y": 28.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/dusk/foreground/life-south-transit-west.webp",
+              "sha256": "74561be2a15d84e63c5093489c818049fbf7093b7227240c6abdf208f7ad7f33",
+              "bytes": 8986
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/blue-hour/foreground/life-south-transit-west.webp",
+              "sha256": "6a00effeaef8f71130fd6628f5e176f6f0cd308978949854b9330bbdddee4794",
+              "bytes": 8482
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/curfew/foreground/life-south-transit-west.webp",
+              "sha256": "58d3966027bf42b2a703ac7835425b3be64a4803dfbf5dc6a9c73cbc6f91d623",
+              "bytes": 7740
+            }
+          }
+        },
+        {
+          "id": "foreground.safehouse.workshop",
+          "role": "architecture-front",
+          "left": 1413,
+          "top": 1397,
+          "width": 222,
+          "height": 267,
+          "clusterId": "safehouse.workshop",
+          "depthAnchor": {
+            "x": 15.5,
+            "y": 31
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/dusk/foreground/safehouse-workshop.webp",
+              "sha256": "8f5d0774c74fe15f4bd65887373006d2105f7a38ffa28632c42747ba1d93c94f",
+              "bytes": 17870
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/blue-hour/foreground/safehouse-workshop.webp",
+              "sha256": "a63054165b822caf317eea34186f452e326f62bf965ef4d05f2a20cdb12d2cb1",
+              "bytes": 17202
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/curfew/foreground/safehouse-workshop.webp",
+              "sha256": "8659eac0da83858529b37b50631b896366078c6f18525972788819caf1c8ea87",
+              "bytes": 16208
+            }
+          }
+        },
+        {
+          "id": "foreground.logistics.depth-south",
+          "role": "architecture-front",
+          "left": 2518,
+          "top": 1388,
+          "width": 278,
+          "height": 279,
+          "clusterId": "logistics.depth-south",
+          "depthAnchor": {
+            "x": 33,
+            "y": 14.5
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/dusk/foreground/logistics-depth-south.webp",
+              "sha256": "aa3ed2fc8bfd0f3ba676d8600c8bb7250a0e62edaf19bdd478ab674ce2d99ec6",
+              "bytes": 21828
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/blue-hour/foreground/logistics-depth-south.webp",
+              "sha256": "8d57f19b2f016aa7b159386331e9f28cc60f9817fa06896c883d3d9b76591a74",
+              "bytes": 21142
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/curfew/foreground/logistics-depth-south.webp",
+              "sha256": "890af9b4883735a7efeb799c3429797ad41350f855df5bf82e0a9fa18b7a9469",
+              "bytes": 19070
+            }
+          }
+        },
+        {
+          "id": "foreground.service.north",
+          "role": "architecture-front",
+          "left": 2402,
+          "top": 1484,
+          "width": 254,
+          "height": 241,
+          "clusterId": "service.north",
+          "depthAnchor": {
+            "x": 33,
+            "y": 18
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/dusk/foreground/service-north.webp",
+              "sha256": "8249bd1598d4b584007404af82e3e6c59228626dc8f354ee7bc46a602e9f2dd4",
+              "bytes": 15858
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/blue-hour/foreground/service-north.webp",
+              "sha256": "efd0e3178da9bb84db73be5d29fd4dca1f47ef0da872368b17b54f32c5477e06",
+              "bytes": 15340
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/curfew/foreground/service-north.webp",
+              "sha256": "f4ec30be222c40e3f2f461703f7e1865f3c7d5caa772c9a156504fd6278fcc30",
+              "bytes": 13910
+            }
+          }
+        },
+        {
+          "id": "foreground.life.south-corner",
+          "role": "architecture-front",
+          "left": 1356,
+          "top": 1534,
+          "width": 148,
+          "height": 281,
+          "clusterId": "life.south-corner",
+          "depthAnchor": {
+            "x": 18.5,
+            "y": 38
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/dusk/foreground/life-south-corner.webp",
+              "sha256": "ffecc79146b24880e836a0ee34aef776d6abc1d572b56dabf056ec1831b11b72",
+              "bytes": 10904
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/blue-hour/foreground/life-south-corner.webp",
+              "sha256": "495e1749d64252235dd1af54aa1cf4674230f29f88beb702ada3dd921b9bca2c",
+              "bytes": 10376
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/curfew/foreground/life-south-corner.webp",
+              "sha256": "72d7b756f87202f074f9b0c919b5d0113ad5a6feca74182df52d1a0530cc8137",
+              "bytes": 9638
+            }
+          }
+        },
+        {
+          "id": "foreground.service.shrine-wall",
+          "role": "architecture-front",
+          "left": 2019,
+          "top": 1720,
+          "width": 235,
+          "height": 208,
+          "clusterId": "service.shrine-wall",
+          "depthAnchor": {
+            "x": 33,
+            "y": 30
+          },
+          "states": {
+            "dusk": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/dusk/foreground/service-shrine-wall.webp",
+              "sha256": "c5de5307bf14c45d63435331be835d9fb16baa246193d511c63a7ed9cee4f14d",
+              "bytes": 12262
+            },
+            "blue-hour": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/blue-hour/foreground/service-shrine-wall.webp",
+              "sha256": "b7801e0e7846e0db7473e12a5483f2bb5acddfbd59f2d85c00e219a7d35ae63c",
+              "bytes": 11776
+            },
+            "curfew": {
+              "path": "environment/level0/get205-reference-native-production-v4/mobile/curfew/foreground/service-shrine-wall.webp",
+              "sha256": "da428cbbf32b4573eccf91e08458b559519e759e386c32785b6b6e8645762ef7",
+              "bytes": 10934
+            }
+          }
+        }
+      ],
+      "residency": {
+        "perStateTransferBytes": {
+          "dusk": 2126818,
+          "blue-hour": 1975104,
+          "curfew": 1681524
+        },
+        "oneSetDecodedBytes": 50796344,
+        "twoSetTransitionPeakBytes": 101592688
+      }
+    }
+  ]
+}

@@ -11,10 +11,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import type { GameBibleUiState } from '../../content/gameBible/types';
 import { LEVEL0_LAYOUT_CONTRACT } from '../../content/levels/level0/layoutContract';
 import { resolveGet204CityStartPosition } from '../../game/level0/art/get204City';
-import {
-  LEVEL0_RUNTIME_VISUAL,
-  resolveGet205FinishDiagnosticStart,
-} from '../../game/level0/art/get205HidzuRuntime';
+import { LEVEL0_RUNTIME_VISUAL } from '../../game/level0/art/get205HidzuRuntime';
 import { resolveLevel0Interaction } from '../../game/level0/interaction/interactionResolver';
 import {
   deriveLevel0ParanoiaTier,
@@ -363,7 +360,10 @@ const Level0RuntimeShell = () => {
   const gateRunMarker = typeof window === 'undefined'
     ? null
     : resolveLevel0GateRunMarker(window.location.search, process.env.NODE_ENV);
-  const gateCurrentBlockId = run ? resolveGet204GateBlockId(run.player.position) : null;
+  const get204GateRunMarker = gateRunMarker?.startsWith('GET-204.') ? gateRunMarker : null;
+  const gateCurrentBlockId = get204GateRunMarker && run
+    ? resolveGet204GateBlockId(run.player.position)
+    : null;
   const visibleGateBlockCoverage = gateCurrentBlockId
     ? appendVisitedGet204GateBlock(
         gateBlockCoverage.sessionId === runSessionId ? gateBlockCoverage.visited : [],
@@ -385,11 +385,11 @@ const Level0RuntimeShell = () => {
 
   const requestGateRouteCheckpoint = () => {
     if (
-      !gateRunMarker || !runSessionId || !gateRouteCheckpoint ||
+      !get204GateRunMarker || !runSessionId || !gateRouteCheckpoint ||
       visibleGateRoutePending !== null || !sceneReady || menuOpen || movementPaused
     ) return;
     const pendingIndex = visibleGateRouteCompleted;
-    const requestId = `gate-route-${gateRunMarker}-${runSessionId}-${pendingIndex}`;
+    const requestId = `gate-route-${get204GateRunMarker}-${runSessionId}-${pendingIndex}`;
     setGateCollisionRoute({
       sessionId: runSessionId,
       completed: visibleGateRouteCompleted,
@@ -423,7 +423,7 @@ const Level0RuntimeShell = () => {
   const gateRunMarkerElement = gateRunMarker ? (
     <aside className="level0-gate-run-marker" data-testid="level0-gate-run-marker">
       <strong>AI GAMER / {gateRunMarker}</strong>
-      {gateCurrentBlockId ? (
+      {get204GateRunMarker && gateCurrentBlockId ? (
         <>
           <span data-testid="level0-gate-block-coverage">
             CURRENT BLOCK {gateCurrentBlockId} / BLOCK COVERAGE {visibleGateBlockCoverage.length}/
@@ -465,7 +465,7 @@ const Level0RuntimeShell = () => {
   ) : null;
 
   useEffect(() => {
-    if (!gateRunMarker || !runSessionId || !run) return;
+    if (!get204GateRunMarker || !runSessionId || !run) return;
     setGateBlockCoverage((current) => {
       const visited = current.sessionId === runSessionId ? current.visited : [];
       const next = appendVisitedGet204GateBlock(visited, run.player.position);
@@ -473,10 +473,10 @@ const Level0RuntimeShell = () => {
         ? current
         : { sessionId: runSessionId, visited: next };
     });
-  }, [gateRunMarker, run, runSessionId]);
+  }, [get204GateRunMarker, run, runSessionId]);
 
   useEffect(() => {
-    if (!gateRunMarker || !runSessionId || !run) return;
+    if (!get204GateRunMarker || !runSessionId || !run) return;
     setGateCollisionRoute((current) => {
       if (current.sessionId !== runSessionId) {
         return { sessionId: runSessionId, completed: 0, pendingIndex: null, error: null };
@@ -494,7 +494,7 @@ const Level0RuntimeShell = () => {
         error: null,
       };
     });
-  }, [gateRunMarker, run, runSessionId]);
+  }, [get204GateRunMarker, run, runSessionId]);
 
   const persistCurrentRun = useCallback(() => {
     const storage = getStorage();
@@ -516,9 +516,7 @@ const Level0RuntimeShell = () => {
     dispatch(initializeLevel0Run({ sessionId: makeSessionId(), coverId }));
     const initializedRun = store.getState().level0Runtime.run;
     if (initializedRun) {
-      const startPosition = resolveGet205FinishDiagnosticStart(
-        resolveGet204CityStartPosition(initializedRun.player.position)
-      );
+      const startPosition = resolveGet204CityStartPosition(initializedRun.player.position);
       if (
         startPosition.x !== initializedRun.player.position.x ||
         startPosition.y !== initializedRun.player.position.y

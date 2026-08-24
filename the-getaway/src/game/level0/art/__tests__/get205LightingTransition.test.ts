@@ -200,4 +200,36 @@ describe('GET-205 lighting transition controller', () => {
     expect(harness.loads[harness.loads.length - 1]?.state).toBe('curfew');
     expect(controller.snapshot().activeState).toBe('blue-hour');
   });
+
+  it('cancels an in-flight crossfade and disposes the active set on teardown', async () => {
+    const harness = createHarness();
+    harness.controller.synchronize({ minute: 1200, phase: 'blue-hour' });
+    const blue = { state: 'blue-hour' as const, id: 1 };
+    harness.loads[0].result.resolve(blue);
+    await flush();
+
+    harness.controller.dispose();
+
+    expect(harness.cancelled).toEqual([
+      { from: harness.initial, to: blue, generation: harness.crossfades[0].generation },
+    ]);
+    expect(harness.disposed).toEqual([harness.initial]);
+    harness.crossfades[0].result.resolve();
+    await flush();
+    expect(harness.controller.snapshot().activeState).toBe('dusk');
+  });
+
+  it('discards a prepared prefetch exactly once on teardown', async () => {
+    const harness = createHarness();
+    harness.controller.synchronize({ minute: 1190, phase: 'dusk' });
+    const blue = { state: 'blue-hour' as const, id: 1 };
+    harness.loads[0].result.resolve(blue);
+    await flush();
+
+    harness.controller.dispose();
+    harness.controller.dispose();
+
+    expect(harness.discarded).toEqual([blue]);
+    expect(harness.disposed).toEqual([harness.initial]);
+  });
 });

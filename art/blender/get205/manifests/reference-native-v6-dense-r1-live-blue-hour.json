@@ -5,9 +5,9 @@
   "stage": "live-blue-hour-integration",
   "source": {
     "blendPath": "art/references/get205/.generated/reference-native-v6-dense-r1-source-hero/get205-reference-native-v6-dense-r1-source-hero.blend",
-    "blendSha256": "babc4708d0451ed9775b7ed2fa78f208cc544e957f5b4e32715e332ad12eea12",
+    "blendSha256": "e8b0b44ba871d9dc70717943462bc1ab605f77ea69f64913bedb04640ef7cb1a",
     "approvedHeroPath": "art/references/get205/.generated/reference-native-v6-dense-r1-source-hero/dense-r1-blue-hour-source-hero-1440x900.png",
-    "approvedHeroSha256": "3a08fa9514f685d1d4f20402f1af88e2d2a21db5660523a638d888a1079b3b3c",
+    "approvedHeroSha256": "a779be5d419464c9be50e1cbf565ae150e8fb9201bb6e9cf9cc20ea09874fef2",
     "peopleBakedIntoPlate": false
   },
   "plateCamera": {

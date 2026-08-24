@@ -205,6 +205,10 @@ test('requires a unique full-catalog perimeter recipe and parks downstream work'
     assert.equal(manifest.gates[key], false, `${key} must remain parked`);
   }
   assert.equal(manifest.identity.hidzu.font, 'DIN Alternate Bold');
+  assert.equal(manifest.identity.hidzu.towerGlyphSizeMeters, 1.3);
+  assert.equal(manifest.identity.hidzu.denseSceneTowerCurveSize, 1.88);
+  assert.equal(manifest.identity.hidzu.minimumProjectedDWorldWidthMeters, 0.68);
+  assert.equal(manifest.identity.hidzu.readabilityRevision, 'wide-mounted-r1');
   assert.equal(manifest.identity.hidzu.dimensionalGeometryRequired, true);
   assert.equal(manifest.identity.hidzu.nonMirroredGlyphProofRequired, true);
 });
@@ -233,6 +237,8 @@ test('provides build, render, and validation seams for the one-frame gate', () =
   assert.match(renderer, /set_source_gate_camera/u);
   assert.match(renderer, /verticalSpanMeters/u);
   assert.match(renderer, /render_mission_masks/u);
+  assert.match(renderer, /minimumProjectedDWorldWidthMeters/u);
+  assert.match(renderer, /dWorldWidthMeters/u);
   assert.match(renderer, /get205_atmosphere_volume/u);
   assert.match(renderer, /audit_external_images/u);
   assert.match(validator, /missingExternalImageCount/u);

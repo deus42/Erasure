@@ -30,7 +30,10 @@ import {
   resolveOwnedBrowserRootPid,
   validateOwnedBrowserProcessSnapshot,
 } from './browser.ts';
-import { reserveLiveBrowserTargets } from './browserRuntime.ts';
+import {
+  createWorkerGateRunMarker,
+  reserveLiveBrowserTargets,
+} from './browserRuntime.ts';
 import { classifyWorkerEvidence } from './verdict.ts';
 import {
   PLAYTEST_CHECKPOINT_V1_SCHEMA,
@@ -115,6 +118,50 @@ test('GET-204 has reviewed collision packets for affected and closeout gates', (
   assert.equal(closeout.requiredInvariants.some(
     (invariant) => invariant.id === 'four-block-coverage'
   ), true);
+});
+
+test('GET-205 has a reviewed closeout packet for the accepted city route', () => {
+  const closeout = resolvePlaytestPacket('GET-205', 'closeout');
+
+  assert.deepEqual(validatePlaytestPacketV1(closeout), { ok: true });
+  assert.equal(closeout.ticket, 'GET-205');
+  assert.equal(closeout.revision, 14);
+  assert.equal(closeout.workerCount, 2);
+  assert.equal(closeout.startState.kind, 'new-game');
+  assert.equal(closeout.workerBudgetMs, 15 * 60_000);
+  assert.deepEqual(closeout.requiredProbeIds, ['level0.creation']);
+  assert.match(closeout.visibleGoal, /transit.*café/i);
+  assert.match(closeout.visibleGoal, /terminal/i);
+  assert.match(closeout.visibleGoal, /closed barrier/i);
+  assert.match(closeout.visibleGoal, /eastern.*service entrance/i);
+  assert.match(closeout.visibleGoal, /1080×768 capture/i);
+  assert.match(closeout.visibleGoal, /small amber.*four-spoke.*disappears/i);
+  assert.match(closeout.visibleGoal, /gray oval.*George/i);
+  assert.match(closeout.visibleGoal, /\(771,490\)/);
+  assert.match(closeout.visibleGoal, /\(715,590\)/);
+  assert.match(closeout.visibleGoal, /\(771,496\).*service entrance/i);
+  assert.match(closeout.visibleGoal, /do not click deeper into the façade/i);
+  assert.doesNotMatch(closeout.visibleGoal, /\(701,540\)/);
+  assert.match(closeout.visibleGoal, /get_app_state.*read-only/i);
+  assert.match(closeout.visibleGoal, /as many read-only captures as needed/i);
+  assert.match(closeout.visibleGoal, /never press O/i);
+  assert.match(closeout.visibleGoal, /never.*wait.*rest/i);
+  assert.deepEqual(closeout.allowedControls, ['start', 'wait', 'restartAttempt']);
+  assert.deepEqual(closeout.computerUsePolicy.keys, ['e', 'escape']);
+  assert.equal(closeout.allowedVisibleInputs.some((input) => /W\/A\/S\/D/i.test(input)), false);
+  assert.equal(closeout.requiredInvariants.some(
+    (invariant) => invariant.id === 'no-runtime-errors'
+  ), true);
+  assert.equal(closeout.requiredInvariants.some(
+    (invariant) => invariant.id === 'four-block-coverage'
+  ), false);
+});
+
+test('worker gate markers carry the owning ticket identity', () => {
+  assert.equal(
+    createWorkerGateRunMarker('GET-205', 'f3472ec3-4871-4ae4-9e2c-fdfb07b11a48'),
+    'GET-205.f3472ec3-4871-4ae4-9e2c-fdfb07b11a48'
+  );
 });
 
 test('proxy capture synchronization waits for the read-only observer acknowledgement', async () => {

@@ -20,35 +20,51 @@ const appRoot = resolve(scriptRoot, '..');
 const repositoryRoot = resolve(appRoot, '..');
 const sourceRoot = resolve(
   repositoryRoot,
-  'art/blender/get205/.generated/reference-native-v6/states'
+  'art/references/get205/.generated/reference-native-v6-dense-r1-states'
 );
 const stateContractPath = resolve(
   repositoryRoot,
-  'art/blender/get205/manifests/reference-native-v6-states.json'
+  'art/blender/get205/manifests/reference-native-v6-dense-r1-states.json'
 );
 const sharedStateScenePath = resolve(
   repositoryRoot,
-  'art/references/get205/.generated/reference-native-v6-source-hero-calm/get205-reference-native-v6-source-hero-calm2.blend'
+  'art/references/get205/.generated/reference-native-v6-dense-r1-source-hero/get205-reference-native-v6-dense-r1-source-hero.blend'
 );
 const PLATE = { width: 8516, height: 5266 };
 const MOBILE_PLATE = { width: 4258, height: 2633 };
-const FOREGROUND_CLUSTER_COUNT = 17;
+const FOREGROUND_CLUSTER_COUNT = 19;
 const manifestPath = resolve(
   repositoryRoot,
-  'art/blender/get205/manifests/four-block-runtime-production.json'
+  'art/blender/get205/manifests/reference-native-production-v4.json'
 );
+export const GET205_PRODUCTION_ID = 'get205-reference-native-production-v4';
 const publicRoot = resolve(
   appRoot,
-  'public/environment/level0/get205-hidzu-production-v1'
+  `public/environment/level0/${GET205_PRODUCTION_ID}`
 );
 const stagingParent = resolve(
   appRoot,
-  'public/environment/level0/.get205-hidzu-production-v1-staging'
+  `public/environment/level0/.${GET205_PRODUCTION_ID}-staging`
 );
-const publicPrefix = 'environment/level0/get205-hidzu-production-v1';
+const publicPrefix = `environment/level0/${GET205_PRODUCTION_ID}`;
 const cwebp = process.env.CWEBP_BIN ?? 'cwebp';
 
 export const GET205_LIGHTING_STATES = ['dusk', 'blue-hour', 'curfew'];
+
+export const GET205_PROFILE_CONTRACTS = {
+  desktop: {
+    expectedAssets: 6 + FOREGROUND_CLUSTER_COUNT,
+    encodingQuality: 92,
+    maximumTransferBytes: 7 * 1024 * 1024,
+    maximumOneSetDecodedBytes: 200 * 1024 * 1024,
+  },
+  mobile: {
+    expectedAssets: 2 + FOREGROUND_CLUSTER_COUNT,
+    encodingQuality: 90,
+    maximumTransferBytes: 5 * 1024 * 1024 / 2,
+    maximumOneSetDecodedBytes: 50 * 1024 * 1024,
+  },
+};
 
 const PROFILE_CONTRACTS = {
   desktop: {
@@ -56,10 +72,8 @@ const PROFILE_CONTRACTS = {
     selection: 'viewport-width-greater-than-820',
     fullPlate: { ...PLATE },
     renderZoom: 2,
-    initialZoom: 2,
-    expectedAssets: 6 + FOREGROUND_CLUSTER_COUNT,
-    baselineTransferBytes: 3_807_096,
-    maximumTransferBytes: 4_378_160,
+    initialZoom: 2.6,
+    ...GET205_PROFILE_CONTRACTS.desktop,
   },
   mobile: {
     id: 'mobile',
@@ -67,9 +81,7 @@ const PROFILE_CONTRACTS = {
     fullPlate: { ...MOBILE_PLATE },
     renderZoom: 1,
     initialZoom: 1.05,
-    expectedAssets: 2 + FOREGROUND_CLUSTER_COUNT,
-    baselineTransferBytes: 1_348_826,
-    maximumTransferBytes: 1_551_150,
+    ...GET205_PROFILE_CONTRACTS.mobile,
   },
 };
 
@@ -208,7 +220,7 @@ const stateSource = (state) => {
   const stateRoot = resolve(sourceRoot, 'runtime', state);
   const stablePlate = resolve(stateRoot, 'stable-plate-8516x5266.png');
   const foregroundMetadata = resolve(stateRoot, 'foreground-layers.json');
-  const productionMetadata = resolve(sourceRoot, 'metadata', `${state}.json`);
+  const productionMetadata = resolve(stateRoot, 'metadata.json');
   const stateScene = sharedStateScenePath;
   requireFile(stablePlate, `${state} stable plate`);
   requireFile(foregroundMetadata, `${state} foreground metadata`);
@@ -248,10 +260,13 @@ const validateSourceMatrix = (sources, stateContract) => {
     });
     const metadata = source.productionMetadata;
     if (
-      metadata.mode !== 'production' ||
+      metadata.state !== state ||
+      metadata.sourceScene !== stateContract.source.scene ||
+      metadata.sourceSceneSha256 !== stateContract.source.sha256 ||
+      metadata.peopleBakedIntoPlate !== false ||
       metadata.geometryBefore.sha256 !== stateContract.source.geometryFingerprint ||
-      metadata.transformsBefore.objects.length !== metadata.transformsAfter.objects.length ||
-      JSON.stringify(metadata.transformsBefore) !== JSON.stringify(metadata.transformsAfter)
+      metadata.geometryAfter.sha256 !== stateContract.source.geometryFingerprint ||
+      metadata.geometryBefore.objectCount !== metadata.geometryAfter.objectCount
     ) {
       throw new Error(`GET-205 ${state} production registration is not immutable`);
     }
@@ -357,27 +372,25 @@ const stateTransfer = (assets) => assets.reduce((total, asset) => total + asset.
 
 const buildProfileMatrix = ({ profileId, sources, stagingRoot }) => {
   const contract = PROFILE_CONTRACTS[profileId];
-  let quality = 95;
-  let stateAssets;
-  while (quality >= 80) {
-    rmSync(resolve(stagingRoot, profileId), { recursive: true, force: true });
-    stateAssets = Object.fromEntries(
-      GET205_LIGHTING_STATES.map((state) => [
-        state,
-        profileId === 'desktop'
-          ? buildDesktopState({ state, quality, source: sources[state], stagingRoot })
-          : buildMobileState({ state, quality, source: sources[state], stagingRoot }),
-      ])
+  const quality = contract.encodingQuality;
+  rmSync(resolve(stagingRoot, profileId), { recursive: true, force: true });
+  const stateAssets = Object.fromEntries(
+    GET205_LIGHTING_STATES.map((state) => [
+      state,
+      profileId === 'desktop'
+        ? buildDesktopState({ state, quality, source: sources[state], stagingRoot })
+        : buildMobileState({ state, quality, source: sources[state], stagingRoot }),
+    ])
+  );
+  const largestState = Math.max(
+    ...GET205_LIGHTING_STATES.map((state) => stateTransfer(stateAssets[state]))
+  );
+  if (largestState > contract.maximumTransferBytes) {
+    throw new Error(
+      `GET-205 ${profileId} payload ${largestState} exceeds dense-r1 budget ${contract.maximumTransferBytes}`
     );
-    const largestState = Math.max(
-      ...GET205_LIGHTING_STATES.map((state) => stateTransfer(stateAssets[state]))
-    );
-    if (largestState <= contract.maximumTransferBytes) {
-      return { quality, stateAssets };
-    }
-    quality -= 2;
   }
-  throw new Error(`GET-205 ${profileId} payload cannot meet its 115% budget at quality 80`);
+  return { quality, stateAssets };
 };
 
 const sourceFileRecord = (path) => ({
@@ -411,8 +424,9 @@ const buildManifest = ({
   const budgets = Object.fromEntries(profiles.map((profile) => {
     const contract = PROFILE_CONTRACTS[profile.id];
     return [profile.id, {
-      baselineTransferBytes: contract.baselineTransferBytes,
+      basis: 'dense-r1 measured-production budget authorized 2026-08-23',
       maximumTransferBytes: contract.maximumTransferBytes,
+      maximumOneSetDecodedBytes: contract.maximumOneSetDecodedBytes,
       actualTransferBytes: profile.residency.perStateTransferBytes,
       oneSetDecodedBytes: profile.residency.oneSetDecodedBytes,
       twoSetTransitionPeakBytes: profile.residency.twoSetTransitionPeakBytes,
@@ -421,7 +435,7 @@ const buildManifest = ({
 
   return {
     schemaVersion: 2,
-    id: 'get205-hidzu-production-v1',
+    id: GET205_PRODUCTION_ID,
     ticket: 'GET-205',
     lightingStates: GET205_LIGHTING_STATES,
     source: {
@@ -463,7 +477,7 @@ export const validateProductionAssetRoot = (assetRoot) => {
   const manifest = readJson(manifestFile, 'GET-205 production manifest');
   if (
     manifest.schemaVersion !== 2 ||
-    manifest.id !== 'get205-hidzu-production-v1' ||
+    manifest.id !== GET205_PRODUCTION_ID ||
     JSON.stringify(manifest.lightingStates) !== JSON.stringify(GET205_LIGHTING_STATES)
   ) {
     throw new Error('GET-205 production manifest is not schema v2');
@@ -504,9 +518,12 @@ export const validateProductionAssetRoot = (assetRoot) => {
     if (JSON.stringify(residency) !== JSON.stringify(profile.residency)) {
       throw new Error(`GET-205 ${profile.id} residency report drifted`);
     }
+    if (residency.oneSetDecodedBytes > contract.maximumOneSetDecodedBytes) {
+      throw new Error(`GET-205 ${profile.id} decoded residency exceeds its dense-r1 budget`);
+    }
     for (const state of GET205_LIGHTING_STATES) {
       if (residency.perStateTransferBytes[state] > contract.maximumTransferBytes) {
-        throw new Error(`GET-205 ${profile.id} ${state} payload exceeds its 115% budget`);
+        throw new Error(`GET-205 ${profile.id} ${state} payload exceeds its dense-r1 budget`);
       }
     }
   }
@@ -544,7 +561,7 @@ const main = () => {
     writeFileSync(resolve(stagingRoot, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
     publishValidatedDirectory({
       targetRoot: publicRoot,
-      targetBasename: 'get205-hidzu-production-v1',
+      targetBasename: GET205_PRODUCTION_ID,
       stagingParent,
       stagingRoot,
       validateStaged: validateProductionAssetRoot,

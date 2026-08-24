@@ -7,11 +7,11 @@ import * as get205Runtime from '../get205HidzuRuntime';
 const repositoryRoot = resolve(__dirname, '../../../../../..');
 const productionManifestPath = resolve(
   repositoryRoot,
-  'the-getaway/public/environment/level0/get205-hidzu-production-v1/manifest.json'
+  'the-getaway/public/environment/level0/get205-reference-native-production-v4/manifest.json'
 );
 const stateContractPath = resolve(
   repositoryRoot,
-  'art/blender/get205/manifests/reference-native-v6-states.json'
+  'art/blender/get205/manifests/reference-native-v6-dense-r1-states.json'
 );
 const runtimeShellPath = resolve(
   repositoryRoot,
@@ -150,7 +150,7 @@ describe('GET-205 production runtime', () => {
 
     supersededPaths.forEach((path) => expect(ignoreRules).toContain(path));
     expect(ignoreRules).not.toContain(
-      'the-getaway/public/environment/level0/get205-hidzu-production-v1/'
+      'the-getaway/public/environment/level0/get205-reference-native-production-v4/'
     );
     expect(existsSync(strayListingArtifactPath)).toBe(false);
   });
@@ -181,7 +181,7 @@ describe('GET-205 production runtime', () => {
 
     expect(profiles.desktop.layers.filter(({ kind }) => kind === 'architecture-back')).toHaveLength(6);
     expect(profiles.mobile.layers.filter(({ kind }) => kind === 'architecture-back')).toHaveLength(2);
-    expect(profiles.desktop.defaultZoom).toBe(2);
+    expect(profiles.desktop.defaultZoom).toBe(2.6);
     expect(profiles.mobile.defaultZoom).toBe(1.05);
 
     Object.values(profiles).forEach((profile) => {
@@ -189,7 +189,7 @@ describe('GET-205 production runtime', () => {
       profile.layers.forEach((layer) => {
         expect(Math.max(layer.width, layer.height)).toBeLessThanOrEqual(4096);
         expect(layer.path).toMatch(
-          /^environment\/level0\/get205-hidzu-production-v1\/(?:desktop|mobile)\/blue-hour\/.+\.webp$/
+          /^environment\/level0\/get205-reference-native-production-v4\/(?:desktop|mobile)\/blue-hour\/.+\.webp$/
         );
       });
     });
@@ -198,7 +198,7 @@ describe('GET-205 production runtime', () => {
       (total, layer) => total + layer.width * layer.height * 4,
       0
     );
-    expect(decodedMobileBytes).toBeLessThanOrEqual(48 * 1024 * 1024);
+    expect(decodedMobileBytes).toBeLessThanOrEqual(50 * 1024 * 1024);
   });
 
   it('publishes a hash-checked, bounded production asset manifest', () => {
@@ -210,11 +210,11 @@ describe('GET-205 production runtime', () => {
     ) as ProductionManifest;
     expect(manifest).toMatchObject({
       schemaVersion: 2,
-      id: 'get205-hidzu-production-v1',
+      id: 'get205-reference-native-production-v4',
       lightingStates: ['dusk', 'blue-hour', 'curfew'],
       source: {
         pack: 'KitBash3D Neo Tokyo 2',
-        scene: 'art/references/get205/.generated/reference-native-v6-source-hero-calm/get205-reference-native-v6-source-hero-calm2.blend',
+        scene: 'art/references/get205/.generated/reference-native-v6-dense-r1-source-hero/get205-reference-native-v6-dense-r1-source-hero.blend',
         peopleBakedIntoPlate: false,
       },
       transition: {
@@ -226,8 +226,8 @@ describe('GET-205 production runtime', () => {
     expect(manifest.profiles.map(({ id }) => id)).toEqual(['desktop', 'mobile']);
 
     const budgetByProfile = {
-      desktop: 4_378_160,
-      mobile: 1_551_150,
+      desktop: 7 * 1024 * 1024,
+      mobile: 5 * 1024 * 1024 / 2,
     } as const;
     manifest.profiles.forEach((profile) => {
       const placement = profile.assets.map((asset) => ({
@@ -249,7 +249,7 @@ describe('GET-205 production runtime', () => {
           const file = asset.states[state];
           const absolute = resolve(repositoryRoot, 'the-getaway/public', file.path);
           expect(file.path).toMatch(
-            new RegExp(`^environment/level0/get205-hidzu-production-v1/${profile.id}/${state}/.+\\.webp$`)
+            new RegExp(`^environment/level0/get205-reference-native-production-v4/${profile.id}/${state}/.+\\.webp$`)
           );
           expect(existsSync(absolute)).toBe(true);
           if (!existsSync(absolute)) return;
@@ -277,8 +277,8 @@ describe('GET-205 production runtime', () => {
     const stateContract = JSON.parse(
       readFileSync(stateContractPath, 'utf8')
     ) as {
-      states?: LightingState[];
-      approvedHero?: { path: string; sha256: string };
+      states?: Record<LightingState, unknown>;
+      source?: { approvedHero?: { path: string; sha256: string } };
       prohibited?: string[];
     };
     const sceneSource = readFileSync(level0ScenePath, 'utf8');
@@ -287,14 +287,14 @@ describe('GET-205 production runtime', () => {
       'GET205_HIDZU_SCHEDULE_TREATMENTS'
     );
 
-    expect(stateContract.states).toEqual([
+    expect(Object.keys(stateContract.states ?? {})).toEqual([
       'dusk',
       'blue-hour',
       'curfew',
     ]);
-    expect(stateContract.approvedHero).toEqual({
-      path: 'art/references/get205/.generated/mockups/v6-hero-calm-dense-v5-1440x900.png',
-      sha256: '426f8a5526f308c4b930561c69251ff1f4068a7acf36840a34d2a820d39411c2',
+    expect(stateContract.source?.approvedHero).toEqual({
+      path: 'art/references/get205/.generated/reference-native-v6-dense-r1-source-hero/dense-r1-blue-hour-source-hero-1440x900.png',
+      sha256: 'a779be5d419464c9be50e1cbf565ae150e8fb9201bb6e9cf9cc20ea09874fef2',
     });
     expect(scheduleTreatments).toBeUndefined();
     expect(sceneSource).not.toContain('GET205_HIDZU_SCHEDULE_TREATMENTS');

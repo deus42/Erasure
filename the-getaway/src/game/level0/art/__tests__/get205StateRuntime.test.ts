@@ -34,9 +34,9 @@ describe('GET-205 schema-v2 lighting resolver', () => {
     const blueHour = resolveGet205LightingLayers(visual, 'blue-hour');
     const curfew = resolveGet205LightingLayers(visual, 'curfew');
 
-    expect(dusk).toHaveLength(23);
-    expect(blueHour).toHaveLength(23);
-    expect(curfew).toHaveLength(23);
+    expect(dusk).toHaveLength(25);
+    expect(blueHour).toHaveLength(25);
+    expect(curfew).toHaveLength(25);
     dusk.forEach((layer, index) => {
       const blueLayer = blueHour[index];
       const curfewLayer = curfew[index];

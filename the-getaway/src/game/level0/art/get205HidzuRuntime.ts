@@ -1,6 +1,4 @@
-import productionManifestJson from '../../../../../art/blender/get205/manifests/four-block-runtime-production.json';
-import finishDiagnosticManifestJson from '../../../../../art/blender/get205/manifests/reference-native-v6-finish-diagnostic.json';
-import denseR1DiagnosticManifestJson from '../../../../../art/blender/get205/manifests/reference-native-v6-dense-r1-diagnostic.json';
+import productionManifestJson from '../../../../../art/blender/get205/manifests/reference-native-production-v4.json';
 import { LEVEL0_ACTOR_WORLD_SCALE } from '../../../content/characters/spriteManifest';
 import {
   GET204_CITY_RUNTIME,
@@ -12,7 +10,6 @@ import {
   GET205_V6_REGISTRATION,
 } from './get205ReferenceNativeCity';
 import type { Level0LightingState } from './types';
-import type { WorldPoint } from '../layout/types';
 
 export interface Get205AssetState {
   readonly path: string;
@@ -47,7 +44,7 @@ export interface Get205ProductionProfile {
 
 export interface Get205ProductionManifest {
   readonly schemaVersion: 2;
-  readonly id: 'get205-hidzu-production-v1';
+  readonly id: 'get205-reference-native-production-v4';
   readonly lightingStates: readonly Level0LightingState[];
   readonly source: {
     readonly pack: string;
@@ -82,7 +79,7 @@ export interface Get205ProductionManifest {
 const productionManifest = productionManifestJson as unknown as Get205ProductionManifest;
 if (
   productionManifest.schemaVersion !== 2 ||
-  productionManifest.id !== 'get205-hidzu-production-v1' ||
+  productionManifest.id !== 'get205-reference-native-production-v4' ||
   productionManifest.lightingStates.join('|') !== 'dusk|blue-hour|curfew'
 ) {
   throw new Error('GET-205 requires the schema-v2 three-state production manifest');
@@ -181,193 +178,6 @@ export const GET205_HIDZU_RUNTIME_PROFILES = {
 /** Desktop remains the canonical quality profile for imports and diagnostics. */
 export const GET205_HIDZU_RUNTIME_VISUAL = GET205_HIDZU_RUNTIME_PROFILES.desktop;
 
-const GET205_FINISH_DIAGNOSTIC_ID = 'get205-reference-native-v6-finish-diagnostic';
-const GET205_DENSE_R1_DIAGNOSTIC_ID = 'get205-reference-native-v6-dense-r1-diagnostic';
-const GET205_FINISH_DIAGNOSTIC_PROOF_STARTS = {
-  safehouse: { x: 17.8, y: 33 },
-  'life-street': { x: 15.5, y: 22.8 },
-  junction: { x: 23, y: 22 },
-  gate: { x: 23, y: 19 },
-  service: { x: 29, y: 14 },
-} as const satisfies Record<string, WorldPoint>;
-interface Get205FinishDiagnosticManifest {
-  readonly schemaVersion: 1;
-  readonly id: typeof GET205_FINISH_DIAGNOSTIC_ID | typeof GET205_DENSE_R1_DIAGNOSTIC_ID;
-  readonly temporary: true;
-  readonly fullPlate: { readonly width: number; readonly height: number };
-  readonly renderZoom: number;
-  readonly defaultZoom: number;
-  readonly mobileDefaultZoom?: number;
-  readonly targetLayout: { readonly x: number; readonly y: number };
-  readonly focusPixel: { readonly x: number; readonly y: number };
-  readonly background: {
-    readonly id: string;
-    readonly path: string;
-    readonly sha256: string;
-    readonly bytes: number;
-    readonly width: number;
-    readonly height: number;
-  };
-  readonly foregrounds: ReadonlyArray<{
-    readonly id: string;
-    readonly clusterId: string;
-    readonly path: string;
-    readonly sha256: string;
-    readonly left: number;
-    readonly top: number;
-    readonly width: number;
-    readonly height: number;
-    readonly depthAnchor: { readonly x: number; readonly y: number };
-  }>;
-}
-
-const finishDiagnosticManifest =
-  finishDiagnosticManifestJson as unknown as Get205FinishDiagnosticManifest;
-if (
-  finishDiagnosticManifest.schemaVersion !== 1 ||
-  finishDiagnosticManifest.id !== GET205_FINISH_DIAGNOSTIC_ID ||
-  !finishDiagnosticManifest.temporary
-) {
-  throw new Error('GET-205 finish diagnostic manifest is invalid');
-}
-const denseR1DiagnosticManifest =
-  denseR1DiagnosticManifestJson as unknown as Get205FinishDiagnosticManifest;
-if (
-  denseR1DiagnosticManifest.schemaVersion !== 1 ||
-  denseR1DiagnosticManifest.id !== GET205_DENSE_R1_DIAGNOSTIC_ID ||
-  !denseR1DiagnosticManifest.temporary
-) {
-  throw new Error('GET-205 dense-r1 diagnostic manifest is invalid');
-}
-
-const GET205_FINISH_DIAGNOSTIC_BACKGROUND: Get204CityRuntimeLayer = {
-  id: `layer.get205-finish.${finishDiagnosticManifest.background.id}`,
-  kind: 'architecture-back',
-  view: 'overview',
-  textureKey: 'level0:get205-finish:blue-hour:full',
-  path: finishDiagnosticManifest.background.path,
-  depth: 39,
-  width: finishDiagnosticManifest.background.width,
-  height: finishDiagnosticManifest.background.height,
-  renderZoom: finishDiagnosticManifest.renderZoom,
-  targetLayout: { ...finishDiagnosticManifest.targetLayout },
-  focusPixel: { ...finishDiagnosticManifest.focusPixel },
-  peopleBakedIntoPlate: false,
-  sha256: finishDiagnosticManifest.background.sha256,
-  sourceCrop: { left: 0, top: 0 },
-};
-
-const GET205_FINISH_DIAGNOSTIC_FOREGROUNDS: readonly Get204CityRuntimeLayer[] =
-  finishDiagnosticManifest.foregrounds.map((foreground) => ({
-    id: `layer.get205-finish.${foreground.id}`,
-    kind: 'architecture-front',
-    view: 'overview',
-    textureKey: `level0:get205-finish:blue-hour:${foreground.id}`,
-    path: foreground.path,
-    depth: 280 + (foreground.depthAnchor.x + foreground.depthAnchor.y) * 16,
-    width: foreground.width,
-    height: foreground.height,
-    renderZoom: finishDiagnosticManifest.renderZoom,
-    targetLayout: { ...finishDiagnosticManifest.targetLayout },
-    focusPixel: {
-      x: finishDiagnosticManifest.focusPixel.x - foreground.left,
-      y: finishDiagnosticManifest.focusPixel.y - foreground.top,
-    },
-    peopleBakedIntoPlate: false,
-    colorSource: 'registered-stable-runtime-plate',
-    sha256: foreground.sha256,
-    sourceCrop: { left: foreground.left, top: foreground.top },
-    occlusion: { clusterId: foreground.clusterId, mode: 'hard' },
-  }));
-
-export const GET205_FINISH_DIAGNOSTIC_VISUAL: Get204CityRuntimeVisual = {
-  ...GET204_CITY_RUNTIME,
-  id: GET205_FINISH_DIAGNOSTIC_ID,
-  population: GET205_V6_POPULATION,
-  overviewCanvas: { ...finishDiagnosticManifest.fullPlate },
-  defaultZoom: finishDiagnosticManifest.defaultZoom,
-  zoomPresentation: {
-    geometryMode: 'single-registered-plate',
-    actorScaleMode: 'world-locked',
-    actorWorldScale: LEVEL0_ACTOR_WORLD_SCALE,
-    actorVisibility: 'always',
-    cameraFollowMode: 'player-locked',
-  },
-  layers: [
-    GET205_FINISH_DIAGNOSTIC_BACKGROUND,
-    ...GET205_FINISH_DIAGNOSTIC_FOREGROUNDS,
-  ],
-};
-
-const GET205_FINISH_DIAGNOSTIC_MOBILE_VISUAL: Get204CityRuntimeVisual = {
-  ...GET205_FINISH_DIAGNOSTIC_VISUAL,
-  defaultZoom: GET205_HIDZU_RUNTIME_PROFILES.mobile.defaultZoom,
-};
-
-const GET205_DENSE_R1_DIAGNOSTIC_BACKGROUND: Get204CityRuntimeLayer = {
-  id: `layer.get205-dense-r1.${denseR1DiagnosticManifest.background.id}`,
-  kind: 'architecture-back',
-  view: 'overview',
-  textureKey: 'level0:get205-dense-r1:blue-hour:full',
-  path: denseR1DiagnosticManifest.background.path,
-  depth: 39,
-  width: denseR1DiagnosticManifest.background.width,
-  height: denseR1DiagnosticManifest.background.height,
-  renderZoom: denseR1DiagnosticManifest.renderZoom,
-  targetLayout: { ...denseR1DiagnosticManifest.targetLayout },
-  focusPixel: { ...denseR1DiagnosticManifest.focusPixel },
-  peopleBakedIntoPlate: false,
-  sha256: denseR1DiagnosticManifest.background.sha256,
-  sourceCrop: { left: 0, top: 0 },
-};
-
-const GET205_DENSE_R1_DIAGNOSTIC_FOREGROUNDS: readonly Get204CityRuntimeLayer[] =
-  denseR1DiagnosticManifest.foregrounds.map((foreground) => ({
-    id: `layer.get205-dense-r1.${foreground.id}`,
-    kind: 'architecture-front',
-    view: 'overview',
-    textureKey: `level0:get205-dense-r1:blue-hour:${foreground.id}`,
-    path: foreground.path,
-    depth: 280 + (foreground.depthAnchor.x + foreground.depthAnchor.y) * 16,
-    width: foreground.width,
-    height: foreground.height,
-    renderZoom: denseR1DiagnosticManifest.renderZoom,
-    targetLayout: { ...denseR1DiagnosticManifest.targetLayout },
-    focusPixel: {
-      x: denseR1DiagnosticManifest.focusPixel.x - foreground.left,
-      y: denseR1DiagnosticManifest.focusPixel.y - foreground.top,
-    },
-    peopleBakedIntoPlate: false,
-    colorSource: 'registered-stable-runtime-plate',
-    sha256: foreground.sha256,
-    sourceCrop: { left: foreground.left, top: foreground.top },
-    occlusion: { clusterId: foreground.clusterId, mode: 'hard' },
-  }));
-
-export const GET205_DENSE_R1_DIAGNOSTIC_VISUAL: Get204CityRuntimeVisual = {
-  ...GET204_CITY_RUNTIME,
-  id: GET205_DENSE_R1_DIAGNOSTIC_ID,
-  population: GET205_V6_POPULATION,
-  overviewCanvas: { ...denseR1DiagnosticManifest.fullPlate },
-  defaultZoom: denseR1DiagnosticManifest.defaultZoom,
-  zoomPresentation: {
-    geometryMode: 'single-registered-plate',
-    actorScaleMode: 'world-locked',
-    actorWorldScale: LEVEL0_ACTOR_WORLD_SCALE,
-    actorVisibility: 'always',
-    cameraFollowMode: 'player-locked',
-  },
-  layers: [
-    GET205_DENSE_R1_DIAGNOSTIC_BACKGROUND,
-    ...GET205_DENSE_R1_DIAGNOSTIC_FOREGROUNDS,
-  ],
-};
-
-const GET205_DENSE_R1_DIAGNOSTIC_MOBILE_VISUAL: Get204CityRuntimeVisual = {
-  ...GET205_DENSE_R1_DIAGNOSTIC_VISUAL,
-  defaultZoom: denseR1DiagnosticManifest.mobileDefaultZoom ?? 0.9,
-};
-
 const resolveProfileForVisual = (
   visual: Get204CityRuntimeVisual
 ): Get205ProductionProfile => {
@@ -382,19 +192,13 @@ export const resolveGet205LightingLayers = (
   visual: Get204CityRuntimeVisual,
   state: Level0LightingState
 ): readonly Get204CityRuntimeLayer[] => {
-  if (visual.id === GET205_FINISH_DIAGNOSTIC_ID) {
-    return GET205_FINISH_DIAGNOSTIC_VISUAL.layers;
-  }
-  if (visual.id === GET205_DENSE_R1_DIAGNOSTIC_ID) {
-    return GET205_DENSE_R1_DIAGNOSTIC_VISUAL.layers;
-  }
   return createProfileLayers(resolveProfileForVisual(visual), state);
 };
 
 export const GET205_HIDZU_RUNTIME_TREATMENT = {
-  id: 'get205-hidzu-production-treatment-v2',
+  id: 'get205-reference-native-production-treatment-v4',
   baseVisualId: GET204_CITY_RUNTIME.id,
-  geometryOwner: 'GET-204',
+  geometryOwner: 'GET-205 reference-native-v6-dense-r1',
   populationOwner: GET204_CITY_RUNTIME.populationOwnership,
   lightingAuthority: 'state-specific-blender-plates',
   sourcePack: productionManifest.source.pack,
@@ -430,8 +234,6 @@ export const GET205_HIDZU_RUNTIME_TREATMENT = {
 } as const;
 
 export const isGet205RuntimeVisual = (visual: Get204CityRuntimeVisual): boolean =>
-  visual.id === GET205_FINISH_DIAGNOSTIC_ID ||
-  visual.id === GET205_DENSE_R1_DIAGNOSTIC_ID ||
   visual.id.startsWith(`${productionManifest.id}-`);
 
 export const resolveLevel0RuntimeVisual = (
@@ -444,16 +246,6 @@ export const resolveLevel0RuntimeVisual = (
     typeof window === 'undefined' ? 1440 : window.innerWidth
   );
   if (parameters.get('visualTreatment') === 'get204-1') return GET204_CITY_RUNTIME;
-  if (parameters.get('visualTreatment') === 'get205-v6-finish') {
-    return width <= 820
-      ? GET205_FINISH_DIAGNOSTIC_MOBILE_VISUAL
-      : GET205_FINISH_DIAGNOSTIC_VISUAL;
-  }
-  if (parameters.get('visualTreatment') === 'get205-dense-r1') {
-    return width <= 820
-      ? GET205_DENSE_R1_DIAGNOSTIC_MOBILE_VISUAL
-      : GET205_DENSE_R1_DIAGNOSTIC_VISUAL;
-  }
 
   const forcedProfile = parameters.get('visualProfile');
   if (forcedProfile === 'desktop' || forcedProfile === 'mobile') {
@@ -463,27 +255,6 @@ export const resolveLevel0RuntimeVisual = (
   return width <= 820
     ? GET205_HIDZU_RUNTIME_PROFILES.mobile
     : GET205_HIDZU_RUNTIME_PROFILES.desktop;
-};
-
-/** Temporary v6 live-art evidence starts; ignored outside the finish route. */
-export const resolveGet205FinishDiagnosticStart = (
-  fallback: WorldPoint,
-  search?: string
-): WorldPoint => {
-  const source = search ?? (typeof window === 'undefined' ? '' : window.location.search);
-  const parameters = new URLSearchParams(source);
-  if (!['get205-v6-finish', 'get205-dense-r1'].includes(
-    parameters.get('visualTreatment') ?? ''
-  )) {
-    return { ...fallback };
-  }
-  const proof = parameters.get('get205Proof');
-  const start = proof && proof in GET205_FINISH_DIAGNOSTIC_PROOF_STARTS
-    ? GET205_FINISH_DIAGNOSTIC_PROOF_STARTS[
-        proof as keyof typeof GET205_FINISH_DIAGNOSTIC_PROOF_STARTS
-      ]
-    : null;
-  return start ? { ...start } : { ...fallback };
 };
 
 /** One stable visual/profile selection for the lifetime of the current page. */

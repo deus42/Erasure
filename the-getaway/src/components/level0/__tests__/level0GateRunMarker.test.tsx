@@ -57,6 +57,23 @@ describe('Level 0 gate run marker', () => {
     );
   });
 
+  it('keeps the retired GET-204 collision route out of a GET-205 gate run', () => {
+    window.history.replaceState({}, '', '/?agent=1&gateRun=GET-205.worker-1');
+    store.dispatch(initializeLevel0Run({
+      sessionId: 'get205-normal-controls',
+      coverId: 'cover.neighbor',
+    }));
+
+    render(<App />);
+
+    expect(screen.getByTestId('level0-gate-run-marker')).toHaveTextContent(
+      'AI GAMER / GET-205.worker-1'
+    );
+    expect(screen.queryByTestId('level0-gate-collision-route')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /move to safehouse lot padding/i }))
+      .not.toBeInTheDocument();
+  });
+
   it('rejects missing agent gates, unsafe marker text, and production', () => {
     expect(resolveLevel0GateRunMarker('?gateRun=GET-179.worker-1', 'development')).toBeNull();
     expect(resolveLevel0GateRunMarker('?agent=1&gateRun=%3Cscript%3E', 'development')).toBeNull();

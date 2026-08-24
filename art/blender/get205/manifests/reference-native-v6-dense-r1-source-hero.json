@@ -9,7 +9,7 @@
     "acceptanceBasis": "delegated requester authorization after internally green dense-r1 proof",
     "denseManifest": {
       "path": "art/blender/get205/manifests/reference-native-v6-dense-r1.json",
-      "sha256": "11d00888684224c36923e19b6cd12931e04b2f87cb1c05e79312e85dab3ce556"
+      "sha256": "3758b56a91e2df510b49a271d8d815966a256230d0476ccb7bbc4cd0887a381f"
     },
     "denseValidation": {
       "path": "art/references/get205/.generated/reference-native-v6-dense-r1-greybox/greybox-validation.json",
@@ -184,6 +184,10 @@
       "copy": "HIDZU",
       "font": "DIN Alternate Bold",
       "fontPath": "/System/Library/Fonts/Supplemental/DIN Alternate Bold.ttf",
+      "towerGlyphSizeMeters": 1.3,
+      "denseSceneTowerCurveSize": 1.88,
+      "minimumProjectedDWorldWidthMeters": 0.68,
+      "readabilityRevision": "wide-mounted-r1",
       "dimensionalGeometryRequired": true,
       "nonMirroredGlyphProofRequired": true,
       "bannerPlanesAllowed": false,
