@@ -11,7 +11,7 @@ canonical: true
 
 Level 0 is a compact mission neighborhood whose geography communicates the operation before the HUD explains it. From the public approach the player sees an ordinary life street on the left, the HIDZU destination and controlled street on the right, a real checkpoint between them and the objective, social cover at the transit stop and café, visible terminals, and one shadow route around the gate.
 
-This specification implements `GDR-ART-019` as amended by `GDR-ART-020`. It replaces the rejected attempt to retrofit Reference 2 onto the 2026-08-05 four-block grid, then densifies the accepted reference-native mission plan without replacing it. The v6 streets, routes, gate, sneak seams, anchors, mission fixtures, and probe outcomes survive exactly; parcel edges, unnamed ground, perimeter massing, and camera values are reopened only to remove the diorama boundary and match Reference 2's wall-to-wall density.
+This specification implements `GDR-ART-019` as amended by `GDR-ART-020` and `GDR-ART-021`. It replaces the rejected attempt to retrofit Reference 2 onto the 2026-08-05 four-block grid, retains the accepted reference-native mission plan, and now composes its blocks from measured Neo Tokyo 2 buildings at natural proportions. The v6 streets, routes, gate, sneak seams, anchors, mission fixtures, and probe outcomes survive exactly; parcel count/bounds, source placement, perimeter massing, and camera values derive from the accepted composition rather than arbitrary fill rectangles.
 
 ## 2. Player-visible verbs
 
@@ -21,17 +21,17 @@ This specification implements `GDR-ART-019` as amended by `GDR-ART-020`. It repl
 - Present at the checkpoint and cross only when its existing mission state allows passage.
 - Bypass the closed checkpoint through the permanent eastern sneak seam to the service entrance.
 - Blend at the authored transit queue while its staged group is present.
-- Interact with the three visible terminal fixtures, two contacts, two objective surfaces, safehouse actions, and grounding props at their new anchors.
+- Interact with the three visible terminal fixtures, two contacts, two objective surfaces, safehouse actions, and grounding props at their protected v6 anchors.
 
 ## 3. Starting state and prerequisites
 
 - The operation still begins at 18:30 inside the safehouse boundary with the same cover, time, movement, interaction, mission, persistence, HUD, surveillance, and George systems.
-- The retained mission seed is `get205-reference-native-v6`; the densified recipe identity is `get205-reference-native-v6-dense-r1`, and the eventual runtime production identity is `get205-reference-native-production-v4`. Historical v6/r9j scenes remain recoverable and are never overwritten.
-- Section 6 keeps the requester-approved v6 streets, routes, gate, sneak seams, all 29 anchors/proof point, fixtures, authored-presence slots, and 22-static/four-dynamic probe expectations exactly. `GDR-ART-020` reopens only parcel edges outside those protected surfaces, additional source-backed parcels, non-walkable perimeter massing, and camera follow/zoom/clamp values.
+- The retained mission seed is `get205-reference-native-v6`; committed dense-r2/production-v5 is the recoverable baseline. The natural-size recipe identity is `get205-reference-native-v6-composed-r3`, and its eventual runtime identity is `get205-reference-native-production-v6`. Historical v6/r9j/dense-r1/dense-r2 scenes remain recoverable and are never overwritten.
+- Section 6 keeps the requester-approved v6 streets, routes, gate, sneak seams, all 29 anchors/proof point, fixtures, authored-presence slots, and 22-static/four-dynamic probe expectations exactly. `GDR-ART-020` reopens coverage, perimeter, and camera; `GDR-ART-021` additionally supersedes fixed parcel count/envelopes and independent-axis source fitting while preserving those protected inputs.
 - `kitbash-reference2-blend-concept-v1.png` is literal plan and hero-composition authority for the core neighborhood. It remains previsualization, never production geometry or provenance.
 - `canvas-quality-target.png` continues to own the wet blue-black material and lighting relationship. `GDR-ART-012`, `GDR-ART-013`, `GDR-ART-014`, and `GDR-ART-016` remain unchanged.
 - The accepted GET-204 source scene, the v4 wet rebake, and the rejected v5 recipes remain recoverable historical inputs. None is mutated in place.
-- The amended documentation package and complete Linear description must be committed and read back before any dense-r1 geometry, camera, art, cutout, or runtime implementation begins.
+- The amended documentation package and complete Linear description must be committed and read back before any composed-r3 geometry, camera, art, cutout, or runtime implementation begins.
 
 ## 4. Complete happy-path behavior
 
@@ -59,12 +59,12 @@ Private space begins immediately north of the barrier line. The barrier is a rea
 
 ## 6. Rules and tuning values
 
-Sections 6.1–6.9 retain the approved v6 mission seed and record its historical greybox facts. `GDR-ART-020` now supersedes only the exact parcel-edge/height and camera freezes where they conflict with sections 6.4 and 6.8 below. No street, route, gate, sneak seam, semantic anchor, mission fixture, authored-presence slot, or probe outcome may move. Dense-r1 production begins with the greybox density/edge gate only after this authority package is committed and read back.
+Sections 6.1–6.9 retain the approved v6 mission seed and record its historical greybox facts. `GDR-ART-020` and `GDR-ART-021` supersede the exact parcel-edge/count/height, source-fit, and camera freezes where they conflict with sections 6.4 and 6.8 below. No street, route, gate, sneak seam, semantic anchor, mission fixture, authored-presence slot, or probe outcome may move. Composed-r3 production begins with catalog measurement and the top-down plan gate only after this authority package is committed and read back.
 
 ### 6.1 Coordinate system and bounds
 
-- Playable mission bounds remain `x = 0..44`, `y = 0..38` layout units. No route, anchor, or mission fixture moves with the densification pass. All 27 accepted v6 source-identity bindings survive; their assemblies may be refit only inside the accepted dense-r1 parcel envelopes without changing the protected mission geography.
-- One layout unit remains `3 m`; movement speed and interaction radii do not change merely because coordinates move.
+- Playable mission bounds remain `x = 0..44`, `y = 0..38` layout units. No route, anchor, or mission fixture moves with the composition pass. All 27 accepted v6 source identities survive as a source pool; they are no longer bound to the historical 27 or dense-r2 57 parcel envelopes.
+- One layout unit remains `3 m`; movement speed and interaction radii do not change merely because building composition changes.
 - North is decreasing `y`; east is increasing `x`; the camera looks from the south-west toward the north-east.
 - Core Reference 2 neighborhood: `x = 4..33`, `y = 5.5..30`.
 - Safehouse court/lane extension: `x = 12..20.5`, `y = 28.5..35.5`. The three taller safehouse identity masses relocate south-west to `x = -3..8`, `y = 31..38`, outside the hero lower-band wedge.
@@ -142,9 +142,9 @@ Every listed parcel is a separate identity, source/provenance record, collision 
 | `safehouse.corner` | `(4,32)`–`(8,38)` | 3 | Safehouse identity shifted south-west outside the hero lower band |
 | `safehouse.service-edge` | `(-3,31)`–`(0.5,38)` | 3 | Service-edge identity shifted south-west outside the hero lower band |
 
-The table remains the retained 27-identity and mission-clearance seed, not the final dense-r1 outer envelope. `hidzu.landmark` stays the only dominant institutional tower and remains at least two floors taller than every other playable parcel. Existing source identities are preserved, but a listed footprint may expand into adjacent unnamed ground and the former one-floor foreground/service caps may gain real source height where the final close camera can crop them without hiding the protected route or mission read.
+The table remains historical mission-clearance and identity-placement evidence, not the composed-r3 parcel list. `hidzu.landmark` stays the only dominant institutional tower. The block composer may replace every listed parcel boundary and the total parcel count, but it must preserve the streets, clearances, fixture/anchor coordinates, semantic identity roles, and five-question composition those records established.
 
-Dense-r1 adds as many independent source-backed parcels as the coverage and boundary gates require. Each new or expanded parcel obeys all of the following:
+Composed-r3 derives each independent source-backed parcel from a measured building footprint. Each parcel obeys all of the following:
 
 - It never intersects a named street, sidewalk, court, crossing, the transit or gate apron, a fixture, a staging sightline, or an anchor's `0.32u` clearance disc.
 - Street-facing setback is `0–0.5u`; a frontage gap above `0.5u` must be a named entrance, alley mouth, or fixture.
@@ -152,6 +152,17 @@ Dense-r1 adds as many independent source-backed parcels as the coverage and boun
 - No contiguous unnamed-ground run reaches a viewport edge or creates a road-to-nowhere view.
 - Every parcel remains an independent identity/depth owner. A declared wall split, low filler slab, garnish, or repeated donor does not count as a building.
 - The complete camera-valid perimeter is non-walkable source architecture with no entrance, interaction, semantic anchor, or false accessible frontage. It is included in edge-safety validation and excluded from playable-route density.
+
+The block composer is deterministic and fail-closed:
+
+- A Blender catalog probe records every Small/Medium/Large collection's immutable source hash, structural footprint and height in meters, canonical layout-unit footprint at `3 m/u`, street-facing sides, corner capability, style family, facade-material family, and roof/height class. Human review may correct a classification, but may not alter measured dimensions.
+- Source meters are normalized once into layout units. Every placed assembly has `scaleX = scaleY = scaleZ` within `1e-6`; the accepted value is the catalog normalization, not a parcel-dependent fit. Cropping structural bodies, height-only scaling, and compensating caps that change the source's architectural proportion fail.
+- For every core block, place corner-capable buildings first, then solve each frontage as a run whose measured widths occupy the available street wall. Buildings meet party-wall to party-wall; cumulative residual is `<=0.5u` and belongs to a named entrance, alley mouth, or fixture rather than a stretched building.
+- Each block declares one primary and at most one secondary style family. Adjacent buildings vary as real identities while sharing cladding/material language; a random category alternation or catalog shuffle fails.
+- Ordinary life/safehouse/service street walls use the Reference 2 low/mid-rise band. Taller masses occur only in declared mid-rise clusters; towers occur only in authored skyline slots, and HIDZU is the sole dominant mission landmark.
+- The core blocks reproduce Reference 2's corner turns, frontage rhythm, junction framing, low/mid-rise wall, and HIDZU height hierarchy. Perimeter blocks repeat the same grammar outward; they are not a regular grid of squeezed clones.
+- A source collection may recur only when no supported camera sample can contain both instances. The validator uses the full profile/clamp/zoom domain, not ID count, to enforce visible-donor uniqueness.
+- The first artifact is a top-down true-footprint plan colored by block/style family and height class, with protected routes, anchors, fixtures, gaps, and camera domain visible. It must pass all geometry/composition gates before any Blender city scene is assembled.
 
 ### 6.5 Public-realm fixtures and authored presence
 
@@ -229,13 +240,13 @@ These stable IDs and purposes preserve the operation's mission grammar; their ol
 
 ### 6.8 Play camera, overview, and edge safety
 
-The `45°` azimuth / `30°` elevation projection family remains fixed. The former v6 target `{21.177121,17.126983,1.621967}` and orthographic scale `25.687085` remain historical greybox evidence, not current camera authority. Dense-r1 derives two camera limits from player scale and edge safety:
+The `45°` azimuth / `30°` elevation projection family remains fixed. Every historical v6/dense-r2 target, offset, zoom, and clamp remains evidence only. Composed-r3 derives separate camera roles from player scale, Reference 2 composition, and edge safety:
 
 - **Normal play:** a standing actor's visible alpha body is roughly one-sixth of viewport height (`140–160 px`, nominally `150 px` at `1440×900`). Desktop starts at zoom `2.6–3.0`, nominally `2.8`; mobile preserves the same world/actor relationship within its profile. Tall buildings, including HIDZU, may run beyond the top or side of frame.
 - **Maximum zoom-out:** the widest view that still presents the complete mission-neighborhood overview while keeping one full viewport of source-backed city beyond every visible edge. No allowed follow target, pan clamp position, supported viewport, or zoom value may expose a plate edge, floor-plane diamond, void run, road terminus, or unassigned exterior.
-- **Stable-plate canvas:** dimensions are derived only after the camera domain freezes. At the existing registered render density or higher, the tile-aligned canvas contains the projected playable district plus one complete maximum-zoom viewport outside every edge at the largest supported viewport. `6400×3600` is historical v4 output and fails dense-r1 whenever it cannot contain that domain; the validator records the derived dimensions, pixels-per-meter, and margin proof before any state render.
+- **Stable-plate canvas:** dimensions are derived only after the camera domain freezes. At the existing registered render density or higher, the tile-aligned canvas contains the projected playable district plus one complete maximum-zoom viewport outside every edge at the largest supported viewport. `6400×3600` is historical v4 output and fails composed-r3 whenever it cannot contain that domain; the validator records the derived dimensions, pixels-per-meter, and margin proof before any state render.
 
-The camera follows the protagonist inside a validated clamp polygon derived from the playable bounds plus the perimeter margin. It may not use a crop-specific offset that hides an asset edge at one proof point while exposing it elsewhere. The accepted desktop live-player target is `{19.491851806641,18.812255859375,1.62196858724}`; at the protected junction `{23,22}` this deterministically yields scene-space follow offset `{x:-10.25293,y:107.134277}`. Mobile uses the same horizontal offset `-10.25293` but preserves its independently proven HUD-safe vertical offset `28`. Desktop normal play is zoom `2.6`, mobile normal play is zoom `2.36`, and both stop at the edge-safe `1.4` overview floor inside the published clamp. The separate offline/reference-density overview uses target `{16.491851806641,15.812255859375,1.62196858724}` only for fixed Reference 2 composition and directional-density validation; it is never a runtime follow target. These exact values close `OPEN-MOV-003` under `GDR-SUP-005`.
+The camera follows the protagonist inside a validated clamp polygon derived from the accepted composed footprint plus the full perimeter margin. It may not use a crop-specific offset that hides an asset edge at one proof point while exposing it elsewhere. The top-down plan/greybox derive and record: one fixed offline Reference 2 comparison target, one desktop live follow relationship, one HUD-safe mobile relationship at the same physical scale, and one maximum zoom-out floor. No exact value freezes before those gates pass. This is `GDR-SUP-006`; the dense-r2 values in `GDR-SUP-005` are historical.
 
 At both normal play and maximum zoom-out, a raw frame must preserve the five unaided mission reads: destination, obstacle, blend, hack, and sneak. The barrier and HIDZU mass remain one glance; the life street and authored social context remain legible; the eastern bypass remains a dark alternative; and no added foreground mass may erase the real route. The old requirement to keep the complete HIDZU crown inside frame is retired—dominance may be expressed by cropping—while the dimensional identity face must remain readable from at least the gate approach.
 
@@ -290,7 +301,7 @@ Dynamic access probes:
 
 ## 8. Effects on other systems
 
-- `Level0LayoutContract`, added/expanded building footprints, non-walkable perimeter bounds, camera defaults/clamps, occlusion regions, proof starts, minimap framing, and position-pinning tests are regenerated together from `get205-reference-native-v6-dense-r1`. The v6 streets, entrances, anchor coordinates, fixtures, and gate/probe outcomes remain byte-for-byte semantic inputs.
+- `Level0LayoutContract`, composed building footprints, non-walkable perimeter bounds, camera defaults/clamps, occlusion regions, proof starts, minimap framing, and position-pinning tests are regenerated together from `get205-reference-native-v6-composed-r3`. The v6 streets, entrances, anchor coordinates, fixtures, and gate/probe outcomes remain byte-for-byte semantic inputs.
 - Mission IDs, route-loop IDs and localized names, interaction IDs, facts, objectives, clock rules, HUD behavior, dialogue, persistence semantics, profile selection, tiled environment delivery, per-identity cutouts, and lighting-state preload/prefetch/crossfade interfaces remain stable.
 - The gate adds a real dynamic navigation boundary tied to existing verification state. GET-208 later supplies deeper detection/trespass behavior without changing this geometry.
 - The transit queue remains the only active blending context in GET-205; `blend.delivery_activity` stays authored but unavailable until GET-208.
@@ -307,21 +318,21 @@ Dynamic access probes:
 ## 10. Failure, recovery, and Restart Attempt behavior
 
 - A closed barrier blocks only the controlled direct lane, never the public junction, life street, approach, or sneak seam.
-- Failed asset, layout, collision, or camera validation leaves the currently published production world intact; v6 builds and validates in staging.
+- Failed asset, layout, collision, or camera validation leaves the currently published production world intact; composed-r3 builds and validates in staging.
 - If projection preflight, route connectivity, source/proportion feasibility, or dressed mission-legibility masks regress from the approved baseline, source-facade work stops and state bakes do not begin.
 - Restart Attempt restores gate state and player position through the existing attempt baseline; it does not restore an old coordinate system.
 - Existing initial texture failure, state-transition failure, stale-generation, and rollback rules remain unchanged.
 
 ## 11. Content-authoring requirements
 
-- Keep one versioned dense-r1 plan manifest from sections 6.1–6.9 as the only source for protected routes/anchors/gate/probes, retained and added parcel footprints, named ground, perimeter coverage, proof starts, camera derivation/clamps, and edge-safety samples.
-- Derive a dense-r1 Blender scene from the recoverable r9j/v6 scene and Neo Tokyo 2 source catalog. Every production building/prop keeps named source collection/object/material, transform, license/provenance, and authored-change records.
+- Keep one versioned composed-r3 plan manifest from sections 6.1–6.9 as the only source for protected routes/anchors/gate/probes, catalog-derived parcel footprints, block/style/zoning assignments, named ground, perimeter coverage, proof starts, camera derivation/clamps, and edge-safety samples.
+- Derive a composed-r3 Blender scene from the recoverable dense-r2/v6 source work and Neo Tokyo 2 source catalog. Every production building/prop keeps named source collection/object/material, uniform transform, license/provenance, and authored-change records.
 - Treat every GET-204/v4/v5 donor `.blend` as immutable input. The versioned v6 derivative owns texture repair: every image used by retained geometry is remapped to the durable local licensed cache or packed into the derivative, then the saved scene is reopened and audited. Rendering is blocked unless the reopened scene reports zero missing external images; an in-memory basename remap or aggregate repaired-link count is not durable evidence.
-- Retain all 27 visible v6 Neo Tokyo 2 identities and fit a real catalog building or source kit-bash to every added dense/perimeter parcel. The saved scene and generated manifest agree on each parcel's source collection, retained objects/materials, source and placed bounds, transforms, mesh complexity/hash evidence, and authored crop/cap/interior-closure work. No source collection repeats within one rendered view. A parcel with no retained source geometry, or whose apparent facade is supplied by low filler, garnish, proxy envelope, emissive decal, painted window grid, or generated facade, fails.
-- The new requester-approved density greybox becomes massing authority. Modeled source relief uses a dressed-source/greybox silhouette IoU floor of `0.85`; the tolerance covers facade depth, balconies, ledges, crowns, pipes, and bounded roof equipment only. Protected routes, anchors, mission fixtures, gate geometry/outcomes, and camera-clamp edge safety remain immutable.
-- Derive foreground layers by ray-testing the standing actor body and route samples against every parcel across all camera/zoom extremes. Every parcel that can cover an actor receives its own cutout and depth anchor; no fixed 12–16 cap, wall merge, or sprite-overlap heuristic may omit a real occluder.
+- Retain all 27 accepted v6 Neo Tokyo 2 identities in the composed city source pool, but let natural fit decide whether each appears in the playable core or registered perimeter. The saved scene and generated manifest agree on each parcel's source collection, measured native bounds, street-facing orientation, uniform transform, block/style/zoning assignment, placed bounds, mesh complexity/hash evidence, and any non-structural closure work. No source collection repeats within one supported rendered view. A parcel with no retained source geometry, a non-uniform transform, or an apparent facade supplied by low filler, garnish, proxy envelope, emissive decal, painted window grid, or generated facade fails.
+- The accepted top-down plan becomes footprint/massing authority. The source scene must match its true-footprint plan and street-wall alignments; facade depth, balconies, ledges, crowns, pipes, and bounded roof equipment may project beyond a structural footprint only where protected clearances remain green. Protected routes, anchors, mission fixtures, gate geometry/outcomes, and camera-clamp edge safety remain immutable.
+- Derive foreground layers by ray-testing the standing actor body and route samples against every placed building across all camera/zoom extremes. Every building that can cover an actor receives its own cutout and depth anchor; no fixed 12–16 cap, wall merge, or sprite-overlap heuristic may omit a real occluder.
 - Outside-bounds city mass extends one full maximum-zoom viewport past every playable edge. It is non-walkable, non-interactive, source-backed architecture and must never read as reachable fake geometry.
-- The density-greybox package contains the protected-route/anchor overlay, declared ground/parcel mask, `<=10%` unnamed-ground report, no-void-run report, camera-clamp/edge-safety samples at all viewports and zoom limits, raw normal-play and maximum-zoom frames, Reference 2 side-by-side, occlusion-aware identity masks, route/probe report, and hidden answer key. The requester sees only the internally green candidate.
+- The composed-greybox package contains the protected-route/anchor overlay, declared ground/building mask, `<=10%` unnamed-ground report, no-void-run report, camera-clamp/edge-safety samples at all viewports and zoom limits, raw normal-play and maximum-zoom frames, Reference 2 side-by-side, occlusion-aware identity masks, route/probe report, and hidden answer key. The requester sees only the internally green candidate.
 - Source-facade work must rerun the same mission-legibility masks. Dressing may not bury any approved read. Keep the sneak mouth unlit and high-contrast against the lit gate; retain the transit group on its declared bench slots and use the shelter screen glow to support its thin `89 px` approved read; keep Needle visibly tied to the gate approach.
 - The source-facade hero uses real Neo Tokyo 2 identities, detailed warm and cold windows, the locked wet blue-black look, one dominant HIDZU tower identity, and the real restricted-area treatment. Random ambient NPC allocation remains prohibited.
 - Build the HIDZU identity as project-authored dimensional architecture. The landmark receives a projecting vertical steel frame with facade brackets/mount rails, dark sign box and returns, hex mark, and extruded letters with restrained emissive faces; the checkpoint receives a matching dimensional box sign and small unit plates. Banner/image planes, decals, and post-render sign panels fail. Before the full hero render, low-sample previews from every required gate/normal-play camera must prove `HIDZU` is readable, forward, and has an unambiguous `D`.
@@ -359,13 +370,14 @@ Dynamic access probes:
 ## 14. Post-MVP extensions
 
 - Interiors, extra playable districts, additional gates, vehicles, delivery population, wider civilian schedules, and deeper trespass/security behavior remain outside GET-205.
-- Dense-r1's one-viewport outer city is a non-walkable edge-safety requirement, not a new playable district. Any later reachable neighborhood requires its own routes, anchors, collision, mission purpose, and acceptance.
+- Composed-r3's one-viewport outer city is a non-walkable edge-safety requirement, not a new playable district. Any later reachable neighborhood requires its own routes, anchors, collision, mission purpose, and acceptance.
 
 ## 15. Human-play acceptance examples
 
 ### Plan gate
 
-- Treat the requester-approved 2026-08-13 v6 raw baseline (`v6-raw-greybox-1440x900.png`, SHA-256 `ddf5a224da0eec2fe8af5b1c0bf2f7ca8f5e618080ef1d63b4a18c4c72aa7369`) as mission-geography evidence, not dense-r1 massing/camera acceptance.
+- Treat the requester-approved 2026-08-13 v6 raw baseline (`v6-raw-greybox-1440x900.png`, SHA-256 `ddf5a224da0eec2fe8af5b1c0bf2f7ca8f5e618080ef1d63b4a18c4c72aa7369`) as mission-geography evidence, and committed dense-r2 as pipeline salvage, not composed-r3 massing/camera acceptance.
+- Inspect the top-down plan before Blender assembly. Every footprint matches its measured catalog dimensions at one uniform normalization; all transforms are uniform; corner buildings resolve corner frontages; every core street wall has `<=0.5u` cumulative undeclared gap; each block uses at most two declared style families; zoning admits only the authored HIDZU tower; and no supported camera contains the same source collection twice.
 - Run all 22 static and four dynamic probes with exact recorded results; all 29 anchors/proof point retain their coordinates and clearance, and every required route state remains connected.
 - At normal play, the protagonist body measures `140–160 px` at `1440×900` and the frame contains continuous source-scale parcel walls around the protected public realm. Tall buildings may crop.
 - At normal play and maximum zoom-out, a stranger can point to HIDZU destination, checkpoint obstacle, transit blend, visible terminal, and shadow bypass. Any wrong or missing answer rejects the density greybox.
@@ -375,9 +387,9 @@ Dynamic access probes:
 
 ### Source-hero gate
 
-- Inspect the saved Blender scene and manifest: all 27 retained identities plus every added dense/perimeter parcel contain visible Neo Tokyo 2 source geometry with named collection/object/material/transform/bounds/hash evidence, and the scene contains zero camera-visible procedural parcel envelopes, low filler buildings, or generated replacement facades.
+- Inspect the saved Blender scene and manifest: every composed core/perimeter parcel contains visible Neo Tokyo 2 source geometry with named collection/object/material/uniform-transform/native-and-placed-bounds/hash evidence, all 27 retained identities remain accounted for in the source pool, and the scene contains zero camera-visible procedural parcel envelopes, low filler buildings, generated replacement facades, or anisotropically scaled assemblies.
 - Reopen the saved v6 derivative and inspect every image dependency. The report contains zero missing external images, names the packed or durable repo-local licensed path for each retained image, and proves that no historical donor master was modified.
-- Compare the source-only building silhouette with the accepted dense-r1 greybox at both accepted camera limits. IoU is at least `0.85`; every deviation is attributable to modeled facade/roof relief rather than protected route, anchor, fixture, gate, or edge-safety drift.
+- Compare the source-only building footprint/street-wall masks with the accepted composed plan at normal play and maximum zoom-out. Every structural footprint and street face remains within the catalog/plan tolerance; every deviation is attributable to modeled facade/roof relief rather than source scaling or protected route, anchor, fixture, gate, or edge-safety drift.
 - Inspect a facade-detail crop at `200%`. Modeled frames, ledges, balconies/storefront depth, pipes, and varied roof equipment must read as geometry rather than painted rectangles. Provenance counts cannot substitute for this visual check.
 - Inspect low-sample HIDZU parity previews and the final hero at required gate/normal-play cameras. The DIN-style tower and gate signs read `HIDZU` forward—including an unambiguous `D`—show physical mounts/returns/depth, and contain no camera-facing plane/decal substitute.
 - Inspect the life street and junction clutter inventory and render. Each retained object has a declared source and purpose, routes/clearances remain green, HIDZU stays dominant, and the sneak mouth remains dark.
@@ -391,4 +403,4 @@ Dynamic access probes:
 
 ## 16. Owning Linear ticket
 
-`T5` (`GET-205`) owns the protected reference-native v6 mission plan, dense-r1 parcel/perimeter/camera amendment, density greybox gate, source-derived city refit, collision/camera/occlusion regeneration, wet blue-black three-state bakes, profile/runtime publication, and live visual proof. `T8` (`GET-208`) owns expanded detection, trespass, human security, civilian reactions, and the deferred delivery blend. GET-205 remains non-terminal until the requester verifies the committed live build.
+`T5` (`GET-205`) owns the protected reference-native v6 mission plan, natural-size block composer, composed-r3 parcel/perimeter/camera gate, source-derived city refit, collision/camera/occlusion regeneration, wet blue-black three-state bakes, profile/runtime publication, and live visual proof. `T8` (`GET-208`) owns expanded detection, trespass, human security, civilian reactions, and the deferred delivery blend. GET-205 remains non-terminal until the requester verifies the committed live build.

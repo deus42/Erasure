@@ -1,86 +1,78 @@
-# GET-205 Reference-Native V6 Dense-R1 Plan
+# GET-205 Reference-Native V6 Composed-R3 Plan
 
-> Status: the v6 mission plan, real-source architecture, corrected HIDZU geometry, wet-noir look, live route, and runtime machinery are retained salvage. The requester has reopened only parcel coverage, non-walkable perimeter mass, camera values, and derived occlusion layers. Production remains parked until this authority amendment is committed and read back.
+> Status: the accepted v6 mission plan, real Neo Tokyo 2 source work, dimensional HIDZU system, wet-noir recipe, state/runtime pipeline, and live route remain salvage. Dense-r2 is the complete rollback baseline but is rejected as final composition because it squeezed source buildings into arbitrary rectangles. Production remains parked until this authority amendment is committed and read back.
 
-**Goal:** Repair the accepted v6 city in place so it feels wall-to-wall and human-scale like Reference 2, without moving one street, junction, gate, bypass, semantic anchor, mission fixture, or route outcome.
+**Goal:** Keep the accepted playable mission exactly and replace only its building-placement layer with a deliberately composed city that is structurally close to Reference 2: natural-size architecture, continuous coherent street walls, an authored height hierarchy, and no visible world boundary.
 
-**Architecture:** One `get205-reference-native-v6-dense-r1` plan manifest generated from [[32 GET-205 Reference-Native Layout Contract]] embeds the protected v6 inputs and owns only retained/expanded/added parcels, named-ground coverage, source-backed perimeter bounds, camera derivation/clamps, and ray-test samples. The Blender derivative starts from recoverable r9j/v6 source work; it does not rebuild identity from scratch or overwrite a donor. `Level0LayoutContract`, collision, renderer, profiles, and tests consume or verify the same manifest.
+**Architecture:** An immutable Blender catalog probe records every Neo Tokyo 2 building's source hash, native footprint/height, canonical `3 m/u` dimensions, street faces, corner capability, style/material family, and height class. A deterministic composer combines that catalog with the protected v6 route/anchor manifest and emits `get205-reference-native-v6-composed-r3`. Parcels derive from chosen buildings; all source axes use one uniform transform. The accepted plan drives Blender assembly, collision, camera/clamp derivation, ray-tested layers, and the existing schema-v2 publication/runtime pipeline. The final runtime identity is `get205-reference-native-production-v6`.
 
-**Toolchain:** Blender 5.0.1 Cycles/Metal, Python scene builder, TypeScript/Phaser layout/runtime, Node publication validators, Jest, fixed live browser evidence.
+**Toolchain:** Blender 5.0.1 Cycles/Metal, Python source probe/scene builder, Node plan composer/validators, TypeScript/Phaser runtime, Jest, and fixed live browser evidence.
 
 ## Authority split
 
-- Current decisions: `GDR-ART-019` as amended by `GDR-ART-020`.
-- Protected exactly: every v6 street and named public-realm polygon; junction; direct gate/private boundary; eastern bypass; all 29 anchors/proof point; mission fixtures; exact seven authored presence roles; semantic IDs; and 22-static/four-dynamic outcomes.
-- Reopened only: parcel footprints/heights outside protected clearances; added dense/perimeter parcels; named-ground assignment; camera default/follow/clamp/max zoom; and ray-tested foreground-layer count.
-- Retained source: all 27 v6 real Neo Tokyo 2 identities, r9j source corrections, dimensional HIDZU sign system, corrected wet materials/windows, and immutable donor/image-durability rules.
-- Dense recipe identity: `get205-reference-native-v6-dense-r1`; runtime identity after acceptance: `get205-reference-native-production-v4`.
-- Historical only: exact v6 parcel caps, target `{21.177121,17.126983,1.621967}`, scale `25.687085`, replacement-v7 detour, earlier four-block grids, and fixed cutout counts.
-- Preserved machinery: mission/runtime semantics, HUD, actors, clock/schedules, tiled plates, desktop/mobile profiles, schema-v2 three-state delivery, preload/prefetch/crossfade/generation-token behavior, and ART-016 look gates.
+- Current decisions: `GDR-ART-019`, amended by `GDR-ART-020` and `GDR-ART-021`; camera roles follow `GDR-SUP-006`.
+- Protected exactly: every v6 street/public-realm polygon, junction, direct gate/private boundary, eastern bypass, all 29 anchors/proof point, mission fixture, exact seven authored presence roles, semantic ID, and 22-static/four-dynamic outcome.
+- Reopened: parcel count/bounds outside protected clearances; source selection/orientation/natural-size placement; block style family and zoning; non-walkable perimeter composition; derived desktop/mobile/reference/overview camera values; and ray-tested foreground-layer count.
+- Retained source/pipeline: the full Neo Tokyo 2 catalog, 27 accepted identities as a source pool, r9j/dense-r2 source repairs, dimensional HIDZU construction, wet materials/windows, immutable donor/image-durability rules, tiled plates, schema-v2 states, staged publication, and generation-safe transitions.
+- Prohibited: independent-axis fitting, height-only restretch, structural cropping to fit, low filler, camera-visible envelopes, generated facades, duplicate donors inside one supported view, a second skyline rival to HIDZU, or any gameplay-coordinate change.
+- Historical only: dense-r1/dense-r2 parcel counts and envelopes, all fitted transforms, exact historical camera numbers, fixed canvas/cutout counts, replacement-v7, and earlier four-block grids.
 
-## Task 1 — Commit the dense-r1 authority amendment
+## Task 1 — Commit and read back the composed-r3 authority
 
-1. Run contradiction, decision-ID, wiki-link, removed-current-intent, and Linear semantic-parity checks.
-2. Inspect the exact docs-only diff and exclude every production/runtime/generated/research file.
-3. Obtain explicit requester authorization for the documentation commit.
-4. Commit only the authorized file list with `docs(GET-205): authorize wall-to-wall city density`.
-5. Read back the commit, verify the exact file set, then confirm GET-205 remains `In Progress`.
+1. Synchronize Decision Register, Art Direction, Layout Contract, Linear Implementation Program, Architecture, Roadmap, Readiness, review queue, this plan, and `progress/GET-205.md`.
+2. Republish the complete T5 Linear description from the canonical program and read it back with only Linear's known formatting normalization permitted.
+3. Run contradiction, decision-ID/traceability, wiki-link, removed-current-intent, and `git diff --check` validation.
+4. Stage only the documentation authority package; exclude production/runtime/generated/research/unrelated files.
+5. Commit `docs(GET-205): authorize natural-size block composition`, read back the exact file set, and keep GET-205 `In Progress`.
 
-## Task 2 — Generate the dense-r1 plan manifest red-first
+## Task 2 — Measure the catalog and compose the top-down plan red-first
 
-1. Start from the accepted v6 manifest and assert byte-for-byte equality for protected streets/routes, gate/bypass, all 29 anchors/proof point, fixtures, seven presence roles, and 22-static/four-dynamic outcomes.
-2. Add retained/expanded/added parcel records, named-ground polygons, non-walkable perimeter bounds, camera derivation/clamps, and ray-test samples under `get205-reference-native-v6-dense-r1`.
-3. Fail any parcel/fixture intersection with a protected route or `0.32u` anchor clearance; fail unnamed ground above `10%`, street setback above `0.5u` without a named opening, a contiguous void run, or an exposed road terminus.
-4. Extend source-backed city at least one complete maximum-zoom viewport past every playable edge. Sample all supported viewports and clamp extremes; fail any visible plate edge, floor-plane diamond, void, or unassigned exterior.
-5. Derive normal camera trials from a standing actor body `140–160 px` (`150 px` nominal) at `1440×900`, desktop zoom `2.6–3.0` (`2.8` nominal). Do not freeze exact values until the greybox/live gates pass.
-6. Keep every prior recipe and source scene recoverable; the rejected replacement-v7 manifest is never an input.
+1. Write failing contracts first for protected-input equality, full-catalog inventory, transform uniformity, protected clearance, frontage alignment, style-family limit, zoning, donor uniqueness, ground coverage, and edge safety.
+2. Probe every Neo Tokyo 2 building once from the immutable source catalog. Record source hash, native meter bounds, canonical `3 m/u` footprint/height, street-facing sides, corner capability, style/material family, and height class. The measured file is versioned input; generated placement may never modify it.
+3. Compose core blocks corner-first. Fill each street frontage with natural-width buildings party-wall to party-wall; cumulative declared residual per run is at most `0.5u`. Assign one primary and at most one secondary family per block. Keep ordinary walls low/mid-rise; allow towers only at authored skyline slots, with HIDZU unambiguously dominant.
+4. Reproduce Reference 2's core rhythm literally: continuous life-street fronts, resolved junction corners, controlled-street wall and gate/tower stack, foreground framing, and dark alley seams. Extend the same grammar one complete maximum-zoom viewport past all playable bounds.
+5. Preserve every protected v6 input byte-for-byte. Fail any building/fixture intersection with a route or `0.32u` anchor clearance; fail unnamed ground above `10%`, a frontage residual above `0.5u`, repeated visible donor, unauthorized tower, incoherent block family, exposed terminus, floor diamond, void, or insufficient perimeter.
+6. Emit one requester-facing top-down plan before Blender: true footprints, source IDs, families, heights, street faces, protected routes/anchors, named ground, and perimeter domain. Iterate only this cheap artifact until it convincingly reads as a city plan.
 
-## Task 3 — Build and gate one density greybox
+## Task 3 — Build and gate one source-scale greybox
 
-1. Render neutral dense-r1 masses over the exact protected v6 public realm, gate, shelter/café/terminal fixtures, seven presence placeholders, and source-scale actor/door markers.
-2. Prove substantial lower and left architecture like Reference 2; no one-floor utility filler, anonymous slab, or bare board may frame the playable scene.
-3. Produce normal-play and maximum-zoom `1440×900` frames, `390×844` sanity, named-ground/parcel mask, perimeter/clamp samples, occlusion-aware identity masks, route/anchor/probe report, and hidden mission answer key.
-4. Self-reject until every numeric gate is green and the raw frame alone answers destination, obstacle, blend, hack, and sneak.
-5. Present exactly one candidate. A rejection may change only parcel coverage/heights, added perimeter parcels, named-ground assignment, camera values/clamps, or derived layer samples—never the protected v6 mission plan.
-6. Freeze the accepted dense-r1 massing and exact desktop/mobile camera contract before source art begins.
+1. Build the accepted plan with source-scale boxes/footprints, never legacy parcel envelopes. Include the protected public realm, real gate, shelter/café/terminals, seven presence placeholders, and source-scale actor/door markers.
+2. Derive separate offline Reference 2 comparison, desktop follow, mobile follow, and overview roles in the 45°/30° family. Normal `1440×900` play keeps a standing actor at `140–160 px`; maximum zoom-out and all clamp samples remain inside source-backed perimeter architecture.
+3. Prove substantial lower/left architecture, continuous street walls, resolved corners, coherent height rhythm, one dominant HIDZU silhouette, and no low utility filler or bare board.
+4. Produce normal/max `1440×900`, `390×844` sanity, top-down/identity/height/style masks, perimeter/clamp samples, route/anchor/probe report, and hidden mission answer key.
+5. Self-reject until every numeric gate is green and the raw frame alone answers destination, obstacle, blend, hack, and sneak. Present one candidate and freeze the accepted composition/camera contract.
 
-## Task 4 — Build the source-derived blue-hour hero
+## Task 4 — Build and lock live blue hour
 
-1. Preserve the accepted dense-r1 greybox, exact v6 mission fixtures/routes/anchors, light-color discipline, wet-material contract, and all already-green mission reads. Do not add states or publication work.
-2. **Phase 0 — durable source hygiene:** audit the historical GET-204/v4/v5/v6/r9j inputs without modifying any of them. Derive a new dense-r1 scene, remap every retained image to the durable local licensed cache or pack it into that derivative, save, reopen, and fail unless the reopened scene contains zero missing external images. Record the before/after dependency inventory; an in-memory basename remap or repaired-link count is diagnostic only.
-3. **Phase A — source refit:** refit the existing 27 real v6/r9j Neo Tokyo 2 assemblies to the accepted dense-r1 parcels; do not rebuild their identities from scratch. Fit unique catalog buildings or source kit-bashes to every added dense/perimeter parcel. Clear append parents while preserving world transforms, anchor donors by measured structural street faces, overflow away from protected streets, and preserve independent identity/depth ownership. No source collection repeats within one rendered view; a continuous wall is never one merged cutout.
-4. Record per-parcel provenance in both manifest and saved scene: KB3D source collection, retained source objects/materials, source and placed bounds, transform, mesh complexity/hash evidence, and authored crop/cap/interior-closure work. Fail on an empty source parcel, unsupported manifest claim, camera-visible procedural envelope, or generated replacement facade. A deeply inset non-rendering closure may support masks/interiors only when it never obscures source architecture.
-5. Preserve the real dynamic barrier, guard booth, beacons, fence, shelter, café, terminals, hide recesses, and Needle launch at the accepted v6 anchors. Preserve/build HIDZU tower/checkpoint identity as mounted dimensional geometry—frame/box, brackets/rails, dark returns, hex mark, extruded letters, and unit plates—with no banner planes or decals. Use a high-quality condensed industrial face in the Reference 2 family; cheap required-camera previews must read `HIDZU` forward with an unmistakable `D`. Compare the source-only silhouette with the accepted dense-r1 greybox at IoU `>=0.85`; the allowance covers modeled relief only and cannot move a protected route, anchor, gate, bypass, or fixture.
-6. **Phase B — bounded clutter:** add source-traceable storefront/roof detail plus provenance-recorded stalls, awnings, vending machines, poles/catenary, bins, planters, roadside cabinets, small shop boards, and non-emissive district-wayfinding fixtures along the life street and junction. Each object needs a declared building-identity, navigation, surveillance, human-scale, or civic-atmosphere purpose and must clear routes, anchors, and staging wedges.
-7. Preserve the accepted lighting discipline while the geometry changes: detailed warm/cold windows at the current density, controlled cool-white/cyan devices/identity accents, one dominant HIDZU face, sparse red warning/threat sources, readable cool fill, continuous wet road response, and reflections under every emitter. The sneak mouth remains dark; the transit group and Needle retain their approved reads.
-8. **Phase C — photographic finish:** after geometry/clutter/material/light gates pass, add restrained depth fog, physically motivated light-pool falloff, the established AgX/Filmic wet-blue-black grade, and subtle neutral grain. No tint-only authority, bloom, ripple blur, reflection composite, concealment of missing geometry, or reference pixels.
-9. Use Cycles on Metal with adaptive samples and denoising; inspect the `200%` road/reflection and facade-detail crops for sparkle, smearing, or flat painted detail and raise sampling when needed.
-10. Rerun all image-durability, glyph-parity, ART-016, provenance, source-geometry, silhouette, identity, ground-coverage, edge-safety, mission-legibility, window, and clutter-clearance gates. Integrate only blue hour into the live runtime and prove normal play plus maximum zoom-out at `1440×900`, with `390×844` sanity. Present current HUD, clean world, `reference | candidate | delta notes`, facade and road crops, gate JSONs, and the blind five-question read. Stop for requester hero approval.
+1. Derive a new composed-r3 scene from recoverable dense-r2/r9j/v6 work; never overwrite a donor. Remap/pack images into the derivative, save, reopen, and block rendering unless missing external images are zero.
+2. Append each selected catalog building at its measured natural normalization, preserve world transforms while clearing parents, orient its declared street face, and place it at the plan anchor. Scene and plan footprints must agree; X/Y/Z scale values must agree within `1e-6`.
+3. Record source collection/object/material, immutable hash, native/placed bounds, uniform transform, street face, block/family/zoning assignment, mesh evidence, and bounded authored modifications per building. Continuous walls remain independent source identities/depth owners.
+4. Preserve the real barrier, booth, beacons, fence, shelter, café, terminals, hide recesses, Needle launch, and exact population slots. Preserve dimensional HIDZU frames/boxes/brackets/rails/hex/letters/plates; required previews read `HIDZU` forward with an unmistakable `D`.
+5. Add only purposeful source-traceable street/roof detail after architecture passes. Keep warm/cold windows, device-bound cyan, sparse threat red, readable cool fill, continuous crisp wet response, the dark sneak mouth, visible transit group, and gate-associated Needle. Apply bounded fog/falloff/AgX-or-Filmic/grain only after source/material/light gates.
+6. Rerun image, glyph, transform, plan/scene, provenance, ART-016, identity, ground, edge, mission, window, and clutter-clearance gates. Integrate only blue hour into the live game and prove normal/max `1440×900` plus `390×844`.
+7. Present current HUD, clean world, Reference 2 A/B, facade crop, road crop, gate JSONs, and the five unaided reads. Stop for requester hero acceptance; no states/cutouts/publication before it.
 
-## Task 5 — Regenerate three states and runtime artifacts
+## Task 5 — Regenerate states, cutouts, and runtime
 
-1. From the immutable accepted dense-r1 geometry/camera registrations, render people-free dusk, blue-hour, and curfew masters at the edge-safety-derived canvas dimensions. The projection preflight computes the smallest tile-aligned canvas that contains the projected playable district plus one complete maximum-zoom viewport beyond every edge at the largest supported viewport, while preserving at least the current plate's measured pixels-per-meter detail. `6400×3600` is historical v4 output, not a dense-r1 cap or mandatory size.
-2. Regenerate desktop/mobile backgrounds, collision, placement, stable-plate hashes, camera/profile metadata, and regression frames for every state. Derive independent foreground layers by ray-testing actor-body samples across all protected routes, supported viewports, clamp extremes, and zoom limits; every real occluder gets its own depth anchor, with no fixed count cap.
-3. Keep random ambient NPC allocation removed. Place only two seated plus one standing transit passenger, two seated café patrons, one public guard, and Needle in their exact nonblocking runtime slots. Keep `blend.delivery_activity` unavailable.
-4. Retain schema-v2 state paths/hashes/bytes, page-stable profile selection, current-phase preload, 19:50/21:50 prefetch, 20:00/22:00 boundaries, 750 ms complete-set crossfade, generation-token stale rejection, retained-current-state failure, and post-transition disposal.
-5. Build and validate in staging, then atomically swap the bounded public root. Failure leaves current production intact.
-6. Measure total transfer, each profile/state payload, one-set decoded residency, two-set transition peak, first load, and stable frame behavior; obtain a new budget instead of inheriting v4 ceilings.
+1. From the immutable accepted composed-r3 scene/camera registration, render aligned people-free dusk, blue-hour, and curfew masters at edge-safety-derived tile-aligned dimensions and no lower than the current measured pixels-per-meter detail.
+2. Regenerate desktop/mobile backgrounds, collision/placement, stable-plate hashes, profile metadata, regression frames, and every independently ray-tested foreground building across protected routes, viewports, clamps, and zooms.
+3. Keep exactly two seated plus one standing transit passenger, two seated café patrons, one public guard, and Needle as runtime actors. Keep random allocation removed and `blend.delivery_activity` unavailable.
+4. Retain schema-v2 nested state data, page-stable profiles, current-phase preload, `19:50`/`21:50` prefetch, `20:00`/`22:00` boundaries, `750 ms` complete-set crossfade, generation-token stale rejection, retained-current-state failure/retry, and disposal.
+5. Validate completely in staging, then atomically publish only `get205-reference-native-production-v6`; a failure leaves production-v5 intact. Measure each state/profile transfer, one-/two-set residency, first load, and stable frame behavior against the current planning budgets or resolve `OPEN-PERF-001` before promotion.
 
 ## Task 6 — Live acceptance and closeout
 
-1. Prove the real closed gate blocks the direct route, authorized state opens it, the sneak seam reaches the service entrance while closed, and Restart Attempt restores the closed gate and new spawn.
-2. Inspect clean-world/current-HUD, Reference A/B, aligned three-state strip, actor-scale normal play, edge-safe maximum zoom-out, desktop/mobile, camera-clamp extremes, ray-tested occlusion sites, and actor feet at `1280×720`, `1440×900`, `1920×1080`, and `390×844`.
-3. Inspect initial phase, both prefetches/boundaries, direct jumps, rewinds, stale completions, failed loads, texture disposal, and single/double-set residency.
-4. Stop for requester live visual/behavior acceptance.
-5. After acceptance, run relevant asset validators, `yarn lint`, `yarn build`, `yarn test --runInBand`, `yarn test --coverage --runInBand`, and `yarn playtest:agent -- --ticket GET-205 --mode closeout`; coverage remains above 80%.
-6. Review and stage only coherent GET-205 files, obtain explicit implementation-commit authorization, make the one implementation commit, comment Linear, move only to `In Review`, and wait for requester verification before `Done`.
+1. Run one continuous normal-controls route: safehouse → life street → visible terminal interaction → closed HIDZU gate block → eastern shadow bypass → service entrance. Prove Restart Attempt restores the closed state.
+2. Inspect current-HUD/clean-world, Reference A/B, three-state strip, normal/max zoom, desktop/mobile, clamp extremes, occlusion sites, and actor feet at `1280×720`, `1440×900`, `1920×1080`, and `390×844`.
+3. Inspect startup phase, both prefetches/boundaries, post-21:30 wind-down, direct jumps, rewinds, stale completions, failed loads/retry, disposal, and single/double-set residency.
+4. Stop for requester live acceptance. Then run all asset validators, `yarn lint`, `yarn build`, full Jest, coverage above 80%, affected and closeout AI Gamer runs, diff/ownership review, and implemented-doc/Linear updates.
+5. Stage only coherent GET-205 files and make the authorized `feat(GET-205): publish the composed reference-native city` commit. Keep GET-205 non-terminal until the requester verifies that exact committed build; then move it to `Done` and only then activate GET-206.
 
 ## Stop conditions
 
-- Stop before production if the authority package is not committed/read back.
-- Stop before density greybox work until the wall-to-wall authority amendment is committed and read back.
-- Stop before source refit until the requester approves the internally green density greybox.
-- Stop before states/runtime if the blue-hour hero is not accepted.
-- Stop before closeout/commit if live visual/behavior acceptance is absent.
-- Never weaken the plan, route, dynamic-gate, probe, source/provenance, wet-look, proportion, manifest, or live-evidence gates to manufacture a pass.
-- Never execute the local replica/transplant prototypes as production recipes. They prove append/parent-clear/street-face mechanics and the visual difference between source geometry and parcel shells; their altered coordinates, three-wide-donor life wall, widened streets, camera, destructive regional clearing, plane signs, and decals are explicitly non-authoritative.
+- No production before the authority commit/readback.
+- No Blender build before the top-down plan is accepted.
+- No source art before the source-scale greybox passes.
+- No states/runtime publication before the live blue-hour hero is accepted.
+- Never weaken a validator after seeing a failure; threshold changes require prior authority and a separate commit.
+- Never mutate historical sources or use the local replica/transplant prototypes as production coordinates, geometry, camera, or signage.
