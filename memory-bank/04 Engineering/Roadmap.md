@@ -170,12 +170,12 @@ An AI-generated concept, validator, internal rating, or technical checkpoint can
 ### T5 — Hidzu Corporation identity and graphic-surveillance-noir world art
 
 **Label:** Improvement
-**Depends on:** recoverable named-source GET-204/v6/r9j/dense-r2 baseline and committed composed-r3 authority amendment
+**Depends on:** recoverable named-source GET-204/v6/r9j/dense-r2/composed salvage and committed v8 live-layout authority amendment
 **Blocks:** T6 and T10 visual integration
 
 Ownership:
 
-- exact protected reference-native v6 mission plan under `GDR-ART-019`, wall-to-wall/edge authority under `GDR-ART-020`, and natural-size block composition under `GDR-ART-021` before facade work;
+- reference-native mission grammar, live composition recovery, and seven-out-of-ten stop gate under `GDR-ART-022` before facade work;
 - identity scanning, three stable public-screen roles, propaganda, corporate wayfinding, truthful camera grammar, and a pedestrian verification lane with queue rails, floor arrows, and an eye-height instruction panel;
 - cold institutional material, sodium practical lighting, and aligned curfew atmosphere;
 - technology cyan and danger crimson semantics;
@@ -187,7 +187,7 @@ Ownership:
 - gameplay-serving entrances, terminals, hiding/blending structures, contact spaces, and hazards;
 - overview atmospheric depth without generic neon clutter.
 
-Sequence: separately committed composed-r3 authority amendment → immutable full-catalog measurement → one requester-facing true-footprint top-down block plan → one internally green source-scale greybox at actor-scale normal play and edge-safe maximum zoom-out → one live blue-hour candidate → requester hero lock → aligned states → ray-tested cutouts/profiles/manifest → staged publication → one complete normal-controls route with current HUD, overview, mobile, and state proof → one authorized implementation commit. The 2026-08-13 v6 plan/greybox remains protected mission-geography evidence; its exact parcel caps and later dense-r2 camera values are historical. Composed-r3 keeps all 29 anchors/proof point, real gate, bypass, fixtures, seven roles, and 22-static/four-dynamic outcomes while requiring zero non-uniform source transforms, party-wall frontage alignment, coherent one/two-family blocks, Reference 2 zoning, unnamed ground `<=10%`, substantial lower/left architecture, source city beyond every edge, roughly `150 px` actor body at `1440×900`, no visible donor repetition, and no plate boundary. A technically validated T5 treatment cannot unlock T6 without live requester acceptance and the authorized implementation commit. GET-208/T10 retains broader delivery, reaction, trespass, and schedule-behavior acceptance.
+Sequence: separately committed v8 authority amendment → red semantic-outcome tests → one internally green live Phaser greybox at actor-scale normal play, full overview, and mobile → continuous safehouse/life-street/terminal/closed-gate/bypass/service route → requester layout lock and commit → one live real-source blue-hour candidate → requester hero lock and commit → aligned states → ray-tested cutouts/profiles/manifest → staged publication → complete route/state proof → closeout commit and requester verification. Mission grammar, exactly seven roles, source provenance, natural proportions, HIDZU, look, and delivery machinery survive; exact v6/composed-r4 streets, anchors, probes, collision, and cameras do not. The greybox is not shown below mean `7/10`, critical mission/human-scale/route scores below `7`, or any category below `6`. A technically validated T5 treatment cannot unlock T6 without live requester acceptance and the authorized implementation commit. GET-208/T10 retains broader delivery, reaction, trespass, and schedule-behavior acceptance.
 
 ## Gate 6 — actor and portrait replacement
 

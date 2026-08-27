@@ -7,7 +7,7 @@ canonical: true
 
 # GET-204 Four-Block KitBash City Quality Contract
 
-> Historical boundary: this remains the acceptance and provenance record for the recoverable GET-204 source. `GDR-ART-019`, as amended by `GDR-ART-020` and `GDR-ART-021`, and [[32 GET-205 Reference-Native Layout Contract]] supersede its four-block geography for current Level 0 production. Its named-source, natural-proportion, same-master, and live-evidence lessons remain binding where composed-r3 carries them forward.
+> Historical boundary: this remains the acceptance and provenance record for the recoverable GET-204 source. `GDR-ART-022` and [[32 GET-205 Reference-Native Layout Contract]] supersede its four-block geography for current Level 0 production. Its named-source, natural-proportion, same-master, and live-evidence lessons remain binding in v8.
 
 ## 1. Authority and outcome
 
@@ -166,7 +166,7 @@ Reject and continue if any proof shows:
 - Owning Linear issue: GET-204; move to `In Review` after the authorized acceptance commit, never directly to `Done`.
 - The source-geometry Blender gate and live four-block city were requester-accepted and committed at `2206f8b`. GET-204 reopened on 2026-08-09 for city-wide source-measured collision correction; the corrected live behavior, full automated closeout, and two-worker AI Gamer gate now pass. Move the authorized corrective commit to `In Review` and keep it non-terminal until the requester verifies that committed build.
 - GET-205 v6 reuses the successful GET-204 assembly pattern, not its retired geography: select real structural members from a named source collection, validate registered source-plan bounds, place/crop retained mesh geometry with a controlled transform, and add only bounded caps/support where a source cut requires them. A camera-visible procedural parcel shell is not part of this reusable pattern and cannot satisfy the v6 source gate.
-- `GDR-ART-019` supersedes the accepted GET-204/v5 geography through `get205-reference-native-v6`; `GDR-ART-020` protects that mission geography while reopening density/perimeter; `GDR-ART-021` derives `get205-reference-native-v6-composed-r3` with catalog-measured natural-size blocks. The GET-204 recipe remains immutable/recoverable evidence and an explicit diagnostic fallback; it is not relabeled or mutated. Composed-r3 must pass protected-plan, uniform-transform, street-wall, block-family, zoning, replacement-probe, dynamic-gate, ground-coverage, perimeter, actor-scale, source/proportion, identity, and mission-legibility gates before facade work.
+- `GDR-ART-022` supersedes every historical GET-204/v5/v6/composed spatial freeze while carrying forward named provenance, natural-scale source geometry, dimensional HIDZU identity, and same-master/live proof. The GET-204 recipe remains immutable/recoverable evidence and an explicit diagnostic fallback; it is not relabeled or mutated. V8 must first pass the live greybox, seven-out-of-ten, mission-read, route, overview, and mobile gates before any source facade work.
 - Preserve the accepted GET-204 live runtime as the explicit diagnostic fallback after the requester-accepted GET-205 production path becomes the normal Level 0 presentation.
 - No production runtime replacement or commit occurs without the relevant requester approval.
 - The Decision Register, Art Direction, Roadmap, MVP Readiness, Linear issue/comments, active plan, AGENTS source-provenance rule, and `progress/GET-204.md` must remain aligned.
