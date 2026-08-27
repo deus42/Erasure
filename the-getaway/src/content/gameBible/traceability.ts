@@ -31,7 +31,7 @@ export const GAME_BIBLE_DECISION_COVERAGE: GameBibleDecisionCoverage = {
   ...cover('time.recovery', ['GDR-SAFE-001']),
   ...cover('movement.in-play', [
     'GDR-MOV-001', 'GDR-MOV-002', 'GDR-INT-001', 'GDR-INT-002', 'GDR-OBS-001', 'GDR-OBS-002',
-    'GDR-SUP-005',
+    'GDR-SUP-006',
   ]),
   ...cover('surveillance.in-play', [
     'GDR-SUR-001', 'GDR-SUR-002', 'GDR-SUR-003', 'GDR-SUR-004', 'GDR-SUR-005',
@@ -57,7 +57,7 @@ export const GAME_BIBLE_DECISION_COVERAGE: GameBibleDecisionCoverage = {
   ...cover('art.overview', [
     'GDR-ART-001', 'GDR-ART-005',
     'GDR-ART-011', 'GDR-ART-012', 'GDR-ART-013', 'GDR-ART-014', 'GDR-ART-016',
-    'GDR-ART-019', 'GDR-ART-020',
+    'GDR-ART-019', 'GDR-ART-020', 'GDR-ART-021', 'GDR-ART-022',
     'GDR-SUP-001',
   ]),
   ...cover('world.overview', ['GDR-SET-007']),

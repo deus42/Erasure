@@ -9,7 +9,10 @@ import {
 } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import type { GameBibleUiState } from '../../content/gameBible/types';
-import { LEVEL0_LAYOUT_CONTRACT } from '../../content/levels/level0/layoutContract';
+import {
+  LEVEL0_ACTIVE_LAYOUT_CONTRACT,
+  isLevel0LayoutRecoveryRoute,
+} from '../../content/levels/level0/layoutContract';
 import { resolveGet204CityStartPosition } from '../../game/level0/art/get204City';
 import { LEVEL0_RUNTIME_VISUAL } from '../../game/level0/art/get205HidzuRuntime';
 import { resolveLevel0Interaction } from '../../game/level0/interaction/interactionResolver';
@@ -123,8 +126,13 @@ type PendingSafehouseAction =
 const getStorage = (): Storage | null =>
   typeof window === 'undefined' ? null : window.localStorage;
 
+// The temporary v8 route exercises the real runtime without replacing or
+// corrupting the accepted v6 production save. Its run is intentionally page-local.
+const getPersistenceStorage = (): Storage | null =>
+  isLevel0LayoutRecoveryRoute() ? null : getStorage();
+
 const readEntryState = (): Level0EntryState => {
-  const storage = getStorage();
+  const storage = getPersistenceStorage();
   if (!storage) {
     return {
       compatibleAutosave: false,
@@ -197,6 +205,10 @@ const FEEDBACK_COPY: Record<string, Level0LocalizedCopy> = {
   'interaction.undiscovered': {
     en: 'That target has not been discovered.',
     uk: 'Цю ціль ще не виявлено.',
+  },
+  'interaction.preview.terminal.outbound_transit': {
+    en: 'Outbound transit terminal responds. Departure schedules remain visible.',
+    uk: 'Термінал виїзного транзиту відповідає. Розклад відправлень доступний.',
   },
   'interaction.wrong_owner': {
     en: 'That target is not controlled by the world interaction layer.',
@@ -497,7 +509,7 @@ const Level0RuntimeShell = () => {
   }, [get204GateRunMarker, run, runSessionId]);
 
   const persistCurrentRun = useCallback(() => {
-    const storage = getStorage();
+    const storage = getPersistenceStorage();
     const currentRun = store.getState().level0Runtime.run;
     if (!storage || !currentRun) return;
     writeLevel0Autosave(storage, currentRun);
@@ -507,7 +519,7 @@ const Level0RuntimeShell = () => {
   }, []);
 
   const initializeNewRun = useCallback((coverId: Level0CoverId) => {
-    const storage = getStorage();
+    const storage = getPersistenceStorage();
     if (storage) {
       clearLevel0Persistence(storage);
       storage.removeItem(PERSISTED_STATE_KEY);
@@ -516,7 +528,11 @@ const Level0RuntimeShell = () => {
     dispatch(initializeLevel0Run({ sessionId: makeSessionId(), coverId }));
     const initializedRun = store.getState().level0Runtime.run;
     if (initializedRun) {
-      const startPosition = resolveGet204CityStartPosition(initializedRun.player.position);
+      const startPosition = resolveGet204CityStartPosition(
+        initializedRun.player.position,
+        undefined,
+        LEVEL0_RUNTIME_VISUAL
+      );
       if (
         startPosition.x !== initializedRun.player.position.x ||
         startPosition.y !== initializedRun.player.position.y
@@ -556,7 +572,7 @@ const Level0RuntimeShell = () => {
       setMenuOpen(false);
       return;
     }
-    const storage = getStorage();
+    const storage = getPersistenceStorage();
     if (!storage) return;
     const result = readLevel0Autosave(storage);
     if (result.status !== 'compatible') {
@@ -605,9 +621,9 @@ const Level0RuntimeShell = () => {
   ]);
 
   const beginOperation = useCallback(() => {
-    const storage = getStorage();
+    const storage = getPersistenceStorage();
     const currentRun = store.getState().level0Runtime.run;
-    const departureAnchor = LEVEL0_LAYOUT_CONTRACT.anchors.find(
+    const departureAnchor = LEVEL0_ACTIVE_LAYOUT_CONTRACT.anchors.find(
       (anchor) => anchor.id === 'safehouse.departure'
     );
     if (!storage || !currentRun || !departureAnchor) {
@@ -720,7 +736,7 @@ const Level0RuntimeShell = () => {
   ]);
 
   const restartOperationAttempt = useCallback(() => {
-    const storage = getStorage();
+    const storage = getPersistenceStorage();
     if (!storage) return;
     const result = readLevel0OperationAttemptBaseline(storage);
     if (result.status !== 'compatible') {
@@ -799,7 +815,7 @@ const Level0RuntimeShell = () => {
       }
     });
     const result = resolveLevel0Interaction(
-      LEVEL0_LAYOUT_CONTRACT,
+      LEVEL0_ACTIVE_LAYOUT_CONTRACT,
       currentRun.player.position,
       {
         ...(preferredAnchorId ? { preferredAnchorId } : {}),

@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import App from '../App';
+import { LEVEL0_LAYOUT_CONTRACT } from '../content/levels/level0/layoutContract';
 import {
   LEVEL0_ATTEMPT_BASELINE_KEY,
   LEVEL0_AUTOSAVE_KEY,
@@ -7,7 +8,11 @@ import {
 } from '../game/level0/runtime/persistence';
 import { PERSISTED_STATE_KEY, resetGame, store } from '../store';
 import { setLocale } from '../store/settingsSlice';
-import { advanceLevel0Clock, hydrateLevel0Run } from '../store/level0RuntimeSlice';
+import {
+  advanceLevel0Clock,
+  hydrateLevel0Run,
+  syncLevel0PlayerCheckpoint,
+} from '../store/level0RuntimeSlice';
 
 jest.mock('../components/level0/Level0GameCanvas', () => {
   return function MockedLevel0GameCanvas(props: { onSceneReady?: (ready: boolean) => void }) {
@@ -143,6 +148,37 @@ describe('canonical Level 0 runtime entry', () => {
     expect(screen.getByTestId('level0-gate-run-marker')).toHaveTextContent('fixture-gate-run');
     expect(store.getState().level0Runtime.run).toBeNull();
     expect(screen.queryByTestId('level0-game-canvas')).not.toBeInTheDocument();
+  });
+
+  it('keeps the temporary GET-205 v8 layout route out of production persistence', async () => {
+    window.history.replaceState({}, '', '/?visualTreatment=get205-layout-v8');
+    render(<App />);
+
+    await startNormalRun();
+
+    expect(store.getState().level0Runtime.status).toBe('active');
+    expect(window.localStorage.getItem(LEVEL0_AUTOSAVE_KEY)).toBeNull();
+  });
+
+  it('confirms a real public-terminal interaction instead of generic feedback', async () => {
+    render(<App />);
+    await startNormalRun();
+    const terminal = LEVEL0_LAYOUT_CONTRACT.anchors.find(
+      ({ id }) => id === 'terminal.outbound_transit'
+    );
+    if (!terminal) throw new Error('missing outbound transit terminal');
+    act(() => {
+      store.dispatch(syncLevel0PlayerCheckpoint({
+        position: terminal.position,
+        facing: { x: -1, y: 0 },
+      }));
+    });
+
+    fireEvent.click(screen.getByTestId('level0-interact'));
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Outbound transit terminal responds. Departure schedules remain visible.'
+    );
   });
 
   it('applies safehouse actions and persists one operation-attempt baseline', async () => {

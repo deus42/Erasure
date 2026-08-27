@@ -61,7 +61,10 @@ export interface Get204CityRuntimeLayer {
 }
 
 export interface Get204CityZoomPresentation {
-  readonly geometryMode: 'dual-registered-plate-crossfade' | 'single-registered-plate';
+  readonly geometryMode:
+    | 'dual-registered-plate-crossfade'
+    | 'single-registered-plate'
+    | 'vector-layout';
   readonly actorScaleMode: 'screen-compensated' | 'world-locked';
   readonly actorWorldScale: number;
   readonly actorVisibility: 'zoom-fade' | 'always';
@@ -80,7 +83,7 @@ export const resolveGet204CityPlayerCameraCenter = (
 
 export interface Get204CityRuntimeVisual {
   readonly id: string;
-  readonly runtimeEnabled: true;
+  readonly runtimeEnabled: boolean;
   readonly projection: typeof GET204_CITY_LAYOUT.projection;
   readonly canvas: typeof GET204_CITY_RECIPE.export.canvas;
   readonly overviewCanvas: { readonly width: number; readonly height: number };
@@ -577,6 +580,13 @@ export const resolveGet204CityOverviewFitZoom = (
   viewportHeight: number,
   visual: Get204CityRuntimeVisual = GET204_CITY_RUNTIME
 ): number => {
+  if (!visual.runtimeEnabled && visual.cameraClamp) {
+    return Math.max(
+      visual.manualOverviewZoom,
+      viewportWidth / (visual.cameraClamp.right - visual.cameraClamp.left),
+      viewportHeight / (visual.cameraClamp.bottom - visual.cameraClamp.top)
+    );
+  }
   const overview = resolveGet204CityOverviewBounds(visual);
   return Math.max(
     visual.manualOverviewZoom,
@@ -587,11 +597,16 @@ export const resolveGet204CityOverviewFitZoom = (
 
 export const resolveGet204CityStartPosition = (
   fallback: WorldPoint,
-  search?: string
+  search?: string,
+  visual: Get204CityRuntimeVisual = GET204_CITY_RUNTIME
 ): WorldPoint => {
   const source = search ?? (typeof window === 'undefined' ? '' : window.location.search);
-  return new URLSearchParams(source).get('visualGate') === 'get204-1'
-    ? { ...GET204_CITY_RUNTIME.proofStart }
+  const parameters = new URLSearchParams(source);
+  if (parameters.get('visualGate') === 'get204-1') {
+    return { ...GET204_CITY_RUNTIME.proofStart };
+  }
+  return parameters.get('visualTreatment') === 'get205-layout-v8'
+    ? { ...visual.proofStart }
     : { ...fallback };
 };
 
@@ -612,7 +627,7 @@ export const resolveGet204CityWorldViewBlend = (
   const visual = 'zoomPresentation' in visualOrLegacyPlayerPosition
     ? visualOrLegacyPlayerPosition
     : GET204_CITY_RUNTIME;
-  if (visual.zoomPresentation.geometryMode === 'single-registered-plate') {
+  if (visual.zoomPresentation.geometryMode !== 'dual-registered-plate-crossfade') {
     return {
       overviewAlpha: 1,
       closeAlpha: 0,
