@@ -9,6 +9,8 @@ These are the remaining product decisions that materially affect implementation.
 
 ## Execution treatment
 
+- 2026-09-07: requester acceptance freezes the compact city and current live blue-hour candidate under `GDR-ART-022` / layout contract 6.10. No camera/layout decision remains provisional for this candidate. `OPEN-PERF-001` still requires the measured full-state publication budget; blue-hour acceptance does not resolve it. `OPEN-ART-005`, wider security/civilian behavior and downstream ownership are unchanged.
+
 - The documentation package and separate GET-201 commit are the program entry gate. The existence of open items does not keep every implementation ticket in `Todo`.
 - `Critical` means the affected behavior cannot be accepted as final while the decision remains open. The owning ticket may implement the recorded recommendation as a reversible provisional trial when its progress note and Linear comment identify the assumption, implementation seam, live proof, and rollback path.
 - `High` means the affected player-facing surface may be explored with the recorded recommendation but must be resolved before that surface is accepted or the ticket moves beyond `In Review`.

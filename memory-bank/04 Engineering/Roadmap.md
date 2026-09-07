@@ -167,6 +167,8 @@ An AI-generated concept, validator, internal rating, or technical checkpoint can
 
 ## Gate 5 — Hidzu Corporation identity and surveillance-noir art
 
+Current control, 2026-09-07: the requester-authored compact layout and live blue-hour image are accepted. Finish the authorized scoped blue-hour commit, then aligned states/profiles and final live evidence. No layout/camera/look redesign; `GDR-ART-022` / layout contract 6.10 pins the accepted surface. GET-205 remains the active ticket; later work stays parked until its committed build is verified.
+
 ### T5 — Hidzu Corporation identity and graphic-surveillance-noir world art
 
 **Label:** Improvement
@@ -208,7 +210,7 @@ Ownership:
 - validated `64×96`, eight-direction, four-frame `idle/move/interact` sets;
 - cover-select/world/dialogue identity continuity.
 
-Exit gate: all matrices and anchors validate; actors match `GDR-ART-014` at normal play (`140–160 px`, `150 px` nominal visible protagonist alpha body at `1440×900` with the approved dock), share one world-locked base scale at every zoom, remain readable without labels, stay grounded in the world, and are visibly non-fantasy.
+Exit gate: all matrices and anchors validate; actors match `GDR-ART-014` at normal play (`68–80 px`, `74 px` nominal visible protagonist alpha body at `1440×900` with the approved dock), share one world-locked base scale at every zoom, remain readable without labels, stay grounded in the world, and are visibly non-fantasy.
 
 ## Gate 7 — identity, abilities, Paranoia, research
 

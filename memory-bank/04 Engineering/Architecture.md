@@ -102,6 +102,8 @@ Tool output never marks a player-experience gate accepted automatically.
 
 ### Active Level 0 runtime seam
 
+GET-205 compact integration (2026-09-07): page-stable `get205-user-plan-compact` selects `get205UserPlanCompact.ts` for geometry/collision/camera and `get205UserPlanCompactBlueHourDiagnostic.ts` for clean ground plus 25 registered foreground layers. `Level0Scene` caches source alpha once and uses an actor-sized inverse BitmapMask on actual foreground occluders. Mask objects/shared texture are disposed on shutdown. Original production is unchanged; this diagnostic is single blue-hour only. State/default promotion remains pending under layout contract section 6.10; historical production states do not share compact registration.
+
 The shipping application entry mounts the canonical Level 0 runtime island through `src/App.tsx` and `src/components/level0/Level0RuntimeShell.tsx`. The island deliberately does not mount the retired `GameController`, `BootScene`, `MainScene`, A* input modules, tactical-combat managers, or whole-root prototype hydration. Those modules remain recoverable source until their owning tickets salvage or remove them, but they are not part of ordinary New Game.
 
 Current ownership is explicit:
@@ -850,7 +852,7 @@ Player knowledge and world ownership are separate inputs. Knowledge controls whe
 
 ### Camera
 
-- Level 0 exposes a close street-first normal frame and a manual minimum zoom that reaches the complete mission-neighborhood overview. `GDR-SUP-006` preserves separate 45°/30° reference, desktop-follow, mobile-follow, and overview roles while deferring exact targets, offsets, zooms, floor, and clamp until the v8 live greybox passes. Normal play resolves a standing actor to `140–160 px` at `1440×900`; every supported camera sample remains inside authored city. Dense-r2/GET-204/v6/composed-r4 constants remain historical evidence only; `OPEN-MOV-003` remains resolved.
+- Level 0 exposes a close street-first normal frame and a manual minimum zoom that reaches the complete mission-neighborhood overview. `GDR-SUP-006` preserves separate 45°/30° reference, desktop-follow, mobile-follow, and overview roles with compact values now frozen by the 2026-09-07 `GDR-ART-022` acceptance amendment. Normal play resolves a standing actor to `68–80 px` at `1440×900`; every supported camera sample remains inside authored city. Dense-r2/GET-204/v6/composed-r4 constants remain historical evidence only; `OPEN-MOV-003` remains resolved.
 - Camera follow binds to the current protagonist after every load/restart.
 - Observation mode may pan independently while paused, then restores follow without a sacrificial click.
 - Minimap viewport derives from current camera transform, not stale render bounds.

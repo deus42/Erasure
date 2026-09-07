@@ -89,7 +89,7 @@ Raw vendor geometry, textures, extracted archives, and generated `.blend` files 
 Normal play uses a close classic 2:1 isometric camera:
 
 - protagonist in the lower-center lead area;
-- at `1440×900` with the approved `16–18%` dock, target visible protagonist alpha-body height is `140–160 px` (`150 px` nominal), excluding shadow, selection ring, and George;
+- at `1440×900` with the approved `16–18%` dock, target visible protagonist alpha-body height is `68–80 px` (`74 px` nominal), excluding shadow, selection ring, and George;
 - the protagonist is approximately doorway-scaled as in the blend and uses the same shared base scale as contacts, security, and civilians; identity and focus come from silhouette, framing, and restrained feedback rather than enlargement;
 - enough context for one immediate movement choice, one social context, and one surveillance relationship;
 - the camera cannot hide weak architecture by zooming into a portrait, and cannot expose more city by shrinking people into tokens.

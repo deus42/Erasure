@@ -1,5 +1,11 @@
 # GET-205 v8 Live City Recovery Plan
 
+## Current execution — 2026-09-07
+
+The requester-composed compact layout and its current blue-hour live image are accepted; the scoped local blue-hour commit is explicitly authorized. `GDR-ART-022` and layout contract section 6.10 pin the source/manifest hashes, `34×36u` geometry, 25 native buildings, camera and seven presence slots. Do not repeat Gates 1–5 or redesign the city. Reconcile acceptance inputs, run the real compact-route closeout and commit only coherent blue-hour files. Then execute aligned state/profile delivery and the final live gate below. Existing look thresholds remain fixed. No push, unrelated WIP, downstream ticket work or terminal status before committed-build verification.
+
+Earlier recovery instructions below record how the accepted compact stage was reached; they do not reopen its spatial or visual lock.
+
 > Revised 2026-08-27 under `GDR-ART-022`. Historical v6/composed-r3/r4 implementation steps are superseded where they preserve exact spatial values.
 
 **Goal:** Reach a credible `7–8/10` playable-city layout in the first requester-facing candidate, then polish. Preserve the mission, source art, HIDZU, look, and delivery pipeline; rebuild the spatial composition.
@@ -29,7 +35,7 @@
    - barrier closed blocks direct access, open permits direct access, Restart Attempt restores closed state;
    - no dependency on historical v6 coordinates or probe points.
 2. Freeze before implementation:
-   - normal actor body `140–160 px` at `1440×900`;
+   - normal actor body `68–80 px` at `1440×900`;
    - unnamed visible ground `<=10%`;
    - at least `80%` bounded core street edges;
    - at least `20` meaningful overview building identities;

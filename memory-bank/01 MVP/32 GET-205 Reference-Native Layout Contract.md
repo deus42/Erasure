@@ -109,7 +109,7 @@ Supersede and regenerate:
 ### 6.5 Camera, scale, and required views
 
 - Keep the `45°` azimuth / `30°` elevation projection family.
-- Derive normal play from a standing actor body of `140–160 px` at `1440×900`, nominally `150 px`. Camera framing serves the street and player, not the plate.
+- Derive normal play from a standing actor body of `68–80 px` at `1440×900`, nominally `74 px`. Camera framing serves the street and player, not the plate.
 - Do not freeze exact target, follow offset, zoom, clamp, or overview floor until the v8 live greybox is accepted.
 - Required live evidence before Blender is exactly: normal-play junction at `1440×900`, full overview at `1440×900`, mobile sanity at `390×844`, and one continuous normal-controls route.
 - Normal play must preserve the five unaided reads: destination, obstacle, blend, hack, and sneak.
@@ -160,6 +160,16 @@ It does not approve Blender architecture, lighting, state masters, cutouts, publ
 `DOCUMENTATION_COMMIT → RED OUTCOME TESTS → LIVE PHASER GREYBOX → REQUESTER LAYOUT LOCK → REAL-SOURCE BLUE-HOUR REFIT → REQUESTER HERO LOCK → THREE STATES → RAY-TESTED CUTOUTS → STAGED PUBLICATION → COMPLETE LIVE ROUTE/STATE PROOF → CLOSEOUT COMMIT/VERIFICATION`
 
 No downstream stage begins before the previous live gate is accepted and committed.
+
+### 6.10 Accepted compact continuation — 2026-09-07
+
+`GDR-ART-022` now freezes the requester-composed compact city: `34×36u`, 25 native-scale Neo Tokyo 2 bodies, eight named route rectangles, existing semantic anchors and seven authored presence slots. `get205UserPlanCompact.ts` owns accepted live geometry/camera; locked composer snapshot SHA-256 is `094cda27be1bab97f2d8b4e5362b38b2958444914ca63c08262ff2ad87ccf92f`. No further layout, donor, camera, actor, HUD or look redesign is authorized.
+
+Desktop normal/overview zooms are `1.25`/`0.72`, mobile `0.68`; follow offsets are `{-10,28}` desktop and `{60,48}` mobile scene pixels. Live projection is 45°/30°. These values are frozen. The existing 38° source-camera ART-016 comparison remains a separate regression, never a claimed metric measurement of the live frame. All numerical look thresholds remain unchanged.
+
+The requester accepted the compact blue-hour live candidate and authorized its scoped local integration commit. Accepted live manifest SHA-256: `22e818da4413604c701c20482a3077d08b15ea5531f8b389f3681c944c156feb`; immutable ground-repaired source SHA-256: `323dcd884b0edd5341f190518f0feeefef2db9c2a3945e054fb570b0b975472e`. Original donors/source remain recoverable. One clean ground/fixture plate and 25 genuine visible cutouts support actor-sized local reveal, not city-wide transparency.
+
+Remaining order: accepted blue-hour integration commit → aligned state/profile export and live integration → requester state/final visual gate → checks and authorized committed-build verification. `OPEN-PERF-001` remains open for measured publication budgets; single-state bytes do not prove three-state residency. The reviewed AI Gamer enters `visualTreatment=get205-user-plan-compact` at page creation with ordinary New Game/controls; old default-city evidence and hidden mutation cannot certify it.
 
 ## 7. Inputs from other systems
 
@@ -241,7 +251,7 @@ No downstream stage begins before the previous live gate is accepted and committ
 
 ### Live greybox gate
 
-- At `1440×900` normal play, the actor measures `140–160 px`, the city feels street-level rather than board-like, and the requester can point to destination, obstacle, blend, hack, and sneak.
+- At `1440×900` normal play, the actor measures `68–80 px`, the city feels street-level rather than board-like, and the requester can point to destination, obstacle, blend, hack, and sneak.
 - At `1440×900` maximum zoom-out, the scene reads as one compact city with substantial architecture in all quadrants and no tiny central island, perimeter wall, void, unnamed exterior, or road terminus.
 - At `390×844`, destination, gate, public-life context, and the alternative route survive.
 - The player completes the five-step continuous route with normal controls and truthful collision.
