@@ -31,11 +31,13 @@ These aliases and exact Linear keys are authoritative for the implementation pro
 | T10A | GET-214 | Make curfew, routes, recovery, and street sound live in the city | Improvement | Todo | T10B and GET-139 acceptance |
 | T10B | GET-215 | Blend actors into authored street lighting | Improvement | Todo | GET-139 acceptance |
 
-The table records each issue's creation state, not its current operational state; GET-179 is listed only because its existing contract changes. The specification entry gate was satisfied by the separately committed GET-201 package. This Fable-alignment package requires its own validated, separately authorized documentation commit before any of the five new children or GET-179 modernization starts. Keep the GET-139 → GET-210 top-level order unchanged and one implementation child active at a time. A validated committed deliverable may unlock its successor while the predecessor remains `In Review` pending requester verification. Every top-level child and the five focused children remain closure blockers for GET-139 through final acceptance.
+The table records creation states and ownership, not current operational state or a requirement to finish art before integrating gameplay. `GDR-GOV-010` authorizes the 2026-10-15 full-slice Goal: after this separately validated specification commit, one implementation owner coordinates existing tickets, connects the complete functional mission early, proves a representative encounter, and completes all requirements. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. All final closure and provisional-decision rules remain in force.
 
 `OPEN-*` items are ticket acceptance/freeze gates rather than a program-wide start gate. Each ticket may implement the queue's recorded recommendation as a reversible provisional trial only when its progress note and Linear comment identify the assumption, implementation seam, live proof, and rollback path. Provisional behavior cannot move beyond `In Review` or be described as final until the requester accepts, changes, postpones, or removes the decision.
 
 ## GET-139 — Tokyo escape vertical slice
+
+**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
 
 - **Label:** Feature
 - **Operational state:** Preserve current Linear state during this planning pass
@@ -338,6 +340,8 @@ Append the complete recovery/disposition ledger and reproduction commands to `pr
 
 ## T3 — Level 0 runtime and shared outdoor-layout contract
 
+**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
+
 - **Label:** Feature
 - **Initial state:** Todo
 - **Parent:** GET-139
@@ -435,6 +439,8 @@ Update Architecture only for implemented ownership/data flow, the layout/content
 
 ## T4 — Four-block Neo Tokyo 2 city rebuild
 
+**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
+
 * **Label:** Improvement
 * **State:** Done
 * **Parent:** GET-139
@@ -528,7 +534,7 @@ The same master scene owns building geometry, camera family, public realm, mater
 
 * Normal play uses a close classic 2:1 isometric frame.
 * The protagonist occupies the lower-center lead area.
-* At `1440×900` with the approved `16–18%` dock, target visible protagonist alpha-body height is `68–80 px` (`74 px` nominal), excluding shadow, selection ring, and George. The locked blend relationship outranks the numeric band.
+* At `1440×900` with the approved `16–18%` dock, record the protagonist’s visible body and surrounding door/sidewalk/street/building relationships. The locked blend controls proportions under `GDR-ART-023`; historical absolute pixel targets are comparison evidence.
 * Protagonist, contacts, security, and civilians use one shared base scale. Camera zoom changes the world and all human actors uniformly; no protagonist-only, per-scene, or per-zoom compensation is allowed.
 * The close frame retains one immediate route choice, one social context, and one surveillance relationship.
 * Overview uses the same master scene and reveals only the four-block mission space.
@@ -610,7 +616,7 @@ The later live candidate must:
 * prevent movement onto visible buildings and people;
 * align collision, entrances, occlusion, masks, and anchors with visible geometry;
 * preserve current controls, HUD, Menu, and gameplay ownership;
-* show a readable close frame and coherent continuous-city overview at 1440×900 and 1920×1080, with 1280×720 compatibility; the 1440×900 frame measures the `68–80 px` protagonist alpha-body band and visibly matches the blend's surrounding proportions without exposing an edge;
+* show a readable close frame and coherent continuous-city overview at 1440×900 and 1920×1080, with 1280×720 compatibility; the 1440×900 frame records measured actor/body relationships and visibly matches the blend's surrounding proportions without exposing an edge;
 * contain no fallback leak, generated-plate seam, void, angle mismatch, or zoom corruption.
 
 The requester accepts the live result separately. Only then may closeout validation and an explicitly authorized commit occur.
@@ -623,37 +629,37 @@ Before an authorized commit, run relevant art/layout validators, lint, build, te
 
 ## T5 — Hidzu Corporation identity and graphic-surveillance-noir world art
 
+**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
+
 - **Label:** Improvement
 - **Initial state:** In Progress
 - **Parent:** GET-139
 
-### Current accepted surface — 2026-09-07
+### Current recovery surface — 2026-10-15
 
-`GDR-ART-022` and layout contract section 6.10 freeze the requester-authored compact `34×36u` city: 25 native-scale Neo Tokyo 2 buildings, eight route rectangles, accepted semantic anchors and seven authored roles. Desktop normal/overview zooms are `1.25`/`0.72`, mobile `0.68`, live projection 45°/30°; follow offsets stay `{-10,28}` / `{60,48}` scene pixels. The accepted compact surface supersedes the earlier regeneration instructions below: no further geometry, camera or look redesign.
+`GDR-ART-023` replaces the compact/v8 spatial and delivery freezes. Preserve mission semantics, named civic context, natural Neo Tokyo 2 architecture, dimensional HIDZU, the approved reference relationships, and rendering/state/cutout/publication machinery. Rebuild streets, placement, camera framing, and actor presentation together in a representative playable encounter. Historical coordinates, cameras, actor pixel targets, and composition counts are comparison evidence, not authority over the approved human/door/sidewalk/street/building proportions. Final proof uses the ordinary default New Game build.
 
-The requester accepted the live compact blue-hour candidate and authorized `feat(GET-205): integrate the accepted blue-hour city`, without push. Accepted live manifest SHA-256: `22e818da4413604c701c20482a3077d08b15ea5531f8b389f3681c944c156feb`; repaired immutable source SHA-256: `323dcd884b0edd5341f190518f0feeefef2db9c2a3945e054fb570b0b975472e`. The reviewed AI Gamer selects `visualTreatment=get205-user-plan-compact` at page creation and proves a real New Game, terminal response, closed gate, eastern bypass/service arrival and overview with normal controls. It cannot certify unimplemented compact dusk/curfew.
-
-Remaining sequence: accepted blue-hour commit → aligned three-state export/profile/cutout integration → requester state/final visual gate → full checks, authorized commit and requester verification. ART-016 bands are unchanged; its 38° source regression is separate from the 30° live frame. `OPEN-PERF-001` stays open until measured state transfer/residency is accepted. GET-205 remains non-terminal; later tickets remain parked.
+The compact blue-hour implementation, repaired source, cutouts, and published profiles remain recoverable technical evidence. Rebuild the rejected spatial arrangement and judge all states in the same default candidate. Existing source-camera comparisons remain separate from live-camera acceptance. `OPEN-PERF-001` requires measured evidence and remains provisional; subsequent gameplay work is no longer parked behind art-only acceptance.
 
 ### Why this ticket exists
 
-GET-205 repeatedly produced technically green but visually rejected cities. Dense-r2 distorted source buildings; composed-r3/r4 corrected natural scale but still wrapped a tiny playable core in giant perimeter masses and gaps. `GDR-ART-022` identifies the remaining root cause as the complete spatial composition, not another source-placement parameter. It preserves the mission grammar and proven source/runtime machinery while regenerating exact geometry through one live v8 greybox that must reach seven-out-of-ten before Blender work.
+GET-205 repeatedly produced technically green but visually rejected cities. Dense-r2 distorted source buildings; composed-r3/r4 and compact iterations retained weak urban composition. `GDR-ART-023` replaces exact spatial freezes and art-first delivery while retaining source/runtime machinery. A working full mission and a representative playable encounter must guide the rebuild.
 
 ### Player promise
 
-The city is Reference 2's playable mission relationship at human scale, not a bounded board, tiny central island, perimeter wall, or asset soup. One glance shows the life street, HIDZU destination above a real gate, transit/café life, a visible terminal, and the shadow bypass. Normal play shows roughly a `74 px` standing actor at `1440×900`; full overview reads as one continuous compact city; mobile retains the critical mission choices. Real source buildings and wet-noir art follow only after the live spatial contract is accepted.
+The city realizes Reference 2’s connected mission relationships at natural human scale. One glance shows life street, HIDZU destination/gate, transit/café context, visible terminal, and a shadow alternative. Normal play, overview, and mobile must remain coherent. Relative human/door/street/building proportions outrank historical absolute pixel targets. Source-native architecture and the final actor treatment are proved together with real mission choices and consequences.
 
 ### Starting state
 
 - GET-204's named-KitBash source and accepted recipe remain immutable/recoverable. `get205-four-block-baked-v3`, wet-blue-black v4, and every v5 recipe/render/report are historical technical or failure evidence, never current geography.
-- Committed dense-r2/production-v5 at `54dfdeae` is the rollback baseline. V6, composed-r3, and composed-r4 are historical spatial evidence. The recovery layout is `get205-reference-native-v8`, later published only as `get205-reference-native-production-v8`. No prior identity is mutated or republished in place.
+- Committed dense-r2/production-v5 at `54dfdeae` and the current archived workspace are recoverable pipeline/source baselines. Earlier v6/composed/v8/compact compositions are historical comparisons; use a distinct versioned candidate identity and never mutate an older accepted/recovery artifact in place.
 - `GDR-ART-019` explicitly retires the `58×44` grid, four-block invariant, old footprint/route polygons, the pre-v6 frozen anchor coordinates, `{29,22}` camera target, landmark-at-`x=36` mandate, v5 density-ratio authority, and recovered 24-point fixture. Stable semantic IDs, route-loop IDs/names, mission beats, interaction semantics, direct movement, projection family, HUD, actors, three-state delivery, profile selection, occlusion machinery, and persistence survive.
-- [[32 GET-205 Reference-Native Layout Contract]] sections 6.1–6.9 preserve mission sequence, semantic IDs, closed-gate/open-bypass/reset outcomes, and exactly seven authored roles while superseding every exact v6/composed-r4 street, anchor, collision, probe, and camera value. The 45°/30° family and `68–80 px` desktop actor target survive; the accepted compact values are frozen by the 2026-09-07 amendment of `GDR-ART-022`.
+- [[32 GET-205 Reference-Native Layout Contract]] sections 6.1–6.10 preserve mission semantics, named civic contexts, source identity, and dynamic outcomes while allowing rejected streets, anchors, collision, probes, and camera values to change under `GDR-ART-023`. Reference proportions govern world/actor scale; old exact pixel/camera values are evidence only.
 - Reference authority is explicit: `kitbash-reference2-blend-concept-v1.png` owns the literal core street/mission plan, hero composition, source relationship, and human/door/sidewalk/street/building proportions without becoming production geometry. `canvas-quality-target.png` owns wet blue-black material/light/reflection quality. `street-play-target.png` owns normal-camera intimacy, social staging, surveillance readability, and HUD/world balance but not actor size. `dense-city-target.png` remains an overview-density check only.
-- V8 invalidates every prior state master, cutout, parcel collision/placement pin, camera registration, regression frame, and runtime identity expectation. Those artifacts regenerate only after live layout and blue-hour approval. Route purposes, semantic IDs, and gate outcomes remain unchanged.
-- The real-source v6/r9j/dense-r2/composed work is retained production salvage, not discarded. It proves catalog access, natural-scale source handling, durable texture relinking, dimensional HIDZU construction, corrected wet materials/window discipline, three-state publication, and route machinery. V8 reuses it only after spatial acceptance.
+- A geometry/camera change invalidates affected state/cutout/collision/placement/registration evidence. Regenerate those derivatives coherently from the candidate; preserve route purposes, semantic IDs, and gate outcomes. No per-stage requester approval is needed within this Goal.
+- The real-source v6/r9j/dense-r2/composed work is retained production salvage, not discarded. It proves catalog access, natural-scale source handling, durable texture relinking, dimensional HIDZU construction, corrected wet materials/window discipline, three-state publication, and route machinery. The recovery candidate reuses it after internal spatial verification.
 - The consolidated local mockup bundle is method evidence only. Its replica/transplant scripts prove append, parent-clear, street-face placement, and the visual difference between kit geometry and parcel shells; they do not own production coordinates, camera, road width, donor count, destructive clearing, or signage. Their three-wide-donor life wall, altered set-piece plan, banner/image planes, and decals are explicitly excluded from v8 production.
-- The dense-r2 implementation is committed and recoverable. The v8 authority amendment and complete Linear description require a documentation-only commit before runtime geometry changes. GET-205 stays `In Progress` until the exact committed live result is verified.
+- The existing implementations are preserved in the verified recovery archive. This Goal’s validated documentation commit and Linear readback open coordinated implementation; GET-205 remains non-terminal until final requester verification.
 - Hidzu Corporation's institutional role is canonical, but Takahiro's formal title, district name, Japanese diegetic language, and the wider safehouse exterior remain explicit OPEN items. `GDR-ART-013` resolves the environment crossfade at 750 ms without resolving actor tint under `OPEN-ART-005`.
 - T5 may regenerate playable/backdrop geometry, streets, parcels, coordinates, anchors, collision, probes, and camera values. It may not alter mission sequence, stable semantic IDs, closed-gate/open-bypass/reset outcomes, exactly seven authored roles, device/mission semantics, source/provenance rules, look/delivery machinery, or a frozen gate after failure.
 
@@ -665,9 +671,9 @@ The life street stages the transit shelter, bench, timetable fixture, exactly tw
 
 ### System rules and state transitions
 
-The current T5 lifecycle is `COMMITTED_DENSE_R2_BASELINE → V8_DOCUMENTATION_COMMIT → RED_OUTCOME_TESTS → LIVE_PHASER_GREYBOX → REQUESTER_LAYOUT_LOCK → REAL_SOURCE_BLUE_HOUR → REQUESTER_HERO_LOCK → THREE_STATE_EXPORT → RAY_TESTED_CUTOUT_REGEN → STAGED_PUBLICATION_AND_LIVE_ROUTE → CLOSEOUT_COMMIT → COMMITTED_BUILD_VERIFICATION`.
+The current T5 lifecycle is the coordinated full-slice sequence in `GDR-GOV-010`: separately committed specification → complete functional mission → live composition and representative encounter → complete source/actor/state delivery → default New Game proof → checks → final requester acceptance.
 
-One v8 live manifest owns named ground, greybox building volumes, gate/bypass, regenerated anchors, fixtures, exactly seven role slots, collision, route outcomes, camera derivation/clamps, and required proof frames. Red tests pin the semantic route and dynamic outcomes before coordinates change. The live candidate fails on route disconnection, false barrier collision, unnamed visible ground above `10%`, road terminus, void, tiny central island, perimeter megawall, lost five-question read, actor body outside `68–80 px`, edge exposure, or the frozen scorecard. No Blender source assembly, state bake, cutout, or publication begins before requester layout acceptance and commit.
+One versioned candidate manifest owns named ground, building volumes/source placements, gate/bypass, anchors, probes, the seven T5 civic role slots, collision, route outcomes, camera registration, and proof frames. Focused tests pin semantic/dynamic outcomes while coordinates remain replaceable. Composition, natural scale, legibility, collision honesty, and source validity require concrete live evidence, not a score average. T8 owns broader mission population/schedules.
 
 After layout lock, the measured catalog refits the frozen v8 city. Source meters convert to the canonical `3 m` layout unit once; every placed building has equal X/Y/Z scale within `1e-6`. Ordinary street walls stay low/mid-rise; HIDZU remains the sole mission-dominant skyline author. Every production parcel visibly resolves to actual Neo Tokyo 2 geometry with native/placed bounds, uniform transform, street face, style/zoning, mesh/hash, and provenance evidence. Low filler, proxy envelopes, structural cropping, painted grids, decals, and generated facades fail.
 
@@ -679,16 +685,14 @@ Active technology cyan appears only on declared devices, Hidzu Corporation techn
 
 ### Internal milestones and proof gates
 
-1. Atomically amend the authority package and complete Linear description for `GDR-ART-022`; validate, commit only documentation as `docs(GET-205): authorize live city composition recovery`, read it back, and keep GET-205 `In Progress`.
-2. Add red-first tests for the preserved safehouse → life street → terminal → closed gate → bypass → service-entrance semantics, exactly seven roles, barrier open/closed/reset behavior, and stable semantic IDs. Coordinates must remain free to change.
-3. Build one page-stable `visualTreatment=get205-layout-v8` Phaser greybox using the real player, collision, HUD, interactions, camera, anchors, and runtime actors. It loads no Blender plates and changes no production default.
-4. Internally reject candidates until one passes: `1440×900` normal play with `68–80 px` actor body; `1440×900` full overview; `390×844` mobile; five unaided mission reads; the continuous route; no unnamed ground/void/road terminus/tiny core/perimeter wall; mean score `>=7/10`, critical mission/human-scale/route scores `>=7`, and no category below `6`. Present only that candidate. Two misses trigger root-cause review.
-5. After requester acceptance and authorized layout commit, freeze v8 geometry, named ground, regenerated anchors, collision, probes, and camera relationships. Then derive a new immutable source scene from recoverable work, refit real Neo Tokyo 2 buildings at uniform scale, reopen with zero missing images, preserve dimensional HIDZU with a clear `D`, and prove complete provenance.
-6. Integrate one blue-hour candidate into the real runtime. Show normal play, overview, current HUD, clean world, Reference 2 A/B, `200%` facade/road crops, ART-016, provenance, identity, mission reports, and mobile. Stop for requester hero approval and commit.
-7. After hero approval, render aligned dusk, blue-hour, and curfew people-free masters from immutable v8 geometry/camera registration. Rebaseline collision, placement metadata, state hashes, registration, masks, and regression frames.
-8. Derive desktop/mobile foreground layers by ray-testing the standing actor body across accepted routes, viewports, clamps, and zoom extremes. Every real occluder gets an independent depth anchor; preserve exactly seven runtime roles and no baked/random population.
-9. Publish the complete schema-v2 state/profile matrix through staging and atomic replacement. Retain page-stable profile selection, typed phase resolution, prefetch/boundary timing, generation-token stale rejection, 750 ms crossfade, observable failure retention/retry, and disposal. Measure transfer and residency budgets.
-10. Re-run the complete normal-controls route and inspect current HUD, all states, populated/wind-down pair, desktop/mobile, camera extremes, occlusion, actor feet, direct jumps/rewinds, failure/retry, and disposal. After requester acceptance and closeout checks, make the authorized closeout commit.
+1. Commit the validated `GDR-GOV-010` / `GDR-ART-023` / `GDR-UI-006` specification amendment separately and read back affected complete Linear descriptions.
+2. Integrate and play the complete mission with the owning T8/T9/T10 systems early. Keep focused checks for mission meanings, closed/open/reset gate outcomes, stable IDs, and the named T5 civic roles while permitting coordinate changes.
+3. Establish one live composition using real movement, collision, interactions, camera, actors, and preserved HUD. Verify normal play at 1440×900, full overview, mobile sanity at 390×844, reference proportions, the five unaided mission reads, and the continuous route. Two failures of the same overall criterion require root-cause revision rather than further micro-tuning.
+4. Prove a representative playable encounter with actual Neo Tokyo 2 geometry at uniform source scale, complete provenance/texture durability, dimensional HIDZU, coherent protagonist/civilian/security/George presentation, preserved HUD, surveillance, audio, consequences, and recovery.
+5. Extend the internally verified treatment to the whole mission, roster, context/schedules, and all required city states. Render aligned people-free state assets and ray-tested foreground/cutout/depth layers from one registered candidate source; regenerate affected collision, hashes, metadata, and probes.
+6. Publish the complete schema-v2 state/profile matrix through staging. Retain page-stable profile selection, typed phase resolution, prefetch/boundary timing, stale-generation rejection, 750 ms crossfade, failure retention/retry, and disposal. Measure transfer and residency.
+7. Prove the ordinary default New Game build through full normal-control journeys and clean-world/current-HUD/overview frames from the same candidate. Inspect states, wind-down, viewports, camera extremes, occlusion, actor grounding, restart, and disposal.
+8. Run applicable automated/AI Gamer checks after live proof, fix in-scope defects, and present the complete candidate. Implementation commits, final acceptance, and ticket closure remain with the requester.
 
 ### Content requirements
 
@@ -700,7 +704,7 @@ World feedback prioritizes current objective/action, actor, observation/threat, 
 
 ### Failure and recovery
 
-The live greybox fails on disconnected route semantics, false barrier collision, missing authored roles, unnamed ground above `10%`, void, road terminus, tiny central island, perimeter megawall, actor body outside `68–80 px`, lost mission read, visual rejection against Reference 2, mean score below `7`, critical score below `7`, or any score below `6`. The source gate fails if any production parcel lacks visible Neo Tokyo 2 geometry and complete provenance, uses non-uniform fitting/low filler/proxy/generated facades, mutates a donor, reopens with a missing image, or renders an ambiguous/mirrored HIDZU glyph. Later hero/live gates retain every existing look, state, route, profile, failure, retry, and disposal check. Correct only the responsible variable class; never weaken a gate after seeing failure.
+The live candidate fails on disconnected mission routes, false barrier collision, missing required context, unnamed ground/void, roads to nowhere, a tiny central island/perimeter megawall, disproportional actors/architecture, or lost reference/mission reads. Production fails on missing source geometry/provenance, non-uniform fitting, proxy/generated facades, mutated donors, missing textures, or ambiguous HIDZU identity. Preserve applicable look/state/route/profile/failure/retry/disposal checks; declare reference-grounded recalibration before judging replacement geometry.
 
 ### Explicit exclusions
 
@@ -724,11 +728,11 @@ Depends on recoverable named-source and delivery machinery plus the separately c
 
 ### Canonical decisions/spec sections
 
-Implements `GDR-SET-003`, `GDR-SET-005`, `GDR-SOC-001`, `GDR-SOC-003`, `GDR-SUR-008`, `GDR-SUR-011`, `GDR-SUR-012`, `GDR-SUR-013`, `GDR-CIV-002`, `GDR-CIV-003`, `GDR-ART-001`, `GDR-ART-007`, `GDR-ART-012` through `GDR-ART-016`, `GDR-ART-022`, `GDR-REM-011`, `GDR-SUP-001`, `GDR-SUP-004`, `GDR-SUP-006`, and the outdoor boundary in `GDR-PROD-004`. Canonical detail is in [[20 Setting & Worldbuilding]], [[30 Art Direction (MVP)]], [[32 GET-205 Reference-Native Layout Contract]], [[31 GET-204 Visual Rebuild Quality Contract]] as historical source evidence, [[42 Surveillance, Security & Civilian Behavior]], [[80 Day-Night Cycle]], [[35 Narrative Alignment]], [[47 Social Feed]], [[03 Lore/Plot Bible]] sections 3, 8, 11, and 12, and [[04 Engineering/Roadmap]] Gate 5.
+Implements `GDR-SET-003`, `GDR-SET-005`, `GDR-SOC-001`, `GDR-SOC-003`, `GDR-SUR-008`, `GDR-SUR-011`, `GDR-SUR-012`, `GDR-SUR-013`, `GDR-CIV-002`, `GDR-CIV-003`, `GDR-ART-001`, `GDR-ART-007`, `GDR-ART-012` through `GDR-ART-016`, `GDR-ART-023`, `GDR-GOV-010`, `GDR-UI-006`, `GDR-REM-011`, `GDR-SUP-001`, `GDR-SUP-004`, `GDR-SUP-006`, and the outdoor boundary in `GDR-PROD-004`. Canonical detail is in [[20 Setting & Worldbuilding]], [[30 Art Direction (MVP)]], [[32 GET-205 Reference-Native Layout Contract]], [[31 GET-204 Visual Rebuild Quality Contract]] as historical source evidence, [[42 Surveillance, Security & Civilian Behavior]], [[80 Day-Night Cycle]], [[35 Narrative Alignment]], [[47 Social Feed]], [[03 Lore/Plot Bible]] sections 3, 8, 11, and 12, and [[04 Engineering/Roadmap]] Gate 5.
 
 ### Human-play acceptance
 
-Historical v6/composed evidence proves mission and pipeline concepts, not accepted geography. The first current gate is one internally green live v8 Phaser greybox at actor-scale normal play, full overview, and mobile with all five unaided mission reads, the continuous route, and the frozen seven-category scorecard. The second is one live real-source blue-hour candidate with complete provenance, uniform source scale, clear HIDZU `D`, current HUD, normal/overview/mobile evidence, facade/road crops, and rerun ART-016/ground/identity/mission masks. The final gate covers aligned states, ray-tested cutouts, the complete normal-controls route, both profiles, camera clamps, actor feet, population/wind-down, transitions/failure/retry/disposal, and measured residency at `1280×720`, `1440×900`, `1920×1080`, and `390×844`. Validators do not substitute for requester judgment.
+Historical visual and route evidence proves recoverable concepts, not current acceptance. The final gate is the complete default New Game slice with both route families, meaningful choice/consequence/recovery, reference-consistent world and actors, preserved HUD, required time states, clean-world/current-HUD/overview frames, and appropriate automated/AI Gamer evidence. Internal composition checkpoints do not replace final requester acceptance.
 
 ### Documentation and validation obligations
 
@@ -736,24 +740,26 @@ Atomically update the Decision Register, Review Queue, layout contract, Art Dire
 
 ## T6 — Grounded actors, portraits, and entry-flow presentation
 
+**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
+
 - **Label:** Improvement
 - **Initial state:** Todo
 - **Parent:** GET-139
 
 ### Why this ticket exists
 
-The prior characters were tiny or stiff against monumental buildings and drifted into fantasy-operative styling. Actor sheets, portraits, cover-select, dialogue identity, and world scale also came from inconsistent sources. The first T6 pass repaired the human cast but replaced George's long-developed orb identity with a generated human bust because his form had been left underspecified. T6 preserves the grounded cast work while restoring George's exact canonical orb identity and one manifest contract for every presentation asset.
+The prior characters were tiny or stiff against monumental buildings and drifted into fantasy-operative styling. Actor sheets, portraits, cover-select, dialogue identity, and world scale also came from inconsistent sources. The first T6 pass repaired the human cast but replaced George's long-developed orb identity with a generated human bust because his form had been left underspecified. T6 preserves proven extraction/loader/manifest machinery and established identities while rebuilding rejected appearance/motion/integration and restoring George’s exact canonical orb.
 
 ### Player promise
 
-The player chooses one of four distinct contemporary protagonist appearances and recognizes that same person in the world and all approved identity surfaces. Lira, Naila, Brant, security, and civilian/service roles are readable without permanent labels. Bodies remain grounded, directional, and proportionate at the accepted close normal frame and composed manual overview through dusk and curfew. Portrait/world identity stays coherent, and nobody looks like a fantasy commando or tactical enemy token.
+The player sees four distinct contemporary protagonist appearances, with one playable and three clearly unavailable, and recognizes the chosen protagonist in the world and all approved identity surfaces. Lira, Naila, Brant, security, and civilian/service roles are readable without permanent labels. Bodies remain grounded, directional, and proportionate at the accepted close normal frame and composed manual overview through dusk and curfew. Portrait/world identity stays coherent, and nobody looks like a fantasy commando or tactical enemy token.
 
 ### Starting state
 
-- T5 must first provide the requester-accepted blue-black, wet, reflective GET-205 rebake. The current GET-205 publication and committed T6 actor batch are recoverable technical baselines, not the immutable live comparison context. T3 supplies authoritative actor anchors and T7A supplies current cover/condition state when integrated.
+- T5 and T6 now share the representative encounter under `GDR-GOV-010`; neither waits for a separate final art approval before integration. Current publication and committed raster actors are recoverable technical baselines, not automatically accepted presentation. T3 supplies anchors and T7A supplies current cover/condition state.
 - Exactly twelve world actor sets are required: four protagonist presets, Lira, Naila, Brant, two Hidzu Corporation security archetypes, and three civilian archetypes.
 - The matrix is 64×96 frames, eight directions, four frames, and `idle`/`move`/`interact`; attack is not required.
-- GDR-ART-014 resolves actor proportion: keep `64×96`, origin `(0.50, 0.92)`, alpha height `54–64` px, and one shared base scale for all twelve actors. After GET-205 fixes the camera/building relationship, derive that scalar so the `1440×900` normal frame shows `68–80 px` (`74 px` nominal) of protagonist alpha body, excluding shadow, selection ring, and George, and visibly matches the locked blend's human/door/sidewalk/street/building relationship. Earlier `1.15`, `1.30`, `0.64`, and committed `0.96` values are evidence only; no zoom compensation, protagonist-only multiplier, or arbitrary per-scene scaling is allowed.
+- `GDR-ART-014` and `GDR-ART-023` preserve the 64×96 frame/foot-anchor interface and one shared actor scale, derived in the actual city from the approved human/door/sidewalk/street/building relationship. Historical scalar and absolute pixel targets cannot override those proportions. No protagonist-only multiplier, compensating zoom, or arbitrary per-scene scale is allowed.
 - T6 owns reusable security/civilian visual archetypes, not names, biographies, counts, schedules, or authoritative placements. Lira's unresolved identity/relationship is outside T6; her art may communicate only the approved medical-supplies role.
 - George's visible identity is approved by `GDR-GEO-005`: a dark circular orb with cyan concentric core, four axial ticks, central point, and angular/diamond framing, recovered from `GeorgeOrbLogo` at commit `49a4da7`. `OPEN-NAR-009` may still resolve origin, hardware, or channel exposure, but may not alter that visible form. Naila/Brant biography cues, entry-flow ownership, and shipping budgets remain explicit OPEN items. Actor proportion is no longer open; `GDR-ART-014` owns it. `OPEN-PERF-001` has no numeric baseline, so T6 may record measurements but cannot pass shipping-performance acceptance.
 
@@ -809,7 +815,7 @@ Implements GDR-PC-002, GDR-GEO-001, GDR-GEO-005, GDR-ART-001, GDR-ART-005, GDR-A
 
 ### Human-play acceptance
 
-For the current T6 gate, select every protagonist preset through the neutral appearance seam across fresh runs and verify it in the safehouse world; final Character/dialogue/Restart Attempt/debrief persistence remains deferred to T7A/T9/T10. Meet Lira, Naila, and Brant and distinguish their world/portrait identities without labels. Inspect both reusable security and all three civilian visual archetypes without treating them as authoritative placed/scheduled actors. Inspect all twelve portraits and Takahiro. At 1280×720, 1440×900, and 1920×1080, compare the accepted GET-205 rebake at normal and overview framings across dusk, blue hour, and curfew for pixel-derived foot stability within two pixels, correct facing/state, no roof placement, and readable silhouettes. The `1440×900` normal frame must compare directly with the locked blend, measure `68–80 px` (`74 px` nominal) of protagonist alpha body excluding shadow/ring/George, show all human roles at one base scale, and preserve the blend's door/sidewalk/street/building relationship through the full zoom sweep. In the same live frames, compare George side by side with the recovered `GeorgeOrbLogo`: the dark circular body, cyan concentric core, four axial ticks, central point, and angular/diamond framing must remain immediately recognizable in both world and HUD forms, with no human face/bust/body. Missing/corrupt assets must produce an observable neutral diagnostic and fail the production gate; fallback never counts as the production matrix or orb. GET-204, rejected GET-205 grade, greybox, wrongly scaled actor captures, or human-bust captures do not satisfy the gate.
+For the current T6 gate, select every protagonist preset through the neutral appearance seam across fresh runs and verify it in the safehouse world; final Character/dialogue/Restart Attempt/debrief persistence remains deferred to T7A/T9/T10. Meet Lira, Naila, and Brant and distinguish their world/portrait identities without labels. Inspect both reusable security and all three civilian visual archetypes without treating them as authoritative placed/scheduled actors. Inspect all twelve portraits and Takahiro. At 1280×720, 1440×900, and 1920×1080, compare the accepted GET-205 rebake at normal and overview framings across dusk, blue hour, and curfew for pixel-derived foot stability within two pixels, correct facing/state, no roof placement, and readable silhouettes. The `1440×900` normal frame must compare directly with the locked blend, record reference-matched protagonist/body and surrounding proportions excluding shadow/ring/George, show all human roles at one base scale, and preserve the blend's door/sidewalk/street/building relationship through the full zoom sweep. In the same live frames, compare George side by side with the recovered `GeorgeOrbLogo`: the dark circular body, cyan concentric core, four axial ticks, central point, and angular/diamond framing must remain immediately recognizable in both world and HUD forms, with no human face/bust/body. Missing/corrupt assets must produce an observable neutral diagnostic and fail the production gate; fallback never counts as the production matrix or orb. GET-204, rejected GET-205 grade, greybox, wrongly scaled actor captures, or human-bust captures do not satisfy the gate.
 
 ### Documentation and validation obligations
 
@@ -914,6 +920,8 @@ Update Character/Health/Paranoia specs only for approved rules or clearly labell
 
 ## T8 — Surveillance, security, civilians, hiding, drone, and noncombat escape
 
+**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
+
 - **Label:** Feature
 - **Initial state:** Todo
 - **Parent:** GET-139
@@ -1011,6 +1019,8 @@ Update surveillance/stealth/combat specs only with approved tuning, Architecture
 
 ## T9 — Dialogue, George, facts, dossier, social feed, and four-lane HUD
 
+**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
+
 - **Label:** Feature
 - **Initial state:** Todo
 - **Parent:** GET-139
@@ -1022,6 +1032,8 @@ Dialogue and George previously existed as broad but weak surfaces: choices did n
 ### Player promise
 
 Conversation is gameplay. The player sees the exact line they will say, the exact met/not-met gate verdict before committing, the identical reasons afterward, and the declared worse path on nonterminal failure. General facts stay binary while the dedicated Cold Iron evidence chain creates one consequential street-to-document progression. George feels present through the same recovered cyan-core orb beside the protagonist and in his HUD lane, explains every information limit, and remains honest, bounded, and non-agentic. A slim four-lane dock keeps George and current task separate while the dossier/minimap reveal only what the protagonist knows. Recurring city screens also remain trustworthy interfaces: transit departures/time, verification procedure/verdict, and Hidzu Corporation sector advisories each have one stable job.
+
+`GDR-UI-006` requires selective preservation/recovery of the established four-lane dock, good theme/typography/proportions/sizing, menu/settings hierarchy, dialogue and Character presentation, controls/focus/pause behavior, continuous Paranoia slider, Bible reader, and George’s original cyan orb. Compare the audit’s historical source snapshots with current surfaces before changing treatment. Adapt state wiring to binary abilities/facts/research; neither the summer replacement shell nor a whole old checkout is automatically authoritative. No broad UI redesign or return of Health, XP, combat, or free-form George.
 
 ### Starting state
 
@@ -1081,7 +1093,7 @@ Missing localization or invalid node/effect/display data fails validation and ca
 
 ### Dependencies and OPEN blockers
 
-Depends on validated committed T3 and T7A foundations and consumes T6/T8 state. T6 must first deliver the requester-accepted canonical orb asset against the accepted T5 rebake. T9 blocks T9A and T10; T9A depends on T8A plus the GET-179 modernization milestone and blocks T10A. Critical acceptance blockers are `OPEN-NAR-004`, `OPEN-NAR-005`, `OPEN-NAR-007`, `OPEN-NAR-008`, `OPEN-NAR-015`, `OPEN-ABL-001`, and `OPEN-SAFE-001`. High acceptance blockers are `OPEN-NAR-006`, `OPEN-NAR-009` through `OPEN-NAR-011`, `OPEN-NAR-014`, `OPEN-UI-001` through `OPEN-UI-003`, `OPEN-LOC-001`, and `OPEN-ACC-001`. `OPEN-NAR-009` cannot reopen the visible form fixed by `GDR-GEO-005`; `OPEN-NAR-002` and `OPEN-PAR-002` are resolved. Recorded recommendations remain reversible/non-final while open.
+Depends on existing T3/T7A runtime seams and consumes T6/T8 state. Under `GDR-GOV-010`, T6 orb/presentation, T8 surveillance, T9 information, and T10 content integrate in the representative encounter without waiting for separate child commits/acceptance. T9A still owns exact gate/evidence/failure legibility and consumes GET-179 probes; dependency relations remain final closure traceability, not a reason to postpone the complete mission. Critical acceptance blockers are `OPEN-NAR-004`, `OPEN-NAR-005`, `OPEN-NAR-007`, `OPEN-NAR-008`, `OPEN-NAR-015`, `OPEN-ABL-001`, and `OPEN-SAFE-001`. High acceptance blockers are `OPEN-NAR-006`, `OPEN-NAR-009` through `OPEN-NAR-011`, `OPEN-NAR-014`, `OPEN-UI-001` through `OPEN-UI-003`, `OPEN-LOC-001`, and `OPEN-ACC-001`. `OPEN-NAR-009` cannot reopen the visible form fixed by `GDR-GEO-005`; `OPEN-NAR-002` and `OPEN-PAR-002` are resolved. Recorded recommendations remain reversible/non-final while open.
 
 ### Canonical decisions/spec sections
 
@@ -1108,6 +1120,8 @@ Update Dialogue/George/Facts/HUD/Social/Quest specs only with approved resolved 
 
 ## T10 — Tokyo escape content, audio, onboarding, and end-to-end acceptance
 
+**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
+
 - **Label:** Feature
 - **Initial state:** Todo
 - **Parent:** GET-139
@@ -1118,11 +1132,11 @@ The program is successful only when the approved systems become one coherent, no
 
 ### Player promise
 
-From New Game to debrief, the player experiences a 15–20 minute grounded Tokyo escape story: choose a cover, begin as someone Hidzu Corporation does not yet consider a problem, meet Lira, optionally learn from Naila/Brant, choose dusk public behavior or curfew service evasion, recover confiscated medkits, optionally recognize and copy Cold Iron evidence, escape a fair attributable surveillance response, return the supplies, validate passage toward Miami before midnight, recover/level up, and receive a debrief that names only what happened. Both informed and uninformed runs remain possible, and the ending honestly stops before Miami.
+From New Game to debrief, the player experiences a 15–20 minute grounded Tokyo escape story: choose a cover, begin as someone Hidzu Corporation does not yet consider a problem, meet Lira, optionally learn from Naila/Brant, choose dusk public behavior or curfew service evasion, recover confiscated medkits, optionally recognize and copy Cold Iron evidence, escape a fair attributable surveillance response, return the supplies, validate passage toward Miami before midnight, recover/research as available, and receive a debrief that names only what happened. Both informed and uninformed runs remain possible, and the ending honestly stops before Miami.
 
 ### Starting state
 
-- T2–T9 have passed their own live gates and expose stable contracts/content seams.
+- T2/T3 provide the existing runtime seams. Under `GDR-GOV-010`, integrate the complete mission early while T5/T6/T8/T9 mature through internal gates; final delivery still requires every owning contract and complete live proof.
 - No implementation child is accepted merely because its tests pass; T10 begins from a production-like preview and the canonical acceptance matrix.
 - Every T10 `OPEN-*` item has either an approved rule or an explicitly recorded reversible provisional baseline. Unresolved Critical and High items block final acceptance of their affected surfaces, not T10 start.
 - New Game uses the new schema only. The operation begins at 18:30 in the outdoor safehouse at Calm (Paranoia 0), no mission facts, network Clear, and no fake Miami level.
@@ -1293,6 +1307,8 @@ Update Character/Failure/Paranoia/Safehouse/HUD specs for shipped behavior, Arch
 
 ## T8A — Make Hidzu Corporation surveillance readable, attributable, and limited
 
+**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
+
 - **Label:** Improvement
 - **Initial state:** Todo
 - **Project:** MVP
@@ -1384,6 +1400,8 @@ Update surveillance/stealth/Paranoia/observation/civilian specs, Architecture, s
 
 ## H1 — Modernize GET-179 guided Level 0 vocabulary and milestone probes
 
+**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
+
 - **Existing Linear issue:** GET-179
 - **Operational state/labels/parent:** Preserve current values
 
@@ -1460,6 +1478,8 @@ Inspect one deterministic reachable report and one guided report. Both use only 
 Replace the complete GET-179 Linear description from this section while preserving its current metadata/state. Update Architecture diagnostics, acceptance matrix/readiness, bridge schema/profile docs, and existing GET-179 progress/evidence surfaces as applicable. Validate command/probe uniqueness, legacy rejection, reachability provenance, deterministic replay, report classification, and no direct mutation in canonical profiles. Run relevant tests/build and the guided profile after the owning runtime work exists; do not claim blocked future milestones now.
 
 ## T9A — Make gates, evidence, George, departure, and failure fully legible
+
+**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
 
 - **Label:** Improvement
 - **Initial state:** Todo
@@ -1544,6 +1564,8 @@ Implements GDR-RPG-007, GDR-RPG-009, GDR-PAR-009, GDR-FACT-002, GDR-GEO-004, GDR
 Update Dialogue/Facts/George/HUD/Failure/Safehouse specs, Architecture, state matrix, readiness, localization, and the child progress note. Add breakdown parity, catalog fail-forward, Cold Iron transition/copy/persistence, George-limit, baseline presentation, capture non-disclosure, cause-specific failure, pause/focus, and bilingual tests. Inspect live overlays/maps at all viewports. Run Improvement closeout only after normal-control acceptance; no DOM/fixture proof substitutes for legibility/truth.
 
 ## T10A — Make curfew, routes, recovery, and street sound live in the city
+
+**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
 
 - **Label:** Improvement
 - **Initial state:** Todo
@@ -1632,6 +1654,8 @@ Implements GDR-TIME-004, GDR-SET-007, GDR-AUD-002, GDR-SOC-002, GDR-SOC-003, GDR
 Update Time/Setting/Audio/Paranoia/Safehouse specs, Architecture, state matrix, readiness, localization/audio/schedule manifests, and the child progress note. Add boundary-idempotency, pause/jump/save/restore, loop-display parity, grounding one-use/effects, threshold history, difficult-relief, emitter/priority/fallback, and bilingual tests. Capture/inspect all four clock states and three sound thresholds. Run Improvement closeout only after live behavior/audio acceptance.
 
 ## T10B — Blend actors into authored street lighting
+
+**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
 
 - **Label:** Improvement
 - **Initial state:** Todo

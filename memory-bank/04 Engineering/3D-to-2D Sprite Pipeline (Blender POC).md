@@ -32,7 +32,7 @@ The approved production path is defined in:
 - [[Roadmap]] — T3 mission/runtime skeleton → T4 complete live city rebuild → T5 Hidzu Corporation identity → T6 actor follow-up;
 - [[Building Positioning Runbook]] — measured alignment after the replacement layout is approved.
 
-The current path first proves one live Phaser v8 greybox at actor-scale normal play, full overview, mobile, and the complete route. Only after requester layout lock does GET-205 refit the requester-owned Neo Tokyo 2 pack into one reference-native outdoor Blender derivative, then produce one same-master live blue-hour candidate, states, ray-tested cutouts, and final route proof. Mission semantics survive while the accepted v8 manifest owns exact geometry, anchors, collision, probes, camera clamps, and derived layers. Raw vendor geometry/textures and generated `.blend` files remain untracked; requester-approved flattened game derivatives, original gap-fill assets, recipes, manifests, metadata, and validators may be committed.
+The current `GDR-GOV-010` / `GDR-ART-023` path wires the complete mission early and internally verifies a representative playable encounter with real source architecture, actors, preserved HUD, surveillance, and audio before expanding production. Preserve the Blender-to-Phaser source/state/cutout/publication pipeline. Per-stage requester locks are replaced by internal live gates for this Goal; final default-game proof and requester acceptance remain mandatory.
 
 ## Historical artifact boundary
 

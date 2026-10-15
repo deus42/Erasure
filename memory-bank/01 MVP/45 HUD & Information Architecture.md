@@ -7,6 +7,8 @@ canonical: true
 
 # HUD & Information Architecture
 
+`GDR-UI-006` requires selective preservation/recovery of the established four-lane dock, good theme/typography/proportions/sizing, menu/settings hierarchy, dialogue and Character presentation, controls/focus/pause behavior, continuous Paranoia slider, Bible reader, and George’s original cyan orb. Compare the audit’s historical source snapshots with current surfaces before changing treatment. Adapt state wiring to binary abilities/facts/research; neither the summer replacement shell nor a whole old checkout is automatically authoritative. No broad UI redesign or return of Health, XP, combat, or free-form George.
+
 ## 1. Player fantasy and purpose
 
 The HUD gives the player one stable operational read without shrinking the district into a dashboard. It keeps only current, truthful, actionable state persistent—known world information, protagonist condition, George, and the current mission beat—while deeper reading surfaces pause the simulation. The George and current-task lanes stay separate. George uses the same recovered cyan-core orb identity in the world and HUD; a human face, bust, body, or alternate logo is prohibited. The complete in-game Game Design Bible is an optional long-form reference; changed rules are corrected there, and the one approved editorial addition is the short per-chapter design-lineage note of `GDR-GOV-009` — no decorative quotations, epigraphs, or alternate worldbuilding layer. This implements `GDR-UI-001` through `GDR-UI-005`, `GDR-GEO-001` through `GDR-GEO-005`, `GDR-RPG-007`, `GDR-FAIL-001`, `GDR-GOV-009`, and `GDR-GOV-001`.

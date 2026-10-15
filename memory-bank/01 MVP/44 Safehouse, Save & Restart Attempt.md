@@ -29,7 +29,7 @@ The safehouse is the protagonist's small pocket of control: a readable outdoor p
 - Rest, safe waiting, research, Character, dossier, George consultation, and the outbound terminal are visible safehouse actions.
 - Transit validation begins unavailable because `fact.transit.credential_issued` has not been acquired; the action explains that blocker.
 - No `OperationAttemptBaseline` exists until the player has accepted Lira's operation, George has read back the real departure state, and the player confirms departure.
-- The requester-approved v6 outdoor boundary, entrance, preparation, and departure seed is frozen in [[32 GET-205 Reference-Native Layout Contract]]; Level 0 does not require a full interior.
+- The outdoor boundary, entrance, preparation, and departure semantics are preserved while exact placement may change under `GDR-ART-023` in [[32 GET-205 Reference-Native Layout Contract]]; Level 0 does not require a full interior.
 - Safehouse entry and action availability while directly observed, Suspicious, or in Pursuit is unresolved in `OPEN-SAFE-001`. Until accepted, implementation may not assume that crossing the boundary clears surveillance or makes recovery/planning actions available.
 
 ## 4. Complete happy-path behavior
@@ -106,7 +106,7 @@ The safehouse is the protagonist's small pocket of control: a readable outdoor p
 
 ## 11. Content-authoring requirements
 
-- Author the exact frozen outdoor safehouse boundary and anchors from [[32 GET-205 Reference-Native Layout Contract]] for Rest, Wait, research, Character, dossier, George consultation, departure, and `terminal.outbound_transit`.
+- Author one reconciled outdoor safehouse boundary and semantic anchors from [[32 GET-205 Reference-Native Layout Contract]] for Rest, Wait, research, Character, dossier, George consultation, departure, and `terminal.outbound_transit`.
 - Give every safehouse action a stable identity, prerequisite, preview, confirmation where consequential, success effect, unavailable reason, world/HUD/audio feedback, and localization node.
 - Bump and version the Level 0 schema for `OperationAttemptBaseline`; reject stale development saves containing retired `retry*` fields with an explicit explanation.
 - `OperationAttemptBaseline` must store schema version; cover identity; held abilities and research state; Paranoia and tier-announcement history; world time; mission/objective states; pre-departure contacts and facts; known locations/devices/contexts; used safehouse/grounding actions; departure anchor; deterministic runtime generation; and required content versions.

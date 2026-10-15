@@ -5,6 +5,8 @@ type: spine
 
 # MVP Spine
 
+**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
+
 ## Product thesis
 
 The Getaway turns modern institutional anxieties—identity scoring, pervasive cameras, automated verification, curated social narratives, compromised devices, and shrinking private space—into a grounded role-playing escape game.

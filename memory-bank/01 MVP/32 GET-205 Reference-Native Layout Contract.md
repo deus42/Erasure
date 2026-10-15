@@ -11,7 +11,7 @@ canonical: true
 
 Level 0 is a compact playable Tokyo mission neighborhood, not a diorama surrounded by filler. From ordinary play the player reads public life, the HIDZU destination, the real checkpoint that blocks the direct route, a visible terminal, and a shadow bypass without an explanatory overlay.
 
-This specification implements `GDR-ART-022`. It preserves the proven mission grammar and production machinery from `GDR-ART-019` through `GDR-ART-021`, but supersedes their exact v6 streets, coordinates, parcel field, collision, probes, and camera freeze. Reference 2 owns the screen-space street hierarchy and city-density relationship. Live playability owns the final spatial contract.
+This specification implements `GDR-ART-023` and the delivery authority in `GDR-GOV-010`. It preserves the proven mission grammar and production machinery from `GDR-ART-019` through `GDR-ART-021`, but supersedes their exact v6 streets, coordinates, parcel field, collision, probes, and camera freeze. Reference 2 owns the screen-space street hierarchy and city-density relationship. Live playability owns the final spatial contract.
 
 ## 2. Player-visible verbs
 
@@ -27,10 +27,10 @@ This specification implements `GDR-ART-022`. It preserves the proven mission gra
 - The operation still begins at 18:30 with the existing movement, interaction, mission, persistence, HUD, surveillance, George, and clock systems.
 - Commit `54dfdeae` remains the recoverable production/pipeline baseline. All v6, dense-r2, composed-r3, and composed-r4 scenes and renders remain historical evidence; none is mutated in place.
 - The rejected composed-r4 city is not a spatial baseline. It proved that natural-scale source placement, provenance, HIDZU geometry, look development, state delivery, cutouts, and publication machinery are salvageable, but its playable core, perimeter ring, exact coordinates, collision, probes, and camera are not accepted.
-- The recovery layout identity is `get205-reference-native-v8`. Its eventual production identity is `get205-reference-native-production-v8`. Earlier runtime identities remain explicit historical diagnostics only and are never silently republished.
+- The new recovery candidate uses a distinct versioned layout/art identity recorded in `progress/GET-139.md` before implementation. Historical v8/compact identities remain recoverable and are never silently overwritten or republished.
 - `kitbash-reference2-blend-concept-v1.png` owns the core composition relationship: tight three-arm junction, life street up-left, controlled HIDZU street up-right, gate and tower in one glance, compact street walls, and alleys as shadow seams. It supplies no production pixels or source identity.
 - `canvas-quality-target.png` continues to own the wet blue-black material and lighting relationship. `GDR-ART-012` through `GDR-ART-016` remain in force.
-- The authority package and complete Linear description must be committed and read back before v8 runtime geometry changes begin.
+- The current authority package and complete affected Linear descriptions must pass contradiction/traceability review, a separate documentation commit, and semantic readback before runtime changes begin.
 
 ## 4. Complete happy-path behavior
 
@@ -66,7 +66,7 @@ Preserve exactly:
 - mission sequence and route purposes: safehouse approach → life street → junction → HIDZU gate → terminal → eastern bypass → service entrance;
 - stable semantic IDs and interaction meanings;
 - closed-gate/open-bypass/reset outcome semantics;
-- exactly seven authored runtime roles: three transit passengers, two café patrons, one public guard, and Needle;
+- the seven named T5 civic/security context roles (three transit passengers, two café patrons, one public guard, and Needle), while T8 owns additional mission-required actors/schedules; this is not a cap on the full-slice cast;
 - Neo Tokyo 2 source ownership, named provenance, natural proportions, dimensional HIDZU construction, wet-noir look, and the existing state/cutout/publication/runtime machinery.
 
 Supersede and regenerate:
@@ -102,15 +102,15 @@ Supersede and regenerate:
 - Exactly two café patrons are seated at the life-street frontage.
 - Exactly one public guard occupies the checkpoint apron and never blocks the public route or bypass.
 - Needle is visibly associated with the gate approach.
-- Three terminal semantics survive; their coordinates are re-authored from v8. At least one public terminal is plainly visible from the junction approach.
+- Three terminal semantics survive; their coordinates are re-authored from the current candidate. At least one public terminal is plainly visible from the junction approach.
 - Random NPC allocation, a service guard, delivery population, wandering ambience, and baked people remain prohibited in GET-205.
 - `blend.public_queue` remains active only with its authored group. `blend.delivery_activity` stays unavailable until GET-208.
 
 ### 6.5 Camera, scale, and required views
 
 - Keep the `45°` azimuth / `30°` elevation projection family.
-- Derive normal play from a standing actor body of `68–80 px` at `1440×900`, nominally `74 px`. Camera framing serves the street and player, not the plate.
-- Do not freeze exact target, follow offset, zoom, clamp, or overview floor until the v8 live greybox is accepted.
+- Derive normal play from the approved blend’s human/door/sidewalk/street/building proportions and preserved HUD/world balance. Record measured target relationships before evaluating the candidate. Historical `68–80 px` / `74 px` actor targets are comparison evidence, not an override of that reference.
+- Regenerate target, follow offset, zoom, clamp, and overview from the working mission composition; retain a reproducible checkpoint after each internally verified candidate.
 - Required live evidence before Blender is exactly: normal-play junction at `1440×900`, full overview at `1440×900`, mobile sanity at `390×844`, and one continuous normal-controls route.
 - Normal play must preserve the five unaided reads: destination, obstacle, blend, hack, and sneak.
 - The overview must read as one compact city. It fails if the playable neighborhood is a small island, if a giant perimeter wall dominates it, or if any frame edge exposes void, unnamed ground, a floor diamond, or a road-to-nowhere.
@@ -126,50 +126,29 @@ The acceptance route is continuous and uses the real player, collision, HUD, anc
 4. Confirm the closed barrier blocks private access.
 5. Use the shadow route to reach the service entrance.
 
-Before implementation, red tests pin these outcome semantics while allowing all coordinates to change. After requester acceptance, the accepted v8 geometry generates the new static/dynamic probe fixture, anchor coordinates, collision contract, camera values, and rollback digest. No historical coordinate fixture is copied forward.
+Before spatial implementation, focused checks pin these outcome semantics while allowing coordinates to change. After internal live verification, regenerate static/dynamic probes, anchors, collision, camera values, and rollback digest from the candidate. Final requester acceptance remains pending; no historical coordinate fixture is copied forward.
 
-### 6.7 Seven-out-of-ten stop gate
+### 6.7 Internal composition gate
 
-One internal scorecard is frozen before the first candidate:
+Inspect reference composition, city continuity, human scale, mission legibility, block identity, camera/edge safety, and route/collision honesty in live normal-play, overview, and mobile frames. Each critical criterion needs concrete visible evidence; a self-rating or average cannot promote a visibly weak candidate.
 
-1. Reference composition relationship.
-2. City continuity and density.
-3. Human scale.
-4. Mission legibility.
-5. Block coherence and identity.
-6. Camera composition and edge safety.
-7. Route playability and collision honesty.
+Change one variable class per corrective pass. If two attempts fail the same overall criterion, diagnose and revise the underlying approach before further small adjustments. Retain applicable semantic/source validators. Recalibrate stale coordinate/camera diagnostics only against declared reference relationships before evaluating the replacement, never to disguise a failure.
 
-The candidate is not shown unless its internal mean is at least `7.0/10`, mission legibility, human scale, and route playability are each at least `7.0/10`, and no category is below `6.0/10`. All analytic checks must also pass. Metrics support this decision; they cannot raise a visibly weak city to seven.
+### 6.8 Recoverable integration checkpoint
 
-Only one internally validated candidate reaches the requester. Change one variable class per corrective pass. If two attempts fail this same gate, stop for a root-cause review and rewrite the work packet; do not make a third blind adjustment. Validator thresholds cannot be weakened after seeing a failure.
+After internal live verification, record geometry, named ground, gate/bypass, anchors, presence slots, collision/probes, route graph, camera relationships, reference measurements, screenshots, and the normal-control route. This is a reproducible integration baseline, not a permanent creative freeze or requester acceptance. Later changes must preserve mission semantics and rerun affected live proof. Source architecture, all states, cutouts, publication, actors, HUD, and the complete mission remain required.
 
-### 6.8 Freeze point
+### 6.9 Full-slice integration sequence
 
-Requester acceptance of the live greybox freezes:
+`SPECIFICATION_COMMIT → COMPLETE_FUNCTIONAL_MISSION → LIVE_COMPOSITION_AND_REPRESENTATIVE_ENCOUNTER → SOURCE/ACTOR_TREATMENT → COMPLETE_AUTHORED_SLICE_AND_STATES → DEFAULT_NEW_GAME_PLAYTHROUGHS → AUTOMATED_CLOSEOUT → REQUESTER_ACCEPTANCE`
 
-- v8 roads, alleys, named ground, parcels, gate, bypass, and non-walkable backdrop bounds;
-- regenerated anchors, presence slots, collision, static/dynamic probes, and route graph;
-- desktop normal-play, overview, and mobile camera relationships;
-- the approved greybox screenshots and route recording as the spatial regression baseline.
+Internal gates permit coordinated implementation across existing owners under `GDR-GOV-010`. No per-child implementation commit or intermediate requester art approval is required for this Goal. Source provenance, reference proportions, semantic route checks, and final requester acceptance remain mandatory.
 
-It does not approve Blender architecture, lighting, state masters, cutouts, publication, or final runtime art.
+### 6.10 Current recovery authority — 2026-10-15
 
-### 6.9 Downstream sequence
+`GDR-ART-023` replaces the compact/v8 spatial and delivery freezes. Preserve mission semantics, named civic context, natural Neo Tokyo 2 architecture, dimensional HIDZU, the approved reference relationships, and rendering/state/cutout/publication machinery. Rebuild streets, placement, camera framing, and actor presentation together in a representative playable encounter. Historical coordinates, cameras, actor pixel targets, and composition counts are comparison evidence, not authority over the approved human/door/sidewalk/street/building proportions. Final proof uses the ordinary default New Game build.
 
-`DOCUMENTATION_COMMIT → RED OUTCOME TESTS → LIVE PHASER GREYBOX → REQUESTER LAYOUT LOCK → REAL-SOURCE BLUE-HOUR REFIT → REQUESTER HERO LOCK → THREE STATES → RAY-TESTED CUTOUTS → STAGED PUBLICATION → COMPLETE LIVE ROUTE/STATE PROOF → CLOSEOUT COMMIT/VERIFICATION`
-
-No downstream stage begins before the previous live gate is accepted and committed.
-
-### 6.10 Accepted compact continuation — 2026-09-07
-
-`GDR-ART-022` now freezes the requester-composed compact city: `34×36u`, 25 native-scale Neo Tokyo 2 bodies, eight named route rectangles, existing semantic anchors and seven authored presence slots. `get205UserPlanCompact.ts` owns accepted live geometry/camera; locked composer snapshot SHA-256 is `094cda27be1bab97f2d8b4e5362b38b2958444914ca63c08262ff2ad87ccf92f`. No further layout, donor, camera, actor, HUD or look redesign is authorized.
-
-Desktop normal/overview zooms are `1.25`/`0.72`, mobile `0.68`; follow offsets are `{-10,28}` desktop and `{60,48}` mobile scene pixels. Live projection is 45°/30°. These values are frozen. The existing 38° source-camera ART-016 comparison remains a separate regression, never a claimed metric measurement of the live frame. All numerical look thresholds remain unchanged.
-
-The requester accepted the compact blue-hour live candidate and authorized its scoped local integration commit. Accepted live manifest SHA-256: `22e818da4413604c701c20482a3077d08b15ea5531f8b389f3681c944c156feb`; immutable ground-repaired source SHA-256: `323dcd884b0edd5341f190518f0feeefef2db9c2a3945e054fb570b0b975472e`. Original donors/source remain recoverable. One clean ground/fixture plate and 25 genuine visible cutouts support actor-sized local reveal, not city-wide transparency.
-
-Remaining order: accepted blue-hour integration commit → aligned state/profile export and live integration → requester state/final visual gate → checks and authorized committed-build verification. `OPEN-PERF-001` remains open for measured publication budgets; single-state bytes do not prove three-state residency. The reviewed AI Gamer enters `visualTreatment=get205-user-plan-compact` at page creation with ordinary New Game/controls; old default-city evidence and hidden mutation cannot certify it.
+**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
 
 ## 7. Inputs from other systems
 
@@ -210,7 +189,7 @@ Remaining order: accepted blue-hour integration commit → aligned state/profile
 - Keep one versioned v8 manifest as source for named ground, building volumes, gate/bypass, anchors, fixtures, population slots, collision, route outcomes, camera derivation, and proof frames.
 - Add red-first tests for the semantic route and dynamic gate outcomes before new geometry implementation.
 - Capture the exact reference frame, normal desktop, overview, and mobile evidence from the live runtime. Record the internal scorecard and reject sub-seven candidates without requester review.
-- After layout lock, derive a new Blender scene from immutable source work. Refit the measured catalog to the frozen v8 parcels with uniform transforms and named collection/object/material/native-bounds/hash provenance.
+- After layout lock, derive a new Blender scene from immutable source work. Refit the measured catalog to the verified candidate parcels with uniform transforms and named collection/object/material/native-bounds/hash provenance.
 - Reopen the derived master with zero missing external images. Never overwrite a donor or depend on deleted temporary caches.
 - Preserve dimensional HIDZU construction and prove `HIDZU` forward with an unambiguous `D` in low-sample required-camera previews.
 - Apply the locked wet-blue-black look and bounded purposeful clutter only after source architecture passes.
@@ -221,7 +200,7 @@ Remaining order: accepted blue-hour integration commit → aligned state/profile
 - Do not restore v6/composed-r4 coordinates because code or tests already contain them.
 - Do not solve a bad frame by moving only the camera while retaining a bad city, or by building a giant perimeter ring around a tiny core.
 - Do not use offline plan metrics, asset counts, provenance counts, or a green route fixture as visual acceptance.
-- Do not show variants, progress renders, or a candidate below the seven-out-of-ten gate.
+- Inspect and reject weak internal variants without requesting approval of unfinished fragments. Present the complete candidate only after concrete composition, mission, and state evidence.
 - Do not weaken a validator or recalibrate a threshold after a candidate fails.
 - Do not start Blender, state, cutout, mobile-art, runtime-publication, or production-default work before requester layout acceptance.
 - Do not bake actors, allocate random NPCs, add synthetic architecture, use camera-visible proxy envelopes, non-uniformly scale source buildings, or replace dimensional signs with planes/decals.
@@ -251,11 +230,11 @@ Remaining order: accepted blue-hour integration commit → aligned state/profile
 
 ### Live greybox gate
 
-- At `1440×900` normal play, the actor measures `68–80 px`, the city feels street-level rather than board-like, and the requester can point to destination, obstacle, blend, hack, and sneak.
+- At `1440×900` normal play, measured human/door/sidewalk/street/building relationships match the approved blend, the city feels street-level, and destination, obstacle, blend, hack, and sneak read without an explanatory overlay.
 - At `1440×900` maximum zoom-out, the scene reads as one compact city with substantial architecture in all quadrants and no tiny central island, perimeter wall, void, unnamed exterior, or road terminus.
 - At `390×844`, destination, gate, public-life context, and the alternative route survive.
 - The player completes the five-step continuous route with normal controls and truthful collision.
-- The frozen seven-category scorecard passes before the candidate is shown.
+- All seven composition criteria have concrete live evidence before the final candidate is shown; numerical self-ratings cannot establish acceptance.
 
 ### Source-hero gate
 

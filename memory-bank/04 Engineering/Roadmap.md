@@ -5,6 +5,8 @@ status: current-sequencing
 
 # Roadmap
 
+**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
+
 This document defines current implementation order and gates. It is not a game-design source of truth and it is not a detailed progress log.
 
 - Product behavior: [[01 MVP/Game Design]], [[01 MVP/11 Level 0 Vertical Slice Contract]], and per-system specifications.
@@ -20,7 +22,7 @@ Build a 15–20 minute outdoor Tokyo surveillance-escape RPG prologue that prove
 
 GET-139 stays `In Progress` until the requester verifies the committed final build. Child tickets may move to `In Review` after their own evidence gate; `Done` still requires the repository completion policy and requester verification.
 
-The original separate GET-201 documentation commit opened the existing delivery chain. This validated Fable-alignment package adds a new gate: do not start GET-211–GET-215 or GET-179 modernization until the requester explicitly authorizes its separate documentation commit. After that gate, execute one child at a time. A validated committed deliverable unlocks its successor even when the predecessor remains `In Review`. `OPEN-*` items are acceptance/freeze gates: recorded recommendations may be implemented as reversible provisional trials under `GDR-GOV-007`, but unresolved material behavior cannot move beyond `In Review` or be called final.
+The original GET-201 commit established the specification-first requirement. For the current Goal, the separately authorized `GDR-GOV-010` amendment opens coordinated implementation by one owner: complete functional mission, representative playable encounter, full visual/content integration, live acceptance evidence, then automated closeout. Per-child implementation commits and requester approvals do not block internal integration; final acceptance and closure remain separate. OPEN recommendations stay explicit reversible trials.
 
 ## Gate 0 — protected-work recovery preflight
 
@@ -64,7 +66,7 @@ Exit gate:
 5. Requester reviews the package and authorizes execution; unresolved choices remain explicit per-ticket acceptance gates.
 6. Documentation is committed separately after explicit authorization.
 
-The original entry gate opened with the separately committed package at `b50a4cd5290490cc8ab8c3521a2c22acaa1afdce`. GET-201 remains nonterminal while this audit-backed Bible expansion awaits requester review and separate commit authorization; that uncommitted polish does not revoke already delivered predecessor gates. Keep one implementation child active at a time in dependency order.
+The original entry gate opened at `b50a4cd5290490cc8ab8c3521a2c22acaa1afdce`; current delivery is governed by `GDR-GOV-010`. Historical ticket creation/review states below do not override the live tracker or reinstate the serial art-first gate.
 
 ## Gate 2 — recover the canonical foundation
 
@@ -167,7 +169,7 @@ An AI-generated concept, validator, internal rating, or technical checkpoint can
 
 ## Gate 5 — Hidzu Corporation identity and surveillance-noir art
 
-Current control, 2026-09-07: the requester-authored compact layout and live blue-hour image are accepted. Finish the authorized scoped blue-hour commit, then aligned states/profiles and final live evidence. No layout/camera/look redesign; `GDR-ART-022` / layout contract 6.10 pins the accepted surface. GET-205 remains the active ticket; later work stays parked until its committed build is verified.
+Current control, 2026-10-15: `GDR-ART-023` reopens rejected city composition and actor presentation while preserving source/runtime machinery and good HUD/UI. The complete mission integrates early under `GDR-GOV-010`; internal gates replace per-stage approval/commit blockers. All final visual/state/gameplay proof remains required through default New Game.
 
 ### T5 — Hidzu Corporation identity and graphic-surveillance-noir world art
 
@@ -177,7 +179,7 @@ Current control, 2026-09-07: the requester-authored compact layout and live blue
 
 Ownership:
 
-- reference-native mission grammar, live composition recovery, and seven-out-of-ten stop gate under `GDR-ART-022` before facade work;
+- reference-native mission grammar and live composition/encounter recovery under `GDR-ART-023`, with concrete visual/play evidence before expanding the final art treatment;
 - identity scanning, three stable public-screen roles, propaganda, corporate wayfinding, truthful camera grammar, and a pedestrian verification lane with queue rails, floor arrows, and an eye-height instruction panel;
 - cold institutional material, sodium practical lighting, and aligned curfew atmosphere;
 - technology cyan and danger crimson semantics;
@@ -210,7 +212,7 @@ Ownership:
 - validated `64×96`, eight-direction, four-frame `idle/move/interact` sets;
 - cover-select/world/dialogue identity continuity.
 
-Exit gate: all matrices and anchors validate; actors match `GDR-ART-014` at normal play (`68–80 px`, `74 px` nominal visible protagonist alpha body at `1440×900` with the approved dock), share one world-locked base scale at every zoom, remain readable without labels, stay grounded in the world, and are visibly non-fantasy.
+Exit gate: all matrices and anchors validate; actors match approved relative reference proportions, share one world scale, remain readable without labels, move/ground correctly, preserve portrait identity, and blend with the actual city. George matches the recovered orb in world/HUD. Final live evidence covers the required viewports and city states; asset validation alone is insufficient.
 
 ## Gate 7 — identity, abilities, Paranoia, research
 

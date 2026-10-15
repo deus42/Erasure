@@ -6,6 +6,10 @@ level: 0
 
 # Level 0 Vertical Slice Contract
 
+**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
+
+`GDR-UI-006` requires selective preservation/recovery of the established four-lane dock, good theme/typography/proportions/sizing, menu/settings hierarchy, dialogue and Character presentation, controls/focus/pause behavior, continuous Paranoia slider, Bible reader, and George’s original cyan orb. Compare the audit’s historical source snapshots with current surfaces before changing treatment. Adapt state wiring to binary abilities/facts/research; neither the summer replacement shell nor a whole old checkout is automatically authoritative. No broad UI redesign or return of Health, XP, combat, or free-form George.
+
 This is the authoritative player-experience contract for Level 0. [[13 Level 0 Content and State Matrix]] defines the stable beat IDs, facts, gates, states, and acceptance cases. A technically reachable route is insufficient; the mission must be understandable, intentional, and engaging through normal player controls.
 
 ## Player promise
@@ -315,7 +319,7 @@ The continuous read-only Paranoia slider, current named tier, and ability states
 
 - One dense reference-native outdoor Tokyo mission neighborhood: life street up-left, controlled HIDZU street up-right, a real gate and tower, safehouse approach, logistics depth beyond the gate, and one service/sneak bypass. [[32 GET-205 Reference-Native Layout Contract]] preserves that mission grammar while v8 regenerates exact streets, anchors, collision, probes, and camera from an accepted live greybox.
 - Full outer loop target: two to three minutes.
-- Normal play uses a close street-first frame derived from a `68–80 px` standing actor body at `1440×900`; maximum manual zoom-out reaches the complete mission-neighborhood overview without exposing a world edge. The accepted compact camera is frozen by `GDR-SUP-006`; no GET-204, v6, dense-r2 or composed-r4 constant overrides it.
+- Normal play uses a close street-first frame with approved reference proportions and preserved HUD/world balance; maximum manual zoom-out reaches a coherent complete-neighborhood overview without exposing a world edge. `GDR-ART-023` permits new camera registration; `GDR-SUP-006` preserves distinct camera roles rather than compact constants.
 - Runtime projection: 64×32, 2:1 isometric.
 - After live layout lock, the requester-owned Neo Tokyo 2 pack is recomposed from named source assets in one Blender 5.0.1 derivative. Every v8 production parcel visibly uses real modeled source geometry with parcel-complete provenance; camera-visible procedural envelopes, generated facades, painted-window shells, and provenance-only claims cannot substitute for architecture. Project-authored gap fills are limited to declared public-realm, building-identity, navigation, surveillance, human-scale, and civic-atmosphere needs. The approved AI-assisted concept guides composition, camera, and value but never substitutes for production geometry.
 - The locked blend's value/massing/proportion/source relationship is authoritative, but its AI-generated rooftop garnish and baked figures are not. Production roofs may be quieter; every retained prop has named Neo Tokyo 2 or project-authored gameplay/public-realm provenance.

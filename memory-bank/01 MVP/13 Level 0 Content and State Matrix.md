@@ -6,6 +6,8 @@ level: 0
 
 # Level 0 Content and State Matrix
 
+**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
+
 This document turns [[11 Level 0 Vertical Slice Contract]] into stable authored identifiers, state transitions, facts, gates, outcomes, and human-play scenarios. Values marked with an `OPEN-*` reference block final acceptance of their affected surface. Their recorded queue recommendation may be implemented only as an explicit reversible provisional trial; no untracked value may be guessed.
 
 ## 1. Mission state machine
