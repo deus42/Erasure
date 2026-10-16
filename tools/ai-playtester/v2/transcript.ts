@@ -59,6 +59,15 @@ const failedEventMessage = (event: JsonObject): string => {
   return stringValue(error?.message, event.message) ?? 'unknown worker failure';
 };
 
+const isTransientReconnectNotice = (message: string): boolean => {
+  // Codex 0.145 exec JSONL drops ErrorNotification.will_retry. Its exact
+  // reconnect notice is intermediate; turn.completed must still follow it.
+  const match = message.match(
+    /^Reconnecting\.\.\. ([1-9]\d*)\/([1-9]\d*) \(stream disconnected before completion: websocket closed by server before response\.completed\)$/
+  );
+  return match !== null && Number(match[1]) <= Number(match[2]);
+};
+
 const toolArguments = (item: JsonObject): JsonObject | undefined => {
   const value = item.arguments ?? item.args ?? item.input;
   if (value === undefined) return undefined;
@@ -206,6 +215,7 @@ export const auditWorkerTranscript = (input: TranscriptAuditInput): TranscriptAu
   const calls: string[] = [];
   const blockingReasons: string[] = [];
   const blockedReasonSet = new Set<string>();
+  const pendingReconnectFailures = new Set<string>();
   const seenCallIds = new Set<string>();
   const startedCallIds = new Set<string>();
   const completedCallIds = new Set<string>();
@@ -248,6 +258,14 @@ export const auditWorkerTranscript = (input: TranscriptAuditInput): TranscriptAu
     }
 
     const eventType = stringValue(event.type);
+    if (eventType === 'error' && isTransientReconnectNotice(failedEventMessage(event))) {
+      pendingReconnectFailures.add(`Worker event failed: ${failedEventMessage(event)}.`);
+      continue;
+    }
+    if (eventType === 'turn.completed') {
+      pendingReconnectFailures.clear();
+      continue;
+    }
     if (eventType === 'turn.failed' || eventType === 'error') {
       block(`Worker event failed: ${failedEventMessage(event)}.`);
       continue;
@@ -367,6 +385,7 @@ export const auditWorkerTranscript = (input: TranscriptAuditInput): TranscriptAu
     }
   }
   if (input.complete !== false) {
+    for (const reason of pendingReconnectFailures) block(reason);
     for (const id of startedCallIds) {
       if (!completedCallIds.has(id)) {
         block(

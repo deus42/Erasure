@@ -124,7 +124,7 @@ for (const mode of ['affected', 'closeout'] as const) {
   test(`GET-205 ${mode} proves the ordinary HIDZU episode through delivery`, () => {
     const packet = resolvePlaytestPacket('GET-205', mode);
     assert.deepEqual(validatePlaytestPacketV1(packet), { ok: true });
-    assert.equal(packet.revision, 23);
+    assert.equal(packet.revision, 24);
     assert.ok(Date.parse(packet.reviewedAt) <= Date.now());
     assert.equal('entryVisualTreatment' in packet, false);
     assert.equal(packet.workerCount, mode === 'closeout' ? 2 : 1);

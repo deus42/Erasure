@@ -1518,3 +1518,50 @@ test('transcript auditor fails closed on worker errors and failed MCP calls', ()
     'Computer Use call get_app_state did not complete successfully.',
   ]);
 });
+
+const reconnectNotice = JSON.stringify({
+  type: 'error',
+  message: 'Reconnecting... 2/2 (stream disconnected before completion: websocket closed by server before response.completed)',
+});
+
+test('transient reconnect remains live but needs a later terminal completion', () => {
+  const jsonl = [mcpEvent('1', 'get_app_state'), reconnectNotice].join('\n');
+  assert.equal(auditWorkerTranscript({ jsonl, complete: false }).valid, true);
+  assert.deepEqual(auditWorkerTranscript({ jsonl }).blockingReasons, [
+    'Worker event failed: Reconnecting... 2/2 (stream disconnected before completion: websocket closed by server before response.completed).',
+  ]);
+  assert.equal(auditWorkerTranscript({
+    jsonl: [jsonl, mcpEvent('2', 'get_app_state'), JSON.stringify({ type: 'turn.completed' })].join('\n'),
+  }).valid, true);
+});
+
+test('reconnect recovery cannot hide fatal errors, missing captures or a later disconnect', () => {
+  const observed = [mcpEvent('1', 'get_app_state'), reconnectNotice];
+  const finished = JSON.stringify({ type: 'turn.completed' });
+  const failed = JSON.stringify({ type: 'turn.failed', error: { message: 'transport exhausted' } });
+  assert.ok(auditWorkerTranscript({
+    jsonl: [...observed, failed, finished].join('\n'),
+    complete: false,
+  }).blockingReasons.includes('Worker event failed: transport exhausted.'));
+  assert.ok(auditWorkerTranscript({
+    jsonl: [...observed, mcpEvent('2', 'click'), finished].join('\n'),
+  }).blockingReasons.includes('Computer Use action click must be followed by get_app_state.'));
+  assert.equal(auditWorkerTranscript({
+    jsonl: [...observed, finished, reconnectNotice].join('\n'),
+  }).valid, false);
+});
+
+test('reconnect handling does not defer unknown or model/config errors', () => {
+  for (const message of [
+    'Reconnecting... model fallback warning',
+    'Reconnecting... 3/2 (stream disconnected before completion: websocket closed by server before response.completed)',
+    'Reconnecting... 2/2 (permission denied)',
+    'requested model unavailable',
+  ]) {
+    const result = auditWorkerTranscript({
+      jsonl: [mcpEvent('1', 'get_app_state'), JSON.stringify({ type: 'error', message })].join('\n'),
+      complete: false,
+    });
+    assert.deepEqual(result.blockingReasons, [`Worker event failed: ${message}.`]);
+  }
+});

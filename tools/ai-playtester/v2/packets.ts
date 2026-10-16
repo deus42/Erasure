@@ -175,11 +175,12 @@ const get204CloseoutPacket: ReviewedPlaytestPacketV1 = {
 
 const get205CloseoutPacket: ReviewedPlaytestPacketV1 = {
   ...common,
-  revision: 23,
+  revision: 24,
   ticket: 'GET-205',
   packetId: 'get-205.hidzu-episode.closeout.v1',
   mode: 'closeout',
   visibleGoal: [
+    'Coordinate calibration: native clicks use full window screenshot pixels, including browser chrome, not browser CSS coordinates. On Retina the captured image can be twice the page dimensions. Locate targets in the original captured image; do not use coordinates from a scaled preview without converting them back. Prefer fresh accessibility indices for visible buttons. Confirm a short clear-ground click actually moves the protagonist before committing to the route.',
     'Complete the accepted HIDZU episode through ordinary New Game → Begin at dusk. Keep the default page and accepted view. Use only visible clicks and keys. Open and resume Observation with the visible Observe and Resume buttons at least once. Before using gameplay keys, focus the game with a click on clear ground near the protagonist; verify the browser address bar is not receiving the keys. Observation pauses time: use it to study the street and plan; resume before moving. Dialogue also pauses time. Read the current beat and George feedback. Do not claim success from this route description or a partial milestone.',
     'First speak to the frontage worker on the sidewalk beside the central building, above-left of the starting crossing. Walk close, press E, and ask about the service route and patrol timing; read the answers and leave the dialogue. The two people under the shelter are not this worker. The front red-and-white barrier is controlled. The case is in the service locker beyond it. Movement is straight-line, not automatic pathfinding: click successive visible ground bends and verify the protagonist stops before continuing.',
     'Follow the worker’s visible instructions: around the near end of the low wall to the right of the crossing, along its far side toward HIDZU, then left into the service yard toward the locker against the east building beyond the barrier. Stay behind the solid service screen while watching the patrol. Enter behind the guard as it walks toward the barrier and turns away. Press E near the locker, read the preview and confirm Open the locker; it takes six live seconds. Movement or E interrupts the action. Check that the beat changes to returning the case. Retrace the screened route, wait out any search in physical cover until attention is Clear, return to the original crossing, press E, and confirm Secure the case. Read the completion debrief and its contact/detection facts.',
@@ -193,7 +194,7 @@ const get205CloseoutPacket: ReviewedPlaytestPacketV1 = {
   workerCount: 2,
   requiredProbeIds: ['level0.creation', 'hidzu.contact', 'hidzu.medkits', 'hidzu.complete'],
   requiredInvariants: common.requiredInvariants,
-  reviewedAt: '2026-10-16T17:16:07.000Z',
+  reviewedAt: '2026-10-16T17:56:31.000Z',
   workerBudgetMs: 15 * 60_000,
 };
 
