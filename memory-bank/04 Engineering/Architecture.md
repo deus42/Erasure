@@ -18,6 +18,10 @@ Authority flows from current requester directives through [[01 MVP/12 Game Desig
 
 The requester-approved composition experiment runs through the existing `Level0GameCanvas` → `HidzuEpisodeScene` path. `hidzuEpisode.ts` owns the short encounter; `hidzuAcceptedGeometry.ts` contains generated source-floor collision contours. The derivative exporter `art/blender/get205/composition-frame/runtime-export/export.py` consumes the hash-locked accepted Blender master and retains the registered ground/transparent-layer path. `/environment/hidzu-accepted/manifest.json` records projection and named source buildings. Actors remain manifest-owned runtime sprites; the scene caches exported alpha for occlusion and shares source contours between collision and visibility. The HUD and original production builders remain unchanged. This isolated preview does not retire the target architecture or satisfy the full Level 0 mission contract.
 
+### HIDZU interaction ownership — 2026-10-16
+
+`hidzuEpisode.ts` owns the typed conversation nodes/choices, extraction interval and factual attempt ledger. `hidzuEpisodeDialogue.ts` owns matching EN/UK content. `HidzuEpisodeInteraction` reuses the existing confirmation surface and sends typed choices to the scene; it does not change the dock or theme. The Redux bridge acquires/releases only its dialogue pause and reflects actual visibility instead of inferring it from feedback text. Additive episode progress keeps older accepted-scene saves compatible. Hydration cancels transient conversations/extractions and preserves earned case/mission state. The observer copies nested progress to retain its read-only boundary.
+
 ## 1. Architectural principles
 
 1. **Specification before runtime.** No gameplay recovery or reimplementation begins until the documentation gate in `AGENTS.md` is satisfied.

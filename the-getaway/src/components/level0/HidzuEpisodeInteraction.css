@@ -1,0 +1,21 @@
+/* Dialogue content reuses the existing confirmation surface; the HUD is unchanged. */
+.hidzu-interaction > div {
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+}
+
+.hidzu-interaction__lines {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 20px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.hidzu-interaction .level0-runtime__controls button {
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: left;
+}

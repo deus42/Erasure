@@ -91,9 +91,12 @@ const level0RuntimeSlice = createSlice({
         state.run.worldClock = createInitialLevel0RunState(state.run.sessionId, state.run.identity.coverId).worldClock;
       }
       state.run.hidzuEpisode = episode;
+      state.run.worldClock = episode.progress?.conversation
+        ? acquirePauseOwner(state.run.worldClock, 'dialogue')
+        : releasePauseOwner(state.run.worldClock, 'dialogue');
       state.run.player = { position: { ...episode.position }, facing: { ...episode.facing } };
       state.run.safehouse.insideBoundary = false;
-      state.run.surveillance = { level: episode.suspicion > 65 ? 'pursuit' : episode.suspicion > 0 ? 'suspicious' : 'clear', directlyObserved: episode.feedback === 'episode.seen' };
+      state.run.surveillance = { level: episode.suspicion > 65 ? 'pursuit' : episode.suspicion > 0 ? 'suspicious' : 'clear', directlyObserved: episode.progress?.directlyObserved ?? false };
       state.run.mission = episode.phase === 'return' ? 'L0_MEDKITS_SECURED' : episode.phase === 'complete' ? 'L0_DEBRIEF' : 'L0_INFILTRATION';
       state.feedbackId = episode.feedback;
       state.feedbackParanoiaEventIds = [];

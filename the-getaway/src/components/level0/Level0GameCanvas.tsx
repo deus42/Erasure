@@ -159,6 +159,14 @@ const Level0GameCanvas = ({
     };
   }, []);
 
+  useEffect(() => {
+    if (!sceneReady) return undefined;
+    // React can move the mounted canvas while replacing the menu/loading view
+    // without resizing it. Refresh pointer coordinates after that DOM commit.
+    const frame = window.requestAnimationFrame(() => gameRef.current?.scale.updateBounds());
+    return () => window.cancelAnimationFrame(frame);
+  }, [sceneReady]);
+
   return (
     <div
       ref={containerRef}

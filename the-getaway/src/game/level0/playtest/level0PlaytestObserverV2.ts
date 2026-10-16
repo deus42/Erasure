@@ -163,7 +163,7 @@ const deriveManifestEvidenceState = (run: Level0RunState): ManifestEvidenceState
 };
 
 const compactRuntime = (run: Level0RunState): CompactLevel0RuntimeObservation => ({
-  ...(run.hidzuEpisode ? { episode: { ...run.hidzuEpisode, position: { ...run.hidzuEpisode.position }, facing: { ...run.hidzuEpisode.facing }, guardPosition: { ...run.hidzuEpisode.guardPosition } } } : {}),
+  ...(run.hidzuEpisode ? { episode: { ...run.hidzuEpisode, ...(run.hidzuEpisode.progress ? { progress: {...run.hidzuEpisode.progress} } : {}), position: { ...run.hidzuEpisode.position }, facing: { ...run.hidzuEpisode.facing }, guardPosition: { ...run.hidzuEpisode.guardPosition } } } : {}),
   schemaVersion: run.schemaVersion,
   sessionId: run.sessionId,
   coverId: run.identity.coverId,

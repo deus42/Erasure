@@ -1,4 +1,5 @@
-import { createHidzuEpisode, EPISODE_COPY, HIDZU_EPISODE_INTERACT } from '../../game/level0/episode/hidzuEpisode';
+import { HidzuEpisodeInteraction } from './HidzuEpisodeInteraction';
+import { createHidzuEpisode, EPISODE_COPY, HIDZU_EPISODE_INTERACT, HIDZU_EPISODE_CHOICE } from '../../game/level0/episode/hidzuEpisode';
 import { setHidzuEpisodeState } from '../../store/level0RuntimeSlice';
 import {
   useCallback,
@@ -760,6 +761,7 @@ const Level0RuntimeShell = () => {
   }, [dispatch]);
 
   const openBible = useCallback(() => {
+    if (store.getState().level0Runtime.run?.hidzuEpisode?.progress?.conversation) return;
     if (coverSelectOpen || characterOpen || pendingSafehouseAction || terminalMission) return;
     bibleInvokerRef.current = document.activeElement instanceof HTMLElement
       ? document.activeElement
@@ -945,6 +947,9 @@ const Level0RuntimeShell = () => {
     if (!hasRun && !coverSelectOpen) return undefined;
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || bibleOpen) return;
+      if (store.getState().level0Runtime.run?.hidzuEpisode?.progress?.conversation) {
+        event.preventDefault(); window.dispatchEvent(new CustomEvent(HIDZU_EPISODE_CHOICE, {detail: 'leave'})); return;
+      }
       event.preventDefault();
       if (coverSelectOpen) cancelCoverSelect();
       else if (characterOpen) closeCharacter();
@@ -1110,7 +1115,7 @@ const Level0RuntimeShell = () => {
 
   const failed = run.mission === 'L0_FAILED';
   const backgroundControlsLocked =
-    bibleOpen || characterOpen || pendingSafehouseAction !== null || terminalMission;
+    bibleOpen || characterOpen || pendingSafehouseAction !== null || terminalMission || Boolean(run.hidzuEpisode?.progress?.conversation);
   const cleanVisualProof = typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('cleanVisual') === '1';
   const paranoiaTier = deriveLevel0ParanoiaTier(run.paranoia);
@@ -1308,6 +1313,8 @@ const Level0RuntimeShell = () => {
           </div>
         </section>
       </div>
+
+      {run.hidzuEpisode?.progress?.conversation ? <HidzuEpisodeInteraction episode={run.hidzuEpisode} ukrainian={ukrainian} /> : null}
 
       {pendingSafehouseAction ? (
         <section

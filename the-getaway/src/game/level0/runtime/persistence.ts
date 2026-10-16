@@ -1,5 +1,5 @@
 import { LEVEL0_LAYOUT_CONTRACT } from '../../../content/levels/level0/layoutContract';
-import { HIDZU_EPISODE_VERSION, episodeWalkable, type HidzuEpisodeState } from '../episode/hidzuEpisode';
+import { HIDZU_EPISODE_VERSION, EPISODE_EXTRACTION_SECONDS, episodeWalkable, type HidzuEpisodeState } from '../episode/hidzuEpisode';
 import { isPointWalkableWithClearance } from '../layout/validator';
 import type { WorldPoint } from '../layout/types';
 import { LEVEL0_COVER_CATALOG, isLevel0CoverId } from '../rpg/creation';
@@ -531,9 +531,17 @@ const deadlineRequirements = (completion: Level0RunState['completion']): Level0D
   return missing;
 };
 
+const isEpisodeProgress = (value: unknown): boolean =>
+  isRecord(value) && hasExactKeys(value, ['historyRecorded','conversation','extractionSeconds','routeKnown','patrolKnown','directlyObserved','wasDetected','recoveries','interruptions','attempt']) &&
+  (value.conversation === null || ['worker','route','patrol','gate','gate_policy','cache','exit','debrief'].includes(String(value.conversation))) &&
+  (value.extractionSeconds === null || (isFiniteNumber(value.extractionSeconds) && value.extractionSeconds >= 0 && value.extractionSeconds < EPISODE_EXTRACTION_SECONDS)) &&
+  ['historyRecorded','routeKnown','patrolKnown','directlyObserved','wasDetected'].every(key => typeof value[key] === 'boolean') &&
+  ['recoveries','interruptions','attempt'].every(key => isFiniteNumber(value[key]) && Number.isInteger(value[key]) && value[key] >= (key === 'attempt' ? 1 : 0));
+
 const isHidzuEpisode = (value: unknown): value is HidzuEpisodeState =>
   isRecord(value) && value.version === HIDZU_EPISODE_VERSION &&
-  hasExactKeys(value, ['version','phase','position','facing','suspicion','elapsed','contactSpoken','gateChecked','feedback','guardPosition']) &&
+  hasExactKeys(value, ['version','phase','position','facing','suspicion','elapsed','contactSpoken','gateChecked','feedback','guardPosition', ...(value.progress !== undefined ? ['progress'] : [])]) &&
+  (value.progress === undefined || isEpisodeProgress(value.progress)) &&
   ['approach','infiltrate','return','complete','captured'].includes(String(value.phase)) &&
   isWorldPoint(value.position) && episodeWalkable(value.position) && isNormalizedFacing(value.facing) &&
   isFiniteNumber(value.suspicion) && value.suspicion >= 0 && value.suspicion <= 100 &&

@@ -18,6 +18,10 @@ Detailed acceptance scenarios live in [[13 Level 0 Content and State Matrix]] an
 
 The requester accepted both the composition frame and its live New Game integration, and authorized intermediate local commits on 2026-10-16. Ordinary New Game now uses that frame's source geometry and proportions. The short HIDZU encounter has live normal-input evidence for the worker, guarded barrier, bypass, medkit pickup/return, capture/retry, Observation pause and Continue. Evidence: `output/playwright/hidzu-accepted-2026-10-16/`. This advances the local encounter preview only; it does not mark full MVP gates complete. GET-205 stays non-terminal. The accepted episode checkpoint is `2eb92679`. A subsequent direct-movement feedback pass has normal-control evidence for blocked destinations, keyboard override, and the complete encounter in `output/playwright/hidzu-checkpoint-exact-2026-10-16/`. The AI Gamer gate is blocked before worker launch by the local Codex model-catalog parse error; full closeout and final requester verification remain open.
 
+### Accepted-scene interaction pass — 2026-10-16
+
+The bounded HIDZU episode now has authored optional worker/security choices, active-world six-second extraction with interruption, explicit return and a factual debrief. Internal normal-input journeys and scoped validation are recorded in `progress/GET-205.md`. This improves the playable episode only. Full MVP, unresolved tuning acceptance, the blocked AI Gamer gate and requester verification remain open; no terminal ticket or readiness promotion follows from this pass.
+
 ## Evidence states
 
 - **Not started:** no current implementation evidence exists.

@@ -4,7 +4,7 @@ import type { Level0SceneRuntime } from './Level0Scene';
 import {
   createHidzuEpisode, stepHidzuEpisode, interactHidzuEpisode, guardPose, episodeSightDistance, episodeWalkable,
   EPISODE_CONTACT, EPISODE_CACHE, EPISODE_EXIT, EPISODE_GATE, EPISODE_SECURITY, EPISODE_TRANSIT, EPISODE_COPY, episodeGroundHeight, episodeOccludingSources,
-  type HidzuEpisodeState, HIDZU_EPISODE_INTERACT,
+  type HidzuEpisodeState, HIDZU_EPISODE_INTERACT, HIDZU_EPISODE_CHOICE, chooseHidzuEpisode, episodeProgress, EPISODE_EXTRACTION_SECONDS, type EpisodeChoice,
 } from '../episode/hidzuEpisode';
 import { HIDZU_EPISODE_ACTOR_MANIFEST } from '../../../content/characters/spriteManifest';
 
@@ -48,7 +48,12 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   private blockedCueUntil=0;
   private audio:AudioContext|null=null;
   private drag:WorldPoint|null=null;
-  private interaction=()=>{this.model=interactHidzuEpisode(this.model);this.destination=null;this.publish();this.chime();};
+  private interaction=()=>{if(this.runtime.isMovementPaused())return;this.model=interactHidzuEpisode(this.model);this.destination=null;this.publish();this.chime();};
+  private choice=(event:Event)=>{
+    const id=(event as CustomEvent<EpisodeChoice>).detail;
+    this.model=chooseHidzuEpisode(this.model,id);this.destination=null;
+    Object.values(this.controls).forEach(key=>key.reset());this.publish();this.chime();
+  };
   constructor(runtime:HidzuSceneRuntime){super('HidzuEpisodeScene');this.runtime=runtime;}
   preload():void{
     this.load.json('episode:manifest','/environment/hidzu-accepted/manifest.json');
@@ -108,9 +113,11 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       this.cameras.main.setZoom(Phaser.Math.Clamp(this.cameras.main.zoom*(dy>0?.92:1.08),this.fitZoom,this.fitZoom*1.7));
     });
     window.addEventListener(HIDZU_EPISODE_INTERACT,this.interaction);
+    window.addEventListener(HIDZU_EPISODE_CHOICE,this.choice);
     this.scale.on('resize',this.resize,this);this.resize();
     this.events.once('shutdown',()=>{
       window.removeEventListener(HIDZU_EPISODE_INTERACT,this.interaction);
+      window.removeEventListener(HIDZU_EPISODE_CHOICE,this.choice);
       this.scale.off('resize',this.resize,this);this.alphaMasks.clear();void this.audio?.close();
     });
     this.runtime.onSceneReady(true);this.publish();this.present(false);
@@ -148,7 +155,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   }
   update(time:number,delta:number):void{
     if(!this.hero)return;
-    if(Phaser.Input.Keyboard.JustDown(this.controls.O))this.runtime.onObservationToggle();
+    if(!this.model.progress?.conversation&&Phaser.Input.Keyboard.JustDown(this.controls.O))this.runtime.onObservationToggle();
     if(this.runtime.isMovementPaused()){this.present(false);return;}
     if(Phaser.Input.Keyboard.JustDown(this.controls.E))this.interaction();
     const x=Number(this.controls.D.isDown||this.controls.RIGHT.isDown)-Number(this.controls.A.isDown||this.controls.LEFT.isDown);
@@ -211,15 +218,19 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     const uk=this.runtime.getLocale()==='uk';let label='';
     if(near(EPISODE_CONTACT,2.4))label=uk?'E · Запитати про обхід':'E · Ask about the service route';
     else if(near(EPISODE_GATE,2.4))label=uk?'E · Поговорити з охороною':'E · Speak to security';
-    else if(near(EPISODE_CACHE,1.4))label=uk?'E · Забрати аптечки':'E · Take medkits';
+    else if(near(EPISODE_CACHE,1.4)&&this.model.phase!=='return')label=uk?'E · Відкрити шафу':'E · Open service locker';
     else if(this.model.phase==='return'&&near(EPISODE_EXIT,1.8))label=uk?'E · Повернути вантаж':'E · Return the case';
     if(this.model.suspicion>0&&this.model.phase!=='captured')label=(uk?'Увага охорони: ':'Guard attention: ')+Math.ceil(this.model.suspicion)+'%';
     if(this.model.phase==='captured')label=uk?'E · Повторити':'E · Retry encounter';
+    const progress=episodeProgress(this.model);
+    if(progress.extractionSeconds!==null)label=(uk?'Засувка: ':'Latch: ')+Math.ceil(EPISODE_EXTRACTION_SECONDS-progress.extractionSeconds)+(uk?' с · E — скасувати':'s · E — cancel')+(this.model.suspicion>0?` · ${Math.ceil(this.model.suspicion)}%`:'');
+    if(this.model.phase==='complete')label=uk?'E · Підсумок':'E · Review outcome';
+    if(progress.conversation)label='';
     this.prompt.setText(label).setPosition(p.x,p.y-this.manifest.humanHeightPx-8).setVisible(Boolean(label));
     const blockedCue=this.model.feedback==='episode.movement_blocked'&&this.model.elapsed<this.blockedCueUntil;
     const showCue=blockedCue||['episode.intro','episode.contact','episode.gate','episode.cache','episode.captured','episode.complete'].includes(this.model.feedback);
     this.cue.setText(showCue?(EPISODE_COPY[this.model.feedback]?.[uk?'uk':'en']??''):'');
-    this.cue.setVisible(showCue&&!this.runtime.isObservationActive()&&(blockedCue||this.model.elapsed<8||this.model.phase==='captured'||this.model.phase==='complete'||Boolean(label)));
+    this.cue.setVisible(!progress.conversation&&showCue&&!this.runtime.isObservationActive()&&(blockedCue||this.model.elapsed<8||this.model.phase==='captured'||this.model.phase==='complete'||Boolean(label)));
     this.vision.clear();
     if(this.runtime.isObservationActive()||this.model.suspicion>0){
       for(const watcher of [guard,{position:EPISODE_SECURITY,facing:{x:.4,y:-Math.sqrt(.84)}}]){

@@ -1,3 +1,4 @@
+import { resumeHidzuEpisode } from '../episode/hidzuEpisode';
 import { LEVEL0_LAYOUT_CONTRACT } from '../../../content/levels/level0/layoutContract';
 import { validateLevel0CoverSelection } from '../rpg/creation';
 import { deriveLevel0ParanoiaTier } from '../rpg/gates';
@@ -124,6 +125,7 @@ export const normalizeLevel0RunForHydration = (run: Level0RunState): Level0RunSt
       : [];
   return {
     ...clone(run),
+    ...(run.hidzuEpisode ? { hidzuEpisode: resumeHidzuEpisode(clone(run.hidzuEpisode)) } : {}),
     abilities: {
       ...clone(run.abilities),
       researchState: synchronizeLevel0ResearchState(

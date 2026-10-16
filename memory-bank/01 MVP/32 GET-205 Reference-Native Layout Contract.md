@@ -15,6 +15,12 @@ On 2026-10-16 the requester also accepted the live ordinary-New-Game result: “
 
 The bounded continuation transfers that exact source into ordinary New Game: live hero/worker/security/transit actors, worker hint, physical closed barrier, service bypass, medkit locker, return, capture/retry and persistence. Source-ground footprints and camera projection derive from the accepted scene. No renewed street widening, source rescaling, HUD redesign or pipeline replacement is authorized by this continuation. The existing broader specification below remains a separate full-MVP target, not a claim that the short encounter implements it. Current proof and remaining gates are recorded in `progress/GET-205.md`.
 
+### Accepted-scene gameplay follow-up — 2026-10-16
+
+The current requester asks to deepen NPC interactions, bypass and completion while preserving this composition, HUD and pipeline. The worker offers separate route and patrol questions; the guard explains the access refusal. Both conversations pause simulation and grant only the selected knowledge. Neither contact is required for the bypass. The existing actor identities and world geometry are unchanged.
+
+At the service locker, the player previews and confirms extraction. OPEN-INT-001's six-visible-second baseline remains a reversible trial. The patrol and street clock run throughout; E or movement interrupts, retaining elapsed time without granting the case or inventing another cost. A watched player must lose attention before starting. The same public crossing receives the recovered case through explicit confirmation once attention is Clear. The episode debrief reports actual contact knowledge, checkpoint use, detection, attempt/time and interruptions. This finishes the bounded HIDZU recovery only, not Lira's full transit/Miami chain. Continue retains consequences and cancels transient conversations/actions safely.
+
 ## 1. Player fantasy and purpose
 
 Level 0 is a compact playable Tokyo mission neighborhood, not a diorama surrounded by filler. From ordinary play the player reads public life, the HIDZU destination, the real checkpoint that blocks the direct route, a visible terminal, and a shadow bypass without an explanatory overlay.
