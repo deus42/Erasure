@@ -16,6 +16,10 @@ The canonical authoring Bible is a package rather than one enormous file. This h
 
 The accepted-scene follow-up is specified in [[32 GET-205 Reference-Native Layout Contract#Accepted-scene gameplay follow-up — 2026-10-16]]. Optional authored NPC questions explain the physical bypass; confirmed extraction runs under the live patrol; returning the case produces a factual episode debrief. This is the current requester-directed playable recovery episode and does not replace the full Level 0 journey described below. Composition, actor identities, HUD and the source/render pipeline stay fixed. Six-second extraction remains the OPEN-INT-001 trial until player-experience acceptance.
 
+### Bounded HIDZU guard response — 2026-10-16
+
+The current episode's patrol reacts to observed trespass and retains only the last seen position. Leaving the yard does not erase attention. Break sight behind the service screen, remain in cover through search/recovery, then retry. The patrol returns physically to its route. OPEN-SUR-003's 8s search and 4s/3s recovery are provisional; an 8s rear-facing pause makes the existing 6s latch and retreat playable. The 26s circuit changes pacing only. Full network/Needle mechanics remain outside this episode.
+
 ## Game fantasy and identity
 
 The Getaway is a grounded dystopian surveillance RPG about becoming legible to systems that were not looking for you until your choices gave them a reason. The protagonist is an American expatriate living under Hidzu Corporation's ordinary civic systems in Tokyo in 2036. At Level 0's start, Hidzu Corporation does not consider them a problem. They are not a cyberpunk commando, chosen hero, or blank tactical unit. They are a civilian-scale person with an uneven RPG build, a missing father connected to Operation Cold Iron, a small network of people who may help, a need to reach Miami and investigate, and a private AI companion named George whose recognizable embodiment is a non-human cyan-core orb.

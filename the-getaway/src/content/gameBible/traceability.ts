@@ -50,14 +50,14 @@ export const GAME_BIBLE_DECISION_COVERAGE: GameBibleDecisionCoverage = {
   ...cover('narrative.system-links', [
     'GDR-GEO-001', 'GDR-GEO-002', 'GDR-GEO-003', 'GDR-GEO-004', 'GDR-GEO-005',
   ]),
-  ...cover('hud.overview', ['GDR-UI-001', 'GDR-UI-002', 'GDR-UI-004', 'GDR-UI-005']),
+  ...cover('hud.overview', ['GDR-UI-001', 'GDR-UI-002', 'GDR-UI-004', 'GDR-UI-005', 'GDR-UI-006']),
   ...cover('knowledge.in-play', [
     'GDR-UI-003', 'GDR-SOC-001', 'GDR-SOC-002', 'GDR-SOC-003',
   ]),
   ...cover('art.overview', [
     'GDR-ART-001', 'GDR-ART-005',
     'GDR-ART-011', 'GDR-ART-012', 'GDR-ART-013', 'GDR-ART-014', 'GDR-ART-016',
-    'GDR-ART-019', 'GDR-ART-020', 'GDR-ART-021', 'GDR-ART-022',
+    'GDR-ART-019', 'GDR-ART-020', 'GDR-ART-021',
     'GDR-SUP-001',
   ]),
   ...cover('world.overview', ['GDR-SET-007']),

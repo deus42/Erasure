@@ -20,6 +20,20 @@ export interface EpisodeProgress {
   interruptions: number;
   attempt: number;
 }
+// OPEN-SUR-003: reversible episode-local search/recovery tuning.
+export const EPISODE_SEARCH_SECONDS = 8;
+// Eight seconds facing away at the rear allow the six-second latch and a readable retreat.
+export const EPISODE_PATROL_CYCLE_SECONDS = 26;
+export const EPISODE_PURSUIT_RECOVERY_SECONDS = 4;
+export const EPISODE_SUSPICIOUS_RECOVERY_SECONDS = 3;
+export interface EpisodeSecurity {
+  mode: 'patrol' | 'investigate' | 'return';
+  patrolSeconds: number;
+  facing: WorldPoint;
+  lastSeen: WorldPoint | null;
+  searchRemaining: number;
+  recoverySeconds: number;
+}
 export type EpisodePhase = 'approach' | 'infiltrate' | 'return' | 'complete' | 'captured';
 export interface HidzuEpisodeState {
   version: typeof HIDZU_EPISODE_VERSION;
@@ -33,6 +47,7 @@ export interface HidzuEpisodeState {
   feedback: string;
   guardPosition: WorldPoint;
   progress?: EpisodeProgress;
+  security?: EpisodeSecurity;
 }
 const INITIAL_PROGRESS: EpisodeProgress = {
   historyRecorded: true,
@@ -107,12 +122,34 @@ export const episodeGroundHeight=(p:WorldPoint):number=>
   (p.x>-11.55&&p.x<-1.25&&p.y>12.85&&p.y<24.15) ? .14 : 0;
 
 export const guardPose = (seconds: number): { position: WorldPoint; facing: WorldPoint } => {
-  const phase=seconds%20;
+  const phase=seconds%EPISODE_PATROL_CYCLE_SECONDS;
   if(phase<8)return {position:{x:.8,y:19-phase*.75},facing:{x:0,y:-1}};
   if(phase<10)return {position:{x:.8,y:13},facing:{x:1,y:0}};
   if(phase<18)return {position:{x:.8,y:13+(phase-10)*.75},facing:{x:0,y:1}};
   return {position:{x:.8,y:19},facing:{x:-1,y:0}};
 };
+export const episodeSecurity = (state: HidzuEpisodeState): EpisodeSecurity => state.security ?? {
+  // Saves without security were recorded against the original 20-second circuit.
+  mode: 'patrol', patrolSeconds: state.elapsed % 20, facing: guardPose(state.elapsed % 20).facing,
+  lastSeen: null, searchRemaining: 0, recoverySeconds: 0,
+};
+export const episodeGuardPose = (state: HidzuEpisodeState): {position: WorldPoint; facing: WorldPoint} => ({
+  position: state.security ? state.guardPosition : guardPose(episodeSecurity(state).patrolSeconds).position,
+  facing: episodeSecurity(state).facing,
+});
+const directionTo = (from: WorldPoint, to: WorldPoint, fallback: WorldPoint): WorldPoint => {
+  const d = distance(from, to);
+  return d > .001 ? {x:(to.x-from.x)/d,y:(to.y-from.y)/d} : fallback;
+};
+/** Direct physical steering only; never cut a corner, cross the gate or teleport to a route. */
+const moveGuard = (from: WorldPoint, to: WorldPoint, dt: number): WorldPoint => {
+  const d = distance(from,to);
+  const amount = Math.min(.75*dt,d);
+  const direction = directionTo(from,to,{x:0,y:0});
+  const next = {x:from.x+direction.x*amount,y:from.y+direction.y*amount};
+  return next.y >= 10.7 && episodeWalkable(next) ? next : from;
+};
+
 export const createHidzuEpisode = (): HidzuEpisodeState => ({
   version:HIDZU_EPISODE_VERSION,phase:'approach',position:{...EPISODE_SPAWN},facing:{x:-1,y:0},
   progress:{...INITIAL_PROGRESS},suspicion:0,elapsed:0,contactSpoken:false,gateChecked:false,feedback:'episode.intro',guardPosition:guardPose(0).position,
@@ -132,7 +169,7 @@ export const episodeSightDistance=(origin:WorldPoint,direction:WorldPoint,range=
   return nearest;
 };
 export const guardSeesPlayer = (player:WorldPoint,guard:WorldPoint,facing:WorldPoint,sneaking=false):boolean => {
-  const d=distance(player,guard);if(d>(sneaking?4.6:6.4)||d<.01)return false;
+  const d=distance(player,guard);if(d>(sneaking?4.6:6.4))return false;if(d<.01)return true;
   const direction={x:(player.x-guard.x)/d,y:(player.y-guard.y)/d};
   if(direction.x*facing.x+direction.y*facing.y<.55)return false;
   return episodeSightDistance(guard,direction,d)>=d;
@@ -146,19 +183,71 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
   const speed=sneaking?1.6:3.4;let p={...state.position};
   const nx={x:p.x+velocity.x*speed*dt,y:p.y};if(episodeWalkable(nx))p=nx;
   const ny={x:p.x,y:p.y+velocity.y*speed*dt};if(episodeWalkable(ny))p=ny;
-  const elapsed=state.elapsed+dt;const guard=guardPose(elapsed);
-  const seen=p.y>10.5&&(guardSeesPlayer(p,guard.position,guard.facing,sneaking)||
-    guardSeesPlayer(p,EPISODE_SECURITY,{x:.4,y:-Math.sqrt(.84)},sneaking));
-  const suspicion=Math.max(0,Math.min(100,state.suspicion+(seen?32:-13)*dt));
+  const elapsed=state.elapsed+dt;
+  const security = {...episodeSecurity(state)};
+  let guard = episodeGuardPose(state);
+  if (security.mode === 'patrol') {
+    security.patrolSeconds = (security.patrolSeconds + dt) % EPISODE_PATROL_CYCLE_SECONDS;
+    guard = guardPose(security.patrolSeconds);
+  } else {
+    const target = security.mode === 'return' ? guardPose(security.patrolSeconds).position : security.lastSeen;
+    if (target) {
+      const position = moveGuard(guard.position,target,dt);
+      let facing = directionTo(position,target,guard.facing);
+      if (security.mode === 'investigate' && distance(position,target) < .15) {
+        const angle = Math.atan2(guard.facing.y,guard.facing.x) + dt*.8;
+        facing = {x:Math.cos(angle),y:Math.sin(angle)};
+      }
+      guard = {position,facing};
+      if (security.mode === 'return' && distance(position,target) < .001) {
+        security.mode = 'patrol'; guard = guardPose(security.patrolSeconds);
+      }
+    }
+  }
+  const visible = guardSeesPlayer(p,guard.position,guard.facing,sneaking) ||
+    guardSeesPlayer(p,EPISODE_SECURITY,{x:.4,y:-Math.sqrt(.84)},sneaking);
+  const breach = visible && p.y > 10.5;
+  const noticed = visible && (breach || state.suspicion > 0);
+  let suspicion = Math.min(100,state.suspicion + (breach ? 32*dt : 0));
   let feedback=state.feedback;
   if(progress.extractionSeconds!==null&&length>.01){
     progress.extractionSeconds=null;progress.interruptions++;feedback='episode.interrupted';
   }
-  progress.directlyObserved=seen;
-  progress.wasDetected=progress.wasDetected||seen;
-  if(!seen&&state.suspicion>0&&suspicion===0)progress.recoveries++;
-  if(seen&&state.suspicion<1)feedback='episode.seen';
-  if(!seen&&state.suspicion>0&&suspicion===0)feedback='episode.hidden';
+  progress.directlyObserved=visible;
+  progress.wasDetected=progress.wasDetected||noticed;
+  if (noticed) {
+    security.mode = 'investigate'; security.lastSeen = {...p};
+    security.searchRemaining = EPISODE_SEARCH_SECONDS; security.recoverySeconds = 0;
+    guard.facing = directionTo(guard.position,p,guard.facing);
+    if (!state.progress?.directlyObserved || state.suspicion === 0) feedback = 'episode.seen';
+  } else if (suspicion > 0) {
+    security.searchRemaining = Math.max(0,security.searchRemaining-dt);
+    if (state.progress?.directlyObserved) feedback = 'episode.searching';
+    const d = distance(p,guard.position);
+    const screen = EPISODE_BLOCKERS[1];
+    const besideScreen = p.y >= screen.y && p.y <= screen.y+screen.h &&
+      p.x >= screen.x-1.8 && p.x <= screen.x+screen.w+1.8;
+    const solidCover = d > .001 && episodeSightDistance(guard.position,directionTo(guard.position,p,guard.facing),d) < d-.01;
+    // The authored screen remains a hiding context when the returning guard moves out of range.
+    const covered = solidCover || (besideScreen && d > 6.4);
+    // Looking away or crossing a line is not cover. Recovery uses the same solid geometry as sight.
+    if (covered && !visible && security.searchRemaining === 0) {
+      security.recoverySeconds += dt; feedback = 'episode.recovering';
+      const required = suspicion > 65 ? EPISODE_PURSUIT_RECOVERY_SECONDS : EPISODE_SUSPICIOUS_RECOVERY_SECONDS;
+      if (security.recoverySeconds >= required-1e-8) {
+        security.recoverySeconds = 0;
+        suspicion = suspicion > 65 ? 65 : 0;
+        if (suspicion === 0) {
+          progress.recoveries++; security.lastSeen = null; feedback = 'episode.hidden';
+        }
+      }
+    } else security.recoverySeconds = 0;
+    if (security.searchRemaining === 0 && security.mode === 'investigate') {
+      security.mode = 'return';
+      if (!covered) feedback = 'episode.cover_needed';
+    }
+  }
+  security.facing = guard.facing;
   let phase:EpisodePhase=suspicion>=100?'captured':state.phase;
   if(phase==='captured'){
     feedback='episode.captured';progress.extractionSeconds=null;
@@ -168,7 +257,7 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
       phase='return';feedback='episode.cache';progress.extractionSeconds=null;
     }
   }
-  return {...state,position:p,facing:length>.01?velocity:state.facing,elapsed,guardPosition:guard.position,suspicion,phase,feedback,progress};
+  return {...state,position:p,facing:length>.01?velocity:state.facing,elapsed,guardPosition:guard.position,suspicion,phase,feedback,progress,security};
 }
 
 export function interactHidzuEpisode(state:HidzuEpisodeState):HidzuEpisodeState {
@@ -189,7 +278,7 @@ export function interactHidzuEpisode(state:HidzuEpisodeState):HidzuEpisodeState 
     return talk('cache');
   }
   if(state.phase==='return'&&distance(state.position,EPISODE_EXIT)<1.8){
-    if(state.suspicion>0)return {...state,feedback:'episode.unsafe'};
+    if(state.suspicion>0||progress.directlyObserved)return {...state,feedback:'episode.unsafe'};
     return talk('exit');
   }
   return {...state,feedback:'episode.no_interaction'};
@@ -217,6 +306,9 @@ export const EPISODE_COPY:Record<string,{en:string;uk:string}>={
   'episode.contact':{en:'George: The worker knows this frontage. You can ask about the service route or watch it yourself.',uk:'George: Робітник знає це подвір’я. Можете запитати про сервісний обхід або розвідати його самі.'},
   'episode.gate':{en:'HIDZU security: Authorized staff only. Step away from the barrier. George: The service route on the right stays open.',uk:'Охорона HIDZU: Лише для персоналу. Відійдіть від шлагбаума. George: Сервісний обхід праворуч відкритий.'},
   'episode.seen':{en:'Security has noticed you. Break the sightline behind the service screen or leave the yard.',uk:'Охорона вас помітила. Сховайтеся за сервісною огорожею або залиште подвір’я.'},
+  'episode.searching':{en:'George: He is checking where he last saw you. Get behind the service screen and stay out of sight.',uk:'George: Він перевіряє місце, де бачив вас востаннє. Сховайтеся за сервісною огорожею й залишайтеся поза полем зору.'},
+  'episode.recovering':{en:'George: The screen hides you. Hold this cover while the attention settles.',uk:'George: Огорожа вас приховує. Залишайтеся в укритті, доки увага охорони не спаде.'},
+  'episode.cover_needed':{en:'George: He has stopped searching there, but still remembers you. Break his view behind the service screen.',uk:'George: Він закінчив перевірку, але ще пам’ятає вас. Сховайтеся за сервісною огорожею.'},
   'episode.hidden':{en:'George: He lost you. Wait for the patrol to turn before moving again.',uk:'George: Він вас загубив. Дочекайтеся розвороту патруля.'},
   'episode.cache':{en:'Medkits secured. Return to the south crossing and press E. Stay out of the patrol’s sight.',uk:'Аптечки у вас. Поверніться до південного переходу й натисніть E. Уникайте погляду патруля.'},
   'episode.extracting':{en:'Opening the service locker. The patrol is still moving. E or movement cancels; the case stays inside.',uk:'Відкриваєте сервісну шафу. Патруль продовжує рух. E або рух скасовує дію; ящик залишиться всередині.'},

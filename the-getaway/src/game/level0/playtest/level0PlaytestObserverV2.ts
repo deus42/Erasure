@@ -9,6 +9,9 @@ export const LEVEL0_PLAYTEST_OBSERVATION_SCHEMA = 'level0_playtest_observation_v
 
 export const LEVEL0_PLAYTEST_PROBE_IDS = [
   'level0.creation',
+  'hidzu.contact',
+  'hidzu.medkits',
+  'hidzu.complete',
   'level0.lira-acceptance',
   'level0.preparation',
   'level0.departure-baseline',
@@ -39,6 +42,9 @@ export interface Level0PlaytestProbeDefinition {
 
 export const LEVEL0_PLAYTEST_PROBE_CATALOG: readonly Level0PlaytestProbeDefinition[] = [
   { id: 'level0.creation', label: 'Cover creation' },
+  { id: 'hidzu.contact', label: 'HIDZU worker information learned' },
+  { id: 'hidzu.medkits', label: 'HIDZU case extracted' },
+  { id: 'hidzu.complete', label: 'HIDZU case delivered' },
   { id: 'level0.lira-acceptance', label: 'Lira acceptance' },
   { id: 'level0.preparation', label: 'Preparation' },
   { id: 'level0.departure-baseline', label: 'Departure baseline' },
@@ -163,7 +169,7 @@ const deriveManifestEvidenceState = (run: Level0RunState): ManifestEvidenceState
 };
 
 const compactRuntime = (run: Level0RunState): CompactLevel0RuntimeObservation => ({
-  ...(run.hidzuEpisode ? { episode: { ...run.hidzuEpisode, ...(run.hidzuEpisode.progress ? { progress: {...run.hidzuEpisode.progress} } : {}), position: { ...run.hidzuEpisode.position }, facing: { ...run.hidzuEpisode.facing }, guardPosition: { ...run.hidzuEpisode.guardPosition } } } : {}),
+  ...(run.hidzuEpisode ? { episode: { ...run.hidzuEpisode, ...(run.hidzuEpisode.security ? {security: {...run.hidzuEpisode.security, facing: {...run.hidzuEpisode.security.facing}, lastSeen: run.hidzuEpisode.security.lastSeen ? {...run.hidzuEpisode.security.lastSeen} : null}} : {}), ...(run.hidzuEpisode.progress ? { progress: {...run.hidzuEpisode.progress} } : {}), position: { ...run.hidzuEpisode.position }, facing: { ...run.hidzuEpisode.facing }, guardPosition: { ...run.hidzuEpisode.guardPosition } } } : {}),
   schemaVersion: run.schemaVersion,
   sessionId: run.sessionId,
   coverId: run.identity.coverId,
@@ -242,6 +248,12 @@ const probeObserved = (
   const runtime = observation.runtime;
   if (!runtime) return false;
   switch (probeId) {
+    case 'hidzu.contact':
+      return Boolean(runtime.episode?.progress?.routeKnown || runtime.episode?.progress?.patrolKnown);
+    case 'hidzu.medkits':
+      return runtime.episode?.phase === 'return' || runtime.episode?.phase === 'complete';
+    case 'hidzu.complete':
+      return runtime.episode?.phase === 'complete';
     case 'level0.creation':
       return runtime.coverId.length > 0;
     case 'level0.lira-acceptance':

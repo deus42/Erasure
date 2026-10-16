@@ -1,4 +1,4 @@
-import {createHidzuEpisode,stepHidzuEpisode,interactHidzuEpisode,episodeWalkable,guardSeesPlayer,EPISODE_CACHE,EPISODE_EXIT,EPISODE_CONTACT,episodeOccludingSources,chooseHidzuEpisode,resumeHidzuEpisode} from '../hidzuEpisode';
+import {createHidzuEpisode,stepHidzuEpisode,interactHidzuEpisode,episodeWalkable,guardSeesPlayer,EPISODE_CACHE,EPISODE_EXIT,EPISODE_CONTACT,episodeOccludingSources,episodeSecurity,episodeGuardPose,chooseHidzuEpisode,resumeHidzuEpisode} from '../hidzuEpisode';
 import {createInitialLevel0RunState} from '../../runtime/safehouse';
 import {decodeLevel0Autosave,writeLevel0Autosave,LEVEL0_AUTOSAVE_KEY} from '../../runtime/persistence';
 
@@ -38,11 +38,10 @@ describe('HIDZU playable encounter',()=>{
   expect(interactHidzuEpisode(s).phase).not.toBe('complete');
   s.position={...EPISODE_CACHE};s.suspicion=20;
   expect(interactHidzuEpisode(s).feedback).toBe('episode.unsafe');
-  s.suspicion=0;s.elapsed=17;s=chooseHidzuEpisode(interactHidzuEpisode(s),'extract');
+  s.suspicion=0;s.elapsed=3.2;s=chooseHidzuEpisode(interactHidzuEpisode(s),'extract');
   for(let i=0;i<120;i++)s=stepHidzuEpisode(s,{x:0,y:0},.05);
   expect(s.phase).toBe('return');
   s.position={...EPISODE_EXIT};
-  for(let i=0;i<160;i++)s=stepHidzuEpisode(s,{x:0,y:0},.05);
   s=chooseHidzuEpisode(interactHidzuEpisode(s),'finish');expect(s.phase).toBe('complete');
   expect(stepHidzuEpisode(s,{x:1,y:0},.05)).toEqual(s);
  });
@@ -63,14 +62,14 @@ describe('HIDZU playable encounter',()=>{
   expect(stepHidzuEpisode(s,{x:1,y:0},.05).elapsed).toBeGreaterThan(s.elapsed);
  });
  it('lets the patrol run during extraction and gives nothing for an interrupted action',()=>{
-  let s=chooseHidzuEpisode(interactHidzuEpisode({...createHidzuEpisode(),elapsed:17,position:{...EPISODE_CACHE}}),'extract');
+  let s=chooseHidzuEpisode(interactHidzuEpisode({...createHidzuEpisode(),elapsed:3.2,position:{...EPISODE_CACHE}}),'extract');
   s=stepHidzuEpisode(s,{x:0,y:0},.05);
   const initialGuard=s.guardPosition;
   for(let i=0;i<39;i++)s=stepHidzuEpisode(s,{x:0,y:0},.05);
   expect(s.progress?.extractionSeconds).toBeCloseTo(2);
   expect(s.guardPosition).not.toEqual(initialGuard);expect(s.phase).toBe('infiltrate');
   s=interactHidzuEpisode(s);expect(s.progress).toMatchObject({extractionSeconds:null,interruptions:1});
-  expect(s.phase).toBe('infiltrate');expect(s.elapsed).toBeCloseTo(19);
+  expect(s.phase).toBe('infiltrate');expect(s.elapsed).toBeCloseTo(5.2);
   s=chooseHidzuEpisode(interactHidzuEpisode(s),'extract');
   s=stepHidzuEpisode(s,{x:1,y:0},.05);
   expect(s.progress).toMatchObject({extractionSeconds:null,interruptions:2});
@@ -93,7 +92,8 @@ describe('HIDZU playable encounter',()=>{
   expect(s.progress).toMatchObject({directlyObserved:true,wasDetected:true});
   s={...s,position:{...EPISODE_EXIT}};
   for(let i=0;i<10;i++)s=stepHidzuEpisode(s,{x:0,y:0},.05);
-  expect(s.progress).toMatchObject({directlyObserved:false,wasDetected:true,recoveries:1});
+  expect(s.progress).toMatchObject({directlyObserved:false,wasDetected:true,recoveries:0});
+  expect(s.suspicion).toBeGreaterThan(0);
   s={...s,phase:'complete'};
   expect(interactHidzuEpisode(s).progress?.conversation).toBe('debrief');
  });
@@ -105,6 +105,66 @@ describe('HIDZU playable encounter',()=>{
   s=stepHidzuEpisode(s,{x:0,y:0},.05);
   const resumed=resumeHidzuEpisode(s);
   expect(resumed).toMatchObject({phase:'infiltrate',elapsed:s.elapsed,feedback:'episode.interrupted',progress:{extractionSeconds:null,interruptions:1}});
+ });
+
+ it('uses only witnessed last-known evidence and never teleports the investigating guard',()=>{
+  let s=stepHidzuEpisode({...createHidzuEpisode(),position:{x:.8,y:16}},{x:0,y:0},.05);
+  const lastSeen={...s.security!.lastSeen!};
+  s={...s,position:{x:4.2,y:6}};
+  for(let i=0;i<240;i++){
+   const before=s.guardPosition;
+   s=stepHidzuEpisode(s,{x:0,y:0},.05);
+   expect(Math.hypot(s.guardPosition.x-before.x,s.guardPosition.y-before.y)).toBeLessThanOrEqual(.03751);
+   expect(episodeWalkable(s.guardPosition)).toBe(true);
+   if(s.security!.lastSeen)expect(s.security!.lastSeen).toEqual(lastSeen);
+  }
+  expect(s.suspicion).toBe(0);expect(s.progress?.recoveries).toBe(1);
+  expect(s.security?.mode).toBe('patrol');
+ });
+ it('never starts suspicion from ordinary public visibility or clears it just across the boundary',()=>{
+  let clear={...createHidzuEpisode(),position:{x:.8,y:10},elapsed:8};
+  for(let i=0;i<120;i++)clear=stepHidzuEpisode(clear,{x:0,y:0},.05);
+  expect(clear.suspicion).toBe(0);expect(clear.progress?.wasDetected).toBe(false);
+  let s=stepHidzuEpisode({...createHidzuEpisode(),position:{x:.8,y:16}},{x:0,y:0},.05);
+  s={...s,position:{x:0,y:0}};
+  for(let i=0;i<400;i++)s=stepHidzuEpisode(s,{x:0,y:0},.05);
+  expect(s.suspicion).toBeGreaterThan(0);expect(s.progress?.recoveries).toBe(0);
+ });
+ it('requires continued physical cover and steps Pursuit down before Clear',()=>{
+  let s=stepHidzuEpisode({...createHidzuEpisode(),position:{x:.8,y:16},suspicion:70},{x:0,y:0},.05);
+  s={...s,position:{x:4.2,y:6}};
+  for(let i=0;i<241;i++)s=stepHidzuEpisode(s,{x:0,y:0},.05);
+  expect(s.suspicion).toBe(65);
+  // Leaving cover resets the remaining recovery window; a resumed save does not clear attention.
+  const resumed=resumeHidzuEpisode(s);expect(resumed.security).toEqual(s.security);
+  s={...s,position:{x:0,y:0}};s=stepHidzuEpisode(s,{x:0,y:0},.05);
+  expect(s.security?.recoverySeconds).toBe(0);
+  s={...s,position:{x:4.2,y:6}};
+  for(let i=0;i<59;i++)s=stepHidzuEpisode(s,{x:0,y:0},.05);
+  expect(s.suspicion).toBe(65);
+  for(let i=0;i<2;i++)s=stepHidzuEpisode(s,{x:0,y:0},.05);
+  expect(s.suspicion).toBe(0);
+ });
+ it('freezes investigation in conversations and restores old patrol saves',()=>{
+  let s=stepHidzuEpisode({...createHidzuEpisode(),position:{x:.8,y:16}},{x:0,y:0},.05);
+  s={...s,position:{...EPISODE_CONTACT}};s=interactHidzuEpisode(s);
+  expect(stepHidzuEpisode(s,{x:0,y:0},.05)).toBe(s);
+  const legacy={...createHidzuEpisode(),elapsed:31};delete legacy.security;
+  expect(episodeSecurity(legacy)).toMatchObject({mode:'patrol',patrolSeconds:11,lastSeen:null});
+  expect(episodeGuardPose(legacy).position).toEqual({x:.8,y:13.75});
+ });
+ it('round-trips search evidence and rejects corrupt search state',()=>{
+  const run=createInitialLevel0RunState('search-save','cover.neighbor');
+  run.hidzuEpisode=stepHidzuEpisode({...createHidzuEpisode(),position:{x:.8,y:16}},{x:0,y:0},.05);
+  run.player={position:run.hidzuEpisode.position,facing:run.hidzuEpisode.facing};
+  writeLevel0Autosave(localStorage,run,130);
+  const saved=localStorage.getItem(LEVEL0_AUTOSAVE_KEY)!;
+  const decoded=decodeLevel0Autosave(saved);expect(decoded.status).toBe('compatible');
+  if(decoded.status==='compatible')expect(decoded.envelope.payload.hidzuEpisode?.security).toEqual(run.hidzuEpisode.security);
+  for(const [key,value] of [['searchRemaining',-1],['searchRemaining',9],['recoverySeconds',4],['mode','chase'],['lastSeen',null],['facing',{x:20,y:1}],['patrolSeconds',26]]){
+   const bad=JSON.parse(saved);bad.payload.hidzuEpisode.security[key as string]=value;
+   expect(decodeLevel0Autosave(JSON.stringify(bad)).status).not.toBe('compatible');
+  }
  });
  it('round-trips new coordinates, rejects a corrupt episode',()=>{
   const run=createInitialLevel0RunState('hidzu-save','cover.neighbor');

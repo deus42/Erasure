@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import type { WorldPoint } from '../layout/types';
 import type { Level0SceneRuntime } from './Level0Scene';
 import {
-  createHidzuEpisode, stepHidzuEpisode, interactHidzuEpisode, guardPose, episodeSightDistance, episodeWalkable,
+  createHidzuEpisode, stepHidzuEpisode, interactHidzuEpisode, episodeGuardPose, episodeSightDistance, episodeWalkable,
   EPISODE_CONTACT, EPISODE_CACHE, EPISODE_EXIT, EPISODE_GATE, EPISODE_SECURITY, EPISODE_TRANSIT, EPISODE_COPY, episodeGroundHeight, episodeOccludingSources,
   type HidzuEpisodeState, HIDZU_EPISODE_INTERACT, HIDZU_EPISODE_CHOICE, chooseHidzuEpisode, episodeProgress, EPISODE_EXTRACTION_SECONDS, type EpisodeChoice,
 } from '../episode/hidzuEpisode';
@@ -27,6 +27,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   private manifest!:EpisodeManifest;
   private hero!:Phaser.GameObjects.Sprite;
   private patrol!:Phaser.GameObjects.Sprite;
+  private patrolMoving=false;
   private fixedGuard!:Phaser.GameObjects.Sprite;
   private civilian!:Phaser.GameObjects.Sprite;
   private transit:Phaser.GameObjects.Sprite[]=[];
@@ -167,7 +168,9 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       if(Math.hypot(input.x,input.y)<.2){input={x:0,y:0};this.destination=null;}
     }
     const previous=this.model.position;
+    const previousGuard=episodeGuardPose(this.model).position;
     this.model=stepHidzuEpisode(this.model,input,delta/1000,this.controls.SHIFT.isDown);
+    this.patrolMoving=Math.hypot(previousGuard.x-this.model.guardPosition.x,previousGuard.y-this.model.guardPosition.y)>.001;
     const moved=Math.hypot(previous.x-this.model.position.x,previous.y-this.model.position.y)>.001;
     if(this.destination&&!moved&&Math.hypot(input.x,input.y)>.2){
       if(this.model.phase==='captured'||this.model.phase==='complete')this.destination=null;
@@ -207,8 +210,8 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   }
   private present(moving:boolean):void{
     this.pose(this.hero,this.model.position,this.model.facing,0,moving,0);
-    const guard=guardPose(this.model.elapsed);
-    this.pose(this.patrol,guard.position,guard.facing,8,true,1);
+    const guard=episodeGuardPose(this.model);
+    this.pose(this.patrol,guard.position,guard.facing,8,this.patrolMoving,1);
     this.pose(this.fixedGuard,EPISODE_SECURITY,{x:0,y:-1},8,false,2);
     this.pose(this.civilian,EPISODE_CONTACT,{x:-1,y:-1},16,false,3);
     this.transit.forEach((actor,i)=>this.pose(actor,EPISODE_TRANSIT[i],i?{x:-1,y:-1}:{x:1,y:0},16,false,4+i));
@@ -220,7 +223,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     else if(near(EPISODE_GATE,2.4))label=uk?'E · Поговорити з охороною':'E · Speak to security';
     else if(near(EPISODE_CACHE,1.4)&&this.model.phase!=='return')label=uk?'E · Відкрити шафу':'E · Open service locker';
     else if(this.model.phase==='return'&&near(EPISODE_EXIT,1.8))label=uk?'E · Повернути вантаж':'E · Return the case';
-    if(this.model.suspicion>0&&this.model.phase!=='captured')label=(uk?'Увага охорони: ':'Guard attention: ')+Math.ceil(this.model.suspicion)+'%';
+    if(this.model.suspicion>0&&this.model.phase!=='captured')label=(this.model.security?.mode==='investigate' && !this.model.progress?.directlyObserved ? (uk?'Перевіряє останнє місце · ':'Checking last sighting · ') : (uk?'Увага охорони: ':'Guard attention: '))+Math.ceil(this.model.suspicion)+'%';
     if(this.model.phase==='captured')label=uk?'E · Повторити':'E · Retry encounter';
     const progress=episodeProgress(this.model);
     if(progress.extractionSeconds!==null)label=(uk?'Засувка: ':'Latch: ')+Math.ceil(EPISODE_EXTRACTION_SECONDS-progress.extractionSeconds)+(uk?' с · E — скасувати':'s · E — cancel')+(this.model.suspicion>0?` · ${Math.ceil(this.model.suspicion)}%`:'');
@@ -228,7 +231,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     if(progress.conversation)label='';
     this.prompt.setText(label).setPosition(p.x,p.y-this.manifest.humanHeightPx-8).setVisible(Boolean(label));
     const blockedCue=this.model.feedback==='episode.movement_blocked'&&this.model.elapsed<this.blockedCueUntil;
-    const showCue=blockedCue||['episode.intro','episode.contact','episode.gate','episode.cache','episode.captured','episode.complete'].includes(this.model.feedback);
+    const showCue=blockedCue||['episode.intro','episode.contact','episode.gate','episode.cache','episode.captured','episode.complete','episode.seen','episode.searching','episode.recovering','episode.cover_needed','episode.hidden'].includes(this.model.feedback);
     this.cue.setText(showCue?(EPISODE_COPY[this.model.feedback]?.[uk?'uk':'en']??''):'');
     this.cue.setVisible(!progress.conversation&&showCue&&!this.runtime.isObservationActive()&&(blockedCue||this.model.elapsed<8||this.model.phase==='captured'||this.model.phase==='complete'||Boolean(label)));
     this.vision.clear();
@@ -237,8 +240,8 @@ export class HidzuEpisodeScene extends Phaser.Scene {
         const angle=Math.atan2(watcher.facing.y,watcher.facing.x),points=[this.project(watcher.position)];
         for(let a=-.98;a<=.99;a+=.08){
           const direction={x:Math.cos(angle+a),y:Math.sin(angle+a)};
-          const publicEdge=direction.y<0?(10.5-watcher.position.y)/direction.y:6.4;
-          const r=episodeSightDistance(watcher.position,direction,Math.min(6.4,publicEdge));
+          const range=this.controls.SHIFT.isDown?4.6:6.4;
+          const r=episodeSightDistance(watcher.position,direction,range);
           points.push(this.project({x:watcher.position.x+direction.x*r,y:watcher.position.y+direction.y*r}));
         }
         this.vision.fillStyle(this.model.suspicion>0?0xbe5045:0xb1bcbf,.10);this.vision.fillPoints(points,true);

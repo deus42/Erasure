@@ -22,6 +22,10 @@ The requester-approved composition experiment runs through the existing `Level0G
 
 `hidzuEpisode.ts` owns the typed conversation nodes/choices, extraction interval and factual attempt ledger. `hidzuEpisodeDialogue.ts` owns matching EN/UK content. `HidzuEpisodeInteraction` reuses the existing confirmation surface and sends typed choices to the scene; it does not change the dock or theme. The Redux bridge acquires/releases only its dialogue pause and reflects actual visibility instead of inferring it from feedback text. Additive episode progress keeps older accepted-scene saves compatible. Hydration cancels transient conversations/extractions and preserves earned case/mission state. The observer copies nested progress to retain its read-only boundary.
 
+### HIDZU guard evidence and continuity — 2026-10-16
+
+Optional `EpisodeSecurity` owns interrupted patrol time, facing, observed last-known point, search and recovery timers. `stepHidzuEpisode` advances it on simulation time only; `episodeGuardPose` supplies the same position/facing to perception and scene presentation. Investigation uses source collision and direct steering; return resumes the saved route phase without teleporting. Physical cover and the source-screen hiding context govern recovery. The read-only observer deep-copies security evidence; persistence validates and restores it without clearing attention. Pre-security episode saves remain compatible and acquire no invented last-known evidence.
+
 ## 1. Architectural principles
 
 1. **Specification before runtime.** No gameplay recovery or reimplementation begins until the documentation gate in `AGENTS.md` is satisfied.

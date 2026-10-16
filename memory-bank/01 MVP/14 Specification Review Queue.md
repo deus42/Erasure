@@ -7,6 +7,10 @@ type: specification-review-queue
 
 These are the remaining product decisions that materially affect implementation. They are not permission to invent an untracked value. Each item includes a recommended baseline so the team can build, inspect, accept, alter, postpone, or remove it efficiently.
 
+## Current bounded HIDZU trial — 2026-10-16
+
+`OPEN-SUR-003` remains open. The requester-directed accepted-scene episode provisionally uses its 8s last-known search and 4s/3s recovery baseline. Live testing adds an 8s rear-facing patrol pause, giving a 26s circuit at the existing .75u/s speed so the 6s locker action and retreat have a readable window. Source occlusion provides cover; the actual service-screen footprint plus 1.8u on either side retains hiding context when the patrol returns beyond 6.4u sight range. Observation or leaving cover resets recovery. These are bounded GET-205 pacing/context trials, not approved full-network rules; live evidence, seam and rollback are in `progress/GET-205.md`.
+
 ## Execution treatment
 
 - 2026-10-15: `GDR-GOV-010`, `GDR-ART-023`, and `GDR-UI-006` authorize coordinated full-slice recovery, replacing exact compact layout/camera freezes and intermediate approval/commit gates. This does not resolve any OPEN product/tuning decision. `OPEN-PERF-001` still requires measured full-state budgets; actor light and wider civilian/security behavior remain provisional until evaluated.

@@ -175,51 +175,34 @@ const get204CloseoutPacket: ReviewedPlaytestPacketV1 = {
 
 const get205CloseoutPacket: ReviewedPlaytestPacketV1 = {
   ...common,
-  revision: 19,
+  revision: 23,
   ticket: 'GET-205',
-  packetId: 'get-205.reference-native-city.closeout.v1',
+  packetId: 'get-205.hidzu-episode.closeout.v1',
   mode: 'closeout',
-  visibleGoal:
-    'From New Game as The Neighbor, enter the district and remain in that same attempt. Never press O or open Observation: pausing during a walk freezes the protagonist short of the destination and the next click cancels that route segment. After every get_app_state result, take a separate reasoning step to interpret the visible state before issuing the next action; never send a capture and the following action in the same tool-call batch. After every movement click, use get_app_state for as many read-only captures as needed and take no new action until the small amber four-spoke movement target disappears and the main human protagonist has stopped. At the 1.40 overview, the pale circle with a cyan center is the player overview marker and stays attached to the protagonist after arrival; it is not the movement target. The large gray oval with a cyan center is George, the companion, not the movement target; ignore both persistent cyan-centered markers when deciding arrival. Never click Wait, Rest, Begin Operation, Character, Menu, or Restart Attempt, and never use WASD. Computer Use shows this fixed 1440×900 page as a 1080×768 capture including the browser toolbar. The coordinates below are exact capture-space points already scaled for that view: do not rescale them and do not recompute them from the character sprite. At the recovered-R2 close view, click in this order to reach the junction: (1035,592), (815,592), (842,471). Reach the transit-and-café life street at (160,467). At the visible cyan outbound terminal, press E once and wait for the status change. Leave the pointer over empty world and use fifteen separate downward scroll gestures, with get_app_state around each gesture, until the world visibly stops changing at its normal 1.40 overview floor; never scroll the page or a HUD panel. The HUD text "close 2.60" names the selected desktop profile and stays static; it is not a live zoom readout. At that overview, return to the junction at (766,593). Reach the HIDZU gate at (739,421), then click (605,488) beyond the barrier and confirm the protagonist stops before the closed barrier arm. Return down the public road through (447,571), (467,558). Enter the dark eastern bypass through (736,524), (652,566). Continue up the center of the service alley through (625,462), then click (645,475) to reach the service entrance. After its amber movement target disappears, stop and inspect the service-side architecture; do not click deeper into the façade. If a point is rejected, retry that exact point once only after the previous movement has fully completed; do not estimate a replacement and do not explore elsewhere. Judge the city before and after the overview change: destination, obstacle, the authored transit/café blend context, hack point, and sneak route must remain visually legible; source-built architecture must fill the lower and left frame as well as the upper city; no plate edge, empty floor diamond, extra roaming population, or runtime error may appear. The staged transit three, café two, public guard, Needle, and mission contacts are authored presence, not random civilians. Do not use a diagnostic route, developer tool, hidden store mutation, teleport, reload, or explanatory overlay.',
+  visibleGoal: [
+    'Complete the accepted HIDZU episode through ordinary New Game → Begin at dusk. Keep the default page and accepted view. Use only visible clicks and keys. Open and resume Observation with the visible Observe and Resume buttons at least once. Before using gameplay keys, focus the game with a click on clear ground near the protagonist; verify the browser address bar is not receiving the keys. Observation pauses time: use it to study the street and plan; resume before moving. Dialogue also pauses time. Read the current beat and George feedback. Do not claim success from this route description or a partial milestone.',
+    'First speak to the frontage worker on the sidewalk beside the central building, above-left of the starting crossing. Walk close, press E, and ask about the service route and patrol timing; read the answers and leave the dialogue. The two people under the shelter are not this worker. The front red-and-white barrier is controlled. The case is in the service locker beyond it. Movement is straight-line, not automatic pathfinding: click successive visible ground bends and verify the protagonist stops before continuing.',
+    'Follow the worker’s visible instructions: around the near end of the low wall to the right of the crossing, along its far side toward HIDZU, then left into the service yard toward the locker against the east building beyond the barrier. Stay behind the solid service screen while watching the patrol. Enter behind the guard as it walks toward the barrier and turns away. Press E near the locker, read the preview and confirm Open the locker; it takes six live seconds. Movement or E interrupts the action. Check that the beat changes to returning the case. Retrace the screened route, wait out any search in physical cover until attention is Clear, return to the original crossing, press E, and confirm Secure the case. Read the completion debrief and its contact/detection facts.',
+    'If noticed, break line of sight behind the solid screen: the guard investigates its last observed position and public ground alone does not clear suspicion. If captured, E retries the episode; repeat the worker conversation and route in the new attempt. Do not use Wait, Rest, Begin operation, developer tools, hidden state, teleport, reload or a different URL. Keep menu and other unrelated surfaces closed. Use fresh captures to observe movement and patrol timing; never batch capture and action. Return pass only after actual case delivery and the visible completion debrief, with worker information learned in that completed attempt. Missing reachability, broken interactions, capture without recovery, missing assets or runtime errors are findings, not success.',
+  ].join(' '),
   startState: { kind: 'new-game' },
   playerPersonas: [
-    {
-      id: 'systematic-mission-route-tester',
-      brief: 'Follow the reviewed screen-relative route literally and verify each visible spatial affordance before continuing.',
-    },
-    {
-      id: 'impatient-visual-player',
-      brief: 'Use the reviewed short clicks efficiently while checking the dense city, landmark, gate, and shadow bypass.',
-    },
+    { id: 'systematic-mission-player', brief: 'Read the worker’s hints, plan in Observation and verify every interaction and the final debrief.' },
+    { id: 'returning-mission-player', brief: 'Complete the mission efficiently using visible feedback; recover from detection or retry when needed.' },
   ],
   workerCount: 2,
-  requiredProbeIds: ['level0.creation'],
-  requiredInvariants: get204CollisionInvariants,
-  computerUsePolicy: {
-    actionTools: ['click', 'scroll', 'press_key'],
-    keys: ['e', 'escape'],
-  },
-  allowedVisibleInputs: [
-    'Left click on visible New Game and cover controls',
-    'Left click on visible walkable ground to move',
-    'Mouse wheel down over visible world to reach the normal overview floor',
-    'E or the visible Interact control',
-    'Escape only to close an accidentally opened visible surface',
-  ],
-  reviewedAt: '2026-08-25T04:35:41.000Z',
+  requiredProbeIds: ['level0.creation', 'hidzu.contact', 'hidzu.medkits', 'hidzu.complete'],
+  requiredInvariants: common.requiredInvariants,
+  reviewedAt: '2026-10-16T17:16:07.000Z',
   workerBudgetMs: 15 * 60_000,
 };
 
 const get205AffectedPacket: ReviewedPlaytestPacketV1 = {
   ...get205CloseoutPacket,
-  packetId: 'get-205.reference-native-city.affected.v1',
+  packetId: 'get-205.hidzu-episode.affected.v1',
   mode: 'affected',
-  playerPersonas: [{
-    id: 'systematic-mission-route-tester',
-    brief: 'Follow the reviewed screen-relative route literally and verify each visible spatial affordance before continuing.',
-  }],
+  playerPersonas: [get205CloseoutPacket.playerPersonas[0]],
   workerCount: 1,
-  workerBudgetMs: 15 * 60_000,
 };
 
 const packetCatalog = new Map<string, ReviewedPlaytestPacketV1>([

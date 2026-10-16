@@ -22,6 +22,12 @@ The requester accepted both the composition frame and its live New Game integrat
 
 The bounded HIDZU episode now has authored optional worker/security choices, active-world six-second extraction with interruption, explicit return and a factual debrief. Internal normal-input journeys and scoped validation are recorded in `progress/GET-205.md`. This improves the playable episode only. Full MVP, unresolved tuning acceptance, the blocked AI Gamer gate and requester verification remain open; no terminal ticket or readiness promotion follows from this pass.
 
+### Accepted-scene guard response trial — 2026-10-16
+
+The bounded HIDZU episode now includes observed last-known investigation, source-cover recovery, physical patrol return and retained search on Continue. The rear patrol pause is tuned around the existing six-second latch. Internal normal-input proof and open checks are recorded in `progress/GET-205.md`; this remains provisional episode pacing, not full GET-208 surveillance or final MVP acceptance.
+
+Bible traceability and isolated model-catalog preflight now pass. Scoped lint/build, all 1,134 Jest tests, full 80.19% statement/line coverage, harness typecheck and 107 harness tests are green. The requester-authorized Computer Use restart restored native clicks; subsequent AI Gamer runs remain blocked by a provider WebSocket disconnect and macOS ScreenCaptureKit -3811 capture failure. The intermediate commit preserves verified repairs without claiming an AI Gamer pass or final acceptance. Exact reports and retained live mission proof are in `progress/GET-205.md`.
+
 ## Evidence states
 
 - **Not started:** no current implementation evidence exists.

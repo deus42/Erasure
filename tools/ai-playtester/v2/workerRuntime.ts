@@ -21,7 +21,7 @@ import {
   type BrowserAppName,
 } from './browser.ts';
 import { attestComputerUseBinary } from './computerUseIntegrity.ts';
-import { parsePinnedModelCatalog, type PinnedModelCatalogEvidence } from './modelCatalog.ts';
+import { parsePinnedModelCatalog, withIsolatedCatalogHome, type PinnedModelCatalogEvidence } from './modelCatalog.ts';
 import { reportRoot, workerResponseSchemaSource } from './paths.ts';
 import {
   createObserverCaptureSyncRequest,
@@ -105,7 +105,20 @@ export const runCodexPreflight = async (
 ): Promise<CodexPreflightEvidence> => {
   const [versionResult, catalogResult, computerUseBinary] = await Promise.all([
     execFileAsync(CODEX_COMMAND, ['--version'], { maxBuffer: 1024 * 1024 }),
-    execFileAsync(CODEX_COMMAND, ['debug', 'models'], { maxBuffer: 32 * 1024 * 1024 }),
+    withIsolatedCatalogHome(resolveCodexAuthSource(), (home) =>
+      execFileAsync(CODEX_COMMAND, ['debug', 'models'], {
+        cwd: home,
+        env: {
+          CODEX_HOME: home,
+          HOME: home,
+          PATH: process.env.PATH,
+          TMPDIR: process.env.TMPDIR,
+          LANG: process.env.LANG,
+        },
+        timeout: 60_000,
+        maxBuffer: 32 * 1024 * 1024,
+      })
+    ),
     attestComputerUseBinary(runDirectory),
   ]);
   const codexVersion = versionResult.stdout.trim();

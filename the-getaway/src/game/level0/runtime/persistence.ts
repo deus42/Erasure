@@ -1,5 +1,5 @@
 import { LEVEL0_LAYOUT_CONTRACT } from '../../../content/levels/level0/layoutContract';
-import { HIDZU_EPISODE_VERSION, EPISODE_EXTRACTION_SECONDS, episodeWalkable, type HidzuEpisodeState } from '../episode/hidzuEpisode';
+import { HIDZU_EPISODE_VERSION, EPISODE_EXTRACTION_SECONDS, EPISODE_SEARCH_SECONDS, EPISODE_PURSUIT_RECOVERY_SECONDS, EPISODE_PATROL_CYCLE_SECONDS, episodeWalkable, type HidzuEpisodeState } from '../episode/hidzuEpisode';
 import { isPointWalkableWithClearance } from '../layout/validator';
 import type { WorldPoint } from '../layout/types';
 import { LEVEL0_COVER_CATALOG, isLevel0CoverId } from '../rpg/creation';
@@ -538,10 +538,20 @@ const isEpisodeProgress = (value: unknown): boolean =>
   ['historyRecorded','routeKnown','patrolKnown','directlyObserved','wasDetected'].every(key => typeof value[key] === 'boolean') &&
   ['recoveries','interruptions','attempt'].every(key => isFiniteNumber(value[key]) && Number.isInteger(value[key]) && value[key] >= (key === 'attempt' ? 1 : 0));
 
+const isEpisodeSecurity = (value: unknown): boolean =>
+  isRecord(value) && hasExactKeys(value, ['mode','patrolSeconds','facing','lastSeen','searchRemaining','recoverySeconds']) &&
+  ['patrol','investigate','return'].includes(String(value.mode)) &&
+  isFiniteNumber(value.patrolSeconds) && value.patrolSeconds >= 0 && value.patrolSeconds < EPISODE_PATROL_CYCLE_SECONDS &&
+  isNormalizedFacing(value.facing) && (value.lastSeen === null || (isWorldPoint(value.lastSeen) && episodeWalkable(value.lastSeen))) &&
+  (value.mode !== 'investigate' || value.lastSeen !== null) &&
+  isFiniteNumber(value.searchRemaining) && value.searchRemaining >= 0 && value.searchRemaining <= EPISODE_SEARCH_SECONDS &&
+  isFiniteNumber(value.recoverySeconds) && value.recoverySeconds >= 0 && value.recoverySeconds < EPISODE_PURSUIT_RECOVERY_SECONDS;
+
 const isHidzuEpisode = (value: unknown): value is HidzuEpisodeState =>
   isRecord(value) && value.version === HIDZU_EPISODE_VERSION &&
-  hasExactKeys(value, ['version','phase','position','facing','suspicion','elapsed','contactSpoken','gateChecked','feedback','guardPosition', ...(value.progress !== undefined ? ['progress'] : [])]) &&
+  hasExactKeys(value, ['version','phase','position','facing','suspicion','elapsed','contactSpoken','gateChecked','feedback','guardPosition', ...(value.progress !== undefined ? ['progress'] : []), ...(value.security !== undefined ? ['security'] : [])]) &&
   (value.progress === undefined || isEpisodeProgress(value.progress)) &&
+  (value.security === undefined || (isEpisodeSecurity(value.security) && isWorldPoint(value.guardPosition) && episodeWalkable(value.guardPosition) && value.guardPosition.y >= 10.7)) &&
   ['approach','infiltrate','return','complete','captured'].includes(String(value.phase)) &&
   isWorldPoint(value.position) && episodeWalkable(value.position) && isNormalizedFacing(value.facing) &&
   isFiniteNumber(value.suspicion) && value.suspicion >= 0 && value.suspicion <= 100 &&

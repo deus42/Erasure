@@ -30,6 +30,9 @@ describe('Level 0 playtest observer v2', () => {
   it('publishes the complete approved observation-only probe catalog', () => {
     expect(LEVEL0_PLAYTEST_PROBE_IDS).toEqual([
       'level0.creation',
+      'hidzu.contact',
+      'hidzu.medkits',
+      'hidzu.complete',
       'level0.lira-acceptance',
       'level0.preparation',
       'level0.departure-baseline',
@@ -92,6 +95,24 @@ describe('Level 0 playtest observer v2', () => {
     expect(observation.runtime.episode.contactSpoken).toBe(true);
     observation.runtime.episode.position.x=999;
     expect(store.getState().level0Runtime.run?.hidzuEpisode?.position.x).toBe(0);
+    uninstall();
+  });
+
+  it('requires earned HIDZU outcomes and never substitutes legacy debrief progress', () => {
+    const uninstall = installLevel0PlaytestObserver({ store, search: '?agent=1', nodeEnv: 'test' });
+    const probes = () => JSON.parse(window.render_game_to_text!()).probes.filter(
+      (probe: { probeId: string }) => probe.probeId.startsWith('hidzu.')
+    ).map((probe: { state: string }) => probe.state);
+    expect(probes()).toEqual(['unmet', 'unmet', 'unmet']);
+    const episode = createHidzuEpisode();
+    episode.contactSpoken = true;
+    store.dispatch(setHidzuEpisodeState(episode));
+    expect(probes()).toEqual(['unmet', 'unmet', 'unmet']);
+    const returned = { ...episode, progress: { ...episode.progress!, routeKnown: true }, phase: 'return' as const };
+    store.dispatch(setHidzuEpisodeState(returned));
+    expect(probes()).toEqual(['met', 'met', 'unmet']);
+    store.dispatch(setHidzuEpisodeState({ ...returned, phase: 'complete' }));
+    expect(probes()).toEqual(['met', 'met', 'met']);
     uninstall();
   });
 

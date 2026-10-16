@@ -1,4 +1,26 @@
+import { chmod, copyFile, mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
 import { CODEX_MODEL } from './worker.ts';
+
+// Catalog preflight must see the same authenticated, config-free home as workers.
+// In particular, a user's custom model catalog must not select or break this gate.
+export const withIsolatedCatalogHome = async <T>(
+  authSource: string,
+  readCatalog: (home: string) => Promise<T>
+): Promise<T> => {
+  const home = await mkdtemp(path.join(tmpdir(), 'getaway-model-catalog-'));
+  try {
+    await chmod(home, 0o700);
+    const target = path.join(home, 'auth.json');
+    await copyFile(authSource, target);
+    await chmod(target, 0o600);
+    return await readCatalog(home);
+  } finally {
+    await rm(home, { recursive: true, force: true });
+  }
+};
 
 export interface PinnedModelCatalogEvidence {
   slug: typeof CODEX_MODEL;
