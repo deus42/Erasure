@@ -149,4 +149,5 @@ export const EPISODE_COPY:Record<string,{en:string;uk:string}>={
   'episode.captured':{en:'Intercepted by HIDZU security. Press E to retry the encounter from the crossing.',uk:'Вас затримала охорона HIDZU. Натисніть E, щоб повторити епізод.'},
   'episode.complete':{en:'Medkits recovered. You bypassed HIDZU and returned without authorization. Encounter complete. New Game starts another attempt.',uk:'Аптечки повернено. Ви обійшли HIDZU без дозволу. Епізод завершено. Нова гра починає нову спробу.'},
   'episode.no_interaction':{en:'Move close to the worker, checkpoint or service locker, then press E.',uk:'Підійдіть до робітника, КПП або сервісної шафи та натисніть E.'},
+  'episode.movement_blocked':{en:'The way is blocked. Choose another point along the street or use WASD to move along the edge.',uk:'Шлях перекрито. Виберіть іншу точку на вулиці або рухайтеся вздовж перешкоди клавішами WASD.'},
 };

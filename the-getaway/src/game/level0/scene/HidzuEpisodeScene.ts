@@ -45,6 +45,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   private viewportInitialized=false;
   private lastFeedback='';
   private lastFootstep=0;
+  private blockedCueUntil=0;
   private audio:AudioContext|null=null;
   private drag:WorldPoint|null=null;
   private interaction=()=>{this.model=interactHidzuEpisode(this.model);this.destination=null;this.publish();this.chime();};
@@ -89,10 +90,11 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     this.input.on('pointerdown',(pointer:Phaser.Input.Pointer)=>{
       if(this.runtime.isObservationActive()){this.drag={x:pointer.x,y:pointer.y};return;}
       if(this.runtime.isMovementPaused())return;
+      if(this.model.phase==='captured'||this.model.phase==='complete')return;
       const hit=pointer.positionToCamera(this.cameras.main) as Phaser.Math.Vector2;
       const p=this.unproject(hit);
       if(episodeWalkable(p))this.destination=p;
-      else this.destination=null;
+      else this.blockedMovement();
       this.startAudio();
     });
     this.input.on('pointermove',(pointer:Phaser.Input.Pointer)=>{
@@ -115,6 +117,12 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   }
   private actor(row:number,height:number):Phaser.GameObjects.Sprite{
     return this.add.sprite(0,0,HIDZU_EPISODE_ACTOR_MANIFEST.textureKey,row).setOrigin(FOOT.x,FOOT.y).setScale(height/(row===16?204:205));
+  }
+  private blockedMovement():void{
+    this.destination=null;
+    this.model={...this.model,feedback:'episode.movement_blocked'};
+    this.blockedCueUntil=this.model.elapsed+3;
+    this.publish();
   }
   private project(p:WorldPoint):WorldPoint{
     const m=this.manifest;return{x:m.origin.x+(m.axisX.x-m.origin.x)*p.x+(m.axisY.x-m.origin.x)*p.y,y:m.origin.y+(m.axisX.y-m.origin.y)*p.x+(m.axisY.y-m.origin.y)*p.y};
@@ -154,7 +162,10 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     const previous=this.model.position;
     this.model=stepHidzuEpisode(this.model,input,delta/1000,this.controls.SHIFT.isDown);
     const moved=Math.hypot(previous.x-this.model.position.x,previous.y-this.model.position.y)>.001;
-    if(this.destination&&!moved&&Math.hypot(input.x,input.y)>.2)this.destination=null;
+    if(this.destination&&!moved&&Math.hypot(input.x,input.y)>.2){
+      if(this.model.phase==='captured'||this.model.phase==='complete')this.destination=null;
+      else this.blockedMovement();
+    }
     const camera=this.cameras.main, point=this.project(this.model.position);
     const halfW=camera.width/(2*camera.zoom),halfH=camera.height/(2*camera.zoom);
     // At the accepted overview the frame is fixed; follow only after deliberate zoom-in.
@@ -205,9 +216,10 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     if(this.model.suspicion>0&&this.model.phase!=='captured')label=(uk?'Увага охорони: ':'Guard attention: ')+Math.ceil(this.model.suspicion)+'%';
     if(this.model.phase==='captured')label=uk?'E · Повторити':'E · Retry encounter';
     this.prompt.setText(label).setPosition(p.x,p.y-this.manifest.humanHeightPx-8).setVisible(Boolean(label));
-    const showCue=['episode.intro','episode.contact','episode.gate','episode.cache','episode.captured','episode.complete'].includes(this.model.feedback);
+    const blockedCue=this.model.feedback==='episode.movement_blocked'&&this.model.elapsed<this.blockedCueUntil;
+    const showCue=blockedCue||['episode.intro','episode.contact','episode.gate','episode.cache','episode.captured','episode.complete'].includes(this.model.feedback);
     this.cue.setText(showCue?(EPISODE_COPY[this.model.feedback]?.[uk?'uk':'en']??''):'');
-    this.cue.setVisible(showCue&&!this.runtime.isObservationActive()&&(this.model.elapsed<8||this.model.phase==='captured'||this.model.phase==='complete'||Boolean(label)));
+    this.cue.setVisible(showCue&&!this.runtime.isObservationActive()&&(blockedCue||this.model.elapsed<8||this.model.phase==='captured'||this.model.phase==='complete'||Boolean(label)));
     this.vision.clear();
     if(this.runtime.isObservationActive()||this.model.suspicion>0){
       for(const watcher of [guard,{position:EPISODE_SECURITY,facing:{x:.4,y:-Math.sqrt(.84)}}]){

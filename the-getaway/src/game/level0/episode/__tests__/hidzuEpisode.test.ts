@@ -19,6 +19,14 @@ describe('HIDZU playable encounter',()=>{
   expect(guardSeesPlayer({x:.8,y:18},{x:.8,y:17},{x:0,y:-1})).toBe(false);
   expect(guardSeesPlayer({x:2,y:7},{x:4,y:7},{x:-1,y:0})).toBe(false);
  });
+ it('slides along the service wall without crossing or choosing a route',()=>{
+  let state={...createHidzuEpisode(),position:{x:2.39,y:6}};
+  for(let i=0;i<20;i++)state=stepHidzuEpisode(state,{x:1,y:1},.05);
+  expect(state.position.x).toBeLessThan(2.44);
+  expect(state.position.y).toBeGreaterThan(8);
+  const stopped=stepHidzuEpisode(state,{x:0,y:0},.05);
+  expect(stopped.position).toEqual(state.position);
+ });
  it('keeps the worker in front of the facade and identifies actual foreground cover',()=>{
   expect(episodeOccludingSources(EPISODE_CONTACT)).not.toContain('corner');
   expect(episodeOccludingSources(EPISODE_CONTACT)).not.toContain('corner-wing');
