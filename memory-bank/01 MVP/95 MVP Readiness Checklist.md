@@ -14,6 +14,10 @@ This ledger reports evidence against the current Tokyo escape specification. It 
 
 Detailed acceptance scenarios live in [[13 Level 0 Content and State Matrix]] and this ledger. Current product rules live in [[Game Design]], [[10 MVP Spine]], [[11 Level 0 Vertical Slice Contract]], and the per-system specifications.
 
+## Bounded encounter evidence — 2026-10-16
+
+The requester accepted both the composition frame and its live New Game integration, and authorized intermediate local commits on 2026-10-16. Ordinary New Game now uses that frame's source geometry and proportions. The short HIDZU encounter has live normal-input evidence for the worker, guarded barrier, bypass, medkit pickup/return, capture/retry, Observation pause and Continue. Evidence: `output/playwright/hidzu-accepted-2026-10-16/`. This advances the local encounter preview only; it does not mark full MVP gates complete. GET-205 stays non-terminal. The AI Gamer gate is blocked before worker launch by the local Codex model-catalog parse error; full closeout and final requester verification remain open.
+
 ## Evidence states
 
 - **Not started:** no current implementation evidence exists.

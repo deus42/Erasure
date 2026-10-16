@@ -1,5 +1,6 @@
 import { resetGame, store } from '../../../../store';
-import { initializeLevel0Run } from '../../../../store/level0RuntimeSlice';
+import { createHidzuEpisode } from '../../episode/hidzuEpisode';
+import { initializeLevel0Run, setHidzuEpisodeState } from '../../../../store/level0RuntimeSlice';
 import { createInitialLevel0RunState } from '../../runtime/safehouse';
 import {
   LEVEL0_PLAYTEST_PROBE_IDS,
@@ -81,6 +82,17 @@ describe('Level 0 playtest observer v2', () => {
 
     uninstall();
     expect(window.render_game_to_text).toBeUndefined();
+  });
+
+  it('observes the live episode without waiting for the periodic autosave', () => {
+    const episode=createHidzuEpisode();episode.contactSpoken=true;episode.phase='infiltrate';
+    store.dispatch(setHidzuEpisodeState(episode));
+    const uninstall=installLevel0PlaytestObserver({store,search:'?agent=1',nodeEnv:'test'});
+    const observation=JSON.parse(window.render_game_to_text!());
+    expect(observation.runtime.episode.contactSpoken).toBe(true);
+    observation.runtime.episode.position.x=999;
+    expect(store.getState().level0Runtime.run?.hidzuEpisode?.position.x).toBe(0);
+    uninstall();
   });
 
   it('does not install diagnostics without the agent gate or in production', () => {

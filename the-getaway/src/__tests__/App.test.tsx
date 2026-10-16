@@ -6,6 +6,7 @@ import {
   LEVEL0_AUTOSAVE_KEY,
   readLevel0OperationAttemptBaseline,
 } from '../game/level0/runtime/persistence';
+import { createInitialLevel0RunState } from '../game/level0/runtime/safehouse';
 import { PERSISTED_STATE_KEY, resetGame, store } from '../store';
 import { setLocale } from '../store/settingsSlice';
 import {
@@ -31,6 +32,12 @@ const startNormalRun = async () => {
   fireEvent.click(await screen.findByTestId('level0-new-game'));
   fireEvent.click(await screen.findByTestId('level0-cover-select-confirm'));
   await screen.findByTestId('level0-game-canvas');
+};
+
+// These retained system tests exercise the full mission shell, not the bounded episode.
+const startFullMissionFixture = async () => {
+  await startNormalRun();
+  act(() => store.dispatch(hydrateLevel0Run(createInitialLevel0RunState('full-mission-fixture', 'cover.neighbor'))));
 };
 
 describe('canonical Level 0 runtime entry', () => {
@@ -62,6 +69,7 @@ describe('canonical Level 0 runtime entry', () => {
     );
     expect(screen.getByTestId('level0-runtime-hud')).toBeInTheDocument();
     expect(store.getState().level0Runtime.status).toBe('active');
+    expect(store.getState().level0Runtime.run?.hidzuEpisode?.phase).toBe('approach');
     expect(store.getState().level0Runtime.run?.worldClock.currentMinute).toBe(18 * 60 + 30);
     expect(window.localStorage.getItem(LEVEL0_AUTOSAVE_KEY)).not.toBeNull();
   });
@@ -162,7 +170,7 @@ describe('canonical Level 0 runtime entry', () => {
 
   it('confirms a real public-terminal interaction instead of generic feedback', async () => {
     render(<App />);
-    await startNormalRun();
+    await startFullMissionFixture();
     const terminal = LEVEL0_LAYOUT_CONTRACT.anchors.find(
       ({ id }) => id === 'terminal.outbound_transit'
     );
@@ -183,7 +191,7 @@ describe('canonical Level 0 runtime entry', () => {
 
   it('applies safehouse actions and persists one operation-attempt baseline', async () => {
     render(<App />);
-    await startNormalRun();
+    await startFullMissionFixture();
     act(() => {
       const run = store.getState().level0Runtime.run!;
       store.dispatch(hydrateLevel0Run({ ...run, mission: 'L0_PREPARATION' }));
@@ -217,7 +225,7 @@ describe('canonical Level 0 runtime entry', () => {
 
   it('owns and releases the safehouse confirmation pause without applying a cancelled action', async () => {
     render(<App />);
-    await startNormalRun();
+    await startFullMissionFixture();
     fireEvent.click(await screen.findByTestId('safehouse-rest'));
 
     expect(store.getState().level0Runtime.run?.worldClock.pauseOwners).toContain('safehouse_action');
@@ -229,7 +237,7 @@ describe('canonical Level 0 runtime entry', () => {
 
   it('gives a safehouse confirmation exclusive keyboard and action ownership', async () => {
     render(<App />);
-    await startNormalRun();
+    await startFullMissionFixture();
     fireEvent.click(await screen.findByTestId('safehouse-rest'));
 
     expect(screen.getByTestId('level0-runtime-background')).toHaveAttribute('inert');
@@ -242,7 +250,7 @@ describe('canonical Level 0 runtime entry', () => {
 
   it('cancels an active safehouse modal on Escape instead of stacking a menu pause', async () => {
     render(<App />);
-    await startNormalRun();
+    await startFullMissionFixture();
     fireEvent.click(await screen.findByTestId('safehouse-rest'));
 
     fireEvent.keyDown(window, { key: 'Escape' });
@@ -284,7 +292,7 @@ describe('canonical Level 0 runtime entry', () => {
 
   it('gives a terminal failure overlay exclusive action ownership', async () => {
     render(<App />);
-    await startNormalRun();
+    await startFullMissionFixture();
     act(() => {
       store.dispatch(advanceLevel0Clock({ realDeltaMilliseconds: 11 * 60 * 1_000 }));
     });
@@ -302,7 +310,7 @@ describe('canonical Level 0 runtime entry', () => {
 
   it('warns when a confirmed Wait or Rest will cross the operation deadline', async () => {
     render(<App />);
-    await startNormalRun();
+    await startFullMissionFixture();
     act(() => {
       store.dispatch(advanceLevel0Clock({ realDeltaMilliseconds: 10.5 * 60 * 1_000 }));
     });
@@ -321,7 +329,7 @@ describe('canonical Level 0 runtime entry', () => {
 
   it('does not promise deadline failure after both completion requirements are met', async () => {
     render(<App />);
-    await startNormalRun();
+    await startFullMissionFixture();
     act(() => {
       store.dispatch(advanceLevel0Clock({ realDeltaMilliseconds: 10.5 * 60 * 1_000 }));
       const run = store.getState().level0Runtime.run!;

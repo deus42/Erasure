@@ -1,4 +1,5 @@
 import { LEVEL0_LAYOUT_CONTRACT } from '../../../content/levels/level0/layoutContract';
+import { HIDZU_EPISODE_VERSION, episodeWalkable, type HidzuEpisodeState } from '../episode/hidzuEpisode';
 import { isPointWalkableWithClearance } from '../layout/validator';
 import type { WorldPoint } from '../layout/types';
 import { LEVEL0_COVER_CATALOG, isLevel0CoverId } from '../rpg/creation';
@@ -502,6 +503,9 @@ const isAttemptRecovery = (value: unknown): boolean =>
   typeof value.difficultSurveillanceEscapeReliefUsed === 'boolean';
 
 const hasSharedFields = (value: unknown): boolean => {
+  const episodePlayer = isRecord(value) && isHidzuEpisode(value.hidzuEpisode) &&
+    isRecord(value.player) && isWorldPoint(value.player.position) && isNormalizedFacing(value.player.facing) &&
+    value.player.position.x === value.hidzuEpisode.position.x && value.player.position.y === value.hidzuEpisode.position.y;
   if (!isRecord(value) || value.schemaVersion !== LEVEL0_RUN_SCHEMA_VERSION ||
     !hasCurrentContentVersions(value.contentVersions) || !isNonEmptyString(value.sessionId) ||
     !isIdentity(value.identity) || !isIntegerInRange(value.paranoia, 0, 100) ||
@@ -510,7 +514,7 @@ const hasSharedFields = (value: unknown): boolean => {
     !isFacts(value.facts) || !isMapKnowledge(value.mapKnowledge) || !isContacts(value.contacts) ||
     !isSafehouse(value.safehouse) || !isAttemptRecovery(value.recovery) ||
     !isSurveillance(value.surveillance) ||
-    !isPlayer(value.player) || !isRuntimeGeneration(value.runtimeGeneration, value.sessionId) ||
+    (!isPlayer(value.player) && !episodePlayer) || !isRuntimeGeneration(value.runtimeGeneration, value.sessionId) ||
     !isCompletion(value.completion)) return false;
   const currentWorldMinute = Number((value.worldClock as Record<string, unknown>).currentMinute);
   const baselineCreated = Boolean(
@@ -527,8 +531,20 @@ const deadlineRequirements = (completion: Level0RunState['completion']): Level0D
   return missing;
 };
 
+const isHidzuEpisode = (value: unknown): value is HidzuEpisodeState =>
+  isRecord(value) && value.version === HIDZU_EPISODE_VERSION &&
+  hasExactKeys(value, ['version','phase','position','facing','suspicion','elapsed','contactSpoken','gateChecked','feedback','guardPosition']) &&
+  ['approach','infiltrate','return','complete','captured'].includes(String(value.phase)) &&
+  isWorldPoint(value.position) && episodeWalkable(value.position) && isNormalizedFacing(value.facing) &&
+  isFiniteNumber(value.suspicion) && value.suspicion >= 0 && value.suspicion <= 100 &&
+  isFiniteNumber(value.elapsed) && value.elapsed >= 0 &&
+  typeof value.contactSpoken === 'boolean' && typeof value.gateChecked === 'boolean' &&
+  isNonEmptyString(value.feedback) && isWorldPoint(value.guardPosition);
+
 const isLevel0RunState = (value: unknown): value is Level0RunState => {
-  if (!isRecord(value) || !hasExactKeys(value, RUN_KEYS) || !hasSharedFields(value) ||
+  const keys = isRecord(value) && value.hidzuEpisode !== undefined ? [...RUN_KEYS, 'hidzuEpisode'] : RUN_KEYS;
+  if (!isRecord(value) || !hasExactKeys(value, keys) ||
+    (value.hidzuEpisode !== undefined && !isHidzuEpisode(value.hidzuEpisode)) || !hasSharedFields(value) ||
     !isUniqueStringArray(value.failureMissingRequirements)) return false;
   const failed = value.mission === 'L0_FAILED';
   const failureCause = value.failureCause;

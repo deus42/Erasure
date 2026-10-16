@@ -14,6 +14,10 @@ This document defines **how** the approved Tokyo escape specification is impleme
 
 Authority flows from current requester directives through [[01 MVP/12 Game Design Decision Register]] and the canonical system specifications into this document. Architecture may clarify ownership and data flow; it may not change player behavior. Any conflict returns to the specification and review queue before code changes continue.
 
+## Current bounded HIDZU preview — 2026-10-16
+
+The requester-approved composition experiment runs through the existing `Level0GameCanvas` → `HidzuEpisodeScene` path. `hidzuEpisode.ts` owns the short encounter; `hidzuAcceptedGeometry.ts` contains generated source-floor collision contours. The derivative exporter `art/blender/get205/composition-frame/runtime-export/export.py` consumes the hash-locked accepted Blender master and retains the registered ground/transparent-layer path. `/environment/hidzu-accepted/manifest.json` records projection and named source buildings. Actors remain manifest-owned runtime sprites; the scene caches exported alpha for occlusion and shares source contours between collision and visibility. The HUD and original production builders remain unchanged. This isolated preview does not retire the target architecture or satisfy the full Level 0 mission contract.
+
 ## 1. Architectural principles
 
 1. **Specification before runtime.** No gameplay recovery or reimplementation begins until the documentation gate in `AGENTS.md` is satisfied.

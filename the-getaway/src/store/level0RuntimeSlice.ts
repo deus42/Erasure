@@ -1,4 +1,5 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import type { HidzuEpisodeState } from '../game/level0/episode/hidzuEpisode';
 import { LEVEL0_LAYOUT_CONTRACT } from '../content/levels/level0/layoutContract';
 import type { WorldPoint } from '../game/level0/layout/types';
 import {
@@ -83,6 +84,20 @@ const level0RuntimeSlice = createSlice({
   name: 'level0Runtime',
   initialState: initialLevel0RuntimeState,
   reducers: {
+    setHidzuEpisodeState: (state, action: PayloadAction<HidzuEpisodeState>) => {
+      if (!state.run) return;
+      const episode = action.payload;
+      if (state.run.hidzuEpisode?.phase === 'captured' && episode.elapsed === 0) {
+        state.run.worldClock = createInitialLevel0RunState(state.run.sessionId, state.run.identity.coverId).worldClock;
+      }
+      state.run.hidzuEpisode = episode;
+      state.run.player = { position: { ...episode.position }, facing: { ...episode.facing } };
+      state.run.safehouse.insideBoundary = false;
+      state.run.surveillance = { level: episode.suspicion > 65 ? 'pursuit' : episode.suspicion > 0 ? 'suspicious' : 'clear', directlyObserved: episode.feedback === 'episode.seen' };
+      state.run.mission = episode.phase === 'return' ? 'L0_MEDKITS_SECURED' : episode.phase === 'complete' ? 'L0_DEBRIEF' : 'L0_INFILTRATION';
+      state.feedbackId = episode.feedback;
+      state.feedbackParanoiaEventIds = [];
+    },
     initializeLevel0Run: (
       _state,
       action: PayloadAction<{ sessionId: string; coverId: Level0CoverId }>
@@ -126,7 +141,7 @@ const level0RuntimeSlice = createSlice({
       state,
       action: PayloadAction<{ realDeltaMilliseconds: number }>
     ) => {
-      if (!state.run || state.run.mission === 'L0_FAILED' || state.run.mission === 'L0_COMPLETE') {
+      if (!state.run || state.run.hidzuEpisode?.phase === 'complete' || state.run.hidzuEpisode?.phase === 'captured' || state.run.mission === 'L0_FAILED' || state.run.mission === 'L0_COMPLETE') {
         return;
       }
       const result = advanceWorldClock(state.run.worldClock, {
@@ -257,6 +272,7 @@ const level0RuntimeSlice = createSlice({
 });
 
 export const {
+  setHidzuEpisodeState,
   acquireLevel0Pause,
   advanceLevel0Clock,
   applyLevel0EscapeRelief,

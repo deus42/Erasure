@@ -1,3 +1,5 @@
+import { createHidzuEpisode, EPISODE_COPY, HIDZU_EPISODE_INTERACT } from '../../game/level0/episode/hidzuEpisode';
+import { setHidzuEpisodeState } from '../../store/level0RuntimeSlice';
 import {
   useCallback,
   useEffect,
@@ -543,6 +545,7 @@ const Level0RuntimeShell = () => {
         }));
       }
     }
+    dispatch(setHidzuEpisodeState(createHidzuEpisode()));
     setCoverSelectOpen(false);
     setCharacterOpen(false);
     setMenuOpen(false);
@@ -800,6 +803,10 @@ const Level0RuntimeShell = () => {
   const handleInteraction = useCallback((preferredAnchorId?: string) => {
     const currentRun = store.getState().level0Runtime.run;
     if (!currentRun || observationActive || menuOpen || terminalMission) return;
+    if (currentRun.hidzuEpisode) {
+      window.dispatchEvent(new Event(HIDZU_EPISODE_INTERACT));
+      return;
+    }
     const knownAnchorIds = getKnownLevel0AnchorIds(currentRun);
     const worldOwnedAnchorIds = getWorldOwnedLevel0AnchorIds(currentRun);
     const unavailableReasonByAnchorId: Record<string, string> = {};
@@ -997,7 +1004,7 @@ const Level0RuntimeShell = () => {
       })
       .join(' · ')
     : runtime.feedbackId
-      ? localizeLevel0Copy(FEEDBACK_COPY[runtime.feedbackId] ?? GENERIC_FEEDBACK_COPY, ukrainian)
+      ? localizeLevel0Copy(EPISODE_COPY[runtime.feedbackId] ?? FEEDBACK_COPY[runtime.feedbackId] ?? GENERIC_FEEDBACK_COPY, ukrainian)
       : localizeLevel0Copy(IDLE_FEEDBACK_COPY, ukrainian);
 
   if (coverSelectOpen) {
@@ -1140,6 +1147,7 @@ const Level0RuntimeShell = () => {
           movementPaused={movementPaused}
           observationActive={observationActive}
           georgePresentationVisible={!backgroundControlsLocked}
+          onEpisodeCheckpoint={(episode) => dispatch(setHidzuEpisodeState(episode))}
           onSceneReady={setSceneReady}
           onPlayerCheckpoint={(position, facing) =>
             dispatch(syncLevel0PlayerCheckpoint({ position, facing }))}
@@ -1181,8 +1189,7 @@ const Level0RuntimeShell = () => {
             <span className="lane-label">{ukrainian ? 'РАЙОН' : 'DISTRICT'}</span>
             <strong>Tokyo / Hidzu perimeter</strong>
             <small>
-              {ukrainian ? 'Міський шов · огляд району · наближення ' : 'City seam · district overview · close '}
-              {LEVEL0_RUNTIME_INITIAL_ZOOM_LABEL}
+              {run.hidzuEpisode ? 'WASD / Click · E · Shift · O' : `${ukrainian ? 'Масштаб ' : 'Zoom '}${LEVEL0_RUNTIME_INITIAL_ZOOM_LABEL}`}
             </small>
           </div>
           <div className="level0-runtime__lane" data-paranoia-tier={paranoiaTier}>
@@ -1260,7 +1267,7 @@ const Level0RuntimeShell = () => {
           </div>
           <div className="level0-runtime__lane level0-runtime__lane--safehouse">
             <span className="lane-label">{ukrainian ? 'ПОТОЧНИЙ ЕТАП' : 'CURRENT BEAT'}</span>
-            <strong>{run.mission.replace('L0_', '').split('_').join(' ')}</strong>
+            <strong>{run.hidzuEpisode ? ({approach: ukrainian ? 'Знайдіть обхід HIDZU' : 'Find a way around HIDZU', infiltrate: ukrainian ? 'Заберіть аптечки' : 'Recover the medkits', return: ukrainian ? 'Поверніть вантаж' : 'Return to the crossing', captured: ukrainian ? 'Затримано · E — повторити' : 'Intercepted · E to retry', complete: ukrainian ? 'Епізод завершено' : 'Encounter complete'}[run.hidzuEpisode.phase]) : run.mission.replace('L0_', '').split('_').join(' ')}</strong>
             {run.safehouse.insideBoundary ? (
               <>
                 <div className="level0-runtime__controls">
@@ -1296,7 +1303,7 @@ const Level0RuntimeShell = () => {
                 </div>
               </>
             ) : (
-              <small>{ukrainian ? 'Поверніться до безпечного місця для планування.' : 'Return to the safehouse for planning actions.'}</small>
+              <small>{run.hidzuEpisode ? (ukrainian ? 'Спостерігайте за патрулем. Огорожа перекриває огляд.' : 'Watch the patrol. The service screen blocks sight.') : (ukrainian ? 'Поверніться до безпечного місця для планування.' : 'Return to the safehouse for planning actions.')}</small>
             )}
           </div>
         </section>

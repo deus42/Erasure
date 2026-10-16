@@ -41,7 +41,7 @@ describe('GET-205 Level 0 scene integration', () => {
   });
 
   it('reports the selected production runtime and live player position for route proof', () => {
-    expect(canvasSource).toContain('data-runtime={LEVEL0_RUNTIME_VISUAL.id}');
+    expect(canvasSource).toContain('data-runtime={HIDZU_EPISODE_VERSION}');
     expect(canvasSource).toContain('data-player-x={run.player.position.x}');
     expect(canvasSource).toContain('data-player-y={run.player.position.y}');
     expect(canvasSource).not.toContain('data-runtime="get204-four-block-source-v1"');

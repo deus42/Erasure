@@ -1,5 +1,5 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
-import { CHARACTER_SPRITE_MANIFEST_BY_ID } from '../../content/characters/spriteManifest';
+import { CHARACTER_SPRITE_MANIFEST_BY_ID, HIDZU_EPISODE_ACTOR_MANIFEST } from '../../content/characters/spriteManifest';
 import { LEVEL0_COVER_CATALOG } from '../../game/level0/rpg/creation';
 import {
   LEVEL0_ABILITY_CATALOG,
@@ -30,7 +30,7 @@ const Level0CharacterPanel = ({
   onClose,
 }: Level0CharacterPanelProps) => {
   const dialogRef = useRef<HTMLElement>(null);
-  const portrait = CHARACTER_SPRITE_MANIFEST_BY_ID[run.identity.appearancePresetId]?.portrait.path;
+  const portrait = run.hidzuEpisode ? HIDZU_EPISODE_ACTOR_MANIFEST.portrait : CHARACTER_SPRITE_MANIFEST_BY_ID[run.identity.appearancePresetId]?.portrait.path;
   const cover = LEVEL0_COVER_CATALOG[run.identity.coverId];
   const tier = deriveLevel0ParanoiaTier(run.paranoia);
   const tierLabel = localizeLevel0Copy(LEVEL0_PARANOIA_TIER_COPY[tier], ukrainian);

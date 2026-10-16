@@ -7,6 +7,14 @@ canonical: true
 
 # GET-205 Reference-Native Layout Contract
 
+## Current bounded preview — 2026-10-16
+
+Current requester directive: “вже краще, давай фіксуй і роби далі”. The requester accepts `art/blender/get205/composition-frame/accepted-2026-10-16/composition.png` as the composition basis after the no-Goal, single-HIDZU-episode experiment. `acceptance.json` pins the source, frame, scripts, reference and protected HUD/pipeline files. This accepts the spatial basis; it does not accept the complete MVP, a release, or all historic ticket requirements.
+
+On 2026-10-16 the requester also accepted the live ordinary-New-Game result: “ок finally це вже добре, можеш робити проміжні коміти і продовжувати”. This authorizes scoped intermediate local commits and continuation from this scene, without a Goal. It does not authorize a new layout/HUD/pipeline direction, push, or final MVP closure.
+
+The bounded continuation transfers that exact source into ordinary New Game: live hero/worker/security/transit actors, worker hint, physical closed barrier, service bypass, medkit locker, return, capture/retry and persistence. Source-ground footprints and camera projection derive from the accepted scene. No renewed street widening, source rescaling, HUD redesign or pipeline replacement is authorized by this continuation. The existing broader specification below remains a separate full-MVP target, not a claim that the short encounter implements it. Current proof and remaining gates are recorded in `progress/GET-205.md`.
+
 ## 1. Player fantasy and purpose
 
 Level 0 is a compact playable Tokyo mission neighborhood, not a diorama surrounded by filler. From ordinary play the player reads public life, the HIDZU destination, the real checkpoint that blocks the direct route, a visible terminal, and a shadow bypass without an explanatory overlay.

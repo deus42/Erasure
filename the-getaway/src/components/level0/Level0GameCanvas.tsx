@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import Phaser from 'phaser';
 import type { WorldPoint } from '../../game/level0/layout/types';
-import { LEVEL0_RUNTIME_VISUAL } from '../../game/level0/art/get205HidzuRuntime';
 import type { Level0RunState } from '../../game/level0/runtime/types';
-import { Level0Scene, type Level0SceneRuntime } from '../../game/level0/scene/Level0Scene';
+import type { Level0SceneRuntime } from '../../game/level0/scene/Level0Scene';
+import { HidzuEpisodeScene, type HidzuSceneRuntime } from '../../game/level0/scene/HidzuEpisodeScene';
+import { HIDZU_EPISODE_VERSION, type HidzuEpisodeState } from '../../game/level0/episode/hidzuEpisode';
 import Level0StreetMomentBanner from './Level0StreetMomentBanner';
 
 export interface Level0GameCanvasProps {
@@ -17,6 +18,7 @@ export interface Level0GameCanvasProps {
   onFeedback(feedbackId: string): void;
   onInteraction(anchorId?: string): void;
   onObservationToggle(): void;
+  onEpisodeCheckpoint(episode: HidzuEpisodeState): void;
 }
 
 const Level0GameCanvas = ({
@@ -30,6 +32,7 @@ const Level0GameCanvas = ({
   onFeedback,
   onInteraction,
   onObservationToggle,
+  onEpisodeCheckpoint,
 }: Level0GameCanvasProps) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
@@ -48,6 +51,7 @@ const Level0GameCanvas = ({
     onFeedback,
     onInteraction,
     onObservationToggle,
+    onEpisodeCheckpoint,
   });
   latestRef.current = {
     run,
@@ -60,6 +64,7 @@ const Level0GameCanvas = ({
     onFeedback,
     onInteraction,
     onObservationToggle,
+    onEpisodeCheckpoint,
   };
 
   useEffect(() => {
@@ -67,7 +72,8 @@ const Level0GameCanvas = ({
     if (!container || gameRef.current) return undefined;
     let mounted = true;
 
-    const runtime: Level0SceneRuntime = {
+    const runtime: HidzuSceneRuntime = {
+      onEpisodeCheckpoint: (episode) => latestRef.current.onEpisodeCheckpoint(episode),
       getRun: () => latestRef.current.run,
       getLocale: () => latestRef.current.locale,
       onSceneReady: (ready) => {
@@ -97,7 +103,7 @@ const Level0GameCanvas = ({
 
     const width = Math.max(800, container.clientWidth);
     const height = Math.max(540, container.clientHeight);
-    const scene = new Level0Scene(runtime);
+    const scene = new HidzuEpisodeScene(runtime);
     if (import.meta.env.DEV) {
       (window as unknown as Record<string, unknown>).__level0Scene = scene;
     }
@@ -157,7 +163,7 @@ const Level0GameCanvas = ({
     <div
       ref={containerRef}
       data-testid="level0-game-canvas"
-      data-runtime={LEVEL0_RUNTIME_VISUAL.id}
+      data-runtime={HIDZU_EPISODE_VERSION}
       data-player-x={run.player.position.x}
       data-player-y={run.player.position.y}
       data-scene-ready={String(sceneReady)}

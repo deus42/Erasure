@@ -69,7 +69,8 @@ describe('Level 0 cover and binary-ability identity', () => {
         ],
       },
       paranoia: 0,
-      mission: 'L0_SAFEHOUSE_INTRO',
+      mission: 'L0_INFILTRATION',
+      hidzuEpisode: { phase: 'approach', contactSpoken: false },
     });
     expect(store.getState().level0Runtime.run).not.toHaveProperty('health');
     expect(store.getState().level0Runtime.run).not.toHaveProperty('build');

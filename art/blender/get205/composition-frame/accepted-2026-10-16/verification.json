@@ -1,0 +1,74 @@
+{
+  "viewport": [
+    1586,
+    992
+  ],
+  "actors": [
+    {
+      "id": "Hero",
+      "feetPx": [
+        668.0,
+        750.0
+      ],
+      "bodyHeightPx": 80.0
+    },
+    {
+      "id": "Worker",
+      "feetPx": [
+        520.24,
+        541.91
+      ],
+      "bodyHeightPx": 72.0
+    },
+    {
+      "id": "Gate security",
+      "feetPx": [
+        1056.0,
+        462.0
+      ],
+      "bodyHeightPx": 74.0
+    },
+    {
+      "id": "Shelter civilian A",
+      "feetPx": [
+        324.0,
+        721.0
+      ],
+      "bodyHeightPx": 70.0
+    },
+    {
+      "id": "Shelter civilian B",
+      "feetPx": [
+        365.0,
+        738.0
+      ],
+      "bodyHeightPx": 70.0
+    }
+  ],
+  "entrances": [
+    {
+      "name": "Corner entry",
+      "heightPx": 96.89,
+      "sourceWall": "MediumE_WhitePanels"
+    },
+    {
+      "name": "Life shop entry",
+      "heightPx": 96.0,
+      "sourceWall": "SmallF_Glass"
+    },
+    {
+      "name": "Wing entry",
+      "heightPx": 96.0,
+      "sourceWall": "MediumF_MetalBlack"
+    }
+  ],
+  "nativeSourceAssemblies": 17,
+  "usedImages": 231,
+  "missingImages": [],
+  "preservedFiles": 17,
+  "changedProtectedFiles": [],
+  "referenceSha256": "b8e69fcbb4839cf2fb70fa80e03c42ff321e6a5ee00c2287f1f824f08e951c5d",
+  "renderSha256": "8c395a26ae85d939363cc89132cc980e4c6fa96b71d098a662c09c3a38a860f3",
+  "runtimePublished": false,
+  "visualAcceptance": "not self-certified"
+}

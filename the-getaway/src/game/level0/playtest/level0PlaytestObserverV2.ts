@@ -1,3 +1,4 @@
+import type { HidzuEpisodeState } from '../episode/hidzuEpisode';
 import type { GameBibleUiState } from '../../../content/gameBible/types';
 import { deriveLevel0ParanoiaTier } from '../rpg/gates';
 import type { Level0RuntimeState } from '../../../store/level0RuntimeSlice';
@@ -63,6 +64,7 @@ type ManifestEvidenceState =
   | 'manifest-copied';
 
 interface CompactLevel0RuntimeObservation {
+  episode?: HidzuEpisodeState;
   schemaVersion: number;
   sessionId: string;
   coverId: string;
@@ -161,6 +163,7 @@ const deriveManifestEvidenceState = (run: Level0RunState): ManifestEvidenceState
 };
 
 const compactRuntime = (run: Level0RunState): CompactLevel0RuntimeObservation => ({
+  ...(run.hidzuEpisode ? { episode: { ...run.hidzuEpisode, position: { ...run.hidzuEpisode.position }, facing: { ...run.hidzuEpisode.facing }, guardPosition: { ...run.hidzuEpisode.guardPosition } } } : {}),
   schemaVersion: run.schemaVersion,
   sessionId: run.sessionId,
   coverId: run.identity.coverId,

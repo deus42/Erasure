@@ -171,6 +171,7 @@ export interface ContactState {
 export type ContactStateRecord = Record<'lira' | 'naila' | 'brant', ContactState>;
 
 export interface Level0RunState {
+  hidzuEpisode?: import('../episode/hidzuEpisode').HidzuEpisodeState;
   schemaVersion: 3;
   contentVersions: Record<string, string>;
   sessionId: string;

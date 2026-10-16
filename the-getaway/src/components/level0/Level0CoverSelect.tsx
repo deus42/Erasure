@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CHARACTER_SPRITE_MANIFEST_BY_ID } from '../../content/characters/spriteManifest';
+import { HIDZU_EPISODE_ACTOR_MANIFEST } from '../../content/characters/spriteManifest';
 import {
   LEVEL0_COVER_CATALOG,
   LEVEL0_COVER_IDS,
@@ -68,7 +68,7 @@ const Level0CoverSelect = ({
         <div className="level0-cover-select__grid">
           {LEVEL0_COVER_IDS.map((coverId) => {
             const cover = LEVEL0_COVER_CATALOG[coverId];
-            const portrait = CHARACTER_SPRITE_MANIFEST_BY_ID[cover.appearancePresetId]?.portrait.path;
+            const portrait = cover.playable ? HIDZU_EPISODE_ACTOR_MANIFEST.portrait : undefined;
             const selected = selectedCoverId === coverId;
             return (
               <button

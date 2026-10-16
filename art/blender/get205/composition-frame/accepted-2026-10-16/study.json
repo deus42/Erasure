@@ -1,0 +1,574 @@
+{
+  "reference": "art/references/get205/kitbash-reference2-blend-concept-v1.png",
+  "size": [
+    1586,
+    992
+  ],
+  "projection": {
+    "origin": [
+      668.000665307045,
+      750.0005116462708
+    ],
+    "humanHeight": 79.99999761581421,
+    "orthoScale": 30.9041165340477
+  },
+  "placements": [
+    {
+      "role": "corner",
+      "source": "MediumE",
+      "uniformScale": 0.15,
+      "position": [
+        -8.247,
+        6.945
+      ],
+      "members": [
+        "MediumE_WhitePanels",
+        "MediumE_Tar",
+        "MediumE_Props",
+        "MediumE_MetalStriated",
+        "MediumE_MetalBlack",
+        "MediumE_Light",
+        "MediumE_Glass",
+        "MediumE_DecorGPanels",
+        "MediumE_BrownPanels",
+        "MediumE_BlackPanelsLong",
+        "MediumE_BlackPanels",
+        "MediumE_Ads"
+      ]
+    },
+    {
+      "role": "hidzu",
+      "source": "MediumH",
+      "uniformScale": 0.29,
+      "position": [
+        -6.4,
+        18.5
+      ],
+      "members": [
+        "MediumH_WhitePanels",
+        "MediumH_Tar",
+        "MediumH_Props",
+        "MediumH_MetalStriated",
+        "MediumH_MetalPanels",
+        "MediumH_MetalBlack",
+        "MediumH_Glass",
+        "MediumH_DecorGPanels",
+        "MediumH_BlackPanelsLong",
+        "MediumH_BlackPanels",
+        "MediumH_Ads"
+      ]
+    },
+    {
+      "role": "life-front",
+      "source": "SmallF",
+      "uniformScale": 0.29,
+      "position": [
+        -12.8,
+        -3.67
+      ],
+      "members": [
+        "SmallF_WhitePanels",
+        "SmallF_Tar",
+        "SmallF_Props",
+        "SmallF_MetalStriated",
+        "SmallF_MetalBlack",
+        "SmallF_Light",
+        "SmallF_Glass",
+        "SmallF_BrownPanels",
+        "SmallF_BlackPanelsLong",
+        "SmallF_BlackPanels",
+        "SmallF_Ads"
+      ]
+    },
+    {
+      "role": "life-return",
+      "source": "SmallB",
+      "uniformScale": 0.21,
+      "position": [
+        -16.35,
+        2.35
+      ],
+      "members": [
+        "SmallB_WhitePanels",
+        "SmallB_Tar",
+        "SmallB_SolarPanels",
+        "SmallB_Props",
+        "SmallB_Panels",
+        "SmallB_MetalStriated",
+        "SmallB_MetalPanels",
+        "SmallB_MetalBlack",
+        "SmallB_Light",
+        "SmallB_Glass",
+        "SmallB_BrownPanels",
+        "SmallB_BlackPanelsLong",
+        "SmallB_BlackPanels",
+        "SmallB_Ads"
+      ]
+    },
+    {
+      "role": "life-back",
+      "source": "MediumG",
+      "uniformScale": 0.18,
+      "position": [
+        -17.0,
+        14.8
+      ],
+      "members": [
+        "MediumG_WhitePanels",
+        "MediumG_Tar",
+        "MediumG_SolarPanels",
+        "MediumG_Props",
+        "MediumG_MetalStriated",
+        "MediumG_MetalPanels",
+        "MediumG_MetalBlack",
+        "MediumG_Light",
+        "MediumG_GlassTri",
+        "MediumG_Glass",
+        "MediumG_DecorGPanels",
+        "MediumG_BrownPanels",
+        "MediumG_BlackPanelsLong",
+        "MediumG_BlackPanels",
+        "MediumG_Ads"
+      ]
+    },
+    {
+      "role": "west-edge",
+      "source": "MediumD",
+      "uniformScale": 0.22,
+      "position": [
+        -23.0,
+        12.0
+      ],
+      "members": [
+        "MediumD_Tar",
+        "MediumD_Props",
+        "MediumD_MetalStriated",
+        "MediumD_MetalPanels",
+        "MediumD_MetalBlack",
+        "MediumD_Light",
+        "MediumD_Glass",
+        "MediumD_DecorGPanels",
+        "MediumD_BlackPanelsLong",
+        "MediumD_BlackPanels",
+        "MediumD_Ads"
+      ]
+    },
+    {
+      "role": "north-edge",
+      "source": "MediumC",
+      "uniformScale": 0.22,
+      "position": [
+        -14.0,
+        25.0
+      ],
+      "members": [
+        "MediumC_WhitePanels",
+        "MediumC_Tar",
+        "MediumC_Props",
+        "MediumC_MetalStriated",
+        "MediumC_MetalPanels",
+        "MediumC_Light",
+        "MediumC_Glass",
+        "MediumC_BrownPanels",
+        "MediumC_BlackPanelsLong",
+        "MediumC_BlackPanels"
+      ]
+    },
+    {
+      "role": "hidzu-return",
+      "source": "LargeB",
+      "uniformScale": 0.24,
+      "position": [
+        1.5,
+        26.05
+      ],
+      "members": [
+        "LargeB_WhitePanels",
+        "LargeB_Tar",
+        "LargeB_Props",
+        "LargeB_MetalStriated",
+        "LargeB_MetalBlack",
+        "LargeB_Light",
+        "LargeB_Glass",
+        "LargeB_DecorGPanels",
+        "LargeB_BlackPanelsLong",
+        "LargeB_BlackPanels",
+        "LargeB_Ads"
+      ]
+    },
+    {
+      "role": "east-background",
+      "source": "SmallJ",
+      "uniformScale": 0.22,
+      "position": [
+        5.65,
+        18.78
+      ],
+      "members": [
+        "SmallJ_WhitePanels",
+        "SmallJ_Tar",
+        "SmallJ_SolarPanels",
+        "SmallJ_Props",
+        "SmallJ_Panels",
+        "SmallJ_MetalStriated",
+        "SmallJ_MetalPanels",
+        "SmallJ_MetalBlack",
+        "SmallJ_Light",
+        "SmallJ_GlassTri",
+        "SmallJ_Glass",
+        "SmallJ_DecorGPanels",
+        "SmallJ_BlackPanelsLong",
+        "SmallJ_BlackPanels",
+        "SmallJ_Ads"
+      ]
+    },
+    {
+      "role": "foreground-center",
+      "source": "MediumB",
+      "uniformScale": 0.18,
+      "position": [
+        11.14,
+        -8.04
+      ],
+      "members": [
+        "MediumB_WhitePanels",
+        "MediumB_Tar",
+        "MediumB_Props",
+        "MediumB_Panels",
+        "MediumB_MetalStriated",
+        "MediumB_MetalBlack",
+        "MediumB_Light",
+        "MediumB_Glass",
+        "MediumB_DecorGPanels",
+        "MediumB_BrownPanels",
+        "MediumB_BlackPanelsLong",
+        "MediumB_BlackPanels",
+        "MediumB_Ads"
+      ]
+    },
+    {
+      "role": "foreground-left",
+      "source": "SmallE",
+      "uniformScale": 0.3,
+      "position": [
+        8.37,
+        -14.37
+      ],
+      "members": [
+        "SmallE_WhitePanels",
+        "SmallE_Tar",
+        "SmallE_Props",
+        "SmallE_Panels",
+        "SmallE_MetalStriated",
+        "SmallE_MetalBlack",
+        "SmallE_Light",
+        "SmallE_Glass",
+        "SmallE_DecorGPanels",
+        "SmallE_BrownPanels",
+        "SmallE_BlackPanelsLong",
+        "SmallE_BlackPanels",
+        "SmallE_Ads"
+      ]
+    },
+    {
+      "role": "foreground-west",
+      "source": "SmallA",
+      "uniformScale": 0.27,
+      "position": [
+        3.88,
+        -16.18
+      ],
+      "members": [
+        "SmallA_Tar",
+        "SmallA_SolarPanels",
+        "SmallA_Props",
+        "SmallA_MetalStriated",
+        "SmallA_MetalBlack",
+        "SmallA_Light",
+        "SmallA_Glass",
+        "SmallA_DecorGPanels",
+        "SmallA_BrownPanels",
+        "SmallA_BlackPanelsLong",
+        "SmallA_BlackPanels",
+        "SmallA_Ads"
+      ]
+    },
+    {
+      "role": "southwest-edge",
+      "source": "MediumA",
+      "uniformScale": 0.17,
+      "position": [
+        -6.0,
+        -23.0
+      ],
+      "members": [
+        "MediumA_WhitePanels",
+        "MediumA_Tar",
+        "MediumA_Props",
+        "MediumA_Panels",
+        "MediumA_MetalStriated",
+        "MediumA_MetalBlack",
+        "MediumA_Light",
+        "MediumA_GlassTri",
+        "MediumA_Glass",
+        "MediumA_DecorGPanels",
+        "MediumA_BrownPanels",
+        "MediumA_BlackPanelsLong",
+        "MediumA_Ads"
+      ]
+    },
+    {
+      "role": "southeast-edge",
+      "source": "MediumJ",
+      "uniformScale": 0.2,
+      "position": [
+        19.38,
+        -9.125
+      ],
+      "members": [
+        "MediumJ_WhitePanels",
+        "MediumJ_Tar",
+        "MediumJ_Props",
+        "MediumJ_MetalStriated",
+        "MediumJ_MetalPanels",
+        "MediumJ_MetalBlack",
+        "MediumJ_Light",
+        "MediumJ_Glass",
+        "MediumJ_BlackPanelsLong",
+        "MediumJ_BlackPanels",
+        "MediumJ_Ads"
+      ]
+    },
+    {
+      "role": "corner-wing",
+      "source": "MediumF",
+      "uniformScale": 0.22,
+      "position": [
+        -9.8,
+        7.8
+      ],
+      "finishedFloor": 0.16,
+      "members": [
+        "MediumF_WhitePanels",
+        "MediumF_Tar",
+        "MediumF_Props",
+        "MediumF_Panels",
+        "MediumF_MetalStriated",
+        "MediumF_MetalBlack",
+        "MediumF_Light",
+        "MediumF_Glass",
+        "MediumF_DecorGPanels",
+        "MediumF_Ads"
+      ]
+    },
+    {
+      "role": "east-front",
+      "source": "MediumE",
+      "uniformScale": 0.14,
+      "position": [
+        9.27,
+        10.68
+      ],
+      "finishedFloor": 0.16,
+      "members": [
+        "MediumE_WhitePanels",
+        "MediumE_Tar",
+        "MediumE_Props",
+        "MediumE_MetalStriated",
+        "MediumE_MetalBlack",
+        "MediumE_Light",
+        "MediumE_Glass",
+        "MediumE_DecorGPanels",
+        "MediumE_BrownPanels",
+        "MediumE_BlackPanelsLong",
+        "MediumE_BlackPanels",
+        "MediumE_Ads"
+      ]
+    },
+    {
+      "role": "east-street-return",
+      "source": "SmallB",
+      "uniformScale": 0.25,
+      "position": [
+        11.35,
+        5.5
+      ],
+      "finishedFloor": 0.16,
+      "members": [
+        "SmallB_WhitePanels",
+        "SmallB_Tar",
+        "SmallB_SolarPanels",
+        "SmallB_Props",
+        "SmallB_Panels",
+        "SmallB_MetalStriated",
+        "SmallB_MetalPanels",
+        "SmallB_MetalBlack",
+        "SmallB_Light",
+        "SmallB_Glass",
+        "SmallB_BrownPanels",
+        "SmallB_BlackPanelsLong",
+        "SmallB_BlackPanels",
+        "SmallB_Ads"
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "Hero",
+      "feet": [
+        668,
+        750
+      ],
+      "heightPx": 80,
+      "alphaBounds": [
+        87,
+        19,
+        169,
+        223
+      ],
+      "world": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "Worker",
+      "feet": [
+        520.2410063743591,
+        541.9089584350586
+      ],
+      "heightPx": 72,
+      "alphaBounds": [
+        87,
+        19,
+        169,
+        222
+      ],
+      "world": [
+        -7.598730060143184,
+        3.5269709931309947
+      ]
+    },
+    {
+      "id": "Gate security",
+      "feet": [
+        1056,
+        462
+      ],
+      "heightPx": 74,
+      "alphaBounds": [
+        89,
+        19,
+        167,
+        223
+      ],
+      "world": [
+        -2.4188711209983884,
+        13.110893848246963
+      ]
+    },
+    {
+      "id": "Shelter civilian A",
+      "feet": [
+        324,
+        721
+      ],
+      "heightPx": 70,
+      "alphaBounds": [
+        86,
+        20,
+        169,
+        223
+      ],
+      "world": [
+        -5.367444398873642,
+        -4.11208090569726
+      ]
+    },
+    {
+      "id": "Shelter civilian B",
+      "feet": [
+        365,
+        738
+      ],
+      "heightPx": 70,
+      "alphaBounds": [
+        87,
+        19,
+        169,
+        222
+      ],
+      "world": [
+        -4.334065913636988,
+        -4.015632247075172
+      ]
+    }
+  ],
+  "entrances": [
+    {
+      "name": "Corner entry",
+      "sourceWall": "MediumE_WhitePanels",
+      "doorHeight": 2.18,
+      "heightPx": 96.88888888888889,
+      "world": [
+        -4.5871734619140625,
+        6.295662879943848,
+        0.0
+      ],
+      "normal": [
+        0.7071090340614319,
+        -0.707104504108429,
+        0.0
+      ],
+      "tangent": [
+        0.707104504108429,
+        0.7071090340614319,
+        0.0
+      ]
+    },
+    {
+      "name": "Life shop entry",
+      "sourceWall": "SmallF_Glass",
+      "doorHeight": 2.16,
+      "heightPx": 96.0,
+      "world": [
+        -9.56979751586914,
+        -3.121217966079712,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "tangent": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "name": "Wing entry",
+      "sourceWall": "MediumF_MetalBlack",
+      "doorHeight": 2.16,
+      "heightPx": 96.0,
+      "world": [
+        -9.160219192504883,
+        4.598439693450928,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "tangent": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "pipelineChanged": false,
+  "runtimePublished": false
+}

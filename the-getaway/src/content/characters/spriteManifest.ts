@@ -4,6 +4,16 @@ import {
   NON_WORLD_PRESENTATION_INTEGRITY,
 } from './generatedActorAssetIntegrity';
 
+/** Fresh HIDZU encounter art; legacy cast remains a recoverable historical manifest. */
+export const HIDZU_EPISODE_ACTOR_MANIFEST = {
+  textureKey: 'hidzu-episode:cast',
+  path: '/characters/hidzu-cast/atlas.png',
+  portrait: '/characters/hidzu-cast/portrait.png',
+  frameWidth: 256,
+  frameHeight: 256,
+  rows: { hero: [0, 1], security: [2, 3], civilian: [4, 5] },
+} as const;
+
 export const CHARACTER_SPRITE_STATES = ['idle', 'move', 'interact'] as const;
 export type CharacterSpriteState = (typeof CHARACTER_SPRITE_STATES)[number];
 

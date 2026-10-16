@@ -1,0 +1,33 @@
+{
+  "acceptedBy": "requester",
+  "directive": "вже краще, давай фіксуй і роби далі",
+  "date": "2026-10-16",
+  "baselineHead": "59a41538276298c293379619e31f423916c0c3b3",
+  "files": {
+    "composition.blend": "03117a49981fccfc06dfa8a27e2e7dd69858f61fe103ec636fab68e1a962cd21",
+    "composition.png": "8c395a26ae85d939363cc89132cc980e4c6fa96b71d098a662c09c3a38a860f3",
+    "compose.py": "1636b1ce1979d16567c5ff830b9d3ca78d4d6c8f511defc8bef7ed76aa2706d3",
+    "surface_study.py": "e0ff2fcd4a9d126fb23012c38e8b040a98e821666552df7b946085cbe51582ae",
+    "study.json": "a0bd12d89377aa8a3f005530ba1071babb7df84c70710d086d51ff78ed27a8f9",
+    "verification.json": "f98fe35f0d3f90749343e9192c2c5ed2aca0df33e9c9346b3d920e17e9e8cac7",
+    "full-comparison.png": "a5ca0677a84cd985fb51dbb3b0f6f68debb825225585abc4e1b221d18422bd10"
+  },
+  "preserve": {
+    "art/blender/get205/scripts/build_hidzu_episode.py": "db93a31aaef60672ce720f51df51e8b7bf223fbc771b9fee7a54d6c0ad2e14a0",
+    "the-getaway/src/components/level0/Level0StreetMomentBanner.css": "384c69fb8c7602571b81a1e95357468eb24371fd5389b10ce75da9ca928432c4",
+    "the-getaway/src/components/level0/Level0CharacterPanel.css": "ff1ce2918921dcc1dc9fa63717458ed3d80a214d5a2f69900259b14fea7b9ec4",
+    "the-getaway/src/components/level0/Level0CoverSelect.tsx": "9ee34bf117609ef440f93a93b57eb6d947c2ca686ab85b0976f6e355cf35ea97",
+    "the-getaway/src/components/level0/Level0CharacterPanel.tsx": "aa92e7330794ececa2d09c1ed6ec176688eb47dbd1a28c6c414e644a2b0d5c8b",
+    "the-getaway/src/components/level0/Level0CoverSelect.css": "e04d86c8cc70e3e8f967b145dd72696959b3f912a6763358b50e31e5feba7b1e",
+    "the-getaway/src/components/level0/Level0StreetMomentBanner.tsx": "be0fc3569b44bef40af00c0b38df3dc468deee01a4524263fd89a2c89f270560",
+    "the-getaway/src/components/level0/Level0GateVerdict.tsx": "24d8220c5ac4a9bc96fad6f7f69abf8a807f296ea946cc0df659a6d9ecf8757e",
+    "the-getaway/src/components/level0/Level0GameBible.tsx": "ff56fa2cb965a738881b2f970468c709375e56c50192b8ebdf386300fbe03a53",
+    "the-getaway/src/components/level0/Level0RuntimeShell.tsx": "3902499d8c82830d19ebb851a1b12abd210b5168bc34fdfe42c551f92a03fd1b",
+    "the-getaway/src/components/level0/level0RpgCopy.ts": "6d82c8706ab2e33dff3d438927bf7708808276f2de6592aa47c95673cf0414bf",
+    "the-getaway/src/components/level0/Level0GameCanvas.tsx": "80db0e5b468ffa489fe03aca82c85b64ba06e3010cf55b5e0acc329234915523",
+    "the-getaway/src/components/level0/Level0RuntimeShell.css": "56246fa339d2d954cf16a5dd975e78e1bbef1a7a5145e5db09d9cd7828041c30",
+    "the-getaway/src/components/level0/Level0GameBible.css": "ec7bbab98c0e88a68d08a38878eb9642042afcb3a2c1d5621b537ffef3079d5e",
+    "the-getaway/src/components/level0/Level0GateVerdict.css": "be2a662cdeae5d1722653fab41f724ceec6fdb79f36412fc490535f6d6f7876a"
+  },
+  "scope": "Freeze accepted composition and integrate existing bounded HIDZU encounter through ordinary New Game; HUD and existing source/render pipeline unchanged. Not full MVP acceptance."
+}
