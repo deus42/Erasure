@@ -128,6 +128,22 @@ export const computerUseCallFingerprint = (tool: string, args: JsonObject): stri
     .digest('hex')}`;
 };
 
+const validateNativeClickTarget = (args: JsonObject): string[] => {
+  if (args.element_index !== undefined) {
+    if (typeof args.element_index !== 'string' || !args.element_index.trim()) {
+      return ['Native click element_index must be a nonempty string.'];
+    }
+    if (args.x !== undefined || args.y !== undefined) {
+      return ['Native click must use either element_index or x/y, not both.'];
+    }
+    return [];
+  }
+  return typeof args.x === 'number' && Number.isFinite(args.x) &&
+    typeof args.y === 'number' && Number.isFinite(args.y)
+    ? []
+    : ['Native coordinate click requires finite numeric x and y.'];
+};
+
 export const parseCompletedComputerUseCall = (
   line: string,
   expectedBrowserApp: string,
@@ -152,6 +168,7 @@ export const parseCompletedComputerUseCall = (
       !allowedToolNames.has(tool) ||
       (status !== undefined && status !== 'completed' && status !== 'success') ||
       !args ||
+      (tool === 'click' && validateNativeClickTarget(args).length > 0) ||
       stringValue(args.app) !== expectedBrowserApp
     ) {
       return undefined;
@@ -194,6 +211,7 @@ const validateVisibleInput = (
     }
   }
   if (tool === 'click') {
+    reasons.push(...validateNativeClickTarget(args));
     if (args.mouse_button !== undefined && args.mouse_button !== 'left') {
       reasons.push('Computer Use click must use the left mouse button.');
     }

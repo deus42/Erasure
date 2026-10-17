@@ -21,6 +21,7 @@ import {
   type BrowserTarget,
 } from './browser.ts';
 import { appRoot } from './paths.ts';
+import { prepareIsolatedBrowserTarget } from './browserIsolation.ts';
 
 const execFileAsync = promisify(execFile);
 const requireFromApp = createRequire(path.join(appRoot, 'package.json'));
@@ -74,6 +75,7 @@ interface LiveBrowserReservationDependencies {
   executableExists?: (candidate: string) => Promise<boolean>;
   installPinnedBrowser?: () => Promise<void>;
   readProcessList?: () => Promise<string>;
+  prepareBrowserTarget?: (executablePath: string) => Promise<BrowserTarget>;
 }
 
 const pinnedBrowserIsReady = async (candidate: string): Promise<boolean> => {
@@ -163,10 +165,7 @@ export const reserveLiveBrowserTargets = async (
   if (!await isExecutableAvailable(pinnedExecutable)) {
     throw new Error(`Pinned AI Gamer browser is unavailable after installation: ${pinnedExecutable}`);
   }
-  const target: BrowserTarget = {
-    app: 'Google Chrome for Testing',
-    executablePath: pinnedExecutable,
-  };
+  const target = await (dependencies.prepareBrowserTarget ?? prepareIsolatedBrowserTarget)(pinnedExecutable);
   const processList = await (dependencies.readProcessList ?? readBrowserProcessList)();
   return reserveBrowserTargets(processList, workerCount, target);
 };

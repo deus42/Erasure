@@ -1224,6 +1224,37 @@ test('completed Computer Use calls expose a stable app-bound action fingerprint'
   }), 'Google Chrome'), undefined);
 });
 
+test('native click accepts string accessibility indices and complete pixel coordinates', () => {
+  for (const target of [{ element_index: '31' }, { x: 120, y: 240 }]) {
+    const action = mcpEvent('2', 'click', 'computer-use', { app: 'Google Chrome', ...target });
+    const jsonl = [
+      mcpEvent('1', 'get_app_state', 'computer-use', { app: 'Google Chrome' }),
+      action,
+      mcpEvent('3', 'get_app_state', 'computer-use', { app: 'Google Chrome' }),
+    ].join('\n');
+    assert.equal(auditWorkerTranscript({ jsonl, expectedBrowserApp: 'Google Chrome' }).valid, true);
+    assert.ok(parseCompletedComputerUseCall(action, 'Google Chrome'));
+  }
+});
+
+test('native click rejects malformed targets even when the server reports completion', () => {
+  for (const target of [
+    { element_index: 31 }, { element_index: '' }, { element_index: null },
+    { element_index: '31', x: 120, y: 240 }, {}, { x: 120 }, { y: 240 },
+    { x: '120', y: 240 }, { x: null, y: 240 },
+  ]) {
+    const action = mcpEvent('2', 'click', 'computer-use', { app: 'Google Chrome', ...target });
+    const jsonl = [
+      mcpEvent('1', 'get_app_state', 'computer-use', { app: 'Google Chrome' }),
+      action,
+      mcpEvent('3', 'get_app_state', 'computer-use', { app: 'Google Chrome' }),
+    ].join('\n');
+    assert.match(auditWorkerTranscript({ jsonl, expectedBrowserApp: 'Google Chrome' })
+      .blockingReasons.join(' '), /Native.*click/);
+    assert.equal(parseCompletedComputerUseCall(action, 'Google Chrome'), undefined);
+  }
+});
+
 test('completed Computer Use capture hashing includes the full structured result', () => {
   const event = (suffix: string): string => JSON.stringify({
     type: 'item.completed',

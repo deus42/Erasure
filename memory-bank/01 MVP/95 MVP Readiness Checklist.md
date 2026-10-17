@@ -32,6 +32,16 @@ Bible traceability and isolated model-catalog preflight now pass. Scoped lint/bu
 
 The isolated catalog/Bible repairs remain valid. Original-detail capture guidance and exact nonfatal CLI transport-recovery handling now pass typecheck and 112 harness tests. Live worker actions continued after the HTTPS recovery notice, but the latest affected run stopped on a native click argument error before extraction/delivery. Separate native play confirmed worker dialogue, sheltered movement, interception/retry and Observation, without mission completion. Affected and two-worker closeout remain incomplete; no readiness promotion follows. The previous unchanged-game checks (1,134 Jest tests; 80.19% statement/line coverage) were not rerun for this tooling-only pass. Exact reports, limitations and protected-surface verification are in `progress/GET-205.md`.
 
+### Click contract and complete episode replay — 2026-10-17
+
+The native click contract is verified and repaired: accessibility indices are strings; coordinates are finite numeric x/y. Two fresh exact-model smoke tests reach the live episode. Native browser targeting now uses a byte-verified private copy of the pinned browser to avoid other projects’ test instances without relaxing ownership checks. Typecheck and 115 harness tests pass. Fresh scoped lint/build, 1,134 Jest tests and 80.15% statement/line coverage pass.
+
+The complete HIDZU episode passes an instrumented normal-input replay from New Game through both worker facts, the screened bypass, extraction, return and explicit case delivery. Detection/search/cover recovery, saved search on Continue, capture/retry and the mobile debrief are also exercised. Evidence: `output/playwright/hidzu-click-contract-2026-10-17/`. This uses read-only state/camera diagnostics for timing and targeting, not injected completion, and does not substitute for a fresh black-box worker. Accepted composition, HUD and pipeline remain unchanged.
+
+The isolated native affected run still lacks delivery and a terminal verdict; its actions continued after transport recovery notices until roughly the 15-minute budget. The next native inspection is externally blocked by the locked Mac. Affected/two-worker closeout and requester verification remain incomplete; no full-MVP or terminal ticket promotion. Exact limitations and follow-up are in `progress/GET-205.md`.
+
+Shared-workspace replay on the existing port-5174 server also passes with no browser errors: `output/playwright/hidzu-shared-final-2026-10-17/`. Both clean and recovered deliveries and the completion screenshot are verified; the user's open tab/save were not changed.
+
 ## Evidence states
 
 - **Not started:** no current implementation evidence exists.

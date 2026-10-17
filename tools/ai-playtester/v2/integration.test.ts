@@ -124,7 +124,7 @@ for (const mode of ['affected', 'closeout'] as const) {
   test(`GET-205 ${mode} proves the ordinary HIDZU episode through delivery`, () => {
     const packet = resolvePlaytestPacket('GET-205', mode);
     assert.deepEqual(validatePlaytestPacketV1(packet), { ok: true });
-    assert.equal(packet.revision, 26);
+    assert.equal(packet.revision, 27);
     assert.ok(Date.parse(packet.reviewedAt) <= Date.now());
     assert.equal('entryVisualTreatment' in packet, false);
     assert.equal(packet.workerCount, mode === 'closeout' ? 2 : 1);
@@ -780,6 +780,7 @@ test('live reservation provisions the pinned dedicated browser before use', asyn
   const targets = await reserveLiveBrowserTargets(1, {
     executablePath: dedicatedBrowserTarget.executablePath,
     executableExists: async () => installed,
+    prepareBrowserTarget: async () => dedicatedBrowserTarget,
     installPinnedBrowser: async () => {
       installCalls += 1;
       installed = true;
@@ -800,6 +801,23 @@ test('two workers sharing the dedicated browser target require sequential execut
   assert.deepEqual(targets, [dedicatedBrowserTarget, dedicatedBrowserTarget]);
   assert.equal(browserTargetsRequireSequentialExecution(targets), true);
   assert.equal(browserTargetsRequireSequentialExecution([dedicatedBrowserTarget]), false);
+});
+
+test('full app-path targeting isolates other projects without relaxing owned-process checks', () => {
+  const isolated = {
+    app: '/project/output/browser/Google Chrome for Testing.app' as const,
+    executablePath: '/project/output/browser/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing',
+  };
+  const external = `100 ${dedicatedBrowserTarget.executablePath} --user-data-dir=/other-project`;
+  assert.deepEqual(reserveBrowserTargets(external, 1, isolated), [isolated]);
+  const profileDirectory = '/private/tmp/getaway-owned-profile';
+  const owned = `200 ${isolated.executablePath} --user-data-dir=${profileDirectory}`;
+  const expectation = { executablePath: isolated.executablePath, profileDirectory, rootPid: 200 };
+  assert.equal(resolveOwnedBrowserRootPid(`${external}\n${owned}`, expectation), 200);
+  assert.equal(validateOwnedBrowserProcessSnapshot(`${external}\n${owned}`, expectation).valid, true);
+  assert.equal(validateOwnedBrowserProcessSnapshot(external, expectation).valid, false);
+  assert.equal(validateOwnedBrowserProcessSnapshot(`${owned}\n201 ${isolated.executablePath} --user-data-dir=/unknown`, expectation).valid, false);
+  assert.throws(() => reserveBrowserTargets(`${external}\n${owned}`, 1, isolated), /ambiguous/);
 });
 
 test('browser ownership binds the gate to one unchanged fresh-profile root process', () => {

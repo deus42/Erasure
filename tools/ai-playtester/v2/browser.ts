@@ -1,4 +1,5 @@
 export type BrowserAppName =
+  | `/${string}.app`
   | 'Google Chrome for Testing'
   | 'Google Chrome'
   | 'Brave Browser';

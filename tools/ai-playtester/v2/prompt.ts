@@ -20,6 +20,7 @@ export const buildWorkerPrompt = (input: BuildWorkerPromptInput): string => [
   `Gameplay vocabulary: ${input.packet.allowedVerbs.join(' | ')}`,
   `Non-verb controls: ${input.packet.allowedControls.join(' | ')}`,
   'Before the first input, call get_app_state for the assigned app and verify the exact marker.',
+  'Native click has two target forms: {app, element_index: "31"} for a current accessibility index (always a STRING, never the number 31), or {app, x: 120, y: 240} for original-image pixel coordinates (both finite NUMBERS). Choose exactly one form. Convert an observed index with String(index); do not combine it with x/y. Use the actual target from the latest capture, not these example values.',
   'Forward every captured image at original detail: in functions.exec use image(content, "original"), not image(content). Native click coordinates refer to the original full-window image, including browser chrome. A resized preview and browser CSS coordinates are not the native input coordinate space.',
   'For every input follow get_app_state -> one act -> get_app_state. After every click or press_key, your very next tool call must be get_app_state. Never issue two actions in a row.',
   'Use visible progress indicators to take the shortest route that satisfies the goal. Do not retest an area after its required behavior is visibly established.',
