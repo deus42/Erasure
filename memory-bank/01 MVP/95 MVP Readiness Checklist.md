@@ -28,6 +28,10 @@ The bounded HIDZU episode now includes observed last-known investigation, source
 
 Bible traceability and isolated model-catalog preflight now pass. Scoped lint/build, all 1,134 Jest tests, full 80.19% statement/line coverage, harness typecheck and 107 harness tests are green. The requester-authorized Computer Use restart restored native clicks; subsequent AI Gamer runs remain blocked by a provider WebSocket disconnect and macOS ScreenCaptureKit -3811 capture failure. The intermediate commit preserves verified repairs without claiming an AI Gamer pass or final acceptance. Exact reports and retained live mission proof are in `progress/GET-205.md`.
 
+### Native gate follow-up — 2026-10-17
+
+The isolated catalog/Bible repairs remain valid. Original-detail capture guidance and exact nonfatal CLI transport-recovery handling now pass typecheck and 112 harness tests. Live worker actions continued after the HTTPS recovery notice, but the latest affected run stopped on a native click argument error before extraction/delivery. Separate native play confirmed worker dialogue, sheltered movement, interception/retry and Observation, without mission completion. Affected and two-worker closeout remain incomplete; no readiness promotion follows. The previous unchanged-game checks (1,134 Jest tests; 80.19% statement/line coverage) were not rerun for this tooling-only pass. Exact reports, limitations and protected-surface verification are in `progress/GET-205.md`.
+
 ## Evidence states
 
 - **Not started:** no current implementation evidence exists.

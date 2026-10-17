@@ -68,6 +68,9 @@ const isTransientReconnectNotice = (message: string): boolean => {
   return match !== null && Number(match[1]) <= Number(match[2]);
 };
 
+const httpsRecoveryNotice =
+  'Falling back from WebSockets to HTTPS transport. stream disconnected before completion: websocket closed by server before response.completed';
+
 const toolArguments = (item: JsonObject): JsonObject | undefined => {
   const value = item.arguments ?? item.args ?? item.input;
   if (value === undefined) return undefined;
@@ -215,7 +218,7 @@ export const auditWorkerTranscript = (input: TranscriptAuditInput): TranscriptAu
   const calls: string[] = [];
   const blockingReasons: string[] = [];
   const blockedReasonSet = new Set<string>();
-  const pendingReconnectFailures = new Set<string>();
+  const pendingTransportFailures = new Set<string>();
   const seenCallIds = new Set<string>();
   const startedCallIds = new Set<string>();
   const completedCallIds = new Set<string>();
@@ -259,11 +262,11 @@ export const auditWorkerTranscript = (input: TranscriptAuditInput): TranscriptAu
 
     const eventType = stringValue(event.type);
     if (eventType === 'error' && isTransientReconnectNotice(failedEventMessage(event))) {
-      pendingReconnectFailures.add(`Worker event failed: ${failedEventMessage(event)}.`);
+      pendingTransportFailures.add(`Worker event failed: ${failedEventMessage(event)}.`);
       continue;
     }
     if (eventType === 'turn.completed') {
-      pendingReconnectFailures.clear();
+      pendingTransportFailures.clear();
       continue;
     }
     if (eventType === 'turn.failed' || eventType === 'error') {
@@ -281,6 +284,12 @@ export const auditWorkerTranscript = (input: TranscriptAuditInput): TranscriptAu
       continue;
     }
     const itemType = stringValue(item.type);
+    // Exec represents this in-place transport recovery as an ErrorItem warning.
+    // It does not change the provider/model; terminal completion is still required.
+    if (eventType === 'item.completed' && itemType === 'error' && item.message === httpsRecoveryNotice) {
+      pendingTransportFailures.add(`Worker transport recovery did not complete: ${httpsRecoveryNotice}.`);
+      continue;
+    }
     if (itemType !== 'mcp_tool_call') {
       if (!itemType || !harmlessItemTypes.has(itemType)) {
         block(`Unexpected non-Computer-Use item: ${itemType ?? 'unknown'}.`);
@@ -385,7 +394,7 @@ export const auditWorkerTranscript = (input: TranscriptAuditInput): TranscriptAu
     }
   }
   if (input.complete !== false) {
-    for (const reason of pendingReconnectFailures) block(reason);
+    for (const reason of pendingTransportFailures) block(reason);
     for (const id of startedCallIds) {
       if (!completedCallIds.has(id)) {
         block(

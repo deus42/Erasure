@@ -1565,3 +1565,31 @@ test('reconnect handling does not defer unknown or model/config errors', () => {
     assert.deepEqual(result.blockingReasons, [`Worker event failed: ${message}.`]);
   }
 });
+
+test('HTTPS transport recovery requires terminal completion and keeps capture checks', () => {
+  const warning = JSON.stringify({
+    type: 'item.completed',
+    item: { id: 'transport-warning', type: 'error', message:
+      'Falling back from WebSockets to HTTPS transport. stream disconnected before completion: websocket closed by server before response.completed' },
+  });
+  const jsonl = [mcpEvent('1', 'get_app_state'), reconnectNotice, warning].join('\n');
+  assert.equal(auditWorkerTranscript({ jsonl, complete: false }).valid, true);
+  assert.match(auditWorkerTranscript({ jsonl }).blockingReasons.join(' '), /transport recovery did not complete/);
+  const finished = JSON.stringify({ type: 'turn.completed' });
+  assert.equal(auditWorkerTranscript({ jsonl: [jsonl, finished].join('\n') }).valid, true);
+  assert.ok(auditWorkerTranscript({
+    jsonl: [jsonl, mcpEvent('2', 'click'), finished].join('\n'),
+  }).blockingReasons.includes('Computer Use action click must be followed by get_app_state.'));
+  assert.ok(auditWorkerTranscript({
+    jsonl: [jsonl, JSON.stringify({ type: 'turn.failed', error: { message: 'transport exhausted' } }), finished].join('\n'),
+  }).blockingReasons.includes('Worker event failed: transport exhausted.'));
+});
+
+test('transport recovery exception rejects model fallback and unknown warning items', () => {
+  for (const message of ['Falling back to another model', 'config key ignored', 'Falling back from WebSockets to HTTPS transport. permission denied']) {
+    const jsonl = [mcpEvent('1', 'get_app_state'), JSON.stringify({
+      type: 'item.completed', item: { id: 'warning', type: 'error', message },
+    }), JSON.stringify({ type: 'turn.completed' })].join('\n');
+    assert.deepEqual(auditWorkerTranscript({ jsonl }).blockingReasons, ['Unexpected non-Computer-Use item: error.']);
+  }
+});
