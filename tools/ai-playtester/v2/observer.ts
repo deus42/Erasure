@@ -353,7 +353,7 @@ export class ReadOnlyPlaytestObserver {
 
   private async recordComputerUseCallNow(call: CompletedComputerUseCall): Promise<void> {
     if (call.tool !== 'get_app_state') {
-      if (this.lastActionState) {
+      if (this.lastActionState && !call.inputRejected && call.tool !== 'perform_secondary_action') {
         this.pendingAction = { call, before: this.lastActionState };
       }
       return;

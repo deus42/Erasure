@@ -15,6 +15,7 @@ export const PLAYTEST_CONTROLS = ['start', 'wait', 'restartAttempt'] as const;
 export const PLAYTEST_COMPUTER_USE_ACTIONS = [
   'click',
   'press_key',
+  'perform_secondary_action',
   'scroll',
   'drag',
 ] as const;

@@ -20,6 +20,7 @@ export interface ComputerUseSupervisorLedgerEntry {
   browserOwnershipVerified: boolean;
   markerVerified: boolean;
   allowed: true;
+  inputRejected?: CompletedComputerUseCall['inputRejected'];
 }
 
 export interface SupervisorLedgerCallBinding {
@@ -65,6 +66,7 @@ export const createComputerUseSupervisorLedgerEntry = (input: {
     browserOwnershipVerified: input.browserOwnershipVerified,
     markerVerified: input.call.markerVerified,
     allowed: true,
+    ...(input.call.inputRejected ? { inputRejected: input.call.inputRejected } : {}),
   };
 };
 
@@ -89,7 +91,8 @@ const parseEntry = (
     typeof value.observerSynchronized !== 'boolean' ||
     typeof value.browserOwnershipVerified !== 'boolean' ||
     typeof value.markerVerified !== 'boolean' ||
-    value.allowed !== true
+    value.allowed !== true ||
+    (value.inputRejected !== undefined && value.inputRejected !== 'stale-element' && value.inputRejected !== 'no-window')
   ) {
     throw new Error(`Computer Use supervisor ledger line ${lineNumber} is malformed.`);
   }
@@ -175,7 +178,7 @@ export const reconcileComputerUseSupervisorLedger = (input: {
   const matchedIdentities = new Set<string>();
   for (const entry of entries) {
     const call = transcriptByIdentity.get(entry.callIdentitySha256);
-    if (!call || call.id !== entry.transcriptItemId) {
+    if (!call || call.id !== entry.transcriptItemId || call.inputRejected !== entry.inputRejected) {
       blockingReasons.push(
         `Computer Use supervisor call ${entry.sequence} has no exact transcript identity match.`
       );

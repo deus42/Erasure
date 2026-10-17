@@ -196,6 +196,9 @@ export const validateProxyPreAction = (input: ProxyPreActionInput): string[] => 
   if (!input.internalPermissionReady) {
     reasons.push('Pre-action Computer Use capture reported a permission or app-approval blocker.');
   }
+  if (input.tool === 'perform_secondary_action' && (input.arguments.action !== 'Raise' || input.arguments.element_index !== '0')) {
+    reasons.push('Only the assigned window Raise action is permitted.');
+  }
   if (input.tool === 'press_key') {
     const key = input.arguments.key;
     if (typeof key !== 'string' || !allowedPlayerKeys.has(key.toLowerCase())) {

@@ -25,6 +25,7 @@ export interface CompletedComputerUseCall {
   fingerprint: string;
   resultSha256: string;
   markerVerified: boolean;
+  inputRejected?: 'stale-element' | 'no-window';
 }
 
 interface JsonObject {
@@ -63,7 +64,7 @@ const isTransientReconnectNotice = (message: string): boolean => {
   // Codex 0.145 exec JSONL drops ErrorNotification.will_retry. Its exact
   // reconnect notice is intermediate; turn.completed must still follow it.
   const match = message.match(
-    /^Reconnecting\.\.\. ([1-9]\d*)\/([1-9]\d*) \(stream disconnected before completion: websocket closed by server before response\.completed\)$/
+    /^Reconnecting\.\.\. ([1-9]\d*)\/([1-9]\d*) \((?:stream disconnected before completion: websocket closed by server before response\.completed|stream disconnected before completion: Transport error: network error: error decoding response body|request timed out)\)$/
   );
   return match !== null && Number(match[1]) <= Number(match[2]);
 };
@@ -96,6 +97,20 @@ export const computerUseResultText = (value: unknown): string => {
 
 const toolResultText = (item: JsonObject): string =>
   computerUseResultText(item.result ?? item.output ?? item.error);
+
+const rejectedNativeClickReason = (item: JsonObject): CompletedComputerUseCall['inputRejected'] => {
+  if (item.status !== 'failed' || stringValue(item.tool, item.name) !== 'click') return undefined;
+  const args = toolArguments(item);
+  if (!args || validateNativeClickTarget(args).length > 0) return undefined;
+  const content = objectValue(item.result)?.content;
+  if (!Array.isArray(content) || content.length !== 1) return undefined;
+  const block = objectValue(content[0]);
+  if (block?.type !== 'text') return undefined;
+  if (block.text === 'Computer Use server error -10005: noWindowsAvailable') return 'no-window';
+  if (typeof args.element_index === 'string' && block.text ===
+    'Computer Use server error -10005: The element ID is no longer valid. Try to get the on-screen content again and see if that resolves the issue.') return 'stale-element';
+  return undefined;
+};
 
 const canonicalize = (value: unknown): unknown => {
   if (Array.isArray(value)) return value.map(canonicalize);
@@ -166,7 +181,7 @@ export const parseCompletedComputerUseCall = (
       !tool ||
       !id ||
       !allowedToolNames.has(tool) ||
-      (status !== undefined && status !== 'completed' && status !== 'success') ||
+      (status !== undefined && status !== 'completed' && status !== 'success' && !rejectedNativeClickReason(item)) ||
       !args ||
       (tool === 'click' && validateNativeClickTarget(args).length > 0) ||
       stringValue(args.app) !== expectedBrowserApp
@@ -185,6 +200,7 @@ export const parseCompletedComputerUseCall = (
       fingerprint: computerUseCallFingerprint(tool, args),
       resultSha256: hashComputerUseResult(item.result ?? item.output ?? item.error),
       markerVerified,
+      ...(rejectedNativeClickReason(item) ? { inputRejected: rejectedNativeClickReason(item) } : {}),
     };
   } catch {
     return undefined;
@@ -202,6 +218,9 @@ const validateVisibleInput = (
   allowedPlayerKeys: ReadonlySet<string>
 ): string[] => {
   const reasons: string[] = [];
+  if (tool === 'perform_secondary_action' && (args.action !== 'Raise' || args.element_index !== '0')) {
+    reasons.push('Only the assigned window Raise action is permitted.');
+  }
   if (tool === 'press_key') {
     const key = stringValue(args.key);
     if (!key || !allowedPlayerKeys.has(key.toLowerCase())) {
@@ -230,6 +249,28 @@ const isModelOrConfigWarning = (line: string): boolean => {
       line
     );
   return (warning && sensitiveTopic) || silentFallback;
+};
+
+// The online auditor checks metadata and text, not image pixels. Keep the raw
+// transcript for result hashing and the final audit, but do not repeatedly parse
+// every prior base64 screenshot on the latency-sensitive capture boundary.
+export const compactWorkerAuditLine = (line: string): string => {
+  try {
+    const event = objectValue(JSON.parse(line) as unknown);
+    const item = event && objectValue(event.item);
+    if (item?.type !== 'mcp_tool_call') return line;
+    for (const key of ['result', 'output']) {
+      const result = objectValue(item[key]);
+      if (!Array.isArray(result?.content)) continue;
+      for (const value of result.content) {
+        const block = objectValue(value);
+        if (block?.type === 'image' && typeof block.data === 'string') block.data = '';
+      }
+    }
+    return JSON.stringify(event);
+  } catch {
+    return line;
+  }
 };
 
 export const auditWorkerTranscript = (input: TranscriptAuditInput): TranscriptAudit => {
@@ -308,6 +349,11 @@ export const auditWorkerTranscript = (input: TranscriptAuditInput): TranscriptAu
       pendingTransportFailures.add(`Worker transport recovery did not complete: ${httpsRecoveryNotice}.`);
       continue;
     }
+    if (eventType === 'item.completed' && itemType === 'error' &&
+      typeof item.message === 'string' &&
+      /^Under-development features enabled: code_mode\. Under-development features are incomplete and may behave unpredictably\. To suppress this warning, set `suppress_unstable_features_warning = true` in .+\/config\.toml\.$/.test(item.message)) {
+      continue;
+    }
     if (itemType !== 'mcp_tool_call') {
       if (!itemType || !harmlessItemTypes.has(itemType)) {
         block(`Unexpected non-Computer-Use item: ${itemType ?? 'unknown'}.`);
@@ -336,7 +382,7 @@ export const auditWorkerTranscript = (input: TranscriptAuditInput): TranscriptAu
       block(`Computer Use tool is not allowlisted: ${tool}.`);
       continue;
     }
-    if (eventType === 'item.completed' && status && status !== 'completed' && status !== 'success') {
+    if (eventType === 'item.completed' && status && status !== 'completed' && status !== 'success' && !rejectedNativeClickReason(item)) {
       block(`Computer Use call ${tool} did not complete successfully.`);
     }
 

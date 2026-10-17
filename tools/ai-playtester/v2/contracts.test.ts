@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { compactWorkerAuditLine } from './transcript.ts';
 
 import {
   COMPUTER_USE_MCP_COMMAND,
@@ -33,6 +34,26 @@ import {
 } from './index.ts';
 
 const sha = (character: string): string => character.repeat(64);
+
+test('online transcript compaction retains audit failures and raw result evidence', () => {
+  const capture = (text: string) => JSON.stringify({ type: 'item.completed', item: {
+    id: 'capture', type: 'mcp_tool_call', server: 'computer-use', tool: 'get_app_state',
+    arguments: { app: 'owned' }, status: 'completed',
+    result: { content: [{ type: 'text', text }, { type: 'image', data: 'A'.repeat(1_000_000), mimeType: 'image/png' }] },
+  } });
+  for (const text of ['visible-marker', 'wrong window', 'visible-marker Computer Use permissions are still pending']) {
+    const raw = capture(text);
+    const compact = compactWorkerAuditLine(raw);
+    const options = { expectedBrowserApp: 'owned', expectedMarker: 'visible-marker' };
+    assert.deepEqual(auditWorkerTranscript({ ...options, jsonl: compact }), auditWorkerTranscript({ ...options, jsonl: raw }));
+    assert.ok(compact.length < 1000);
+    assert.equal(JSON.parse(raw).item.result.content[1].data.length, 1_000_000);
+  }
+  const malformed = '{broken';
+  assert.equal(compactWorkerAuditLine(malformed), malformed);
+  const unexpected = JSON.stringify({ type: 'item.completed', item: { type: 'command_execution', command: 'unsafe' } });
+  assert.equal(compactWorkerAuditLine(unexpected), unexpected);
+});
 
 const validCheckpoint: CheckpointProvenance = {
   checkpointId: 'checkpoint-affected-1',
@@ -305,6 +326,7 @@ test('worker invocation is pinned, isolated, read-only, and Computer-Use-only', 
   });
   assert.deepEqual(invocation.args.slice(0, 2), ['exec', '--ignore-user-config']);
   assert.equal(invocation.args.includes('--ephemeral'), false);
+  assert.deepEqual(invocation.args.filter((_, index) => invocation.args[index - 1] === '--enable'), ['code_mode']);
   for (const value of [
     '--ignore-rules',
     '--strict-config',
@@ -1623,4 +1645,91 @@ test('transport recovery exception rejects model fallback and unknown warning it
     }), JSON.stringify({ type: 'turn.completed' })].join('\n');
     assert.deepEqual(auditWorkerTranscript({ jsonl }).blockingReasons, ['Unexpected non-Computer-Use item: error.']);
   }
+});
+
+
+test('only the explicitly enabled code-mode development notice is informational', () => {
+  const notice = (features: string): string => JSON.stringify({
+    type: 'item.completed',
+    item: { id: 'feature-notice', type: 'error', message:
+      `Under-development features enabled: ${features}. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set \`suppress_unstable_features_warning = true\` in /private/tmp/worker/home/config.toml.` },
+  });
+  const allowed = auditWorkerTranscript({ jsonl: [mcpEvent('1', 'get_app_state'), notice('code_mode')].join('\n'), complete: false });
+  assert.deepEqual(allowed.blockingReasons, []);
+  for (const features of ['code_mode, shell_tool', 'multi_agent_v2', 'unknown']) {
+    assert.match(auditWorkerTranscript({ jsonl: notice(features), complete: false }).blockingReasons.join(' '), /Unexpected non-Computer-Use item/);
+  }
+});
+
+
+test('request-timeout reconnect may recover but cannot pass without terminal completion', () => {
+  const retry = JSON.stringify({ type: 'error', message: 'Reconnecting... 2/5 (request timed out)' });
+  const jsonl = [mcpEvent('1', 'get_app_state'), retry].join('\n');
+  assert.equal(auditWorkerTranscript({ jsonl, complete: false }).valid, true);
+  assert.equal(auditWorkerTranscript({ jsonl }).valid, false);
+  assert.equal(auditWorkerTranscript({ jsonl: [jsonl, JSON.stringify({ type: 'turn.completed' })].join('\n') }).valid, true);
+  assert.equal(auditWorkerTranscript({ jsonl: [jsonl, JSON.stringify({ type: 'turn.failed', error: { message: 'request timed out' } })].join('\n') }).valid, false);
+});
+
+
+test('native stale-element rejection requires a fresh capture and preserves other failures', () => {
+  const app = 'Google Chrome';
+  const item = {
+    id: '2', type: 'mcp_tool_call', server: 'computer-use', tool: 'click', status: 'failed',
+    arguments: { app, element_index: '52' },
+    result: { content: [{ type: 'text', text: 'Computer Use server error -10005: The element ID is no longer valid. Try to get the on-screen content again and see if that resolves the issue.' }] },
+  };
+  const rejected = JSON.stringify({ type: 'item.completed', item });
+  const before = mcpEvent('1', 'get_app_state', 'computer-use', { app });
+  const after = mcpEvent('3', 'get_app_state', 'computer-use', { app });
+  assert.equal(auditWorkerTranscript({ jsonl: [before, rejected, after].join('\n'), expectedBrowserApp: app }).valid, true);
+  assert.equal(auditWorkerTranscript({ jsonl: [before, rejected].join('\n'), expectedBrowserApp: app }).valid, false);
+  assert.equal(parseCompletedComputerUseCall(rejected, app)?.inputRejected, 'stale-element');
+  for (const changed of [
+    { ...item, arguments: { app, x: 10, y: 20 } },
+    { ...item, result: { content: [{ type: 'text', text: 'Permission denied' }] } },
+    { ...item, arguments: { app: 'Other app', element_index: '52' } },
+  ]) {
+    const line = JSON.stringify({ type: 'item.completed', item: changed });
+    assert.equal(auditWorkerTranscript({ jsonl: [before, line, after].join('\n'), expectedBrowserApp: app }).valid, false);
+    assert.equal(parseCompletedComputerUseCall(line, app), undefined);
+  }
+});
+
+
+test('temporary native no-window rejection is retained and requires reacquiring the marked window', () => {
+  const app = 'Google Chrome';
+  const rejected = JSON.stringify({ type: 'item.completed', item: {
+    id: '2', type: 'mcp_tool_call', server: 'computer-use', tool: 'click', status: 'failed',
+    arguments: { app, x: 1160, y: 1200 },
+    result: { content: [{ type: 'text', text: 'Computer Use server error -10005: noWindowsAvailable' }] },
+  } });
+  const before = mcpEvent('1', 'get_app_state', 'computer-use', { app });
+  const after = mcpEvent('3', 'get_app_state', 'computer-use', { app });
+  assert.equal(parseCompletedComputerUseCall(rejected, app)?.inputRejected, 'no-window');
+  assert.equal(auditWorkerTranscript({ jsonl: [before, rejected, after].join('\n'), expectedBrowserApp: app }).valid, true);
+  assert.equal(auditWorkerTranscript({ jsonl: [before, rejected].join('\n'), expectedBrowserApp: app }).valid, false);
+  assert.equal(auditWorkerTranscript({ jsonl: [before, rejected, after].join('\n'), expectedBrowserApp: app, expectedMarker: 'missing-marker' }).valid, false);
+});
+
+
+test('native window control is restricted to Raise on the assigned root window', () => {
+  const app = 'Google Chrome';
+  const before = mcpEvent('1', 'get_app_state', 'computer-use', { app });
+  const after = mcpEvent('3', 'get_app_state', 'computer-use', { app });
+  const audit = (action: string, element_index: string): boolean => auditWorkerTranscript({
+    jsonl: [before, mcpEvent('2', 'perform_secondary_action', 'computer-use', { app, action, element_index }), after].join('\n'),
+    expectedBrowserApp: app, allowedComputerUseActions: ['perform_secondary_action'],
+  }).valid;
+  assert.equal(audit('Raise', '0'), true);
+  assert.equal(audit('Close', '0'), false);
+  assert.equal(audit('Raise', '14'), false);
+});
+
+test('response-decoding reconnect requires eventual terminal completion', () => {
+  const retry = JSON.stringify({ type: 'error', message: 'Reconnecting... 1/2 (stream disconnected before completion: Transport error: network error: error decoding response body)' });
+  const jsonl = [mcpEvent('1', 'get_app_state'), retry].join('\n');
+  assert.equal(auditWorkerTranscript({ jsonl, complete: false }).valid, true);
+  assert.equal(auditWorkerTranscript({ jsonl }).valid, false);
+  assert.equal(auditWorkerTranscript({ jsonl: [jsonl, JSON.stringify({ type: 'turn.completed' })].join('\n') }).valid, true);
 });

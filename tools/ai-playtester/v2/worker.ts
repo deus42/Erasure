@@ -12,7 +12,10 @@ export const COMPUTER_USE_TOOLS = [
   'scroll',
   'drag',
   'press_key',
+  'perform_secondary_action',
 ] as const;
+
+export const ENABLED_WORKER_FEATURES = ['code_mode'] as const;
 
 export const DISABLED_WORKER_FEATURES = [
   'computer_use',
@@ -104,6 +107,8 @@ export const buildWorkerInvocation = (input: WorkerInvocationInput): WorkerInvoc
     ...config('web_search', '"disabled"'),
     ...config('tools.web_search', 'false'),
   ];
+
+  for (const feature of ENABLED_WORKER_FEATURES) args.push('--enable', feature);
 
   for (const feature of DISABLED_WORKER_FEATURES) {
     args.push('--disable', feature);

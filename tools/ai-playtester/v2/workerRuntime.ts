@@ -40,6 +40,7 @@ import {
 } from './runtimeAttestation.ts';
 import {
   auditWorkerTranscript,
+  compactWorkerAuditLine,
   parseCompletedComputerUseCall,
   type CompletedComputerUseCall,
   type TranscriptAudit,
@@ -49,6 +50,7 @@ import {
   CODEX_COMMAND,
   CODEX_MODEL,
   DISABLED_WORKER_FEATURES,
+  ENABLED_WORKER_FEATURES,
 } from './worker.ts';
 import {
   parseWorkerResponse,
@@ -294,6 +296,7 @@ const requestRuntimeAttestation = async (input: {
     '-c',
     'tools.web_search=false',
   ];
+  for (const feature of ENABLED_WORKER_FEATURES) args.push('--enable', feature);
   for (const feature of DISABLED_WORKER_FEATURES) args.push('--disable', feature);
 
   const child = spawn(CODEX_COMMAND, args, {
@@ -613,6 +616,7 @@ const executeCodexWorkerInIsolation = async (
   const stderrPath = path.join(input.workerDirectory, stderrRef);
   let jsonl = '';
   let completeJsonl = '';
+  let onlineAuditJsonl = '';
   let stderr = '';
   let timedOut = false;
   let supervisorViolation: string | undefined;
@@ -627,7 +631,7 @@ const executeCodexWorkerInIsolation = async (
 
   const supervise = (): void => {
     const audit = auditWorkerTranscript({
-      jsonl: completeJsonl,
+      jsonl: onlineAuditJsonl,
       stderr,
       expectedBrowserApp: input.browserApp,
       expectedMarker: input.marker,
@@ -776,9 +780,12 @@ const executeCodexWorkerInIsolation = async (
       terminateOwnedWorker(child);
     }
     completeJsonl += `${line}\n`;
-    supervise();
+    // Stop at the capture boundary before auditing the growing image transcript.
+    // Otherwise a sequential native call can race the observer during that audit.
     const completedCall = parseObserverCall(line);
     if (completedCall && !supervisorViolation) queueObserverCall(completedCall);
+    onlineAuditJsonl += `${compactWorkerAuditLine(line)}\n`;
+    supervise();
   };
 
   child.stdout.on('data', (chunk: Buffer) => {
