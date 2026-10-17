@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { compactWorkerAuditLine } from './transcript.ts';
+import { CODEX_PROVIDER, CODEX_TRANSPORT } from './worker.ts';
 
 import {
   COMPUTER_USE_MCP_COMMAND,
@@ -333,7 +334,8 @@ test('worker invocation is pinned, isolated, read-only, and Computer-Use-only', 
     '--skip-git-repo-check',
     '--json',
     'gpt-5.6-sol',
-    'model_provider="openai"',
+    `model_provider=${JSON.stringify(CODEX_PROVIDER)}`,
+    ...Object.entries(CODEX_TRANSPORT).map(([key, value]) => `model_providers.${CODEX_PROVIDER}.${key}=${JSON.stringify(value)}`),
     'read-only',
     'model_reasoning_effort="high"',
     'history.persistence="save-all"',
@@ -891,17 +893,18 @@ test('owned server launch uses its dynamically reserved localhost port', () => {
 
 const runtimeAttestationResponse = {
   id: 2,
+  transportConfiguration: { model_provider: CODEX_PROVIDER, model_providers: { [CODEX_PROVIDER]: { ...CODEX_TRANSPORT } } },
   result: {
     thread: {
       id: 'thread-1',
       ephemeral: true,
       path: null,
-      modelProvider: 'openai',
+      modelProvider: CODEX_PROVIDER,
       cwd: '/private/tmp/get179-worker/workspace',
       cliVersion: '0.145.0',
     },
     model: 'gpt-5.6-sol',
-    modelProvider: 'openai',
+    modelProvider: CODEX_PROVIDER,
     cwd: '/private/tmp/get179-worker/workspace',
     runtimeWorkspaceRoots: ['/private/tmp/get179-worker/workspace'],
     instructionSources: [],
@@ -921,8 +924,9 @@ test('runtime attestation proves the resolved exact model without provider fallb
     {
       schema: 'codex_runtime_attestation_v1',
       source: 'codex-app-server-thread-start',
+      transport: CODEX_TRANSPORT,
       model: 'gpt-5.6-sol',
-      modelProvider: 'openai',
+      modelProvider: CODEX_PROVIDER,
       reasoningEffort: 'high',
       providerModelFallbackAllowed: false,
       ephemeral: true,
@@ -933,6 +937,19 @@ test('runtime attestation proves the resolved exact model without provider fallb
       multiAgentMode: 'explicitRequestOnly',
     }
   );
+});
+
+test('transport attestation rejects missing readback, endpoint drift, credentials and WebSockets', () => {
+  for (const provider of [undefined, { ...CODEX_TRANSPORT, base_url: 'https://example.com' },
+    { ...CODEX_TRANSPORT, supports_websockets: true }, { ...CODEX_TRANSPORT, requires_openai_auth: false },
+    { ...CODEX_TRANSPORT, env_key: 'UNREVIEWED_KEY' }, { ...CODEX_TRANSPORT, http_headers: { Authorization: 'unreviewed' } }]) {
+    assert.throws(() => parseCodexRuntimeAttestation({ ...runtimeAttestationResponse,
+      transportConfiguration: provider ? { model_provider: CODEX_PROVIDER, model_providers: { [CODEX_PROVIDER]: provider } } : undefined,
+    }, { workerCwd: '/private/tmp/get179-worker/workspace', providerModelFallbackAllowed: false }), /transport attestation/);
+  }
+  assert.throws(() => parseCodexRuntimeAttestation({ ...runtimeAttestationResponse,
+    result: { ...runtimeAttestationResponse.result, modelProvider: 'openai' },
+  }, { workerCwd: '/private/tmp/get179-worker/workspace', providerModelFallbackAllowed: false }), /isolated worker contract/);
 });
 
 test('runtime attestation accepts no capability roots as the strongest isolation', () => {
@@ -997,7 +1014,7 @@ test('runtime attestation binds the effective model to disposable same-thread st
   const workerCwd = '/private/tmp/get179-worker/workspace';
   const stateRows = [{
     id: threadId,
-    model_provider: 'openai',
+    model_provider: CODEX_PROVIDER,
     model: 'gpt-5.6-sol',
     reasoning_effort: 'high',
     cwd: workerCwd,
@@ -1011,7 +1028,7 @@ test('runtime attestation binds the effective model to disposable same-thread st
       payload: {
         id: threadId,
         cwd: workerCwd,
-        model_provider: 'openai',
+        model_provider: CODEX_PROVIDER,
         cli_version: '0.145.0',
         source: 'exec',
       },
@@ -1045,7 +1062,7 @@ test('runtime attestation binds the effective model to disposable same-thread st
     source: 'codex-exec-disposable-state-and-rollout',
     threadId,
     model: 'gpt-5.6-sol',
-    modelProvider: 'openai',
+    modelProvider: CODEX_PROVIDER,
     reasoningEffort: 'high',
     providerModelFallbackUsed: false,
     disposableIsolation: true,

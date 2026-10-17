@@ -4,6 +4,16 @@ import type { PlaytestPacketComputerUsePolicyV1 } from '../../../the-getaway/src
 
 export const CODEX_COMMAND = '/opt/homebrew/bin/codex' as const;
 export const CODEX_MODEL = 'gpt-5.6-sol' as const;
+// Codex 0.145 ignores overrides of the built-in openai provider. This separate
+// configuration uses the same authenticated OpenAI service over HTTPS only.
+export const CODEX_PROVIDER = 'getaway-openai-https' as const;
+export const CODEX_TRANSPORT = {
+  name: 'OpenAI',
+  base_url: 'https://chatgpt.com/backend-api/codex',
+  wire_api: 'responses',
+  requires_openai_auth: true,
+  supports_websockets: false,
+} as const;
 export const COMPUTER_USE_MCP_COMMAND =
   '/Users/deus/.codex/computer-use/Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient' as const;
 export const COMPUTER_USE_TOOLS = [
@@ -61,6 +71,12 @@ const requireAbsolute = (label: string, value: string): void => {
 
 const config = (key: string, value: string): string[] => ['-c', `${key}=${value}`];
 
+export const buildWorkerTransportArgs = (): string[] => [
+  ...config('model_provider', JSON.stringify(CODEX_PROVIDER)),
+  ...Object.entries(CODEX_TRANSPORT).flatMap(([key, value]) =>
+    config(`model_providers.${CODEX_PROVIDER}.${key}`, JSON.stringify(value))),
+];
+
 export const buildWorkerInvocation = (input: WorkerInvocationInput): WorkerInvocation => {
   requireAbsolute('workerHome', input.workerHome);
   requireAbsolute('workerCwd', input.workerCwd);
@@ -98,7 +114,7 @@ export const buildWorkerInvocation = (input: WorkerInvocationInput): WorkerInvoc
     'read-only',
     '--model',
     CODEX_MODEL,
-    ...config('model_provider', '"openai"'),
+    ...buildWorkerTransportArgs(),
     ...config('model_reasoning_effort', '"high"'),
     ...config('approval_policy', '"never"'),
     // Preserve the disposable worker's state database until the supervisor has

@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { CODEX_MODEL } from './worker.ts';
+import { CODEX_MODEL, CODEX_PROVIDER, CODEX_TRANSPORT } from './worker.ts';
 
 export const CODEX_RUNTIME_ATTESTATION_SCHEMA = 'codex_runtime_attestation_v1' as const;
 export const CODEX_EXEC_RUNTIME_ATTESTATION_SCHEMA =
@@ -10,7 +10,8 @@ export interface CodexRuntimeAttestation {
   schema: typeof CODEX_RUNTIME_ATTESTATION_SCHEMA;
   source: 'codex-app-server-thread-start';
   model: typeof CODEX_MODEL;
-  modelProvider: 'openai';
+  modelProvider: typeof CODEX_PROVIDER;
+  transport: typeof CODEX_TRANSPORT;
   reasoningEffort: 'high';
   providerModelFallbackAllowed: false;
   ephemeral: true;
@@ -26,7 +27,7 @@ export interface CodexExecRuntimeAttestation {
   source: 'codex-exec-disposable-state-and-rollout';
   threadId: string;
   model: typeof CODEX_MODEL;
-  modelProvider: 'openai';
+  modelProvider: typeof CODEX_PROVIDER;
   reasoningEffort: 'high';
   providerModelFallbackUsed: false;
   disposableIsolation: true;
@@ -54,6 +55,16 @@ export const parseCodexRuntimeAttestation = (
     throw new Error('Codex runtime attestation response is missing its result.');
   }
   const result = response.result;
+  // This is the app-server config/read response, not a copy of requested args.
+  const configuration = isRecord(response.transportConfiguration) ? response.transportConfiguration : undefined;
+  const providers = configuration && isRecord(configuration.model_providers) ? configuration.model_providers : undefined;
+  const provider = providers && isRecord(providers[CODEX_PROVIDER]) ? providers[CODEX_PROVIDER] : undefined;
+  if (!configuration || configuration.model_provider !== CODEX_PROVIDER || !provider ||
+    Object.entries(CODEX_TRANSPORT).some(([key, value]) => provider[key] !== value) ||
+    ['env_key', 'experimental_bearer_token', 'auth', 'aws', 'query_params', 'http_headers', 'env_http_headers']
+      .some(key => provider[key] != null)) {
+    throw new Error('Codex transport attestation did not preserve the pinned OpenAI HTTPS service.');
+  }
   const thread = isRecord(result.thread) ? result.thread : undefined;
   const sandbox = isRecord(result.sandbox) ? result.sandbox : undefined;
   const instructionSources = Array.isArray(result.instructionSources)
@@ -77,14 +88,14 @@ export const parseCodexRuntimeAttestation = (
     );
   }
   if (
-    result.modelProvider !== 'openai' ||
+    result.modelProvider !== CODEX_PROVIDER ||
     result.reasoningEffort !== 'high' ||
     result.approvalPolicy !== 'never' ||
     !thread ||
     thread.ephemeral !== true ||
     thread.path !== null ||
     thread.cwd !== expectation.workerCwd ||
-    thread.modelProvider !== 'openai' ||
+    thread.modelProvider !== CODEX_PROVIDER ||
     !sandbox ||
     sandbox.type !== 'readOnly' ||
     sandbox.networkAccess !== false ||
@@ -101,7 +112,8 @@ export const parseCodexRuntimeAttestation = (
     schema: CODEX_RUNTIME_ATTESTATION_SCHEMA,
     source: 'codex-app-server-thread-start',
     model: CODEX_MODEL,
-    modelProvider: 'openai',
+    modelProvider: CODEX_PROVIDER,
+    transport: { ...CODEX_TRANSPORT },
     reasoningEffort: 'high',
     providerModelFallbackAllowed: false,
     ephemeral: true,
@@ -186,7 +198,7 @@ export const parseCodexExecRuntimeAttestation = (input: {
   }
   if (
     state.id !== threadId ||
-    state.model_provider !== 'openai' ||
+    state.model_provider !== CODEX_PROVIDER ||
     !matchesWorkerCwd(state.cwd) ||
     state.source !== 'exec' ||
     state.cli_version !== input.codexVersion
@@ -211,7 +223,7 @@ export const parseCodexExecRuntimeAttestation = (input: {
   if (
     session.id !== threadId ||
     !matchesWorkerCwd(session.cwd) ||
-    session.model_provider !== 'openai' ||
+    session.model_provider !== CODEX_PROVIDER ||
     session.cli_version !== input.codexVersion ||
     session.source !== 'exec'
   ) {
@@ -241,7 +253,7 @@ export const parseCodexExecRuntimeAttestation = (input: {
     source: 'codex-exec-disposable-state-and-rollout',
     threadId,
     model: CODEX_MODEL,
-    modelProvider: 'openai',
+    modelProvider: CODEX_PROVIDER,
     reasoningEffort: 'high',
     providerModelFallbackUsed: false,
     disposableIsolation: true,

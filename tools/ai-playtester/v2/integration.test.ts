@@ -124,7 +124,7 @@ for (const mode of ['affected', 'closeout'] as const) {
   test(`GET-205 ${mode} proves the ordinary HIDZU episode through delivery`, () => {
     const packet = resolvePlaytestPacket('GET-205', mode);
     assert.deepEqual(validatePlaytestPacketV1(packet), { ok: true });
-    assert.equal(packet.revision, 30);
+    assert.equal(packet.revision, 31);
     assert.ok(Date.parse(packet.reviewedAt) <= Date.now());
     assert.equal('entryVisualTreatment' in packet, false);
     assert.equal(packet.workerCount, mode === 'closeout' ? 2 : 1);
@@ -136,6 +136,9 @@ for (const mode of ['affected', 'closeout'] as const) {
     assert.match(packet.visibleGoal, /actual case delivery/);
     assert.match(packet.visibleGoal, /straight-line, not automatic pathfinding/);
     assert.match(packet.visibleGoal, /physical cover/);
+    assert.match(packet.visibleGoal, /both cones/);
+    assert.match(packet.visibleGoal, /Immediately click the freshly indexed Observe/);
+    assert.match(packet.visibleGoal, /without predicting or reading hidden patrol phase/);
     assert.deepEqual(packet.computerUsePolicy.actionTools, ['click', 'press_key', 'perform_secondary_action']);
     assert.equal(packet.computerUsePolicy.keys.includes('o'), true);
     assert.equal(packet.requiredInvariants.some(i => i.id === 'observation-exercised'), true);

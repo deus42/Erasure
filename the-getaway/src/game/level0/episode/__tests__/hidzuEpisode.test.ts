@@ -1,4 +1,5 @@
-import {createHidzuEpisode,stepHidzuEpisode,interactHidzuEpisode,episodeWalkable,guardSeesPlayer,EPISODE_CACHE,EPISODE_EXIT,EPISODE_CONTACT,episodeOccludingSources,episodeSecurity,episodeGuardPose,chooseHidzuEpisode,resumeHidzuEpisode} from '../hidzuEpisode';
+import {createHidzuEpisode,stepHidzuEpisode,interactHidzuEpisode,episodeWalkable,guardSeesPlayer,EPISODE_CACHE,EPISODE_EXIT,EPISODE_CONTACT,EPISODE_GATE,episodeOccludingSources,episodeSecurity,episodeGuardPose,chooseHidzuEpisode,resumeHidzuEpisode} from '../hidzuEpisode';
+import {getEpisodeDialogue} from '../hidzuEpisodeDialogue';
 import {createInitialLevel0RunState} from '../../runtime/safehouse';
 import {decodeLevel0Autosave,writeLevel0Autosave,LEVEL0_AUTOSAVE_KEY} from '../../runtime/persistence';
 
@@ -105,6 +106,47 @@ describe('HIDZU playable encounter',()=>{
   s=stepHidzuEpisode(s,{x:0,y:0},.05);
   const resumed=resumeHidzuEpisode(s);
   expect(resumed).toMatchObject({phase:'infiltrate',elapsed:s.elapsed,feedback:'episode.interrupted',progress:{extractionSeconds:null,interruptions:1}});
+ });
+
+ it('retains earned delivery and its truthful debrief through Continue after an interrupted extraction',()=>{
+  const roundTrip=(episode:ReturnType<typeof createHidzuEpisode>)=>{
+   const run=createInitialLevel0RunState('hidzu-delivery-save','cover.neighbor');
+   run.hidzuEpisode=episode;run.player={position:episode.position,facing:episode.facing};
+   writeLevel0Autosave(localStorage,run,140);
+   const decoded=decodeLevel0Autosave(localStorage.getItem(LEVEL0_AUTOSAVE_KEY)!);
+   if(decoded.status!=='compatible'||!decoded.envelope.payload.hidzuEpisode)throw new Error('Episode save must remain compatible');
+   return resumeHidzuEpisode(decoded.envelope.payload.hidzuEpisode);
+  };
+  let s=interactHidzuEpisode({...createHidzuEpisode(),position:{...EPISODE_GATE}});
+  s=chooseHidzuEpisode(s,'gate_policy');
+  expect(getEpisodeDialogue(s,false)?.lines.join(' ')).toContain('no authorization');
+  s=chooseHidzuEpisode(s,'leave');
+  s=interactHidzuEpisode({...s,position:{...EPISODE_CONTACT}});
+  s=chooseHidzuEpisode(s,'route');s=chooseHidzuEpisode(s,'leave');
+  for(let i=0;i<64;i++)s=stepHidzuEpisode(s,{x:0,y:0},.05);
+  s=chooseHidzuEpisode(interactHidzuEpisode({...s,position:{...EPISODE_CACHE}}),'extract');
+  s=roundTrip(s);
+  expect(s).toMatchObject({phase:'infiltrate',progress:{interruptions:1,extractionSeconds:null,routeKnown:true,patrolKnown:false}});
+  // Continue never awards the unfinished case; the complete live-duration action is still required.
+  expect(interactHidzuEpisode({...s,position:{...EPISODE_EXIT}}).progress?.conversation).toBeNull();
+  s=chooseHidzuEpisode(interactHidzuEpisode(s),'extract');
+  for(let i=0;i<120;i++)s=stepHidzuEpisode(s,{x:0,y:0},.05);
+  expect(s.phase).toBe('return');
+  s=roundTrip({...s,position:{...EPISODE_EXIT}});
+  expect(s.phase).toBe('return');
+  expect(interactHidzuEpisode({...s,suspicion:20}).feedback).toBe('episode.unsafe');
+  s=interactHidzuEpisode(s);
+  expect(getEpisodeDialogue(s,false)?.choices.map(choice=>choice.id)).toEqual(['finish','leave']);
+  s=chooseHidzuEpisode(s,'finish');
+  const before=getEpisodeDialogue(s,false);
+  s=roundTrip(s);
+  expect(s).toMatchObject({phase:'complete',progress:{conversation:null,interruptions:1}});
+  const after=interactHidzuEpisode(s);
+  expect(getEpisodeDialogue(after,false)).toEqual(before);
+  const report=getEpisodeDialogue(after,false)!.lines.join(' ');
+  expect(report).toContain('service route learned');expect(report).toContain('patrol not discussed');
+  expect(report).toContain('entry refused');expect(report).toContain('interrupted extractions: 1');
+  expect(report).toContain('without being noticed');
  });
 
  it('uses only witnessed last-known evidence and never teleports the investigating guard',()=>{

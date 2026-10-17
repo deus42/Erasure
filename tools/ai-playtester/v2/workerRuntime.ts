@@ -48,6 +48,7 @@ import {
 import {
   buildWorkerInvocation,
   CODEX_COMMAND,
+  buildWorkerTransportArgs,
   CODEX_MODEL,
   DISABLED_WORKER_FEATURES,
   ENABLED_WORKER_FEATURES,
@@ -283,8 +284,7 @@ const requestRuntimeAttestation = async (input: {
     '--strict-config',
     '-c',
     `model="${CODEX_MODEL}"`,
-    '-c',
-    'model_provider="openai"',
+    ...buildWorkerTransportArgs(),
     '-c',
     'model_reasoning_effort="high"',
     '-c',
@@ -310,6 +310,7 @@ const requestRuntimeAttestation = async (input: {
   let response: unknown;
   let protocolError: Error | undefined;
   let initialized = false;
+  let transportConfiguration: unknown;
   const send = (value: unknown): void => {
     child.stdin.write(`${JSON.stringify(value)}\n`);
   };
@@ -329,6 +330,13 @@ const requestRuntimeAttestation = async (input: {
         if (message.id === 1 && !initialized) {
           if (message.error) throw new Error('Codex app-server rejected initialization.');
           initialized = true;
+          send({ jsonrpc: '2.0', id: 3, method: 'config/read', params: { includeLayers: false } });
+        } else if (message.id === 3) {
+          const configuration = message as { error?: unknown; result?: { config?: unknown } };
+          if (configuration.error || !configuration.result?.config) {
+            throw new Error('Codex app-server did not read back its effective transport configuration.');
+          }
+          transportConfiguration = configuration.result.config;
           send({
             jsonrpc: '2.0',
             id: 2,
@@ -347,7 +355,7 @@ const requestRuntimeAttestation = async (input: {
             },
           });
         } else if (message.id === 2) {
-          response = message;
+          response = { ...message, transportConfiguration };
           child.stdin.end();
           child.kill('SIGTERM');
         }
