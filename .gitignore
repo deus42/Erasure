@@ -161,3 +161,18 @@ art/actors/get206/.staging/
 .superpowers/
 memory-bank/.smart-env/
 memory-bank/copilot/
+
+# GET-205 composition iterations are local evidence, not source candidates.
+# Keep the accepted source and runtime export explicitly visible to Git.
+/art/blender/get205/composition-frame/*
+!/art/blender/get205/composition-frame/accepted-2026-10-16/
+!/art/blender/get205/composition-frame/runtime-export/
+/art/blender/get205/composition-frame/accepted-2026-10-16/*.blend1
+/art/blender/get205/composition-frame/accepted-2026-10-16/full-comparison.png
+/art/references/get205/.generated/
+/art/references/get205/v5-hero-massing-*.png
+/art/references/get205/v6-reference-native-*.png
+/art/references/get205/v6-reference-native-plan-validation.json
+/get205-*.png
+# Old derived episode plates remain local; the source manifest is preserved.
+/the-getaway/public/environment/hidzu-episode/*.png

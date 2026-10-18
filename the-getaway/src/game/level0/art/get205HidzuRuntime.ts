@@ -10,7 +10,6 @@ import {
   GET205_V6_REGISTRATION,
 } from './get205ReferenceNativeCity';
 import type { Level0LightingState } from './types';
-import { resolveGet205LayoutV8Visual } from '../layout/get205LayoutV8';
 
 export interface Get205AssetState {
   readonly path: string;
@@ -260,9 +259,6 @@ export const resolveLevel0RuntimeVisual = (
     typeof window === 'undefined' ? 1440 : window.innerWidth
   );
   if (parameters.get('visualTreatment') === 'get204-1') return GET204_CITY_RUNTIME;
-  if (parameters.get('visualTreatment') === 'get205-layout-v8') {
-    return resolveGet205LayoutV8Visual(width);
-  }
   const forcedProfile = parameters.get('visualProfile');
   if (forcedProfile === 'desktop' || forcedProfile === 'mobile') {
     return GET205_HIDZU_RUNTIME_PROFILES[forcedProfile];

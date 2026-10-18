@@ -597,17 +597,14 @@ export const resolveGet204CityOverviewFitZoom = (
 
 export const resolveGet204CityStartPosition = (
   fallback: WorldPoint,
-  search?: string,
-  visual: Get204CityRuntimeVisual = GET204_CITY_RUNTIME
+  search?: string
 ): WorldPoint => {
   const source = search ?? (typeof window === 'undefined' ? '' : window.location.search);
   const parameters = new URLSearchParams(source);
   if (parameters.get('visualGate') === 'get204-1') {
     return { ...GET204_CITY_RUNTIME.proofStart };
   }
-  return parameters.get('visualTreatment') === 'get205-layout-v8'
-    ? { ...visual.proofStart }
-    : { ...fallback };
+  return { ...fallback };
 };
 
 export const resolveGet204CityInitialZoom = (

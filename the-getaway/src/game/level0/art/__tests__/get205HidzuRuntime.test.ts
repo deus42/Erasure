@@ -33,6 +33,14 @@ const readAsset = (assetPath: string): Buffer =>
   readFileSync(resolve(process.cwd(), 'public', assetPath));
 
 describe('GET-205 wet blue-black production treatment', () => {
+  it.each([1440, 390])('ignores retired layout switches at width %i', (width) => {
+    for (const treatment of ['get205-layout-v8', 'get205-user-plan-compact', 'get205-composed-r4']) {
+      expect(resolveLevel0RuntimeVisual(`?visualTreatment=${treatment}`, width)).toBe(
+        resolveLevel0RuntimeVisual('', width)
+      );
+    }
+  });
+
   it('inherits the accepted GET-204 geometry, camera, and runtime population', () => {
     expect(GET205_HIDZU_RUNTIME_VISUAL).toMatchObject({
       id: 'get205-reference-native-production-v5-desktop',

@@ -49,7 +49,6 @@ import {
   resolveLevel0SceneSpriteSheetRefs,
   resolveLevel0SpriteDirection,
 } from './level0ActorPresentation';
-import { isGet205LayoutV8Visual } from '../layout/get205LayoutV8';
 import {
   resolveGet204CityInitialZoom,
   resolveGet204CityLayerTopLeft,
@@ -569,18 +568,15 @@ export class Level0Scene extends Phaser.Scene {
         graphics.strokePoints(surface.polygon.map(project), true);
       });
 
-      if (!isGet205LayoutV8Visual(activeVisual)) {
-        contract.traversalLoops.forEach((loop, index) => {
-          const graphics = this.add.graphics().setDepth(4);
-          graphics.lineStyle(3, [0xa0743d, 0x557b76, 0x6f6252][index] ?? 0x6f6252, 0.32);
-          graphics.strokePoints(loop.points.map(project), false);
-        });
-      }
+      contract.traversalLoops.forEach((loop, index) => {
+        const graphics = this.add.graphics().setDepth(4);
+        graphics.lineStyle(3, [0xa0743d, 0x557b76, 0x6f6252][index] ?? 0x6f6252, 0.32);
+        graphics.strokePoints(loop.points.map(project), false);
+      });
 
       contract.buildingFootprints.forEach((footprint, index) => {
         this.drawBuilding(footprint, index);
       });
-      if (isGet205LayoutV8Visual(activeVisual)) this.drawGet205LayoutV8Fixtures();
     }
 
     contract.anchors.forEach((anchor) => {
@@ -941,79 +937,19 @@ export class Level0Scene extends Phaser.Scene {
     const roof = base.map((point) => new Phaser.Math.Vector2(point.x, point.y - verticalOffset));
     const depth = 100 + Math.max(...base.map((point) => point.y));
     const graphics = this.add.graphics().setDepth(depth);
-    const recovery = isGet205LayoutV8Visual(activeVisual);
-    const landmark = footprint.id === 'hidzu.landmark';
-    const palette = landmark
-      ? { right: 0x19343b, left: 0x111f27, roof: 0x31515a, trim: 0x71c5ce }
-      : footprint.function.includes('life-street') || footprint.function.includes('junction')
-        ? { right: 0x514942, left: 0x373a3e, roof: 0x667078, trim: 0xc2a36c }
-        : footprint.function.includes('safehouse') || footprint.function.includes('southwest')
-          ? { right: 0x3f4852, left: 0x2d343d, roof: 0x59636d, trim: 0x7f95a2 }
-          : { right: 0x3e4851, left: 0x2d353d, roof: 0x56636d, trim: 0x6f8d98 };
-
-    graphics.fillStyle(recovery ? palette.right : index % 3 === 0 ? 0x4a433b : index % 3 === 1 ? 0x45484a : 0x3d4145, 1);
+    graphics.fillStyle(index % 3 === 0 ? 0x4a433b : index % 3 === 1 ? 0x45484a : 0x3d4145, 1);
     graphics.fillPoints([roof[1]!, base[1]!, base[2]!, roof[2]!], true);
-    graphics.fillStyle(recovery ? palette.left : index % 3 === 0 ? 0x393632 : 0x34383b, 1);
+    graphics.fillStyle(index % 3 === 0 ? 0x393632 : 0x34383b, 1);
     graphics.fillPoints([roof[2]!, base[2]!, base[3]!, roof[3]!], true);
-    graphics.fillStyle(recovery ? palette.roof : index % 3 === 0 ? 0x686057 : 0x5b5b58, 1);
+    graphics.fillStyle(index % 3 === 0 ? 0x686057 : 0x5b5b58, 1);
     graphics.fillPoints(roof, true);
-    graphics.lineStyle(2, recovery ? 0x111820 : 0x18191b, 0.9);
+    graphics.lineStyle(2, 0x18191b, 0.9);
     graphics.strokePoints(roof, true);
     graphics.lineBetween(roof[1]!.x, roof[1]!.y, base[1]!.x, base[1]!.y);
     graphics.lineBetween(roof[2]!.x, roof[2]!.y, base[2]!.x, base[2]!.y);
     graphics.lineBetween(roof[3]!.x, roof[3]!.y, base[3]!.x, base[3]!.y);
 
     const center = average(roof);
-    if (recovery) {
-      const interpolate = (
-        start: Phaser.Math.Vector2,
-        end: Phaser.Math.Vector2,
-        amount: number
-      ) => new Phaser.Math.Vector2(
-        Phaser.Math.Linear(start.x, end.x, amount),
-        Phaser.Math.Linear(start.y, end.y, amount)
-      );
-      const floorCount = Math.min(7, Math.max(2, Math.round(height)));
-      graphics.lineStyle(1, palette.trim, landmark ? 0.5 : 0.22);
-      for (let floor = 1; floor < floorCount; floor += 1) {
-        const amount = floor / floorCount;
-        const rightA = interpolate(roof[1]!, base[1]!, amount);
-        const rightB = interpolate(roof[2]!, base[2]!, amount);
-        const leftA = interpolate(roof[2]!, base[2]!, amount);
-        const leftB = interpolate(roof[3]!, base[3]!, amount);
-        graphics.lineBetween(rightA.x, rightA.y, rightB.x, rightB.y);
-        graphics.lineBetween(leftA.x, leftA.y, leftB.x, leftB.y);
-      }
-      graphics.fillStyle(0x1b252d, 0.95);
-      graphics.fillRoundedRect(center.x - 7, center.y - 5, 14, 10, 2);
-      if (index % 3 === 0) {
-        graphics.lineStyle(2, 0x26333b, 0.85);
-        graphics.strokeCircle(center.x + 12, center.y - 2, 4);
-      }
-      if (landmark) {
-        const faceCenter = average([roof[1]!, roof[2]!, base[1]!, base[2]!]);
-        this.add
-          .text(faceCenter.x, faceCenter.y - 8, 'HIDZU', {
-            fontFamily: '"Avenir Next Condensed", "Arial Narrow", sans-serif',
-            fontStyle: 'bold',
-            fontSize: '18px',
-            color: '#d9f5f6',
-            backgroundColor: '#10232bea',
-            padding: { x: 8, y: 4 },
-          })
-          .setOrigin(0.5)
-          .setDepth(depth + 2);
-        this.add
-          .text(faceCenter.x, faceCenter.y + 16, '07', {
-            fontFamily: 'monospace',
-            fontSize: '10px',
-            color: '#7fd1d7',
-          })
-          .setOrigin(0.5)
-          .setDepth(depth + 2);
-      }
-      return;
-    }
 
     this.add
       .text(center.x, center.y, index === 3 ? 'HIDZU LOGISTICS' : `BLOCK ${index + 1}`, {
@@ -1027,88 +963,7 @@ export class Level0Scene extends Phaser.Scene {
       .setDepth(depth + 1);
   }
 
-  private drawGet205LayoutV8Fixtures(): void {
-    const crossing = this.add.graphics().setDepth(8);
-    crossing.lineStyle(3, 0xb7b8b4, 0.68);
-    for (let stripe = 0; stripe < 5; stripe += 1) {
-      const y = 19.1 + stripe * 0.36;
-      const start = project({ x: 20.05, y });
-      const end = project({ x: 21.95, y });
-      crossing.lineBetween(start.x, start.y, end.x, end.y);
-    }
-
-    const gateStart = project({ x: 19.8, y: 13.8 });
-    const gateEnd = project({ x: 22.2, y: 13.8 });
-    const gateDepth = 110 + Math.max(gateStart.y, gateEnd.y);
-    const gate = this.add.graphics().setDepth(gateDepth);
-    gate.lineStyle(5, 0xc34245, 1);
-    gate.lineBetween(gateStart.x, gateStart.y - 6, gateEnd.x, gateEnd.y - 6);
-    gate.lineStyle(2, 0xe9ddd0, 0.9);
-    gate.lineBetween(gateStart.x, gateStart.y - 6, gateEnd.x, gateEnd.y - 6);
-    [gateStart, gateEnd].forEach((position) => {
-      gate.fillStyle(0x171d23, 1);
-      gate.fillRect(position.x - 4, position.y - 22, 8, 22);
-      gate.fillStyle(0xe34b4e, 1);
-      gate.fillCircle(position.x, position.y - 25, 4);
-    });
-
-    const gateLabelPosition = project({ x: 23.2, y: 13.15 });
-    this.add
-      .text(gateLabelPosition.x, gateLabelPosition.y - 18, 'RESTRICTED', {
-        fontFamily: '"Avenir Next Condensed", "Arial Narrow", sans-serif',
-        fontStyle: 'bold',
-        fontSize: '10px',
-        color: '#f0d6d2',
-        backgroundColor: '#521e23e8',
-        padding: { x: 5, y: 2 },
-      })
-      .setOrigin(0.5)
-      .setDepth(gateDepth + 2);
-
-    const terminals = contract.anchors.filter(({ kind }) => kind === 'terminal');
-    terminals.forEach((terminal) => {
-      const position = project(terminal.position);
-      const kiosk = this.add.graphics().setDepth(115 + position.y);
-      kiosk.fillStyle(0x17242b, 1);
-      kiosk.fillRoundedRect(position.x - 7, position.y - 30, 14, 30, 2);
-      kiosk.fillStyle(0x66cbd4, 0.95);
-      kiosk.fillRoundedRect(position.x - 5, position.y - 26, 10, 12, 1);
-      kiosk.lineStyle(1, 0xb8edf0, 0.8);
-      kiosk.strokeRoundedRect(position.x - 5, position.y - 26, 10, 12, 1);
-    });
-
-    const shelterCenter = project({ x: 16.3, y: 21.9 });
-    const shelter = this.add.graphics().setDepth(115 + shelterCenter.y);
-    shelter.fillStyle(0x2d414a, 1);
-    shelter.fillRoundedRect(shelterCenter.x - 44, shelterCenter.y - 48, 88, 10, 3);
-    shelter.lineStyle(3, 0x6c8790, 0.95);
-    shelter.lineBetween(shelterCenter.x - 38, shelterCenter.y - 38, shelterCenter.x - 38, shelterCenter.y);
-    shelter.lineBetween(shelterCenter.x + 38, shelterCenter.y - 38, shelterCenter.x + 38, shelterCenter.y);
-    shelter.lineStyle(5, 0x756854, 0.95);
-    shelter.lineBetween(shelterCenter.x - 26, shelterCenter.y - 10, shelterCenter.x + 26, shelterCenter.y - 10);
-    shelter.fillStyle(0x55b8c2, 0.95);
-    shelter.fillRoundedRect(shelterCenter.x + 27, shelterCenter.y - 34, 8, 18, 1);
-
-    const cafeCenter = project({ x: 11.3, y: 21.7 });
-    const cafe = this.add.graphics().setDepth(114 + cafeCenter.y);
-    cafe.fillStyle(0xb7844e, 0.95);
-    cafe.fillPoints([
-      new Phaser.Math.Vector2(cafeCenter.x - 42, cafeCenter.y - 34),
-      new Phaser.Math.Vector2(cafeCenter.x + 42, cafeCenter.y - 34),
-      new Phaser.Math.Vector2(cafeCenter.x + 34, cafeCenter.y - 20),
-      new Phaser.Math.Vector2(cafeCenter.x - 34, cafeCenter.y - 20),
-    ], true);
-    cafe.lineStyle(2, 0xe0be82, 0.75);
-    cafe.lineBetween(cafeCenter.x - 14, cafeCenter.y - 34, cafeCenter.x - 10, cafeCenter.y - 20);
-    cafe.lineBetween(cafeCenter.x + 14, cafeCenter.y - 34, cafeCenter.x + 10, cafeCenter.y - 20);
-    [-18, 18].forEach((offset) => {
-      cafe.fillStyle(0x6f5a42, 1);
-      cafe.fillCircle(cafeCenter.x + offset, cafeCenter.y - 6, 5);
-    });
-  }
-
   private drawAnchor(anchor: Level0Anchor): AnchorVisual[] {
-    if (isGet205LayoutV8Visual(activeVisual)) return [];
     if (anchor.id === 'safehouse.boundary') {
       const center = projection.layoutToScene(anchor.position);
       const graphics = this.add.graphics().setDepth(12);
@@ -1234,7 +1089,7 @@ export class Level0Scene extends Phaser.Scene {
     // GET-205 population policy: authored mission presence only — the seven
     // manifest slots ship via the visual's population; the OPEN-CIV-001
     // scheduled groups (delivery/queue crowds) stay disabled on the v6 city.
-    if (isGet205RuntimeVisual(activeVisual) || isGet205LayoutV8Visual(activeVisual)) return;
+    if (isGet205RuntimeVisual(activeVisual)) return;
     Object.values(LEVEL0_CIVILIAN_GROUPS).forEach((group) => {
       const anchor = contract.anchors.find(
         (candidate) => candidate.id === group.contextAnchorId
@@ -1260,7 +1115,6 @@ export class Level0Scene extends Phaser.Scene {
   }
 
   private createLoopSignage(): void {
-    if (isGet205LayoutV8Visual(activeVisual)) return;
     const ukrainian = this.runtime.getLocale() === 'uk';
     LEVEL0_LOOP_SIGNAGE.forEach((signage) => {
       const scenePosition = projection.layoutToScene(signage.position);
@@ -1281,7 +1135,6 @@ export class Level0Scene extends Phaser.Scene {
   }
 
   private createShutterOverlays(): void {
-    if (isGet205LayoutV8Visual(activeVisual)) return;
     LEVEL0_SHUTTER_DOORS.forEach((door) => {
       const scenePosition = projection.layoutToScene(door.position);
       const graphics = this.add.graphics();

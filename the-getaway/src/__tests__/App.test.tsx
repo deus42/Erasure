@@ -159,14 +159,14 @@ describe('canonical Level 0 runtime entry', () => {
     expect(screen.queryByTestId('level0-game-canvas')).not.toBeInTheDocument();
   });
 
-  it('keeps the temporary GET-205 v8 layout route out of production persistence', async () => {
+  it('treats a retired layout query as an ordinary persisted New Game', async () => {
     window.history.replaceState({}, '', '/?visualTreatment=get205-layout-v8');
     render(<App />);
 
     await startNormalRun();
 
     expect(store.getState().level0Runtime.status).toBe('active');
-    expect(window.localStorage.getItem(LEVEL0_AUTOSAVE_KEY)).toBeNull();
+    expect(window.localStorage.getItem(LEVEL0_AUTOSAVE_KEY)).not.toBeNull();
   });
 
   it('confirms a real public-terminal interaction instead of generic feedback', async () => {
