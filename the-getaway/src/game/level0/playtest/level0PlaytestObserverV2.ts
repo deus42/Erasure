@@ -280,10 +280,9 @@ const probeObserved = (
     case 'level0.return':
       return runtime.completion.medkitsReturned || missionReached(runtime.mission, 'L0_LIRA_RETURN');
     case 'level0.transit-validation':
-      return runtime.completion.transitValidated ||
-        missionReached(runtime.mission, 'L0_TRANSIT_VALIDATION');
+      return runtime.completion.transitValidated;
     case 'level0.debrief':
-      return missionReached(runtime.mission, 'L0_DEBRIEF');
+      return runtime.completion.medkitsReturned && runtime.completion.transitValidated && missionReached(runtime.mission, 'L0_DEBRIEF');
     case 'level0.capture':
       return runtime.failureCause === 'failure.capture';
     case 'level0.deadline':

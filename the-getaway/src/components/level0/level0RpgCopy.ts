@@ -101,7 +101,7 @@ export const LEVEL0_GATE_LABELS: Record<Level0GateId, Level0LocalizedCopy> = {
   'gate.brant_credibility': { en: 'Establish credibility', uk: 'Підтвердити довіру' },
   'gate.public_blend': { en: 'Blend with public activity', uk: 'Злитися з публічним рухом' },
   'gate.camera_loop': { en: 'Loop the connected camera', uk: 'Зациклити підключену камеру' },
-  'gate.camera_trace': { en: 'Avoid leaving a trace', uk: 'Не залишити сліду' },
+  'gate.camera_trace': { en: 'Camera trace outcome', uk: 'Наслідок трасування камери' },
   'gate.manifest_recognition': { en: 'Recognize the manifest', uk: 'Розпізнати маніфест' },
   'gate.intercept_social': { en: 'Talk through interception', uk: 'Вийти з перехоплення розмовою' },
   'gate.intercept_composure': { en: 'Hold the cover story', uk: 'Втримати легенду' },
@@ -130,6 +130,17 @@ export const LEVEL0_RESEARCH_COPY: Record<Level0ResearchOptionId, {
 };
 
 const FACT_COPY: Record<string, Level0LocalizedCopy> = {
+  'fact.lira.public_entrance':{en:'Public delivery processing closes at 22:00',uk:'Публічний прийом доставок зачиняється о 22:00'},
+  'fact.lira.curfew_service_side':{en:'The service side remains reachable after curfew',uk:'Сервісний бік доступний після комендантської години'},
+  'fact.lira.midnight_deadline':{en:'Return the medicine and validate passage before midnight',uk:'Поверніть ліки та підтвердьте транзит до півночі'},
+  'fact.brant.delivery_window':{en:'Brant confirmed the public delivery window before 22:00',uk:'Брант підтвердив прийом публічних доставок до 22:00'},
+  'fact.transit.credential_issued':{en:'Lira issued an outbound credential',uk:'Ліра видала транзитний пропуск'},
+  'fact.transit.validated':{en:'Outbound passage toward Miami is validated',uk:'Транзит у напрямку Маямі підтверджено'},
+  'fact.lira.stakes':{en:'The clinic lost service access when its identity was revoked',uk:'Клініка втратила доступ до послуг після скасування її ідентичності'},
+  'fact.lira.medkits_seized':{en:'Lira needs the confiscated clinic medkits',uk:'Лірі потрібні конфісковані аптечки для клініки'},
+  'fact.lira.passage_bargain':{en:'Lira can issue passage toward Miami before midnight',uk:'Ліра може видати пропуск до Маямі до півночі'},
+  'fact.brant.service_route':{en:'Brant identified the screened service bypass',uk:'Брант указав сервісний обхід за ширмою'},
+  'fact.cache.cold_iron_copied':{en:'A copy of the Cold Iron shipping manifest',uk:'Копія вантажної накладної Cold Iron'},
   'fact.brant.delivery_protocol': {
     en: 'Brant’s delivery protocol',
     uk: 'Протокол доставки Бранта',
@@ -157,6 +168,20 @@ const FACT_COPY: Record<string, Level0LocalizedCopy> = {
 };
 
 const SOURCE_COPY: Record<string, Level0LocalizedCopy> = {
+  'dialogue.lira':{en:'Lira’s briefing',uk:'Розмова з Лірою'},
+  'dialogue.naila':{en:'Naila’s explanation',uk:'Пояснення Найли'},
+  'dialogue.brant':{en:'Brant’s delivery protocol',uk:'Протокол доставок Бранта'},
+  'terminal.cache_manifest':{en:'Service-locker manifest',uk:'Накладна біля сервісної шафи'},
+  'terminal.outbound_transit':{en:'Outbound terminal',uk:'Транзитний термінал'},
+  'contact.naila.pressure':{en:'Exposed contact with Naila',uk:'Незахищений контакт із Найлою'},
+  'interception.failed_breakaway':{en:'HIDZU security blocked the repeated breakaway and confirmed custody',uk:'Охорона HIDZU заблокувала повторну втечу та підтвердила затримання'},
+  'camera.feed_change':{en:'Detected logistics camera feed alteration',uk:'Виявлена зміна відеопотоку логістики'},
+  'verification.incomplete':{en:'Pedestrian verification left incomplete',uk:'Незавершена пішохідна перевірка'},
+  'camera.logistics.entry':{en:'Logistics entrance camera',uk:'Камера входу в логістику'},
+  'camera.logistics.cache':{en:'Service locker camera',uk:'Камера сервісної шафи'},
+  'needle':{en:'Needle verification',uk:'Перевірка Needle'},
+  'security.human':{en:'HIDZU security sighting',uk:'Спостереження охорони HIDZU'},
+  'interception.escape':{en:'Physical escape',uk:'Фізична втеча'},
   'safehouse.rest': { en: 'Safehouse recovery', uk: 'Відновлення в безпечному місці' },
   'clock.deadline': { en: 'Midnight deadline', uk: 'Опівнічний дедлайн' },
   'camera.identity_gate': { en: 'Identity-gate camera', uk: 'Камера перевірки особи' },
@@ -229,7 +254,17 @@ export const describeLevel0GateReason = (
       : `Met by fact: ${describeLevel0Fact(verdict.factId, false)}.`;
   }
   if (verdict.reasonId === 'gate.met.costed' && verdict.costedPathId) {
-    return ukrainian ? 'Умова виконана через заявлену ціну.' : 'Met by accepting the declared cost.';
+    const costs:Record<string,Level0LocalizedCopy>={
+      'cost.listen_longer_5m':{en:'Listen longer: five world minutes.',uk:'Вислухати докладніше: п’ять ігрових хвилин.'},
+      'cost.press_naila_paranoia':{en:'Exposed contact: +5 Paranoia.',uk:'Незахищений контакт: +5 параної.'},
+      'cost.buy_time_10m':{en:'Establish credibility: ten world minutes.',uk:'Підтвердити легенду: десять ігрових хвилин.'},
+      'cost.wait_busy_window_10m':{en:'Manual delivery review: ten world minutes.',uk:'Ручна перевірка доставки: десять ігрових хвилин.'},
+      'cost.accept_trace_risk':{en:'The loop works but leaves a persistent trace and Suspicious.',uk:'Цикл працює, але залишає постійний слід і створює підозру.'},
+      'cost.study_manifest_5m':{en:'Study the manifest: five world minutes. Copying is separate.',uk:'Вивчити накладну: п’ять ігрових хвилин. Копіювання окреме.'},
+      'cost.use_avoidance_route':{en:'No camera access. Use the physical avoidance route.',uk:'Доступу до камер немає. Скористайтеся фізичним обходом.'},
+      'cost.use_sibling_interception_path':{en:'Choose another supported response; this does not pass the selected check.',uk:'Оберіть іншу доступну відповідь; це не проходження обраної перевірки.'},
+    };
+    return costs[verdict.costedPathId]?localizeLevel0Copy(costs[verdict.costedPathId],ukrainian):ukrainian ? 'Умова виконана через заявлену ціну.' : 'Met by accepting the declared cost.';
   }
   if (verdict.reasonId.includes('ability_locked')) {
     return verdict.reasonId.endsWith('uneasy')

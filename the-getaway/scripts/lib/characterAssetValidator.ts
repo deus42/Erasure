@@ -1285,10 +1285,14 @@ export const validateCharacterAssets = async (
     );
   }
 
+  const episodeDirectories:string[]=[];
+  for(const name of ['hidzu-cast','hidzu-contacts']){
+    if(await fs.stat(path.join(appRoot,'public','characters',name)).then(stat=>stat.isDirectory(),()=>false))episodeDirectories.push(name);
+  }
   await validateExactDirectory(
     path.join(appRoot, 'public', 'characters'),
     'public/characters',
-    [...expectedActorIds, 'actor-asset-integrity.json', 'george'],
+    [...expectedActorIds, 'actor-asset-integrity.json', 'george', ...episodeDirectories],
     errors
   );
   await validateExactDirectory(

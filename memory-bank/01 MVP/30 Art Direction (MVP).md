@@ -11,6 +11,14 @@ canonical: true
 
 **Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
 
+## Accepted-scene contact integration — 2026-10-17
+
+The accepted HIDZU hero, guards, civilian atlas, architecture, camera and registered source layers remain unchanged during full-mission integration. Only the temporary Lira/Naila aliases use the additional `public/characters/hidzu-contacts/atlas.png`, declared in `HIDZU_CONTACT_ACTOR_MANIFEST`. `source.json` records the source hash, sixteen measured transparent regions, direction rows and per-frame horizontal foot anchors. The renderer grounds each region at its measured lower edge and scales it to the accepted 72-pixel contact height; frame whitespace never determines apparent body scale.
+
+This atlas preserves medical/systems-contact identity cues from recoverable historical references while matching the accepted cast's proportions and treatment. It is not a replacement for the accepted hero or a new city look. The sprite validator checks exact package inventory, source checksum, bounds, alpha and full silhouette. In-world review remains required: ordinary camera, matched feet, named contact binding, both locales and the full mission. The historical twelve-set export remains separately validated; its existence alone does not certify the accepted scene's presentation.
+
+World annotations keep each named contact silhouette visible. Transit information sits above the shelter, and name/interaction labels do not overlap; actor scale, placement and HUD treatment are unchanged.
+
 ## 1. Player fantasy and purpose
 
 Level 0 should feel like a real Tokyo district whose ordinary public life has been reorganized around corporate identity control. The visual fantasy is not neon spectacle or fantasy noir; it is the unease of being a recognizable human body in a beautiful, legible, comprehensively watched city.

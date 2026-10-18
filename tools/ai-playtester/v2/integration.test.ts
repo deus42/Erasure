@@ -124,21 +124,26 @@ for (const mode of ['affected', 'closeout'] as const) {
   test(`GET-205 ${mode} proves the ordinary HIDZU episode through delivery`, () => {
     const packet = resolvePlaytestPacket('GET-205', mode);
     assert.deepEqual(validatePlaytestPacketV1(packet), { ok: true });
-    assert.equal(packet.revision, 31);
+    assert.equal(packet.revision, 41);
+    assert.equal(packet.workerBudgetMs, 45 * 60_000);
     assert.ok(Date.parse(packet.reviewedAt) <= Date.now());
     assert.equal('entryVisualTreatment' in packet, false);
     assert.equal(packet.workerCount, mode === 'closeout' ? 2 : 1);
     assert.equal(packet.startState.kind, 'new-game');
-    assert.deepEqual(packet.requiredProbeIds, ['level0.creation', 'hidzu.contact', 'hidzu.medkits', 'hidzu.complete']);
+    const controlPrompt = buildWorkerPrompt({packet, persona: packet.playerPersonas[0], browserApp: 'Google Chrome', marker: 'control-proof'});
+    assert.match(controlPrompt, /ATOMIC LIVE CONTROL/);
+    assert.match(controlPrompt, /one short clear-ground move and a final capture showing RESUME/);
+    assert.match(controlPrompt, /Do not return to reasoning while the enabled OBSERVE toggle is present/);
+    assert.deepEqual(packet.requiredProbeIds, ['level0.creation', 'level0.lira-acceptance', 'level0.departure-baseline', 'level0.infiltration', 'level0.medkits', 'level0.return', 'level0.transit-validation', 'level0.debrief']);
     assert.match(packet.visibleGoal, /ordinary New Game/);
-    assert.match(packet.visibleGoal, /Observation pauses time/);
-    assert.match(packet.visibleGoal, /six live seconds/);
-    assert.match(packet.visibleGoal, /actual case delivery/);
-    assert.match(packet.visibleGoal, /straight-line, not automatic pathfinding/);
+    assert.match(packet.visibleGoal, /Observation pauses simulation/);
+    assert.match(packet.visibleGoal, /six-second opening/);
+    assert.match(packet.visibleGoal, /both medkit handoff and transit validation/);
+    assert.match(packet.visibleGoal, /Movement is direct/);
     assert.match(packet.visibleGoal, /physical cover/);
-    assert.match(packet.visibleGoal, /both cones/);
-    assert.match(packet.visibleGoal, /Immediately click the freshly indexed Observe/);
-    assert.match(packet.visibleGoal, /without predicting or reading hidden patrol phase/);
+    assert.match(packet.visibleGoal, /both guards and discovered camera coverage/);
+    assert.match(packet.visibleGoal, /immediately click Observe with its fresh index/);
+    assert.match(packet.visibleGoal, /No teleport, hidden state, injected saves or synthetic outcomes/);
     assert.deepEqual(packet.computerUsePolicy.actionTools, ['click', 'press_key', 'perform_secondary_action']);
     assert.equal(packet.computerUsePolicy.keys.includes('o'), true);
     assert.equal(packet.requiredInvariants.some(i => i.id === 'observation-exercised'), true);
@@ -644,22 +649,28 @@ test('worker output schema stays within the strict structured-output subset', as
   visit(schema);
 });
 
-test('model catalog parser requires exact gpt-5.6-sol and high reasoning', () => {
+test('model catalog parser requires exact gpt-6.1-sol and high reasoning', () => {
   const catalog = JSON.stringify({
     models: [{
-      slug: 'gpt-5.6-sol',
-      display_name: 'GPT-5.6-Sol',
+      slug: 'gpt-6.1-sol',
+      display_name: 'GPT-6.1-Sol',
       supported_reasoning_levels: [{ effort: 'low' }, { effort: 'high' }],
     }],
   });
   assert.deepEqual(parsePinnedModelCatalog(catalog), {
-    slug: 'gpt-5.6-sol',
-    displayName: 'GPT-5.6-Sol',
+    slug: 'gpt-6.1-sol',
+    displayName: 'GPT-6.1-Sol',
     supportsHigh: true,
   });
   assert.throws(
-    () => parsePinnedModelCatalog(JSON.stringify({ models: [{ slug: 'gpt-5.6-sol' }] })),
+    () => parsePinnedModelCatalog(JSON.stringify({ models: [{ slug: 'gpt-6.1-sol' }] })),
     /does not advertise high reasoning/
+  );
+  assert.throws(
+    () => parsePinnedModelCatalog(JSON.stringify({ models: [{
+      slug: 'gpt-5.6-sol', supported_reasoning_levels: [{ effort: 'high' }],
+    }] })),
+    /Exact model gpt-6\.1-sol is unavailable/
   );
 });
 

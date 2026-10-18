@@ -1,13 +1,20 @@
+import { operationAdvisories, operationTime, operationKnownMarkers } from '../episode/hidzuKnowledge';
+import { LOGISTICS_CAMERAS, logisticsCameraPoses, isHidzuRestrictedPoint } from '../episode/hidzuNetwork';
+import { Level0ThresholdAmbience } from '../audio/thresholdAmbience';
+import { streetStageAt } from '../city/streetMoments';
+import { primeLevel0AudioCues } from '../../feedback/audioCues';
+import { OPERATION_ANCHORS, operationNear, operationInteractionRadius, type OperationAnchor } from '../episode/hidzuOperation';
 import Phaser from 'phaser';
 import type { WorldPoint } from '../layout/types';
 import type { Level0SceneRuntime } from './Level0Scene';
 import {
-  createHidzuEpisode, stepHidzuEpisode, interactHidzuEpisode, episodeGuardPose, episodeSightDistance, episodeWalkable,
+  createHidzuEpisode, stepHidzuEpisode, interactHidzuEpisode, episodeGuardPose, episodeSightDistance, episodeWalkable, episodeGateOccupied,
   EPISODE_CONTACT, EPISODE_CACHE, EPISODE_EXIT, EPISODE_GATE, EPISODE_SECURITY, EPISODE_TRANSIT, EPISODE_COPY, episodeGroundHeight, episodeOccludingSources,
   type HidzuEpisodeState, HIDZU_EPISODE_INTERACT, HIDZU_EPISODE_CHOICE, chooseHidzuEpisode, episodeProgress, EPISODE_EXTRACTION_SECONDS, type EpisodeChoice,
 } from '../episode/hidzuEpisode';
-import { HIDZU_EPISODE_ACTOR_MANIFEST } from '../../../content/characters/spriteManifest';
+import { HIDZU_CONTACT_ACTOR_MANIFEST, HIDZU_EPISODE_ACTOR_MANIFEST } from '../../../content/characters/spriteManifest';
 
+interface ContactFrame {x:number;y:number;width:number;height:number;originX:number}
 interface EpisodeManifest {
   width:number;height:number;origin:WorldPoint;axisX:WorldPoint;axisY:WorldPoint;humanHeightPx:number;
   layers:{id:string;path:string;depth:number}[];
@@ -18,6 +25,7 @@ const FOOT={x:.5,y:237/256};
 const LAYER_SOURCES:Record<string,string[]>={corner:['corner','corner-wing'],life:['life-front','life-return'],east:['east-front','east-street-return'],foreground:['foreground-center','foreground-left','foreground-west','southeast-edge'],wall:['wall']};
 export interface HidzuSceneRuntime extends Level0SceneRuntime {
   onEpisodeCheckpoint(episode:HidzuEpisodeState):void;
+  onOperationInteraction(anchor?:OperationAnchor):void;
 }
 
 /** Blender registered plates and source layers, with live actors and simulation. */
@@ -25,22 +33,29 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   private runtime:HidzuSceneRuntime;
   private model=createHidzuEpisode();
   private manifest!:EpisodeManifest;
+  private contactFrames:ContactFrame[]=[];
   private hero!:Phaser.GameObjects.Sprite;
   private patrol!:Phaser.GameObjects.Sprite;
   private patrolMoving=false;
   private fixedGuard!:Phaser.GameObjects.Sprite;
   private civilian!:Phaser.GameObjects.Sprite;
+  private lira!:Phaser.GameObjects.Sprite;
   private transit:Phaser.GameObjects.Sprite[]=[];
   private orb!:Phaser.GameObjects.Container;
   private ring!:Phaser.GameObjects.Ellipse;
   private prompt!:Phaser.GameObjects.Text;
   private cue!:Phaser.GameObjects.Text;
   private vision!:Phaser.GameObjects.Graphics;
+  private knownLabels=new Map<string,Phaser.GameObjects.Text>();
+  private civicDisplays:Phaser.GameObjects.Text[]=[];
+  private devices!:Phaser.GameObjects.Graphics;
+  private ambience=new Level0ThresholdAmbience();
   private shadows:Phaser.GameObjects.Ellipse[]=[];
   private architecture:Phaser.GameObjects.Image[]=[];
   private alphaMasks=new Map<string,Uint8Array>();
   private controls!:Record<string,Phaser.Input.Keyboard.Key>;
   private destination:WorldPoint|null=null;
+  private destinationStopRadius=.2;
   private checkpointMs=0;
   private fitZoom=1;
   private viewportInitialized=false;
@@ -48,8 +63,16 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   private lastFootstep=0;
   private blockedCueUntil=0;
   private audio:AudioContext|null=null;
+  private needleHum:{tone:OscillatorNode;gain:GainNode;pan:StereoPannerNode}|null=null;
   private drag:WorldPoint|null=null;
-  private interaction=()=>{if(this.runtime.isMovementPaused())return;this.model=interactHidzuEpisode(this.model);this.destination=null;this.publish();this.chime();};
+  private interaction=()=>{
+    if(this.runtime.isMovementPaused())return;
+    if(this.model.operation){
+      if(this.visibleLocker()&&operationNear(this.model.position,EPISODE_CACHE,1.4)&&!operationNear(this.model.position,EPISODE_CACHE,operationInteractionRadius('cache'))&&episodeProgress(this.model).extractionSeconds===null){this.approachContact('cache');return;}
+      this.publish();this.runtime.onOperationInteraction();this.model=this.runtime.getRun()!.hidzuEpisode!;this.destination=null;this.chime();return;
+    }
+    this.model=interactHidzuEpisode(this.model);this.destination=null;this.publish();this.chime();
+  };
   private choice=(event:Event)=>{
     const id=(event as CustomEvent<EpisodeChoice>).detail;
     this.model=chooseHidzuEpisode(this.model,id);this.destination=null;
@@ -62,6 +85,8 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     for(const id of LAYERS)this.load.image(`episode:${id}`,`/environment/hidzu-accepted/${id}.png`);
     const actors=HIDZU_EPISODE_ACTOR_MANIFEST;
     this.load.spritesheet(actors.textureKey,actors.path,{frameWidth:actors.frameWidth,frameHeight:actors.frameHeight});
+    this.load.image(HIDZU_CONTACT_ACTOR_MANIFEST.textureKey,HIDZU_CONTACT_ACTOR_MANIFEST.path);
+    this.load.json('episode:contact-frames',HIDZU_CONTACT_ACTOR_MANIFEST.metadata);
     this.load.on('loaderror',()=>this.runtime.onSceneFailure('The HIDZU episode assets could not load. Reload to retry.'));
   }
   create():void{
@@ -82,9 +107,21 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       this.alphaMasks.set(layer.id,alpha);
     }
     this.vision=this.add.graphics().setDepth(-1);
+    this.devices=this.add.graphics().setDepth(2800);
+    for(const [index,position] of [{x:-3.1,y:-4.2},{x:-1.4,y:11.8},OPERATION_ANCHORS.camera].entries()){
+      const p=this.project(position);
+      this.civicDisplays.push(this.add.text(p.x,p.y-(index===0?170:70),'',{fontFamily:'monospace',fontSize:'13px',color:'#bccbcc',backgroundColor:'#142027ed',padding:{x:5,y:4},wordWrap:{width:180}}).setOrigin(.5,1).setDepth(2801));
+    }
+    this.contactFrames=this.cache.json.get('episode:contact-frames').frames as ContactFrame[];
+    this.contactFrames.forEach((frame,index)=>this.textures.get(HIDZU_CONTACT_ACTOR_MANIFEST.textureKey).add(index,0,frame.x,frame.y,frame.width,frame.height));
     this.hero=this.actor(2,80);this.patrol=this.actor(8,74);this.fixedGuard=this.actor(8,74);this.civilian=this.actor(16,72);
     this.transit=[this.actor(17,70),this.actor(16,70)];
-    for(let i=0;i<6;i++)this.shadows.push(this.add.ellipse(0,0,14,5,0x03080a,.4));
+    this.lira=this.actor(16,72).setTexture(HIDZU_CONTACT_ACTOR_MANIFEST.textureKey,0);
+    this.transit[1].setTexture(HIDZU_CONTACT_ACTOR_MANIFEST.textureKey,8);
+    for(const [actor,id] of [[this.lira,'lira'],[this.transit[1],'naila'],[this.civilian,'brant'],[this.fixedGuard,'gate']] as const){
+      actor.setInteractive({pixelPerfect:true,alphaTolerance:1,useHandCursor:true}).on('pointerdown',(_pointer:Phaser.Input.Pointer,_x:number,_y:number,event:Phaser.Types.Input.EventData)=>{event.stopPropagation();this.approachContact(id);});
+    }
+    for(let i=0;i<7;i++)this.shadows.push(this.add.ellipse(0,0,14,5,0x03080a,.4));
     this.ring=this.add.ellipse(0,0,17,7).setStrokeStyle(1,0xb9cacb,.65);
     const core=this.add.circle(0,0,3,0x8ed5dc,.9);
     const halo=this.add.circle(0,0,6).setStrokeStyle(1,0x599ba8,.7);
@@ -92,6 +129,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     this.prompt=this.add.text(0,0,'',{fontFamily:'monospace',fontSize:'13px',color:'#d4dddd',backgroundColor:'#10171dd9',padding:{x:9,y:5}}).setOrigin(.5,1).setDepth(4000);
     this.cue=this.add.text(0,0,'',{fontFamily:'sans-serif',fontSize:'16px',color:'#dde5e5',backgroundColor:'#10171de8',padding:{x:20,y:13},wordWrap:{width:580}}).setOrigin(.5,0).setScrollFactor(0).setDepth(5000);
     this.controls=this.input.keyboard!.addKeys('W,A,S,D,E,O,SHIFT,UP,LEFT,DOWN,RIGHT') as Record<string,Phaser.Input.Keyboard.Key>;
+    this.input.keyboard!.on('keydown-E',(event:KeyboardEvent)=>{if(!event.repeat)this.interaction();});
     this.input.keyboard!.addCapture(['W','A','S','D','E','O','UP','LEFT','DOWN','RIGHT']);
     this.input.on('pointerdown',(pointer:Phaser.Input.Pointer)=>{
       if(this.runtime.isObservationActive()){this.drag={x:pointer.x,y:pointer.y};return;}
@@ -99,7 +137,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       if(this.model.phase==='captured'||this.model.phase==='complete')return;
       const hit=pointer.positionToCamera(this.cameras.main) as Phaser.Math.Vector2;
       const p=this.unproject(hit);
-      if(episodeWalkable(p))this.destination=p;
+      if(episodeWalkable(p,.22,this.model.operation?.publicAuthorized)){this.destination=p;this.destinationStopRadius=.2;}
       else this.blockedMovement();
       this.startAudio();
     });
@@ -119,12 +157,42 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     this.events.once('shutdown',()=>{
       window.removeEventListener(HIDZU_EPISODE_INTERACT,this.interaction);
       window.removeEventListener(HIDZU_EPISODE_CHOICE,this.choice);
-      this.scale.off('resize',this.resize,this);this.alphaMasks.clear();void this.audio?.close();
+      this.scale.off('resize',this.resize,this);this.alphaMasks.clear();this.ambience.dispose();void this.audio?.close();
     });
     this.runtime.onSceneReady(true);this.publish();this.present(false);
   }
+  private approachContact(id:OperationAnchor):void{
+    if(this.runtime.isMovementPaused())return;
+    const latest=this.runtime.getRun()?.hidzuEpisode;
+    if(!latest?.operation||latest.phase==='captured'||latest.phase==='complete')return;
+    if(latest.operation.revision!==this.model.operation?.revision)this.model=latest;
+    const target=OPERATION_ANCHORS[id];
+    if(!operationNear(this.model.position,target,id==='cache'?.35:1.4)){
+      this.destination={...target};this.destinationStopRadius=id==='cache'?.2:.9;this.startAudio();return;
+    }
+    this.destination=null;this.publish();this.runtime.onOperationInteraction(id);
+    this.model=this.runtime.getRun()!.hidzuEpisode!;this.chime();
+  }
   private actor(row:number,height:number):Phaser.GameObjects.Sprite{
     return this.add.sprite(0,0,HIDZU_EPISODE_ACTOR_MANIFEST.textureKey,row).setOrigin(FOOT.x,FOOT.y).setScale(height/(row===16?204:205));
+  }
+  private visibleLocker():boolean{
+    if(!this.model.operation?.departed||this.model.operation.medkits)return false;
+    const d=Phaser.Math.Distance.Between(this.model.position.x,this.model.position.y,EPISODE_CACHE.x,EPISODE_CACHE.y);
+    if(d>=3)return false;
+    return episodeSightDistance(this.model.position,{x:(EPISODE_CACHE.x-this.model.position.x)/(d||1),y:(EPISODE_CACHE.y-this.model.position.y)/(d||1)},d)>=d-.05;
+  }
+  private approachKnownPlace(id:string):void{
+    if(this.runtime.isMovementPaused())return;
+    const run=this.runtime.getRun(),ep=run?.hidzuEpisode;
+    if(!run||!ep?.operation||ep.phase==='captured'||ep.phase==='complete')return;
+    if(id==='safehouse'){this.approachContact('safehouse');return;}
+    const marker=operationKnownMarkers(run,false).find(place=>place.id===id);
+    if(marker?.exact&&(id==='lira'||id==='naila'||id==='brant')){this.approachContact(id);return;}
+    if(!marker?.exact||!(id.startsWith('hide.')||(id==='hidzu'&&ep.operation.publicAuthorized)))return;
+    // A known entrance is not a safe route. A click steers physically to its
+    // ground point; collision, patrols and the player's next input still apply.
+    this.destination={...marker.position};this.destinationStopRadius=.2;this.startAudio();
   }
   private blockedMovement():void{
     this.destination=null;
@@ -156,16 +224,25 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   }
   update(time:number,delta:number):void{
     if(!this.hero)return;
+    const latest=this.runtime.getRun()?.hidzuEpisode;
+    if(latest?.operation && latest.operation.revision!==this.model.operation?.revision){
+      const interrupt=(Boolean(latest.operation.node)&&latest.operation.node!==this.model.operation?.node)||latest.phase==='captured'||latest.phase==='complete';
+      this.model=latest;
+      if(interrupt){this.destination=null;Object.values(this.controls).forEach(key=>key.reset());}
+    }
     if(!this.model.progress?.conversation&&Phaser.Input.Keyboard.JustDown(this.controls.O))this.runtime.onObservationToggle();
+    const run=this.runtime.getRun();
+    if(run)this.ambience.updateFrame({playerX:this.model.position.x,playerY:this.model.position.y,stage:streetStageAt(run.worldClock.currentMinute),paused:this.runtime.isMovementPaused(),emitters:[{id:'ambience.restaurant',x:-8,y:2,radius:4},{id:'ambience.workshop',x:4,y:6,radius:4},{id:'ambience.apartment',x:-1,y:-1,radius:3}]});
+    this.updateNeedleAudio();
     if(this.runtime.isMovementPaused()){this.present(false);return;}
-    if(Phaser.Input.Keyboard.JustDown(this.controls.E))this.interaction();
+
     const x=Number(this.controls.D.isDown||this.controls.RIGHT.isDown)-Number(this.controls.A.isDown||this.controls.LEFT.isDown);
     const y=Number(this.controls.S.isDown||this.controls.DOWN.isDown)-Number(this.controls.W.isDown||this.controls.UP.isDown);
     let input={x:(x+y)*Math.SQRT1_2,y:(x-y)*Math.SQRT1_2};
     if(x||y){this.destination=null;this.startAudio();}
     else if(this.destination){
       input={x:this.destination.x-this.model.position.x,y:this.destination.y-this.model.position.y};
-      if(Math.hypot(input.x,input.y)<.2){input={x:0,y:0};this.destination=null;}
+      if(Math.hypot(input.x,input.y)<this.destinationStopRadius){input={x:0,y:0};this.destination=null;}
     }
     const previous=this.model.position;
     const previousGuard=episodeGuardPose(this.model).position;
@@ -205,7 +282,12 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     sprite.setPosition(ground.x,feetY).setDepth(depth);
     const d={x:this.project(f).x-this.manifest.origin.x,y:this.project(f).y-this.manifest.origin.y};
     const col=d.y>=0?(d.x<0?0:1):(d.x<0?2:3);
-    const frame=row+col+(walking&&Math.floor(this.model.elapsed*5)%2===1?4:0);sprite.setFrame(frame);
+    const frame=row+col+(walking&&Math.floor(this.model.elapsed*5)%2===1?4:0);if(sprite.texture.key!==HIDZU_CONTACT_ACTOR_MANIFEST.textureKey)sprite.setFrame(frame);
+    if(sprite.texture.key===HIDZU_CONTACT_ACTOR_MANIFEST.textureKey){
+      const frameIndex=(sprite===this.lira?0:8)+col;
+      const bounds=this.contactFrames[frameIndex];
+      sprite.setFrame(frameIndex).setOrigin(bounds.originX,1).setScale(HIDZU_CONTACT_ACTOR_MANIFEST.humanHeight/bounds.height);
+    }
     this.shadows[index]?.setPosition(ground.x,feetY-1).setDepth(depth-.1);
   }
   private present(moving:boolean):void{
@@ -215,28 +297,39 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     this.pose(this.fixedGuard,EPISODE_SECURITY,{x:0,y:-1},8,false,2);
     this.pose(this.civilian,EPISODE_CONTACT,{x:-1,y:-1},16,false,3);
     this.transit.forEach((actor,i)=>this.pose(actor,EPISODE_TRANSIT[i],i?{x:-1,y:-1}:{x:1,y:0},16,false,4+i));
+    this.lira.setVisible(Boolean(this.model.operation));
+    if(this.model.operation)this.pose(this.lira,OPERATION_ANCHORS.lira,{x:1,y:-1},16,false,6);
     const p=this.project(this.model.position);this.ring.setPosition(p.x,this.hero.y).setDepth(this.hero.depth-.05);
     this.orb.setPosition(p.x+15,p.y-this.manifest.humanHeightPx*.75).setVisible(this.runtime.isGeorgePresentationVisible());
     const near=(point:WorldPoint,range:number)=>Math.hypot(point.x-this.model.position.x,point.y-this.model.position.y)<range;
     const uk=this.runtime.getLocale()==='uk';let label='';
+    if(!this.model.operation){
     if(near(EPISODE_CONTACT,2.4))label=uk?'E · Запитати про обхід':'E · Ask about the service route';
     else if(near(EPISODE_GATE,2.4))label=uk?'E · Поговорити з охороною':'E · Speak to security';
     else if(near(EPISODE_CACHE,1.4)&&this.model.phase!=='return')label=uk?'E · Відкрити шафу':'E · Open service locker';
     else if(this.model.phase==='return'&&near(EPISODE_EXIT,1.8))label=uk?'E · Повернути вантаж':'E · Return the case';
+    }
     if(this.model.suspicion>0&&this.model.phase!=='captured')label=(this.model.security?.mode==='investigate' && !this.model.progress?.directlyObserved ? (uk?'Перевіряє останнє місце · ':'Checking last sighting · ') : (uk?'Увага охорони: ':'Guard attention: '))+Math.ceil(this.model.suspicion)+'%';
     if(this.model.phase==='captured')label=uk?'E · Повторити':'E · Retry encounter';
     const progress=episodeProgress(this.model);
     if(progress.extractionSeconds!==null)label=(uk?'Засувка: ':'Latch: ')+Math.ceil(EPISODE_EXTRACTION_SECONDS-progress.extractionSeconds)+(uk?' с · E — скасувати':'s · E — cancel')+(this.model.suspicion>0?` · ${Math.ceil(this.model.suspicion)}%`:'');
     if(this.model.phase==='complete')label=uk?'E · Підсумок':'E · Review outcome';
+    if(this.model.operation){
+      const anchor=Object.entries(OPERATION_ANCHORS).filter(([id,point])=>operationNear(this.model.position,point,operationInteractionRadius(id))).sort((a,b)=>Phaser.Math.Distance.Between(this.model.position.x,this.model.position.y,a[1].x,a[1].y)-Phaser.Math.Distance.Between(this.model.position.x,this.model.position.y,b[1].x,b[1].y))[0]?.[0];
+      if(anchor)label=`E · ${anchor==='lira'?'Lira':anchor==='naila'?'Naila':anchor==='brant'?'Brant':anchor==='safehouse'?(uk?'Сховок / термінал':'Safehouse / terminal'):anchor==='cache'?(uk?'Аптечки / накладна':'Medkits / manifest'):anchor==='camera'?(uk?'Камери логістики':'Logistics cameras'):anchor==='coffee'?(uk?'Кава з автомата':'Vending coffee'):anchor==='shrine'?(uk?'Святилище':'Street shrine'):anchor==='blend'?(uk?'Черга / злиття':'Queue / blend'):(uk?'Перевірка доставки':'Delivery verification')}`;
+      else if(this.visibleLocker()&&operationNear(this.model.position,EPISODE_CACHE,1.4))label=uk?'E · Підійти до засувки':'E · Approach locker latch';
+    }
+    if(progress.extractionSeconds!==null)label=(uk?'Засувка: ':'Latch: ')+Math.ceil(EPISODE_EXTRACTION_SECONDS-progress.extractionSeconds)+(uk?' с · E — скасувати':'s · E — cancel');
+    if(this.model.operation?.cameraStartingSeconds!=null)label=(uk?'Доступ: ':'Access: ')+Math.ceil(3-this.model.operation.cameraStartingSeconds)+(uk?' с · E — скасувати':'s · E — cancel');
     if(progress.conversation)label='';
     this.prompt.setText(label).setPosition(p.x,p.y-this.manifest.humanHeightPx-8).setVisible(Boolean(label));
     const blockedCue=this.model.feedback==='episode.movement_blocked'&&this.model.elapsed<this.blockedCueUntil;
     const showCue=blockedCue||['episode.intro','episode.contact','episode.gate','episode.cache','episode.captured','episode.complete','episode.seen','episode.searching','episode.recovering','episode.cover_needed','episode.hidden'].includes(this.model.feedback);
     this.cue.setText(showCue?(EPISODE_COPY[this.model.feedback]?.[uk?'uk':'en']??''):'');
-    this.cue.setVisible(!progress.conversation&&showCue&&!this.runtime.isObservationActive()&&(blockedCue||this.model.elapsed<8||this.model.phase==='captured'||this.model.phase==='complete'||Boolean(label)));
+    this.cue.setVisible(!(this.model.operation&&this.model.phase==='captured')&&!progress.conversation&&showCue&&!this.runtime.isObservationActive()&&(blockedCue||this.model.elapsed<8||this.model.phase==='captured'||this.model.phase==='complete'||Boolean(label)));
     this.vision.clear();
     if(this.runtime.isObservationActive()||this.model.suspicion>0){
-      for(const watcher of [guard,{position:EPISODE_SECURITY,facing:{x:.4,y:-Math.sqrt(.84)}}]){
+      for(const watcher of [guard,{position:EPISODE_SECURITY,facing:{x:.4,y:-Math.sqrt(.84)}},...(this.model.operation?logisticsCameraPoses(this.model.elapsed).filter(camera=>(this.model.operation!.network.discoveredCameraIds.includes(camera.id)||Boolean(this.runtime.getRun()?.contacts.naila.consulted))&&this.model.operation!.cameraUntil<=this.model.elapsed):[])]){
         const angle=Math.atan2(watcher.facing.y,watcher.facing.x),points=[this.project(watcher.position)];
         for(let a=-.98;a<=.99;a+=.08){
           const direction={x:Math.cos(angle+a),y:Math.sin(angle+a)};
@@ -248,9 +341,68 @@ export class HidzuEpisodeScene extends Phaser.Scene {
         this.vision.lineStyle(1,this.model.suspicion>0?0xd27b64:0xb1bcbf,.35);this.vision.strokePoints(points,true);
       }
     }
+    this.knownLabels.forEach(label=>label.setVisible(false));
+    const currentRun=this.runtime.getRun();
+    if(currentRun?.hidzuEpisode?.operation){
+      const op=currentRun.hidzuEpisode.operation;
+      // Keep the current known contact or guard-identified entrance legible.
+      // The locker is never revealed by a district marker.
+      const focusId=!op.accepted?'lira':!op.departed?'safehouse':op.medkits&&!currentRun.completion.medkitsReturned?'lira':currentRun.completion.medkitsReturned&&!currentRun.completion.transitValidated?'safehouse':!op.medkits&&op.publicAuthorized&&!isHidzuRestrictedPoint(this.model.position)?'hidzu':null;
+      const markers=operationKnownMarkers(currentRun,uk).filter(marker=>this.runtime.isObservationActive()||marker.id===focusId||((marker.id==='lira'||marker.id==='naila'||marker.id==='brant')&&near(marker.position,3.5))||(currentRun.surveillance.level!=='clear'&&marker.id==='hide.service_recess'));
+      // A nearby physical locker can be identified from the yard. This does not
+      // disclose its contents, a hidden route or an objective through a wall.
+      if(this.visibleLocker()){
+        markers.push({id:'cache',label:uk?'Сервісна шафа':'Service locker',position:EPISODE_CACHE,exact:true});
+      }
+      for(const marker of markers){
+        let label=this.knownLabels.get(marker.id);
+        if(!label){label=this.add.text(0,0,'',{fontFamily:'monospace',fontSize:'13px',color:'#cfdddd',backgroundColor:'#182027dd',padding:{x:5,y:4}}).setOrigin(.5,1).setDepth(3500);this.knownLabels.set(marker.id,label);if(marker.id==='lira'||marker.id==='naila'||marker.id==='brant'||marker.id==='safehouse'||marker.id==='hidzu'||marker.id==='cache'||marker.id.startsWith('hide.'))label.setInteractive({useHandCursor:true}).on('pointerdown',(_pointer:Phaser.Input.Pointer,_x:number,_y:number,event:Phaser.Types.Input.EventData)=>{event.stopPropagation();if(marker.id==='cache')this.approachContact('cache');else this.approachKnownPlace(marker.id);});}
+        const point=this.project(marker.position);
+        // Unlike a contact, the outdoor safehouse is a ground boundary, not a person.
+        // Place its label beside the actual interaction point rather than a fictitious head.
+        const groundMarker=marker.id==='safehouse'||marker.id==='cache'||marker.id.startsWith('hide.')||(marker.id==='hidzu'&&marker.exact);
+        const height=groundMarker?16:82;
+        label.setText(marker.label).setPosition(point.x,point.y-height).setVisible(true);
+        if((marker.id==='lira'||marker.id==='naila'||marker.id==='brant')&&this.prompt.visible){
+          const name=label.getBounds(),prompt=this.prompt.getBounds();
+          if(name.left<prompt.right&&name.right>prompt.left&&name.top<prompt.bottom&&name.bottom>prompt.top)this.prompt.setX(name.right+8+prompt.width/2);
+        }
+        if(groundMarker)this.vision.lineStyle(1,0xb1bcbf,.65).strokeEllipse(point.x,point.y,26,10);
+      }
+    }
+    this.devices.clear();
+    const operation=this.model.operation;
+    const displayAnchors=[{x:-3.1,y:-4.2},{x:-1.4,y:11.8},OPERATION_ANCHORS.camera];
+    this.civicDisplays.forEach((display,index)=>display.setVisible(Boolean(operation)&&(this.runtime.isObservationActive()||near(displayAnchors[index],3.5))));
+    if(operation){
+      const run=this.runtime.getRun()!;
+      const verification=operation.network.verificationState;
+      this.civicDisplays[0].setText(`${uk?'ТРАНЗИТ':'TRANSIT'} · ${operationTime(run.worldClock.currentMinute)}\n${run.worldClock.currentMinute>=1410?(uk?'Останній рейс':'Final service'):(uk?'Вечірні рейси':'Evening services')}`);
+      this.civicDisplays[1].setText((uk?'ПЕРЕВІРКА':'VERIFICATION')+'\n'+(run.worldClock.curfewActive?(uk?'Зачинено о 22:00':'Closed at 22:00'):verification==='accepted'?(uk?'Доступ прийнято':'Access accepted'):verification==='manual_review'||verification==='incomplete'?(uk?'Ручна перевірка':'Manual review'):verification==='processing'?(uk?'Залишайтеся у смузі':'Remain in lane'):(uk?'Доставки до 22:00':'Deliveries until 22:00')));
+      const advisories=operationAdvisories(run,uk);
+      this.civicDisplays[2].setText(advisories.length?(uk?'HIDZU · ЛОГІСТИКА\nДіє перевірка сектора':'HIDZU · LOGISTICS\nSector review active'):(uk?'HIDZU · ЛОГІСТИКА\nДотримуйтеся процедури':'HIDZU · LOGISTICS\nFollow verification'));
+      const terminal=this.project(OPERATION_ANCHORS.camera);
+      this.devices.fillStyle(0x26343c,.95).fillRoundedRect(terminal.x-5,terminal.y-35,10,31,2);
+      this.devices.lineStyle(1,0x8caaad,.6).strokeRoundedRect(terminal.x-5,terminal.y-35,10,31,2);
+      this.devices.fillStyle(operation.cameraUntil>this.model.elapsed?0x71b0bc:0xc2c8bb,.8).fillRect(terminal.x-3,terminal.y-30,6,9);
+      const color=this.model.suspicion>65?0xc95852:this.model.suspicion>0?0xd4aa65:0xb6c7c7;
+      for(const camera of LOGISTICS_CAMERAS){
+        const p=this.project(camera.position),active=operation.cameraUntil<=this.model.elapsed;
+        this.devices.fillStyle(0x27373e,1).fillRoundedRect(p.x-7,p.y-65,14,7,2);
+        this.devices.fillStyle(active?color:0x5594a1,.9).fillCircle(p.x+5,p.y-61,2);
+        this.devices.fillStyle(active?color:0x5594a1,.06).fillEllipse(p.x,p.y,22,5);
+      }
+      const needle=this.project(operation.network.needlePosition);
+      const active=operation.network.needleMode==='verify'||this.model.suspicion>65;
+      this.devices.fillStyle(0x03080a,.25).fillEllipse(needle.x,needle.y,23,6);
+      this.devices.fillStyle(0x202831,1).fillEllipse(needle.x,needle.y-43,28,12);
+      this.devices.lineStyle(2,0x748087,.9).strokeEllipse(needle.x,needle.y-43,30,14);
+      this.devices.fillStyle(active?0xc95852:0xd5b477,.95).fillCircle(needle.x,needle.y-43,3);
+    }
     // Alpha comes from the actual registered source silhouette, not a broad facade rectangle.
     const sources=episodeOccludingSources(this.model.position);
     for(const layer of this.architecture){
+      if(layer.getData('id')==='barrier'){layer.setVisible(!this.model.operation?.publicAuthorized&&!episodeGateOccupied(this.model.position));}
       const covered=this.occludes(layer,this.model.position,80,sources);
       layer.setAlpha(covered?.28:1);
     }
@@ -258,8 +410,22 @@ export class HidzuEpisodeScene extends Phaser.Scene {
 
   private publish():void{this.lastFeedback=this.model.feedback;this.runtime.onEpisodeCheckpoint(this.model);}
   private startAudio():void{
+    primeLevel0AudioCues();
     if(!this.audio){this.audio=new AudioContext();}
     if(this.audio.state==='suspended')void this.audio.resume();
+  }
+  private updateNeedleAudio():void{
+    const network=this.model.operation?.network;
+    if(!this.audio||!network)return;
+    if(!this.needleHum){
+      const tone=this.audio.createOscillator(),gain=this.audio.createGain(),pan=this.audio.createStereoPanner();
+      tone.type='triangle';gain.gain.value=0;tone.connect(gain);gain.connect(pan);pan.connect(this.audio.destination);tone.start();this.needleHum={tone,gain,pan};
+    }
+    const now=this.audio.currentTime,d=Math.hypot(network.needlePosition.x-this.model.position.x,network.needlePosition.y-this.model.position.y);
+    const level=this.runtime.isMovementPaused()?0:.006*Math.max(0,1-d/9);
+    this.needleHum.gain.gain.setTargetAtTime(level,now,.15);
+    this.needleHum.tone.frequency.setTargetAtTime(network.needleMode==='verify'?220:network.needleMode==='dispatch'?165:110,now,.12);
+    this.needleHum.pan.pan.setTargetAtTime(Math.max(-1,Math.min(1,(network.needlePosition.x-this.model.position.x)/8)),now,.15);
   }
   private footstep():void{
     if(!this.audio||this.audio.state!=='running')return;

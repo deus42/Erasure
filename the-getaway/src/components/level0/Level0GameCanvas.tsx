@@ -1,3 +1,4 @@
+import type { OperationAnchor } from '../../game/level0/episode/hidzuOperation';
 import { useEffect, useRef, useState } from 'react';
 import Phaser from 'phaser';
 import type { WorldPoint } from '../../game/level0/layout/types';
@@ -19,6 +20,7 @@ export interface Level0GameCanvasProps {
   onInteraction(anchorId?: string): void;
   onObservationToggle(): void;
   onEpisodeCheckpoint(episode: HidzuEpisodeState): void;
+  onOperationInteraction(anchor?:OperationAnchor): void;
 }
 
 const Level0GameCanvas = ({
@@ -33,6 +35,7 @@ const Level0GameCanvas = ({
   onInteraction,
   onObservationToggle,
   onEpisodeCheckpoint,
+  onOperationInteraction,
 }: Level0GameCanvasProps) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
@@ -52,6 +55,7 @@ const Level0GameCanvas = ({
     onInteraction,
     onObservationToggle,
     onEpisodeCheckpoint,
+    onOperationInteraction,
   });
   latestRef.current = {
     run,
@@ -65,6 +69,7 @@ const Level0GameCanvas = ({
     onInteraction,
     onObservationToggle,
     onEpisodeCheckpoint,
+    onOperationInteraction,
   };
 
   useEffect(() => {
@@ -73,6 +78,7 @@ const Level0GameCanvas = ({
     let mounted = true;
 
     const runtime: HidzuSceneRuntime = {
+      onOperationInteraction: (anchor) => latestRef.current.onOperationInteraction(anchor),
       onEpisodeCheckpoint: (episode) => latestRef.current.onEpisodeCheckpoint(episode),
       getRun: () => latestRef.current.run,
       getLocale: () => latestRef.current.locale,

@@ -1,3 +1,5 @@
+import fs from 'node:fs/promises';
+import { validateHidzuContacts } from './lib/hidzuContactValidator';
 import path from 'node:path';
 import { validateCharacterAssets } from './lib/characterAssetValidator';
 
@@ -33,6 +35,8 @@ const main = async (): Promise<void> => {
   }
 
   const report = await validateCharacterAssets(options);
+  // The canonical twelve-set export and the accepted HIDZU runtime are separate asset packages.
+  if(await fs.stat(path.join(report.appRoot,'public','characters','hidzu-cast')).then(stat=>stat.isDirectory(),()=>false))report.errors.push(...await validateHidzuContacts(report.appRoot));
   if (report.errors.length > 0) {
     console.error(`[sprites] Validation failed with ${report.errors.length} error(s):`);
     report.errors.forEach((error) => console.error(`- ${error}`));

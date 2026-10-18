@@ -1,3 +1,5 @@
+import { chooseOperation, interactOperation, syncOperation, createHidzuOperation, setOperationNode, type OperationNode, type OperationAnchor } from '../game/level0/episode/hidzuOperation';
+import { HIDZU_EXPOSURE_PARANOIA_PER_SECOND } from '../game/level0/episode/hidzuNetwork';
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { HidzuEpisodeState } from '../game/level0/episode/hidzuEpisode';
 import { LEVEL0_LAYOUT_CONTRACT } from '../content/levels/level0/layoutContract';
@@ -84,9 +86,32 @@ const level0RuntimeSlice = createSlice({
   name: 'level0Runtime',
   initialState: initialLevel0RuntimeState,
   reducers: {
+    openHidzuOperation: (state, action: PayloadAction<OperationNode>) => { if (state.run?.hidzuEpisode?.operation) state.run = setOperationNode(state.run, action.payload); },
+    initializeHidzuOperation: (state) => {
+      if (!state.run) return;
+      state.run = syncOperation(state.run, createHidzuOperation());
+      state.feedbackId = 'operation.intro';
+    },
+    interactHidzuOperation: (state, action: PayloadAction<OperationAnchor | undefined>) => {
+      if (state.run) state.run = interactOperation(state.run, action.payload);
+    },
+    chooseHidzuOperation: (state, action: PayloadAction<string>) => {
+      if (state.run) { state.run = chooseOperation(state.run, action.payload); state.feedbackId = state.run.hidzuEpisode?.feedback ?? null; state.feedbackParanoiaEventIds=[]; }
+    },
     setHidzuEpisodeState: (state, action: PayloadAction<HidzuEpisodeState>) => {
       if (!state.run) return;
       const episode = action.payload;
+      if (episode.operation) {
+        const priorExposure=state.run.hidzuEpisode?.operation?.network.exposureSeconds??0;
+        state.run = syncOperation(state.run, episode);
+        const samples=Math.floor(episode.operation.network.exposureSeconds)-Math.floor(priorExposure);
+        if(samples>0){
+          const pressure=applyLevel0ParanoiaEffect(state.run,{eventId:`surveillance.exposure.v2.${Math.floor(episode.operation.network.exposureSeconds)}`,amount:samples*HIDZU_EXPOSURE_PARANOIA_PER_SECOND,sourceId:episode.operation.network.witnessedSource??'security.human',feedbackId:'paranoia.surveillance'});
+          state.run=pressure.run;state.feedbackParanoiaEventIds=pressure.event?[pressure.event.eventId]:[];
+        }
+        state.feedbackId = state.run.hidzuEpisode?.feedback ?? null;
+        return;
+      }
       if (state.run.hidzuEpisode?.phase === 'captured' && episode.elapsed === 0) {
         state.run.worldClock = createInitialLevel0RunState(state.run.sessionId, state.run.identity.coverId).worldClock;
       }
@@ -275,6 +300,7 @@ const level0RuntimeSlice = createSlice({
 });
 
 export const {
+  openHidzuOperation, initializeHidzuOperation, interactHidzuOperation, chooseHidzuOperation,
   setHidzuEpisodeState,
   acquireLevel0Pause,
   advanceLevel0Clock,

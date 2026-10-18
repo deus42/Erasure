@@ -377,3 +377,12 @@ export const resolveEnemySpriteSetId = (resourceKey?: string | null): string | u
       entry.ownership === 'security' && entry.bindings.resourceKeys?.includes(resourceKey)
   )?.spriteSetId;
 };
+
+/** Named contacts share the accepted cast's camera and human scale; separate identities. */
+export const HIDZU_CONTACT_ACTOR_MANIFEST = {
+  textureKey: 'hidzu-episode:contacts',
+  path: '/characters/hidzu-contacts/atlas.png',
+  metadata: '/characters/hidzu-contacts/source.json',
+  humanHeight: 72,
+  rows: { lira: 0, naila: 8 },
+} as const;

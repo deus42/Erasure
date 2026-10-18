@@ -212,6 +212,20 @@ export const launchWorkerBrowser = async (input: {
       );
     }
     const page = pages[0];
+    // Native screenshots use the real macOS window, not Playwright's emulated viewport.
+    // Bound only this newly owned profile before navigation; never resize another window.
+    const windowSession = await context.newCDPSession(page);
+    try {
+      const {windowId} = await windowSession.send('Browser.getWindowForTarget');
+      await windowSession.send('Browser.setWindowBounds', {windowId,bounds:{windowState:'normal'}});
+      await windowSession.send('Browser.setContentsSize', {windowId,width:input.viewport.width,height:input.viewport.height});
+      const {bounds} = await windowSession.send('Browser.getWindowBounds', {windowId});
+      if (!bounds.width || !bounds.height || bounds.width<input.viewport.width || bounds.height<input.viewport.height) {
+        throw new Error('Owned native window did not accept the reviewed content dimensions.');
+      }
+    } finally { await windowSession.detach(); }
+
+
     const url = `${input.baseUrl}/?agent=1&gateRun=${encodeURIComponent(input.marker)}`;
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30_000 });
     await page.getByTestId('level0-gate-run-marker').waitFor({ state: 'visible', timeout: 15_000 });

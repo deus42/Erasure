@@ -1,6 +1,7 @@
 export const PLAYTEST_PACKET_V1_SCHEMA = 'playtest_packet_v1' as const;
 export const AI_GAMER_VERDICT_V2_SCHEMA = 'ai_gamer_verdict_v2' as const;
 export const PLAYTEST_GATE_REPORT_V2_SCHEMA = 'playtest_gate_report_v2' as const;
+export const AI_GAMER_MODEL = 'gpt-6.1-sol' as const;
 
 export const PLAYTEST_VERBS = [
   'move',
@@ -95,7 +96,7 @@ export interface PlaytestPacketV1 {
 }
 
 export interface AiGamerModelProvenanceV2 {
-  requested: 'gpt-5.6-sol';
+  requested: typeof AI_GAMER_MODEL;
   effective: string;
   reasoningEffort: 'high';
   codexVersion: string;
@@ -364,7 +365,7 @@ export const validateAiGamerVerdictV2 = (value: unknown): PlaytestValidationResu
     !isStringArray(value.evidenceRefs) ||
     !isStringArray(value.warnings) ||
     !isRecord(value.model) ||
-    value.model.requested !== 'gpt-5.6-sol' ||
+    value.model.requested !== AI_GAMER_MODEL ||
     !isNonEmptyString(value.model.effective) ||
     value.model.reasoningEffort !== 'high' ||
     !isNonEmptyString(value.model.codexVersion) ||
@@ -388,7 +389,7 @@ export const validateAiGamerVerdictV2 = (value: unknown): PlaytestValidationResu
   if (
     value.outcome !== 'blocked' &&
     (
-      value.model.effective !== 'gpt-5.6-sol' ||
+      value.model.effective !== AI_GAMER_MODEL ||
       value.worker.integrityValid !== true
     )
   ) {

@@ -128,6 +128,7 @@ describe('Level 0 playtest observer v2', () => {
     const fixtureRun = {
       ...createInitialLevel0RunState('fixture-session', 'cover.neighbor'),
       mission: 'L0_DEBRIEF' as const,
+      completion: {medkitsReturned:true,transitValidated:true},
     };
     const observation = buildLevel0PlaytestObservation({
       runtime: {

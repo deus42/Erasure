@@ -1,9 +1,10 @@
 import path from 'node:path';
 
-import type { PlaytestPacketComputerUsePolicyV1 } from '../../../the-getaway/src/game/playtest/playtestContractV2.ts';
+import { AI_GAMER_MODEL, type PlaytestPacketComputerUsePolicyV1 } from '../../../the-getaway/src/game/playtest/playtestContractV2.ts';
 
-export const CODEX_COMMAND = '/opt/homebrew/bin/codex' as const;
-export const CODEX_MODEL = 'gpt-5.6-sol' as const;
+// Use the signed app-bundled CLI: Homebrew 0.145 does not advertise GPT-6.1 Sol.
+export const CODEX_COMMAND = '/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex' as const;
+export const CODEX_MODEL = AI_GAMER_MODEL;
 // Codex 0.145 ignores overrides of the built-in openai provider. This separate
 // configuration uses the same authenticated OpenAI service over HTTPS only.
 export const CODEX_PROVIDER = 'getaway-openai-https' as const;

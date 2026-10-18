@@ -315,7 +315,7 @@ test('worker invocation is pinned, isolated, read-only, and Computer-Use-only', 
     },
   });
 
-  assert.equal(invocation.command, '/opt/homebrew/bin/codex');
+  assert.equal(invocation.command, '/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex');
   assert.equal(invocation.env.CODEX_HOME, '/private/tmp/get179-home-1');
   assert.deepEqual(invocation.env, {
     CODEX_HOME: '/private/tmp/get179-home-1',
@@ -333,7 +333,7 @@ test('worker invocation is pinned, isolated, read-only, and Computer-Use-only', 
     '--strict-config',
     '--skip-git-repo-check',
     '--json',
-    'gpt-5.6-sol',
+    'gpt-6.1-sol',
     `model_provider=${JSON.stringify(CODEX_PROVIDER)}`,
     ...Object.entries(CODEX_TRANSPORT).map(([key, value]) => `model_providers.${CODEX_PROVIDER}.${key}=${JSON.stringify(value)}`),
     'read-only',
@@ -903,7 +903,7 @@ const runtimeAttestationResponse = {
       cwd: '/private/tmp/get179-worker/workspace',
       cliVersion: '0.145.0',
     },
-    model: 'gpt-5.6-sol',
+    model: 'gpt-6.1-sol',
     modelProvider: CODEX_PROVIDER,
     cwd: '/private/tmp/get179-worker/workspace',
     runtimeWorkspaceRoots: ['/private/tmp/get179-worker/workspace'],
@@ -925,7 +925,7 @@ test('runtime attestation proves the resolved exact model without provider fallb
       schema: 'codex_runtime_attestation_v1',
       source: 'codex-app-server-thread-start',
       transport: CODEX_TRANSPORT,
-      model: 'gpt-5.6-sol',
+      model: 'gpt-6.1-sol',
       modelProvider: CODEX_PROVIDER,
       reasoningEffort: 'high',
       providerModelFallbackAllowed: false,
@@ -974,7 +974,7 @@ test('runtime attestation fails closed on substituted model, fallback, or instru
   assert.throws(
     () => parseCodexRuntimeAttestation({
       ...runtimeAttestationResponse,
-      result: { ...runtimeAttestationResponse.result, model: 'fallback-model' },
+      result: { ...runtimeAttestationResponse.result, model: 'gpt-5.6-sol' },
     }, {
       workerCwd: '/private/tmp/get179-worker/workspace',
       providerModelFallbackAllowed: false,
@@ -1015,7 +1015,7 @@ test('runtime attestation binds the effective model to disposable same-thread st
   const stateRows = [{
     id: threadId,
     model_provider: CODEX_PROVIDER,
-    model: 'gpt-5.6-sol',
+    model: 'gpt-6.1-sol',
     reasoning_effort: 'high',
     cwd: workerCwd,
     source: 'exec',
@@ -1036,7 +1036,7 @@ test('runtime attestation binds the effective model to disposable same-thread st
     {
       type: 'turn_context',
       payload: {
-        model: 'gpt-5.6-sol',
+        model: 'gpt-6.1-sol',
         effort: 'high',
         approval_policy: 'never',
         sandbox_policy: { type: 'read-only' },
@@ -1061,7 +1061,7 @@ test('runtime attestation binds the effective model to disposable same-thread st
     schema: 'codex_exec_runtime_attestation_v2',
     source: 'codex-exec-disposable-state-and-rollout',
     threadId,
-    model: 'gpt-5.6-sol',
+    model: 'gpt-6.1-sol',
     modelProvider: CODEX_PROVIDER,
     reasoningEffort: 'high',
     providerModelFallbackUsed: false,

@@ -54,6 +54,7 @@ import {
 } from './report.ts';
 import { ensureDevServer, type DevServerHandle } from './server.ts';
 import { classifyWorkerEvidence, type ClassifiedWorkerEvidence } from './verdict.ts';
+import { CODEX_MODEL } from './worker.ts';
 import {
   closeReleaseSafeWorkerBrowsers,
   executeCodexWorker,
@@ -265,7 +266,7 @@ const runWorkerGroup = async (input: {
         evidenceRefs: workerEvidence,
         warnings: classification.warnings,
         model: {
-          requested: 'gpt-5.6-sol',
+          requested: CODEX_MODEL,
           effective: raw.runtimeAttestation.model,
           reasoningEffort: raw.runtimeAttestation.reasoningEffort,
           codexVersion: input.preflight.codexVersion,

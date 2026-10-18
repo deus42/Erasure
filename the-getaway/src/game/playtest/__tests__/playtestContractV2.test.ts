@@ -56,8 +56,8 @@ const verdict = {
   evidenceRefs: ['screenshot:final'],
   warnings: [],
   model: {
-    requested: 'gpt-5.6-sol',
-    effective: 'gpt-5.6-sol',
+    requested: 'gpt-6.1-sol',
+    effective: 'gpt-6.1-sol',
     reasoningEffort: 'high' as const,
     codexVersion: '0.145.0',
     catalogEvidenceRef: 'model-catalog.json',

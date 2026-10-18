@@ -1,5 +1,9 @@
+import { operationNextAction } from '../../game/level0/episode/hidzuKnowledge';
+import { HidzuIncidentReport } from './HidzuIncidentReport';
+import { OPERATION_CHOICE, operationBeat, setOperationNode } from '../../game/level0/episode/hidzuOperation';
+import { openHidzuOperation, initializeHidzuOperation, interactHidzuOperation, chooseHidzuOperation } from '../../store/level0RuntimeSlice';
 import { HidzuEpisodeInteraction } from './HidzuEpisodeInteraction';
-import { createHidzuEpisode, EPISODE_COPY, HIDZU_EPISODE_INTERACT, HIDZU_EPISODE_CHOICE } from '../../game/level0/episode/hidzuEpisode';
+import { EPISODE_COPY, HIDZU_EPISODE_INTERACT, HIDZU_EPISODE_CHOICE } from '../../game/level0/episode/hidzuEpisode';
 import { setHidzuEpisodeState } from '../../store/level0RuntimeSlice';
 import {
   useCallback,
@@ -546,7 +550,7 @@ const Level0RuntimeShell = () => {
         }));
       }
     }
-    dispatch(setHidzuEpisodeState(createHidzuEpisode()));
+    dispatch(initializeHidzuOperation());
     setCoverSelectOpen(false);
     setCharacterOpen(false);
     setMenuOpen(false);
@@ -571,6 +575,7 @@ const Level0RuntimeShell = () => {
 
   const continueGame = useCallback(() => {
     if (run) {
+      if(run.completion.transitValidated && run.hidzuEpisode?.phase==='complete')dispatch(openHidzuOperation('debrief'));
       dispatch(releaseLevel0Pause('menu'));
       setCoverSelectOpen(false);
       setMenuOpen(false);
@@ -588,6 +593,7 @@ const Level0RuntimeShell = () => {
       return;
     }
     dispatch(hydrateLevel0Run(result.envelope.payload));
+    if(result.envelope.payload.completion.transitValidated && result.envelope.payload.hidzuEpisode?.phase==='complete')dispatch(openHidzuOperation('debrief'));
     setCoverSelectOpen(false);
     setMenuOpen(false);
   }, [dispatch, run]);
@@ -634,10 +640,17 @@ const Level0RuntimeShell = () => {
       dispatch(setLevel0Feedback('safehouse.departure.persistence_unavailable'));
       return;
     }
-    const departure = departLevel0Operation(currentRun, departureAnchor.position);
+    const prepared = currentRun.hidzuEpisode?.operation ? setOperationNode(currentRun, null) : currentRun;
+    const departure = departLevel0Operation(prepared, currentRun.hidzuEpisode?.operation ? currentRun.player.position : departureAnchor.position);
     if (!departure.created || !departure.baseline) {
       dispatch(setLevel0Feedback('safehouse.departure.blocked'));
       return;
+    }
+    if (departure.run.hidzuEpisode?.operation) {
+      departure.run.hidzuEpisode.operation.departed = true;
+      departure.run.hidzuEpisode.operation.events.push({id:'mission.departed',minute:departure.run.worldClock.currentMinute,detail:departure.run.worldClock.curfewActive?'curfew':'dusk'});
+      departure.run.hidzuEpisode.operation.revision++;
+      departure.baseline.hidzuEpisode = JSON.parse(JSON.stringify(departure.run.hidzuEpisode));
     }
     const transaction = writeLevel0DepartureTransaction(
       storage,
@@ -656,6 +669,16 @@ const Level0RuntimeShell = () => {
     }));
   }, [dispatch]);
 
+  useEffect(() => {
+    const handleChoice = (event: Event) => {
+      const choice = (event as CustomEvent<string>).detail;
+      if (choice === 'confirm_departure') beginOperation();
+      else { dispatch(chooseHidzuOperation(choice)); persistCurrentRun(); if(choice === 'end') openMenu(); }
+    };
+    window.addEventListener(OPERATION_CHOICE, handleChoice);
+    return () => window.removeEventListener(OPERATION_CHOICE, handleChoice);
+  }, [beginOperation, dispatch, openMenu, persistCurrentRun]);
+
   const requestSafehouseAction = useCallback((kind: 'wait' | 'rest' | 'depart') => {
     const currentRun = store.getState().level0Runtime.run;
     if (!currentRun || pendingSafehouseAction || terminalMission) return;
@@ -664,6 +687,7 @@ const Level0RuntimeShell = () => {
       dispatch(setLevel0Feedback(availability.blockedReasonId ?? 'safehouse.blocked'));
       return;
     }
+    if (kind === 'depart' && currentRun.hidzuEpisode?.operation) { dispatch(openHidzuOperation('departure')); return; }
     const pending: PendingSafehouseAction = { kind };
     dispatch(acquireLevel0Pause(pendingPauseOwner(pending)));
     setPendingSafehouseAction(pending);
@@ -948,7 +972,7 @@ const Level0RuntimeShell = () => {
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || bibleOpen) return;
       if (store.getState().level0Runtime.run?.hidzuEpisode?.progress?.conversation) {
-        event.preventDefault(); window.dispatchEvent(new CustomEvent(HIDZU_EPISODE_CHOICE, {detail: 'leave'})); return;
+        event.preventDefault(); window.dispatchEvent(new CustomEvent(store.getState().level0Runtime.run?.hidzuEpisode?.operation ? OPERATION_CHOICE : HIDZU_EPISODE_CHOICE, {detail: 'leave'})); return;
       }
       event.preventDefault();
       if (coverSelectOpen) cancelCoverSelect();
@@ -1152,6 +1176,7 @@ const Level0RuntimeShell = () => {
           movementPaused={movementPaused}
           observationActive={observationActive}
           georgePresentationVisible={!backgroundControlsLocked}
+          onOperationInteraction={(anchor) => dispatch(interactHidzuOperation(anchor))}
           onEpisodeCheckpoint={(episode) => dispatch(setHidzuEpisodeState(episode))}
           onSceneReady={setSceneReady}
           onPlayerCheckpoint={(position, facing) =>
@@ -1186,6 +1211,10 @@ const Level0RuntimeShell = () => {
           <aside className="level0-runtime__observation" data-testid="level0-observation-overlay">
             <strong>{ukrainian ? 'СПОСТЕРЕЖЕННЯ / СИМУЛЯЦІЮ ПРИЗУПИНЕНО' : 'OBSERVATION / SIMULATION PAUSED'}</strong>
             <span>{ukrainian ? 'Перетягуйте для огляду. Колесо змінює масштаб. O повертає рух.' : 'Drag to pan. Wheel to zoom. O returns to movement.'}</span>
+            {run.hidzuEpisode?.operation ? <div className="level0-runtime__controls">
+              <button type="button" onClick={()=>dispatch(openHidzuOperation('dossier'))}>{ukrainian?'Досьє':'Dossier'}</button>
+              <button type="button" onClick={()=>dispatch(openHidzuOperation('george'))}>{ukrainian?'Запитати George':'Ask George'}</button>
+            </div>:null}
           </aside>
         ) : null}
 
@@ -1247,7 +1276,7 @@ const Level0RuntimeShell = () => {
           </div>
           <div className="level0-runtime__lane level0-runtime__lane--feedback">
             <span className="lane-label">GEORGE / RUNTIME</span>
-            <p role="status" aria-live="polite">{feedbackCopy}</p>
+            <p role="status" aria-live="polite">{run.hidzuEpisode?.operation ? `${ukrainian ? ({clear:"Чисто",suspicious:"Підозра",pursuit:"Переслідування"}[run.surveillance.level]) : ({clear:"Clear",suspicious:"Suspicious",pursuit:"Pursuit"}[run.surveillance.level])} · ` : ""}{feedbackCopy}</p>
             <div className="level0-runtime__controls">
               <button
                 type="button"
@@ -1263,7 +1292,7 @@ const Level0RuntimeShell = () => {
               <button
                 type="button"
                 data-testid="level0-interact"
-                disabled={backgroundControlsLocked}
+                disabled={backgroundControlsLocked || observationActive}
                 onClick={() => handleInteraction()}
               >
                 {ukrainian ? 'Взаємодія' : 'Interact'}
@@ -1272,7 +1301,7 @@ const Level0RuntimeShell = () => {
           </div>
           <div className="level0-runtime__lane level0-runtime__lane--safehouse">
             <span className="lane-label">{ukrainian ? 'ПОТОЧНИЙ ЕТАП' : 'CURRENT BEAT'}</span>
-            <strong>{run.hidzuEpisode ? ({approach: ukrainian ? 'Знайдіть обхід HIDZU' : 'Find a way around HIDZU', infiltrate: ukrainian ? 'Заберіть аптечки' : 'Recover the medkits', return: ukrainian ? 'Поверніть вантаж' : 'Return to the crossing', captured: ukrainian ? 'Затримано · E — повторити' : 'Intercepted · E to retry', complete: ukrainian ? 'Епізод завершено' : 'Encounter complete'}[run.hidzuEpisode.phase]) : run.mission.replace('L0_', '').split('_').join(' ')}</strong>
+            <strong>{run.hidzuEpisode?.operation ? operationBeat(run, ukrainian) : run.hidzuEpisode ? ({approach: ukrainian ? 'Знайдіть обхід HIDZU' : 'Find a way around HIDZU', infiltrate: ukrainian ? 'Заберіть аптечки' : 'Recover the medkits', return: ukrainian ? 'Поверніть вантаж' : 'Return to the crossing', captured: ukrainian ? 'Затримано · E — повторити' : 'Intercepted · E to retry', complete: ukrainian ? 'Епізод завершено' : 'Encounter complete'}[run.hidzuEpisode.phase]) : run.mission.replace('L0_', '').split('_').join(' ')}</strong>
             {run.safehouse.insideBoundary ? (
               <>
                 <div className="level0-runtime__controls">
@@ -1308,13 +1337,13 @@ const Level0RuntimeShell = () => {
                 </div>
               </>
             ) : (
-              <small>{run.hidzuEpisode ? (ukrainian ? 'Спостерігайте за патрулем. Огорожа перекриває огляд.' : 'Watch the patrol. The service screen blocks sight.') : (ukrainian ? 'Поверніться до безпечного місця для планування.' : 'Return to the safehouse for planning actions.')}</small>
+              <small>{run.hidzuEpisode?.operation ? operationNextAction(run, ukrainian) : run.hidzuEpisode ? (ukrainian ? 'Спостерігайте за патрулем. Огорожа перекриває огляд.' : 'Watch the patrol. The service screen blocks sight.') : (ukrainian ? 'Поверніться до безпечного місця для планування.' : 'Return to the safehouse for planning actions.')}</small>
             )}
           </div>
         </section>
       </div>
 
-      {run.hidzuEpisode?.progress?.conversation ? <HidzuEpisodeInteraction episode={run.hidzuEpisode} ukrainian={ukrainian} /> : null}
+      {run.hidzuEpisode?.progress?.conversation ? <HidzuEpisodeInteraction episode={run.hidzuEpisode} ukrainian={ukrainian} run={run} /> : null}
 
       {pendingSafehouseAction ? (
         <section
@@ -1386,6 +1415,7 @@ const Level0RuntimeShell = () => {
         >
           <p>{ukrainian ? 'ОПЕРАЦІЮ ПРОВАЛЕНО' : 'OPERATION FAILED'}</p>
           <h2 id="level0-failure-title">{failureTitle(run, ukrainian)}</h2>
+          {run.failureCause === 'failure.capture' && run.hidzuEpisode ? <HidzuIncidentReport episode={run.hidzuEpisode} ukrainian={ukrainian} /> : null}
           {run.failureSourceId ? (
             <small>
               {ukrainian ? 'Джерело' : 'Source'}: {describeLevel0Source(run.failureSourceId, ukrainian)}

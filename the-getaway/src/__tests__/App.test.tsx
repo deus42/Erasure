@@ -32,9 +32,10 @@ const startNormalRun = async () => {
   fireEvent.click(await screen.findByTestId('level0-new-game'));
   fireEvent.click(await screen.findByTestId('level0-cover-select-confirm'));
   await screen.findByTestId('level0-game-canvas');
+  fireEvent.click(await screen.findByRole('button', {name:'Step outside'}));
 };
 
-// These retained system tests exercise the full mission shell, not the bounded episode.
+// Focused system fixtures below isolate shell behaviour; normal-entry tests use the full operation.
 const startFullMissionFixture = async () => {
   await startNormalRun();
   act(() => store.dispatch(hydrateLevel0Run(createInitialLevel0RunState('full-mission-fixture', 'cover.neighbor'))));
@@ -214,13 +215,18 @@ describe('canonical Level 0 runtime entry', () => {
     expect(store.getState().level0Runtime.run?.mission).toBe('L0_OPERATION_DEPARTED');
   });
 
-  it('pauses the clock while observation is active', async () => {
+  it('pauses the clock and makes interaction unavailable only during observation', async () => {
     render(<App />);
     await startNormalRun();
+    expect(screen.getByTestId('level0-interact')).toBeEnabled();
     fireEvent.click(screen.getByTestId('level0-observation'));
 
     expect(store.getState().level0Runtime.run?.worldClock.pauseOwners).toContain('observation');
     expect(screen.getByTestId('level0-observation')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('level0-interact')).toBeDisabled();
+    fireEvent.click(screen.getByTestId('level0-observation'));
+    expect(store.getState().level0Runtime.run?.worldClock.pauseOwners).not.toContain('observation');
+    expect(screen.getByTestId('level0-interact')).toBeEnabled();
   });
 
   it('owns and releases the safehouse confirmation pause without applying a cancelled action', async () => {

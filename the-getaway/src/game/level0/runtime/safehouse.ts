@@ -23,7 +23,7 @@ import type {
 } from './types';
 
 export const LEVEL0_RUN_SCHEMA_VERSION = 3 as const;
-export const LEVEL0_RUNTIME_CONTENT_VERSION = 'level0-runtime-v3';
+export const LEVEL0_RUNTIME_CONTENT_VERSION = 'level0-runtime-v4-full-operation';
 
 export const LEVEL0_CONTENT_VERSIONS = {
   layout: LEVEL0_LAYOUT_CONTRACT.id,
@@ -122,7 +122,7 @@ export const normalizeLevel0RunForHydration = (run: Level0RunState): Level0RunSt
     ? ['failure' as const]
     : run.mission === 'L0_COMPLETE'
       ? ['completion' as const]
-      : [];
+      : run.hidzuEpisode?.operation && run.hidzuEpisode.phase === 'captured' ? ['dialogue' as const] : [];
   return {
     ...clone(run),
     ...(run.hidzuEpisode ? { hidzuEpisode: resumeHidzuEpisode(clone(run.hidzuEpisode)) } : {}),
@@ -311,6 +311,7 @@ export const applySafehouseResearch = (
 };
 
 const projectOperationAttemptBaseline = (run: Level0RunState): OperationAttemptBaseline => clone({
+  ...(run.hidzuEpisode ? { hidzuEpisode: run.hidzuEpisode } : {}),
   schemaVersion: run.schemaVersion,
   contentVersions: run.contentVersions,
   sessionId: run.sessionId,
@@ -366,6 +367,7 @@ export const departLevel0Operation = (
 export const restartLevel0Attempt = (baseline: OperationAttemptBaseline): Level0RunState => {
   const restored = clone(baseline);
   return {
+    ...(restored.hidzuEpisode ? { hidzuEpisode: restored.hidzuEpisode } : {}),
     schemaVersion: restored.schemaVersion,
     contentVersions: restored.contentVersions,
     sessionId: restored.sessionId,

@@ -200,6 +200,7 @@ export interface Level0RunState {
 }
 
 export interface OperationAttemptBaseline {
+  hidzuEpisode?: import('../episode/hidzuEpisode').HidzuEpisodeState;
   schemaVersion: 3;
   contentVersions: Record<string, string>;
   sessionId: string;
