@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "id": "get205-wet-blue-black-v4-merge-candidate",
+  "ticket": "GET-205",
+  "stage": "blue-hour-hero-merge-approval",
+  "source": {
+    "scene": "art/blender/get205/.generated/wet-blue-black-v4/master/get205-wet-blue-black-v4.blend",
+    "sha256": "991a6d5e849ee9b23b2952ace44389541e6ed6756eb5ac6ac409e512424bca96",
+    "geometryFingerprint": "55aefc16eb01e6eb4967691cea89a04ec384bbfbd43dad5fb97246e85748bca4"
+  },
+  "reference": {
+    "path": "art/references/get204/canvas-quality-target.png",
+    "sha256": "ff53c06f9b03966c2468b9bf22e13449421b16f20101573929fcbbcc20083e6d"
+  },
+  "camera": {
+    "width": 1440,
+    "height": 900,
+    "targetLayout": {
+      "x": 29,
+      "y": 22
+    },
+    "renderZoom": 2.9,
+    "azimuthDegrees": 45,
+    "elevationDegrees": 30,
+    "hideClusterIds": [],
+    "peopleBakedIntoPlate": false
+  },
+  "render": {
+    "engine": "CYCLES",
+    "computeDevice": "METAL",
+    "samples": 256,
+    "adaptiveSampling": true,
+    "adaptiveThreshold": 0.01,
+    "denoising": true
+  },
+  "outputRoot": "art/blender/get205/.generated/wet-blue-black-v4",
+  "output": "hero/blue-hour-merge-1440x900.png",
+  "mergePedigree": {
+    "balance": "05-balanced-reference",
+    "asphalt": "01-reference-asphalt",
+    "facadeDetail": "03-facade-microcontrast"
+  },
+  "look": {
+    "exposure": 0.86,
+    "worldColor": [0.011, 0.031, 0.065, 1.0],
+    "worldStrength": 0.49,
+    "keyEnergy": 1.58,
+    "fillEnergy": 20000,
+    "shadowLiftStops": 0.75,
+    "warmLightEnergy": 480,
+    "warmLightRadius": 0.22,
+    "practicalEnergy": 270,
+    "practicalRadius": 0.2,
+    "contactEnergy": 170,
+    "contactRadius": 0.2,
+    "groundColorScale": [0.95, 0.92, 0.88],
+    "groundAlbedoSpread": 0.18,
+    "markingValueScale": 1.07,
+    "puddleRoughnessScale": 1.35,
+    "baseRoughnessScale": 0.72,
+    "macroScaleMultiplier": 1.7,
+    "microScaleMultiplier": 2.8,
+    "microColorMix": 0.48,
+    "microRoughnessMax": 0.058,
+    "bumpStrengthMultiplier": 1.9,
+    "bumpDistanceMultiplier": 0.7,
+    "coatWeightScale": 1.25,
+    "groundSpecularIorLevel": 0.58,
+    "facadeTintScale": 0.62,
+    "facadeValueScale": 1.24,
+    "facadeShadowFloor": [0.02, 0.032, 0.052, 1.0],
+    "facadeSaturationScale": 1.18,
+    "facadeRoughnessMinScale": 0.96,
+    "facadeRoughnessMaxScale": 1.06,
+    "windowActiveEmission": 2.55,
+    "windowDimEmission": 0.58,
+    "glassActiveEmission": 0.22,
+    "glassDimEmission": 0.05,
+    "cyanEmissionScale": 0.95,
+    "redEmissionScale": 0.85,
+    "continuousDistrictSheen": true,
+    "emissiveGroundResponse": true
+  },
+  "fixtureSigns": [
+    {
+      "id": "public-market-upper-board",
+      "role": "architectural-cool-white",
+      "sourceObject": "GET204.CITY.cluster.public.market.instance-0.SmallF_Ads",
+      "sourceMaterial": "Ads",
+      "componentSha256": "d404f31e3ce7157f2ae265f52db12da5d377e8366155c253ca718030b32137f5",
+      "pairedComponentSha256": "37eb823cc19b6debe8a427b8d3b58e7e360e8b29d2497a3cf7a33cfa8744e60f",
+      "worldBounds": {
+        "min": [80.70984, 56.0414, 6.84754],
+        "max": [81.14708, 56.09292, 9.06618]
+      },
+      "material": {
+        "name": "GET205 merge fixture cool white",
+        "baseColor": [0.018, 0.034, 0.048, 1.0],
+        "tintColor": [0.5, 0.68, 0.82, 1.0],
+        "emissionColor": [0.42, 0.62, 0.78, 1.0],
+        "emissionStrength": 1.6,
+        "roughness": 0.2
+      },
+      "reflectionLight": {
+        "type": "AREA",
+        "location": [81.0, 56.28, 7.75],
+        "target": [81.0, 59.0, 0.08],
+        "energy": 55,
+        "size": 0.55
+      }
+    },
+    {
+      "id": "public-market-lower-board",
+      "role": "architectural-cyan",
+      "sourceObject": "GET204.CITY.cluster.public.market.instance-0.SmallF_Ads",
+      "sourceMaterial": "Ads",
+      "componentSha256": "c0a5a40451ec812c07e9b412f358f74b04682d3ff1ec698c00df540c2e660884",
+      "pairedComponentSha256": "a50972b34e620f379bc9e80b5104e097f2e4aac3e6cc84ad9fb432cb8d6f6542",
+      "worldBounds": {
+        "min": [80.70984, 56.0414, 4.36609],
+        "max": [81.14708, 56.09292, 6.58473]
+      },
+      "material": {
+        "name": "GET205 merge fixture cyan",
+        "baseColor": [0.002, 0.052, 0.085, 1.0],
+        "tintColor": [0.025, 0.46, 0.68, 1.0],
+        "emissionColor": [0.01, 0.36, 0.56, 1.0],
+        "emissionStrength": 2.4,
+        "roughness": 0.18
+      },
+      "reflectionLight": {
+        "type": "AREA",
+        "location": [81.0, 56.28, 5.35],
+        "target": [81.0, 59.4, 0.08],
+        "energy": 70,
+        "size": 0.55
+      }
+    },
+    {
+      "id": "public-market-controlled-access-poster",
+      "role": "confirmed-threat-red",
+      "sourceObject": "GET204.CITY.cluster.public.market.instance-0.SmallF_Ads",
+      "sourceMaterial": "Ads",
+      "componentSha256": "caf7cdc2d37961c6a957bc20e1767a419476afe1671c22a7191b1d0be8dbac59",
+      "worldBounds": {
+        "min": [77.98686, 51.32873, 0.6551],
+        "max": [78.80941, 51.32873, 5.16932]
+      },
+      "material": {
+        "name": "GET205 merge fixture threat red",
+        "baseColor": [0.085, 0.0015, 0.001, 1.0],
+        "tintColor": [0.46, 0.012, 0.006, 1.0],
+        "emissionColor": [0.5, 0.008, 0.004, 1.0],
+        "emissionStrength": 1.2,
+        "roughness": 0.22
+      },
+      "reflectionLight": {
+        "type": "AREA",
+        "location": [78.4, 51.58, 2.7],
+        "target": [78.4, 54.3, 0.08],
+        "energy": 18,
+        "size": 0.8
+      }
+    }
+  ],
+  "deviceReflectionLights": [
+    {
+      "id": "civic-landmark-hidzu",
+      "source": "GET205.IDENTITY.civic-landmark.*",
+      "color": [0.01, 0.39, 0.62],
+      "location": [113.2, 39.25, 9.7],
+      "target": [113.2, 42.7, 0.08],
+      "energy": 75,
+      "size": 0.85
+    },
+    {
+      "id": "public-transit-hidzu",
+      "source": "GET205.IDENTITY.public-transit.*",
+      "color": [0.01, 0.39, 0.62],
+      "location": [69.1, 60.58, 4.9],
+      "target": [69.1, 63.1, 0.08],
+      "energy": 55,
+      "size": 0.72
+    },
+    {
+      "id": "public-verification-screen",
+      "source": "GET204.CITY.screen.public.screen",
+      "color": [0.01, 0.42, 0.68],
+      "location": [79.5, 61.35, 1.55],
+      "target": [79.5, 63.0, 0.08],
+      "energy": 36,
+      "size": 0.45
+    }
+  ],
+  "bollardReflection": {
+    "sourcePattern": "GET204.CITY.control.bollards.*.band",
+    "color": [0.72, 0.005, 0.002],
+    "energy": 20,
+    "radius": 0.07
+  },
+  "reflectionSources": [
+    "GET204.CITY.light.*.warm-light",
+    "GET204.CITY.practical.*",
+    "GET204.CITY.control.bollards.*.band",
+    "GET204.CITY.screen.public.screen",
+    "GET205.IDENTITY.*",
+    "GET204.CITY.cluster.public.market.instance-0.SmallF_Ads"
+  ],
+  "scope": {
+    "geometryMutationAllowed": false,
+    "topologyMutationAllowed": false,
+    "cameraMutationAllowed": false,
+    "densityReopened": false,
+    "postProcessRecolor": false
+  },
+  "gates": {
+    "requesterHeroApprovalRequired": true,
+    "productionMastersAllowed": false,
+    "foregroundCutoutsAllowed": false,
+    "runtimeMutationAllowed": false
+  }
+}

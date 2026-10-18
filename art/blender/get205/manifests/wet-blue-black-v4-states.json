@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "id": "get205-wet-blue-black-v4-three-state-export",
+  "ticket": "GET-205",
+  "stage": "post-hero-approved-state-export",
+  "source": {
+    "scene": "art/blender/get205/.generated/wet-blue-black-v4/master/get205-wet-blue-black-v4.blend",
+    "sha256": "991a6d5e849ee9b23b2952ace44389541e6ed6756eb5ac6ac409e512424bca96",
+    "geometryFingerprint": "55aefc16eb01e6eb4967691cea89a04ec384bbfbd43dad5fb97246e85748bca4",
+    "recipe": "art/blender/get204/manifests/mission-district-rebuild.json",
+    "recipeSha256": "61a214bb31177619c41d6b8a7a4b4361ffbbd2b469377f3fa839e8efe2c538e7",
+    "pack": "KitBash3D Neo Tokyo 2"
+  },
+  "mergeContract": {
+    "path": "art/blender/get205/manifests/wet-blue-black-v4-merge.json",
+    "sha256": "f62c6683f6bf9e7287a111e20be323691df89fe3ea9c2901519f5344d46570e2"
+  },
+  "referenceDeltaContract": {
+    "path": "art/blender/get205/manifests/reference-delta-v1.json",
+    "sha256": "c32ed221731d606199a74f88456ef8af347af2b97e8a2948e0f7cf5289f54a8a"
+  },
+  "approvedHero": {
+    "path": "art/blender/get205/.generated/wet-blue-black-v4/hero/blue-hour-merge-1440x900.png",
+    "sha256": "8108385ae04ea58e470e1e6c2d3293e1afd594f2a2939cb5f7157d8dd75ac608"
+  },
+  "scope": {
+    "geometryMutationAllowed": false,
+    "topologyMutationAllowed": false,
+    "cameraMutationAllowed": false,
+    "densityReopened": false,
+    "peopleBakedIntoPlate": false,
+    "connectedComponentCleanupOnly": true
+  },
+  "render": {
+    "preview": {
+      "engine": "CYCLES",
+      "computeDevice": "METAL",
+      "samples": 128,
+      "adaptiveSampling": true,
+      "adaptiveThreshold": 0.015,
+      "denoising": true
+    },
+    "production": {
+      "engine": "CYCLES",
+      "computeDevice": "METAL",
+      "samples": 128,
+      "adaptiveSampling": true,
+      "adaptiveThreshold": 0.01,
+      "denoising": true
+    }
+  },
+  "camera": {
+    "preview": {
+      "width": 1440,
+      "height": 900,
+      "targetLayout": { "x": 29, "y": 22 },
+      "renderZoom": 2.9,
+      "azimuthDegrees": 45,
+      "elevationDegrees": 30,
+      "hideClusterIds": [],
+      "peopleBakedIntoPlate": false
+    },
+    "production": {
+      "width": 6400,
+      "height": 3600,
+      "targetLayout": { "x": 29, "y": 22 },
+      "renderZoom": 2,
+      "azimuthDegrees": 45,
+      "elevationDegrees": 30,
+      "hideClusterIds": [],
+      "peopleBakedIntoPlate": false
+    },
+    "safehouseInspection": {
+      "width": 1440,
+      "height": 900,
+      "targetLayout": { "x": 15.5, "y": 31.6 },
+      "renderZoom": 2.9,
+      "azimuthDegrees": 45,
+      "elevationDegrees": 30,
+      "hideClusterIds": [],
+      "peopleBakedIntoPlate": false
+    }
+  },
+  "exportCorrections": {
+    "groundShadowFloor": [0.016, 0.018, 0.021],
+    "groundShadowFloorMix": 1,
+    "groundShadowEmissionStrength": 0.21,
+    "referenceDelta": {
+      "luminanceP05RatioMinimum": 0.5,
+      "luminanceSpreadRatioMinimum": 0.9,
+      "luminanceSpreadRatioMaximum": 1.6,
+      "cyanFractionRatioMinimum": 0.85,
+      "cyanFractionRatioMaximum": 1.4
+    }
+  },
+  "states": [
+    {
+      "id": "dusk",
+      "authoredMinute": 1125,
+      "windowPopulation": {
+        "objectActiveCutoff": 8,
+        "objectDimCutoff": 9,
+        "glassActiveCutoffPreferred": 20,
+        "glassActiveCutoffDefault": 10,
+        "glassDimCutoff": 42
+      },
+      "look": {
+        "exposure": 0.42,
+        "worldStrength": 0.58,
+        "keyEnergy": 1,
+        "fillEnergy": 18000,
+        "warmLightEnergy": 410,
+        "practicalEnergy": 245,
+        "contactEnergy": 160,
+        "windowActiveEmission": 1.75,
+        "windowDimEmission": 0.5,
+        "glassActiveEmission": 0.16,
+        "glassDimEmission": 0.045,
+        "cyanEmissionScale": 0.85,
+        "redEmissionScale": 0.65,
+        "fixtureEmissionScale": 0.8,
+        "reflectionEnergyScale": 2.1,
+        "groundSpecularIorLevel": 0.75,
+        "baseRoughnessScale": 0.95
+      }
+    },
+    {
+      "id": "blue-hour",
+      "authoredMinute": 1230,
+      "windowPopulation": {
+        "objectActiveCutoff": 6,
+        "objectDimCutoff": 8,
+        "glassActiveCutoffPreferred": 14,
+        "glassActiveCutoffDefault": 6,
+        "glassDimCutoff": 30
+      },
+      "look": {
+        "exposure": 0.45,
+        "worldStrength": 0.5,
+        "keyEnergy": 1.02,
+        "fillEnergy": 15000,
+        "warmLightEnergy": 400,
+        "practicalEnergy": 240,
+        "contactEnergy": 150,
+        "windowActiveEmission": 1.7,
+        "windowDimEmission": 0.39,
+        "glassActiveEmission": 0.155,
+        "glassDimEmission": 0.032,
+        "cyanEmissionScale": 0.9,
+        "redEmissionScale": 0.8,
+        "fixtureEmissionScale": 0.75,
+        "reflectionEnergyScale": 2.2,
+        "groundSpecularIorLevel": 0.75,
+        "baseRoughnessScale": 0.95
+      }
+    },
+    {
+      "id": "curfew",
+      "authoredMinute": 1330,
+      "windowPopulation": {
+        "objectActiveCutoff": 2,
+        "objectDimCutoff": 4,
+        "glassActiveCutoffPreferred": 4,
+        "glassActiveCutoffDefault": 2,
+        "glassDimCutoff": 16
+      },
+      "look": {
+        "exposure": 0.64,
+        "worldStrength": 0.43,
+        "keyEnergy": 0.9,
+        "fillEnergy": 14000,
+        "warmLightEnergy": 300,
+        "practicalEnergy": 190,
+        "contactEnergy": 120,
+        "windowActiveEmission": 1.1,
+        "windowDimEmission": 0.1,
+        "glassActiveEmission": 0.08,
+        "glassDimEmission": 0.008,
+        "cyanEmissionScale": 1.15,
+        "redEmissionScale": 1,
+        "fixtureEmissionScale": 1,
+        "reflectionEnergyScale": 2.8,
+        "groundSpecularIorLevel": 0.75,
+        "baseRoughnessScale": 0.95
+      }
+    }
+  ],
+  "cleanup": {
+    "path": "art/blender/get205/manifests/safehouse-cleanup-v1.json",
+    "sha256": "c523ef81163fca7ba5a6152133d57a1fdcf4254df8837abcfc742052e6e66143",
+    "targetIds": [
+      "safehouse-court-vent-ring-assembly-a",
+      "safehouse-court-vent-ring-assembly-b",
+      "wait-rest-rooftop-hvac-clutter"
+    ]
+  },
+  "output": {
+    "root": "art/blender/get205/.generated/wet-blue-black-v4/states",
+    "previewPattern": "preview/{state}-1440x900.png",
+    "stablePlatePattern": "runtime/{state}/stable-people-free-6400x3600.png",
+    "foregroundRootPattern": "runtime/{state}/foreground",
+    "foregroundMetadataPattern": "runtime/{state}/foreground-layers.json",
+    "scenePattern": "master/get205-wet-blue-black-v4-{state}.blend",
+    "metadataPattern": "metadata/{state}.json",
+    "foregroundRunMetadataPattern": "metadata/{state}-foregrounds.json"
+  },
+  "prohibited": [
+    "geometry-change-outside-declared-components",
+    "topology-change-outside-declared-components",
+    "camera-change",
+    "baked-people",
+    "post-render-reflection-composite",
+    "tint-only-state",
+    "cyan-wayfinding",
+    "generic-neon-cyberpunk",
+    "density-pass"
+  ]
+}

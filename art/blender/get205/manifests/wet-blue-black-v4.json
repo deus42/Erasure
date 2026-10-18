@@ -1,0 +1,160 @@
+{
+  "schemaVersion": 4,
+  "id": "get205-wet-blue-black-v4",
+  "ticket": "GET-205",
+  "stage": "blue-hour-hero-approval",
+  "source": {
+    "scene": "art/blender/get205/.generated/four-block-baked-v3/master/get205-four-block-baked-v3.blend",
+    "sha256": "5da064cdb6509accfbfea1633b4b53f18d27c76b8d43bb99be1919835bf044a8",
+    "registrationRecipe": "art/blender/get204/manifests/mission-district-rebuild.json",
+    "geometryOwner": "GET-204",
+    "sourcePack": "KitBash3D Neo Tokyo 2",
+    "preservedBuildingCount": 16,
+    "geometryChanges": "targeted-connected-components-only"
+  },
+  "render": {
+    "engine": "CYCLES",
+    "computeDevice": "METAL",
+    "samples": 256,
+    "adaptiveSampling": true,
+    "adaptiveThreshold": 0.01,
+    "denoising": true,
+    "transparentFilm": false,
+    "colorManagement": {
+      "viewTransform": "AgX",
+      "look": "AgX - Medium High Contrast",
+      "exposure": 0.95
+    }
+  },
+  "camera": {
+    "authority": "accepted-get204-registration",
+    "views": [
+      {
+        "id": "blue-hour-hero",
+        "state": "blue-hour",
+        "output": "hero/blue-hour-1440x900.png",
+        "width": 1440,
+        "height": 900,
+        "targetLayout": { "x": 29, "y": 22 },
+        "renderZoom": 2.9,
+        "azimuthDegrees": 45,
+        "elevationDegrees": 30,
+        "hideClusterIds": [],
+        "peopleBakedIntoPlate": false
+      }
+    ]
+  },
+  "palette": {
+    "baseline": "wet-blue-black-surveillance-noir",
+    "world": [0.018, 0.05, 0.12, 1.0],
+    "shadow": [0.006, 0.014, 0.026, 1.0],
+    "asphalt": [0.008, 0.016, 0.027, 1.0],
+    "sidewalk": [0.022, 0.032, 0.043, 1.0],
+    "amber": [1.0, 0.34, 0.075, 1.0],
+    "cyan": [0.018, 0.42, 0.58, 1.0],
+    "red": [0.8, 0.012, 0.008, 1.0],
+    "amberAuthority": ["windows", "entrance-pools", "lamp-falloff"],
+    "cyanAuthority": [
+      "screens",
+      "cameras",
+      "terminals",
+      "hidzu-technology",
+      "declared-nondirectional-facade-seams"
+    ],
+    "redAuthority": ["threat-specific-accents"]
+  },
+  "materials": {
+    "wetRoad": {
+      "shader": "procedural-principled",
+      "baseRoughness": 0.21,
+      "puddleRoughness": 0.055,
+      "roughnessBreakup": true,
+      "puddleMask": true,
+      "microBump": true,
+      "rippleNormals": false,
+      "reflections": "source-rendered-cycles",
+      "postComposite": false,
+      "bloom": false
+    },
+    "wetSidewalk": {
+      "shader": "procedural-principled",
+      "baseRoughness": 0.29,
+      "puddleRoughness": 0.08,
+      "roughnessBreakup": true,
+      "puddleMask": true,
+      "microBump": true,
+      "rippleNormals": false
+    },
+    "facades": {
+      "treatment": "cool-dark-source-pbr",
+      "preserveSourceTextures": true,
+      "globalWarmGrade": false
+    },
+    "emissives": {
+      "windows": "localized-amber",
+      "devices": "declared-cyan",
+      "threats": "sparse-red"
+    }
+  },
+  "lighting": {
+    "ambient": "deep-blue-black",
+    "key": "cool-moon-institutional",
+    "fill": "cool-low-level",
+    "practicals": "localized-amber-only",
+    "genericNeon": false
+  },
+  "cleanup": {
+    "method": "connected-component-fingerprint",
+    "wholeObjectDeletionAllowed": false,
+    "targets": [
+      "safehouse-court-vent-ring-assembly-a",
+      "safehouse-court-vent-ring-assembly-b",
+      "wait-rest-rooftop-hvac-clutter"
+    ],
+    "fingerprints": "metadata.cleanupFingerprints"
+  },
+  "acceptance": {
+    "reference": {
+      "path": "art/references/get204/canvas-quality-target.png",
+      "sha256": "ff53c06f9b03966c2468b9bf22e13449421b16f20101573929fcbbcc20083e6d"
+    },
+    "supportingCompositionReference": {
+      "path": "art/references/get205/kitbash-reference2-blend-concept-v1.png",
+      "sha256": "b8e69fcbb4839cf2fb70fa80e03c42ff321e6a5ee00c2287f1f824f08e951c5d"
+    },
+    "inspectionScalePercent": 200,
+    "presentation": [
+      "reference",
+      "candidate",
+      "delta-notes",
+      "road-reflection-crop-200-percent"
+    ]
+  },
+  "output": {
+    "root": "art/blender/get205/.generated/wet-blue-black-v4",
+    "scene": "master/get205-wet-blue-black-v4.blend",
+    "metadata": "metadata.json"
+  },
+  "gates": {
+    "requesterHeroApprovalRequired": true,
+    "productionMastersAllowed": false,
+    "foregroundCutoutsAllowed": false,
+    "runtimeMutationAllowed": false
+  },
+  "prohibited": [
+    "warm-global-grade",
+    "dry-matte-road",
+    "wayfinding-cyan",
+    "route-marker-cyan",
+    "street-edge-cyan",
+    "floating-panel",
+    "generic-cyberpunk-neon",
+    "post-render-reflection-composite",
+    "baked-environment-actors",
+    "building-transform-change",
+    "footprint-change",
+    "collision-change",
+    "camera-registration-change",
+    "production-export-before-hero-approval"
+  ]
+}

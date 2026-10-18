@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "id": "get205-reference-delta-v1",
+  "ticket": "GET-205",
+  "reference": "art/references/get204/canvas-quality-target.png",
+  "candidate": "art/blender/get205/.generated/wet-blue-black-v4/hero/blue-hour-merge-1440x900.png",
+  "analysis": {
+    "width": 720,
+    "height": 450,
+    "colorSpace": "sRGB",
+    "shadowRelativeLuminanceMaximum": 0.16,
+    "specularLocalContrastMinimum": 0.025,
+    "specularRelativeLuminanceMinimum": 0.11,
+    "localContrastRadius": 4
+  },
+  "classifiers": {
+    "amber": {
+      "hueMinimum": 18,
+      "hueMaximum": 58,
+      "saturationMinimum": 0.25,
+      "valueMinimum": 0.16
+    },
+    "cyan": {
+      "hueMinimum": 165,
+      "hueMaximum": 215,
+      "saturationMinimum": 0.25,
+      "valueMinimum": 0.12
+    }
+  },
+  "masks": {
+    "shadow": {
+      "version": 1,
+      "reference": [
+        {
+          "type": "polygon",
+          "points": [[0, 0], [1, 0], [1, 1], [0, 1]]
+        }
+      ],
+      "candidate": [
+        {
+          "type": "polygon",
+          "points": [[0, 0], [1, 0], [1, 1], [0, 1]]
+        }
+      ]
+    },
+    "road": {
+      "version": 1,
+      "reference": [
+        {
+          "type": "polygon",
+          "points": [[0.14, 0.31], [0.92, 0.42], [1, 0.76], [0.25, 0.7]]
+        },
+        {
+          "type": "polygon",
+          "points": [[0.34, 0], [0.5, 0.18], [0.72, 0.86], [0.56, 1], [0.42, 0.65], [0.25, 0.25]]
+        }
+      ],
+      "candidate": [
+        {
+          "type": "polygon",
+          "points": [[0.13, 0.46], [0.64, 0.42], [0.94, 0.54], [0.72, 0.72], [0.33, 0.75], [0.16, 0.64]]
+        },
+        {
+          "type": "polygon",
+          "points": [[0.25, 0.66], [0.5, 0.58], [0.73, 0.78], [0.61, 1], [0.37, 1], [0.11, 0.8]]
+        },
+        {
+          "type": "polygon",
+          "points": [[0.58, 0.29], [0.9, 0.24], [1, 0.38], [1, 0.58], [0.73, 0.63], [0.57, 0.54]]
+        }
+      ]
+    },
+    "amber": {
+      "version": 1,
+      "reference": [
+        {
+          "type": "polygon",
+          "points": [[0, 0], [1, 0], [1, 1], [0, 1]]
+        }
+      ],
+      "candidate": [
+        {
+          "type": "polygon",
+          "points": [[0, 0], [1, 0], [1, 1], [0, 1]]
+        }
+      ]
+    },
+    "cyan": {
+      "version": 1,
+      "reference": [
+        {
+          "type": "polygon",
+          "points": [[0, 0], [1, 0], [1, 1], [0, 1]]
+        }
+      ],
+      "candidate": [
+        {
+          "type": "polygon",
+          "points": [[0, 0], [1, 0], [1, 1], [0, 1]]
+        }
+      ]
+    }
+  },
+  "thresholds": {
+    "shadowMeanLabBMaximum": 0,
+    "shadowWarmthDeltaMaximum": 2,
+    "amberFractionRatioMaximum": 1.15,
+    "cyanFractionRatioMinimum": 0.85,
+    "cyanFractionRatioMaximum": 1.4,
+    "roadSpecularCoverageRatioMinimum": 0.85,
+    "luminanceSpreadRatioMinimum": 0.9,
+    "luminanceSpreadRatioMaximum": 1.6,
+    "luminanceP05RatioMinimum": 0.5
+  }
+}

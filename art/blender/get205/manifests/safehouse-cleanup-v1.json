@@ -1,0 +1,376 @@
+{
+  "schemaVersion": 1,
+  "id": "get205-safehouse-cleanup-v1",
+  "ticket": "GET-205",
+  "source": {
+    "scene": "art/blender/get205/.generated/wet-blue-black-v4/master/get205-wet-blue-black-v4.blend",
+    "sha256": "991a6d5e849ee9b23b2952ace44389541e6ed6756eb5ac6ac409e512424bca96",
+    "geometryFingerprint": "55aefc16eb01e6eb4967691cea89a04ec384bbfbd43dad5fb97246e85748bca4"
+  },
+  "method": "connected-component-fingerprint",
+  "wholeObjectDeletionAllowed": false,
+  "aggregateFingerprint": "sha256(sorted componentSha256s joined with newline)",
+  "targets": [
+    {
+      "id": "safehouse-court-vent-ring-assembly-a",
+      "worldBounds": {
+        "min": [
+          72.73583,
+          105.56342,
+          18.63448
+        ],
+        "max": [
+          75.12177,
+          107.74753,
+          19.02842
+        ]
+      },
+      "vertexCount": 640,
+      "componentCount": 38,
+      "sha256": "4c699adfa572229adaa75a8fa69bac568973999bed133aa1aab17846885d4c7b",
+      "selections": [
+        {
+          "sourceObject": "GET204.CITY.cluster.safehouse.corner.instance-0.SmallF_MetalBlack",
+          "sourceMaterial": "MetalBlack",
+          "worldBounds": {
+            "min": [
+              73.00493,
+              105.75996,
+              18.89296
+            ],
+            "max": [
+              74.85269,
+              107.60773,
+              18.89297
+            ]
+          },
+          "vertexCount": 32,
+          "componentCount": 1,
+          "sha256": "6d674169c19986f8775df0efa65ba1d0d28a8a8605b797a9c8d75de6feef47df",
+          "componentSha256s": [
+            "7b3e047b8f2aa5e68304b568e68335ca80d4ed9b06d15462df2b865149ba40fb"
+          ]
+        },
+        {
+          "sourceObject": "GET204.CITY.cluster.safehouse.corner.instance-0.SmallF_MetalStriated",
+          "sourceMaterial": "MetalStriated",
+          "worldBounds": {
+            "min": [
+              72.73583,
+              105.56342,
+              18.63448
+            ],
+            "max": [
+              75.12177,
+              107.74753,
+              19.02842
+            ]
+          },
+          "vertexCount": 608,
+          "componentCount": 37,
+          "sha256": "93137d9605ee65242467f4fbaed9d5f575b2385fcc32beea85877fcdd5967766",
+          "componentSha256s": [
+            "01906d38dcc3a0726b38e298d4153e39096f0da36d27c87d505801216ec72f7e",
+            "03ccc663def515a83e9901f4e1f88c94f4fd33b9a1370d831c4d6a896dfe1714",
+            "0817d2389173f1d3147aa5fb1b8eee0ca9a2c315da1d1a749ef04d73bc8c05f2",
+            "0b063659500b1552b3575022b41fd5720e70a63e33ad3dd1c833976ee6d60fb8",
+            "1029223c87cdf55597047f4c7e5c969d5da2a000cf7189b4b5bdc5334cfc8718",
+            "3f03eb617f7b09cef65d90a39e03a74e1142c441792e0facb6fba09e03ab5f3f",
+            "42785a3e7c178b3c710815b19fdc010164cc90f6c1d7cfc1a3a62ebfbfd5d0af",
+            "4a85797554b2291159a37290793e73b3fe518ca6ff9c4c752540a9f58871bba7",
+            "4d2862cee7d3be6c533de8324c7e97d81b09859e8477c3ee136ae2d2be1fd698",
+            "5116ccf0c4e75bd3c34d866d149e17ff8c064262278fbd486e57e52a82295345",
+            "573a7fafe9f77c55df2dd575dc39382cbc1c9f0c57ab661c7f364cc6cb3d4153",
+            "678fbd6604b64e6487991ceffda058ddd89eaa54e342927aee4b5f41165d3412",
+            "6c4917dd52277fd276f5884442d9944bed9f48e897f49eee947ce54db9d0557a",
+            "8757a2368804b62d8b214d2a281a6421138627ff7a5fe019b17be0d116bf0d67",
+            "87fc750c82b7039cd0565130835e8afd8f83f0e25764a0ff87b3fbeb8f21e364",
+            "8ba0dfd4d0cfe21ffcb2a601652e01fa90529e4f032cad50c7cc14d492924993",
+            "8fb9d0f1675e7fb76ff9ec23da12169f8c8cc8f88f547294a72418b818e1ee12",
+            "91db72af3d2fd9cf3c0466f3c7454ee82df5e6d0f4a70e5795fc71f514f745b9",
+            "a360dc4fb6d516beb10d17b8431e23049dc923341abe68b643505dc202bf8dc3",
+            "a580f63b7f70729571ab1b9e40f2602b9d943ce78da43d8e284e0d380c3f2e08",
+            "a94898d6fe89fbbfe1489a9702e97254c76b9a92d266905b735fc2c4a4a9d3bc",
+            "a97852f4325290a58731a02375de9c45d9bfd53be8a905f69fee0b393685ca28",
+            "b448a5758383408685a43193f605ec315ee1361c1328931ed8be55262a35d41c",
+            "b5e5089445bda0513a12a4fd5f6be50ff07d77547b2fa8f89422df0158d00853",
+            "bdbea62adb4b11d2bb518560f3caa82d42a455592150f626acc75e4df0e17800",
+            "bfb8d72a08bdb637e5af47cc073a76aea51ac459c3450716d93f942e1d1075ce",
+            "c2b92ee00ce486abc74c3718d181a09fd176568b5ca9863abfafd00b5253fb66",
+            "c5a2ae9e4fc120db28957c8fd683546707b298c64a85ade1b8f97c2a04a3afd7",
+            "cd6347e331ddf607440e9d07045f00679fadcbf4cd7e4ddbdd374707287ba0f9",
+            "d0f8c0ec4e56460dad3ef6c97290c64f7d95fef4f351f04972ff7bfd43e1d26c",
+            "d576ebaaedb30c37f81fda9520aa29769ce5b2ac142b416e400f4dcec906b60e",
+            "d5efdebc1ef2a3f8df957832e47bde707b8ef3b7cdb8c7526110004c208df98c",
+            "da9feab92bf6b6a3122441f26006d2440779d21cea4b4d0de018f5ab0285b567",
+            "de8453b7ce27fd52f2fd466d65bc4808d134bf6336668caefd17d98c4ab37c52",
+            "eecb6dddd56b86b37b92cb7a03c6fa9fc9941092211fa8d19b159b4b6dcff9f5",
+            "f71ef67c3281cc96e733f48cc70cacfd61ce1c604826ef20f135b0511316d654",
+            "f7ceedabd338429c7993d9446c9a1d9c9f06614a537578ac5aa0a309e2da72db"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safehouse-court-vent-ring-assembly-b",
+      "worldBounds": {
+        "min": [
+          75.2694,
+          105.56342,
+          18.63448
+        ],
+        "max": [
+          77.65533,
+          107.74753,
+          19.02842
+        ]
+      },
+      "vertexCount": 640,
+      "componentCount": 38,
+      "sha256": "e76d57a1f0198f90f5304b292a29aebdee469281cf6e3613afe3eea3c1580c18",
+      "selections": [
+        {
+          "sourceObject": "GET204.CITY.cluster.safehouse.corner.instance-0.SmallF_MetalBlack",
+          "sourceMaterial": "MetalBlack",
+          "worldBounds": {
+            "min": [
+              75.53849,
+              105.75996,
+              18.89296
+            ],
+            "max": [
+              77.38626,
+              107.60773,
+              18.89297
+            ]
+          },
+          "vertexCount": 32,
+          "componentCount": 1,
+          "sha256": "a949ae68a652e4277e3db34e55523e1d61271c9c9636b62ae0bd9d2c890b0cdb",
+          "componentSha256s": [
+            "cfebf8fdd5c02638342525ebbd8c23f635487bbbce4841133d4fefb5004158b7"
+          ]
+        },
+        {
+          "sourceObject": "GET204.CITY.cluster.safehouse.corner.instance-0.SmallF_MetalStriated",
+          "sourceMaterial": "MetalStriated",
+          "worldBounds": {
+            "min": [
+              75.2694,
+              105.56342,
+              18.63448
+            ],
+            "max": [
+              77.65533,
+              107.74753,
+              19.02842
+            ]
+          },
+          "vertexCount": 608,
+          "componentCount": 37,
+          "sha256": "372fcd4e01105cc97af96c5a1729b3a050fe7b5b02f6a6b7af5519769b765ae6",
+          "componentSha256s": [
+            "048d403b807c689a5ba95471a18bc2595b40f1d67db4712d8c3933daab81aa6d",
+            "0a151e57325c2246b1a41953e6ae9b2a091b934787a18919fac14c1680f50a5f",
+            "0baf29ded1811730e132be436805da05f3ada0627cb9f0ac4e91191f14ed5ff6",
+            "0ea5229c53ac1d8c95fe22ad99cd1e2d8cb3b38f32f82d728895d9c24b92ac47",
+            "0ff72e8c95a383c6c7f00d62ac20b214343794e2bceb0348ac7c2f5a37f6b564",
+            "1eec164df7dc303e09cf09dfe0cdeae12d07d273a82c1a38fc358433ea69a3e0",
+            "1ef393c9a23b99ddafc9fc25927925859e4225d1cf96883175342abe35b7ec67",
+            "201899e9839c179642c27518c4a4109325ceb57532d434c4a04acb1d2c480590",
+            "2b74090f434357a4e66d7e30288199aa8dd2c62d50fb3a151fe1a5cf18733f8a",
+            "2f63ff802ccf1e79acaeb7ed905bca7648fff7480a6459511ba1df9d42c65ec8",
+            "31fd666af21d42ead0a9323ecddb0e2bc4a28cbc4e49ae0f6ff2c6f225bfb647",
+            "562d8afaa2b0233ab733805fcb6bf34650bfc06a8bbea3faf110e382cb7b592e",
+            "6281f71cc700012c9a40e55ac8f49bc37d37c3b265bf92973866507c97336c8b",
+            "7efc38e262547c1c0055251052811057cd01fdfe745853550fad6ace61138057",
+            "820bb1896b1ad1802b6c17fbce02bdf6ffbf303505d021d6bda773246e0f7eb5",
+            "84f6ae033d54c1b1201f5153219a5bbfbde360f2f74bcc3ef495bf15f7257575",
+            "8ca13f418414ef0b899168881a889a22d458f7982c8e74660da5118554cae826",
+            "91c7664063ae083f7e11f3a10834222d0cf0761901941dce4b738e6d6ba63a1c",
+            "96859fa6e3d679286cb0ddc494b4eae319ffce0d016eb0556853f39afa9acb90",
+            "97a778f6204b1d728cc10c06c125eadba7c80bdde789d50ef3fce81189bd0e3d",
+            "9c70a52112cb87636b0200841cc202742cb8fbadacdcf2b211ee395f488313bb",
+            "a4ec756e2a7b10c7e0b82a3321dbe1438292377080ec22bbf19531744927dfc8",
+            "ab327a677872377b0ce75da86169674b3681feccba5c51215fa45fa190b7c4a9",
+            "af6ad8366aa6df0e721ff09df1f2017d45e2865c0667f19b5259aa00cff902e6",
+            "b246e03da1d6c4a7f02e2ca655fd571f2f08ab464e2ae21e9044e60d8a68fd23",
+            "b717f93964b83dbea9482464647b76cf5e11802c64baac6bb8e34c9a900008be",
+            "bda07344ae5a01e5b681ac478e8ec2ac41b94ae417b2296f34fdb3b5c4924bae",
+            "bed7109a9cef8bc57fea992ec4653324dd00e5a9a56b59e12e583efe854d21fd",
+            "c00763ba13e8dfa5bb50e009eaf4d4815e1574b4c4bc707e0851ad4c181dcaf8",
+            "c2e5586b9cb648a8f82762678e855f7f0f0d4aaccbe9ea750df62bca77c4792b",
+            "c42de6a89461468025beb44534dffc4a6f4acde6d1138d10344971d37b717870",
+            "cb8c62342fe78e825ffceb8bd60281fe4432cfe670c54431b187e663ee698098",
+            "d25642a1afc173b1513ced2813afd32481722f1b7abf339ae7deb64c79c3818f",
+            "d3edf3b863d96488a764ffe5d622d2704886b7f1b9661f43c23db3fb2fead162",
+            "e5fdca21b75ad69d5802211f969ff81183b2776c37b16c590e16242b81d84a13",
+            "eeafa9f774cb2053a4553bf0571647f29e6a76b618696f3d30c222db0d991d65",
+            "f79b1014cc609f35ad601125d5a6dc2ac1a5a601f3f58f4f81865ed2432700f4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wait-rest-rooftop-hvac-clutter",
+      "worldBounds": {
+        "min": [
+          72.24868,
+          104.93106,
+          15.5827
+        ],
+        "max": [
+          77.98698,
+          108.40855,
+          18.78702
+        ]
+      },
+      "vertexCount": 528,
+      "componentCount": 57,
+      "sha256": "131dd75cc2a81d68e1d6ca857d4ac86a3e27d01ec9e44280ec136e8199c93d4b",
+      "selections": [
+        {
+          "sourceObject": "GET204.CITY.cluster.safehouse.corner.instance-0.SmallF_Glass",
+          "sourceMaterial": "Glass",
+          "worldBounds": {
+            "min": [
+              72.77975,
+              108.39589,
+              16.29194
+            ],
+            "max": [
+              75.61812,
+              108.3959,
+              16.77011
+            ]
+          },
+          "vertexCount": 8,
+          "componentCount": 2,
+          "sha256": "09afc07b88c2cfb1ffd123c4879ad25eeca8c1e517c1ece9678fb3fd6bf4cf3c",
+          "componentSha256s": [
+            "162eb68838bedc26a75b4b60f51af724b552cd5600d5131b65b10283fcc8a8d8",
+            "26295f07a4b7e658a85cc9318ddd9cf7917d249e95856dd2119116ce93a2009b"
+          ]
+        },
+        {
+          "sourceObject": "GET204.CITY.cluster.safehouse.corner.instance-0.SmallF_MetalBlack",
+          "sourceMaterial": "MetalBlack",
+          "worldBounds": {
+            "min": [
+              72.28619,
+              104.96856,
+              15.5827
+            ],
+            "max": [
+              77.98698,
+              108.39912,
+              18.78702
+            ]
+          },
+          "vertexCount": 32,
+          "componentCount": 2,
+          "sha256": "b6e1f48708f0020937490b0ec4401313dc2c5b9aa2dbe9694489148a20d15d2d",
+          "componentSha256s": [
+            "d0ee7af23e6cf432942be969906cd3b70ba9c6377aedd0b41b768cdb5d4e72ed",
+            "f9575e0830b31557c0231eecb1597ad8347641d18f2fa49c1d549e38452071af"
+          ]
+        },
+        {
+          "sourceObject": "GET204.CITY.cluster.safehouse.corner.instance-0.SmallF_MetalStriated",
+          "sourceMaterial": "MetalStriated",
+          "worldBounds": {
+            "min": [
+              72.24868,
+              104.93106,
+              15.62021
+            ],
+            "max": [
+              77.94947,
+              108.3898,
+              18.74952
+            ]
+          },
+          "vertexCount": 456,
+          "componentCount": 51,
+          "sha256": "7122a16d0b039ba0390e98c24300a0b8e09030a954b1c87bbdd308c678aa86cb",
+          "componentSha256s": [
+            "180dab28bb7bb4b4472ae6ce58c1b73d2b051245c457c157a95f9ad14923081f",
+            "19932ec070cb531f8bbfef74cd50972f1a6aa5d8f2de2ca068edfc30fe504233",
+            "1d7055ea7c03b550c179a5e386fd00d9756e91d8959265502222a292abba8e36",
+            "1eb63e76fca74cc76f25e12c39c1dfc04f10bc65d5b157f57fd048cd95f7ba07",
+            "20b9eb20b32427a3c7970ddba25fd922013793383a7b567ebf4eb9ffc8b635d8",
+            "3f0133581fcab890a857bfaca09aae79a6974cb3a9115de4173bb1391a419902",
+            "4122a866e9a7764d44e6a5f16856951db667fa9dc25d2fd3e9f4278c97d64f6d",
+            "482cbb1c8732d50abf242924a3ef9d4dce96d30bf51672ed60c4f4b78e42d9da",
+            "4a2ac0df4de77fe8862739cfc29173cffdcc092def8664e7d265f1a5841ab8bd",
+            "4c832d2861b71c32332f8f07c0e81ff9ec7c1026852bdc5faf7c1e61fd731118",
+            "50fd8776a0698fc04f54b1bc1cbbea626a8e8b7e6fcf99af29ba1d6016483555",
+            "5a5e91acd5fb1960a2a0c0a7862488c20281a71f0822e378d363db29ae0a1110",
+            "5b63137c15961672a0f0a75115aa2bcaeaaad917f5d79d853b772f210a116b0d",
+            "5d24b892582f93047cd4e4d2c681837b103f59b1c967c78e6e4c011c6eed9c36",
+            "5fd28ef6675eef533c80f2de482d7d902355306f9d6304ca03f3f1ab05b57c2e",
+            "5fed450aaf21088513953b7c48da4c66c7a745c75c16a758f3414f7ec14de23a",
+            "652c104673b31a7b05ed1b80c62fe1931a36a5e98b1107dea18f831ca87617ef",
+            "69a47bc198605b4dfc0965429b323029183a0cdb4404c75fb07a55ddcf9cfac7",
+            "6e76ac072786671dff5d3f13e8ddd7268c6b5282999d7fde049213f49b0302a0",
+            "71b2cfcf6749b7db2a3e90b1fbd7bdd15d2e2f8c1bf43156be7d94db37d7ee16",
+            "752a5e73ba5a24985e516705f9c5bf734c0145b5510e0ae40eca661d9679a002",
+            "754fcc2a55d745512ec98d067fc7432572f484a723b98cc87febced5bb5fcca9",
+            "776709046758761725892016d365f7a309b1354e204ad49aa48c352877207962",
+            "7d3c3b172b86f3181461f1466d17973e90d5cb2b88ce4f3bf378e985db533204",
+            "7ec3a371ce65d38c1edb4c946c3a40a72d8c645c1cc23fbafa0e39a0b442d949",
+            "8c748f6612ee1a0add68039e437d8cc5d2ce0b45d9d2928853e656643da8896d",
+            "8efd642be838c918d2c76f46c62359c512ea0b0749d6e0b8536988ecae8f85f9",
+            "941288f7a5f00f27404302edf646130b767e9c4f07019dc1016b0de56539831e",
+            "973b4f5ab47cd5c8a5297d1b52eb357e215c7ff9f0db51f63bccff0dcaa8d7e5",
+            "99a335b59b103d88230300046dea59a6dceaa2e840c7795ccd514e8d26669daa",
+            "a3ecf7ba941f54a20d16fbe2414e8cb86603c6402097d7c2e43fe0e0c760b8e5",
+            "a7e5aa425505048b800ddd285d0c0622dc3433a0a5aac70dbc7ab3642ecef908",
+            "b31ab56521c9d19c17704a7d2ee5826e12c8a985f806afe4bbd764d04ac9d374",
+            "b4698959d7cb501513151b2d44cea9fa605c53be658d5cddb388ef917e8cd0c4",
+            "b80231f69dfdea381c72af1d505d4f18de57ea5180acc136374c03ec14f15a4c",
+            "bb7f3ca5b52dad499e997746bf01e07c90ac365f8c9ccf76878c6d8b900428ba",
+            "bffb1b6d292af00876d40d4d7b48408899b7bd7364bbac65cd52357c8561a726",
+            "c3db7613b07089f8d7941e2ae0f6324deeb986ed261976d37c68456d6ce3bb8d",
+            "c45acdd1b42b9b3061f6b249cba48b97a38ed034cba668f7be25c1c1548c274a",
+            "c5e5399d2dc194ec897a07eb7819d9b998fb67ddc76d5f7d9187f6c7bdc0f4d9",
+            "caf40c7c0144f07cc72bd6e6414127f23d4f640d54d95619dc9b8d355ec9fac6",
+            "d2d57100365a82888e36df2e5365661e131a4f51d6c2cb2718bae189238c6059",
+            "e305a5ba7e978637badab9fac13c20a3b8979535d7d2dff75e0354f39aa2a8bb",
+            "e586f275526ab5dd75f8161364eef34f08bdd3b8d5c5d083a260732331964d24",
+            "e6db77cafd63019112ec79cf9258e703f4c3163ffceefd5741b854d401574159",
+            "e8f370e1ee98f002ced85a8395cf5d756bca1e21067d3e424b65ceb94999eb18",
+            "ed56622c4ae610edc4ce6d85b1b13e1e82428013e0d36585b1b39f990ff4a905",
+            "f3b7536df27c577e825276d9c2a97eb61ad3b4fc50f24493978b93514ca8efc9",
+            "f5d9986df8971d8b33322a9801564cbd6daa5c46b466226f8645ea5746131e82",
+            "f93b735528000440efc3f1b329a7326a90081ac291e046adc17bb29f530adeb9",
+            "fa089646fe81930dc362539f81db350919112c32bad1ac4c4cdebb08aad571ab"
+          ]
+        },
+        {
+          "sourceObject": "GET204.CITY.cluster.safehouse.corner.instance-0.SmallF_Props",
+          "sourceMaterial": "Props",
+          "worldBounds": {
+            "min": [
+              72.74693,
+              108.37105,
+              16.25911
+            ],
+            "max": [
+              75.65096,
+              108.40855,
+              16.80294
+            ]
+          },
+          "vertexCount": 32,
+          "componentCount": 2,
+          "sha256": "3d8178509a033c1bf09e1aa9d324bd6991896abee2998e5ad0c3438bfd29ee14",
+          "componentSha256s": [
+            "025fef60febd49c1b18cd158b8c7b2cd6784f2bab886162a7ea82119b5d38b17",
+            "89f8e40b8a124c2a97a87d87aca98bb03d9952e7fe1f7eba1d346104ed868b13"
+          ]
+        }
+      ]
+    }
+  ]
+}
