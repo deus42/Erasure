@@ -1,0 +1,436 @@
+{
+  "id": "hidzu-episode-v1",
+  "width": 1920,
+  "height": 1200,
+  "origin": {
+    "x": 827.5468254089355,
+    "y": 732.9898953437805
+  },
+  "axisX": {
+    "x": 844.1034507751465,
+    "y": 742.1548962593079
+  },
+  "axisY": {
+    "x": 844.1034507751465,
+    "y": 723.8248944282532
+  },
+  "humanHeightPx": 35.10003089904785,
+  "sourceSha256": "f516a6390393c062c46d5f316716ecd003c7d6b4bae318c1fae94032af3ee625",
+  "buildings": [
+    {
+      "id": "hidzu",
+      "source": "MediumE",
+      "scale": 0.3333333333333333,
+      "rotation": 0,
+      "position": [
+        16,
+        24
+      ],
+      "objects": [
+        "MediumE_WhitePanels",
+        "MediumE_Tar",
+        "MediumE_Props",
+        "MediumE_MetalStriated",
+        "MediumE_MetalBlack",
+        "MediumE_Light",
+        "MediumE_Glass",
+        "MediumE_DecorGPanels",
+        "MediumE_BrownPanels",
+        "MediumE_BlackPanelsLong",
+        "MediumE_BlackPanels",
+        "MediumE_Ads"
+      ]
+    },
+    {
+      "id": "corner",
+      "source": "MediumI",
+      "scale": 0.3333333333333333,
+      "rotation": 0,
+      "position": [
+        -15,
+        15
+      ],
+      "objects": [
+        "MediumI_WhitePanels",
+        "MediumI_Tar",
+        "MediumI_Props",
+        "MediumI_Panels",
+        "MediumI_MetalStriated",
+        "MediumI_MetalBlack",
+        "MediumI_Light",
+        "MediumI_Glass",
+        "MediumI_DecorGPanels",
+        "MediumI_BlackPanelsLong",
+        "MediumI_Ads"
+      ]
+    },
+    {
+      "id": "life",
+      "source": "SmallF",
+      "scale": 0.3333333333333333,
+      "rotation": 0,
+      "position": [
+        -29,
+        14
+      ],
+      "objects": [
+        "SmallF_WhitePanels",
+        "SmallF_Tar",
+        "SmallF_Props",
+        "SmallF_MetalStriated",
+        "SmallF_MetalBlack",
+        "SmallF_Light",
+        "SmallF_Glass",
+        "SmallF_BrownPanels",
+        "SmallF_BlackPanelsLong",
+        "SmallF_BlackPanels",
+        "SmallF_Ads"
+      ]
+    },
+    {
+      "id": "west-return",
+      "source": "SmallB",
+      "scale": 0.3333333333333333,
+      "rotation": 180,
+      "position": [
+        -26,
+        -19
+      ],
+      "objects": [
+        "SmallB_WhitePanels",
+        "SmallB_Tar",
+        "SmallB_SolarPanels",
+        "SmallB_Props",
+        "SmallB_Panels",
+        "SmallB_MetalStriated",
+        "SmallB_MetalPanels",
+        "SmallB_MetalBlack",
+        "SmallB_Light",
+        "SmallB_Glass",
+        "SmallB_BrownPanels",
+        "SmallB_BlackPanelsLong",
+        "SmallB_BlackPanels",
+        "SmallB_Ads"
+      ]
+    },
+    {
+      "id": "south-return",
+      "source": "SmallE",
+      "scale": 0.3333333333333333,
+      "rotation": 0,
+      "position": [
+        -12,
+        -20
+      ],
+      "objects": [
+        "SmallE_WhitePanels",
+        "SmallE_Tar",
+        "SmallE_Props",
+        "SmallE_Panels",
+        "SmallE_MetalStriated",
+        "SmallE_MetalBlack",
+        "SmallE_Light",
+        "SmallE_Glass",
+        "SmallE_DecorGPanels",
+        "SmallE_BrownPanels",
+        "SmallE_BlackPanelsLong",
+        "SmallE_BlackPanels",
+        "SmallE_Ads"
+      ]
+    },
+    {
+      "id": "service",
+      "source": "SmallJ",
+      "scale": 0.3333333333333333,
+      "rotation": 0,
+      "position": [
+        22,
+        -17
+      ],
+      "objects": [
+        "SmallJ_WhitePanels",
+        "SmallJ_Tar",
+        "SmallJ_SolarPanels",
+        "SmallJ_Props",
+        "SmallJ_Panels",
+        "SmallJ_MetalStriated",
+        "SmallJ_MetalPanels",
+        "SmallJ_MetalBlack",
+        "SmallJ_Light",
+        "SmallJ_GlassTri",
+        "SmallJ_Glass",
+        "SmallJ_DecorGPanels",
+        "SmallJ_BlackPanelsLong",
+        "SmallJ_BlackPanels",
+        "SmallJ_Ads"
+      ]
+    },
+    {
+      "id": "north",
+      "source": "MediumG",
+      "scale": 0.3333333333333333,
+      "rotation": 0,
+      "position": [
+        -14,
+        35
+      ],
+      "objects": [
+        "MediumG_WhitePanels",
+        "MediumG_Tar",
+        "MediumG_SolarPanels",
+        "MediumG_Props",
+        "MediumG_MetalStriated",
+        "MediumG_MetalPanels",
+        "MediumG_MetalBlack",
+        "MediumG_Light",
+        "MediumG_GlassTri",
+        "MediumG_Glass",
+        "MediumG_DecorGPanels",
+        "MediumG_BrownPanels",
+        "MediumG_BlackPanelsLong",
+        "MediumG_BlackPanels",
+        "MediumG_Ads"
+      ]
+    },
+    {
+      "id": "outer-west",
+      "source": "MediumD",
+      "scale": 0.3333333333333333,
+      "rotation": 0,
+      "position": [
+        -47,
+        14
+      ],
+      "objects": [
+        "MediumD_Tar",
+        "MediumD_Props",
+        "MediumD_MetalStriated",
+        "MediumD_MetalPanels",
+        "MediumD_MetalBlack",
+        "MediumD_Light",
+        "MediumD_Glass",
+        "MediumD_DecorGPanels",
+        "MediumD_BlackPanelsLong",
+        "MediumD_BlackPanels",
+        "MediumD_Ads"
+      ]
+    },
+    {
+      "id": "outer-west-return",
+      "source": "MediumA",
+      "scale": 0.3333333333333333,
+      "rotation": 0,
+      "position": [
+        -47,
+        -18
+      ],
+      "objects": [
+        "MediumA_WhitePanels",
+        "MediumA_Tar",
+        "MediumA_Props",
+        "MediumA_Panels",
+        "MediumA_MetalStriated",
+        "MediumA_MetalBlack",
+        "MediumA_Light",
+        "MediumA_GlassTri",
+        "MediumA_Glass",
+        "MediumA_DecorGPanels",
+        "MediumA_BrownPanels",
+        "MediumA_BlackPanelsLong",
+        "MediumA_Ads"
+      ]
+    },
+    {
+      "id": "outer-north-hidzu",
+      "source": "LargeB",
+      "scale": 0.3333333333333333,
+      "rotation": 0,
+      "position": [
+        15,
+        47
+      ],
+      "objects": [
+        "LargeB_WhitePanels",
+        "LargeB_Tar",
+        "LargeB_Props",
+        "LargeB_MetalStriated",
+        "LargeB_MetalBlack",
+        "LargeB_Light",
+        "LargeB_Glass",
+        "LargeB_DecorGPanels",
+        "LargeB_BlackPanelsLong",
+        "LargeB_BlackPanels",
+        "LargeB_Ads"
+      ]
+    },
+    {
+      "id": "outer-east-north",
+      "source": "MediumB",
+      "scale": 0.3333333333333333,
+      "rotation": 0,
+      "position": [
+        48,
+        34
+      ],
+      "objects": [
+        "MediumB_WhitePanels",
+        "MediumB_Tar",
+        "MediumB_Props",
+        "MediumB_Panels",
+        "MediumB_MetalStriated",
+        "MediumB_MetalBlack",
+        "MediumB_Light",
+        "MediumB_Glass",
+        "MediumB_DecorGPanels",
+        "MediumB_BrownPanels",
+        "MediumB_BlackPanelsLong",
+        "MediumB_BlackPanels",
+        "MediumB_Ads"
+      ]
+    },
+    {
+      "id": "outer-east",
+      "source": "MediumH",
+      "scale": 0.3333333333333333,
+      "rotation": 0,
+      "position": [
+        44,
+        7
+      ],
+      "objects": [
+        "MediumH_WhitePanels",
+        "MediumH_Tar",
+        "MediumH_Props",
+        "MediumH_MetalStriated",
+        "MediumH_MetalPanels",
+        "MediumH_MetalBlack",
+        "MediumH_Glass",
+        "MediumH_DecorGPanels",
+        "MediumH_BlackPanelsLong",
+        "MediumH_BlackPanels",
+        "MediumH_Ads"
+      ]
+    },
+    {
+      "id": "outer-north-life",
+      "source": "MediumC",
+      "scale": 0.3333333333333333,
+      "rotation": 0,
+      "position": [
+        -33,
+        39
+      ],
+      "objects": [
+        "MediumC_WhitePanels",
+        "MediumC_Tar",
+        "MediumC_Props",
+        "MediumC_MetalStriated",
+        "MediumC_MetalPanels",
+        "MediumC_Light",
+        "MediumC_Glass",
+        "MediumC_BrownPanels",
+        "MediumC_BlackPanelsLong",
+        "MediumC_BlackPanels"
+      ]
+    },
+    {
+      "id": "outer-south-west",
+      "source": "MediumJ",
+      "scale": 0.3333333333333333,
+      "rotation": 0,
+      "position": [
+        -16,
+        -42
+      ],
+      "objects": [
+        "MediumJ_WhitePanels",
+        "MediumJ_Tar",
+        "MediumJ_Props",
+        "MediumJ_MetalStriated",
+        "MediumJ_MetalPanels",
+        "MediumJ_MetalBlack",
+        "MediumJ_Light",
+        "MediumJ_Glass",
+        "MediumJ_BlackPanelsLong",
+        "MediumJ_BlackPanels",
+        "MediumJ_Ads"
+      ]
+    },
+    {
+      "id": "outer-south",
+      "source": "SmallA",
+      "scale": 0.3333333333333333,
+      "rotation": 0,
+      "position": [
+        10,
+        -39
+      ],
+      "objects": [
+        "SmallA_Tar",
+        "SmallA_SolarPanels",
+        "SmallA_Props",
+        "SmallA_MetalStriated",
+        "SmallA_MetalBlack",
+        "SmallA_Light",
+        "SmallA_Glass",
+        "SmallA_DecorGPanels",
+        "SmallA_BrownPanels",
+        "SmallA_BlackPanelsLong",
+        "SmallA_BlackPanels",
+        "SmallA_Ads"
+      ]
+    },
+    {
+      "id": "outer-east-return",
+      "source": "SmallH",
+      "scale": 0.3333333333333333,
+      "rotation": 0,
+      "position": [
+        43,
+        -20
+      ],
+      "objects": [
+        "SmallH_WhitePanels",
+        "SmallH_Tar",
+        "SmallH_Props",
+        "SmallH_MetalStriated",
+        "SmallH_MetalBlack",
+        "SmallH_Light",
+        "SmallH_Glass",
+        "SmallH_BlackPanelsLong",
+        "SmallH_BlackPanels",
+        "SmallH_Ads"
+      ]
+    }
+  ],
+  "layers": [
+    {
+      "id": "hidzu",
+      "path": "/environment/hidzu-episode/hidzu.png"
+    },
+    {
+      "id": "corner",
+      "path": "/environment/hidzu-episode/corner.png"
+    },
+    {
+      "id": "life",
+      "path": "/environment/hidzu-episode/life.png"
+    },
+    {
+      "id": "west-return",
+      "path": "/environment/hidzu-episode/west-return.png"
+    },
+    {
+      "id": "south-return",
+      "path": "/environment/hidzu-episode/south-return.png"
+    },
+    {
+      "id": "service",
+      "path": "/environment/hidzu-episode/service.png"
+    },
+    {
+      "id": "north",
+      "path": "/environment/hidzu-episode/north.png"
+    }
+  ]
+}
