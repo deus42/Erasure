@@ -68,7 +68,7 @@ export const EN_GAME_BIBLE_CHAPTERS: GameBibleChapter[] = [
         'Paranoia is the visible condition of the protagonist; breakdown, capture, and midnight are the terminal outcomes.',
         'The debrief is written from recorded outcomes, so the ending can only claim what you actually did.',
       ],
-      feedbackText: 'The city is the interface. The HUD holds four narrow lanes and nothing else; reading surfaces pause the world instead of racing it. Every warning names its source. If something feels unfair, that is a defect by definition — tension here comes from real stakes, never from withheld information.',
+      feedbackText: 'The city is the interface. The HUD holds an evening timeline and a Paranoia panel at the top, four narrow lanes at the bottom, and nothing else; reading surfaces pause the world instead of racing it. Every warning names its source. If something feels unfair, that is a defect by definition — tension here comes from real stakes, never from withheld information.',
       recoveryTitle: 'Failure is a consequence, not a genre change',
       recoveryText: 'Three things end an attempt: breakdown when Paranoia reaches its internal ceiling, capture, or midnight arriving before the medicine is returned and transit is validated. Each failure states its exact cause. Restart Attempt restores the immutable operation-departure baseline — same cover, abilities, research, knowledge, and clock — and the night is yours to run differently.',
       recoveryPoints: [
@@ -293,7 +293,7 @@ export const EN_GAME_BIBLE_CHAPTERS: GameBibleChapter[] = [
         'Breakdown, capture, and midnight share one factual failure surface with cause-specific language.',
         'The debrief reports the peak condition, named sources, recoveries, and breakdown truth from the ledger.',
       ],
-      feedbackText: 'The protagonist HUD lane and Character surface always show the same continuous slider position and condition name. Threshold ticks explain where consequences change; color supports but never replaces text. Each change names its source; each newly locked ability names the condition; each recovery says why it happened. Internal values are never printed to the player.',
+      feedbackText: 'The Paranoia panel at the top right and the Character surface always show the same continuous slider position and condition name. Threshold ticks explain where consequences change, and the panel names the next threshold; color supports but never replaces text. Each change names its source; each newly locked ability names the condition; each recovery says why it happened. Internal values are never printed to the player.',
       recoveryTitle: 'Breakdown and Restart Attempt',
       recoveryText: 'Breakdown ends the attempt immediately: simulation paused, surrender stated in plain words, source recorded. Capture and midnight use the same surface but never borrow breakdown language. Restart Attempt is offered only when a compatible departure baseline exists. Rest and grounding prevent failure; they cannot resurrect a terminal attempt.',
       recoveryPoints: [
@@ -401,7 +401,7 @@ export const EN_GAME_BIBLE_CHAPTERS: GameBibleChapter[] = [
         'Objectives and dialogue can read curfew and deadline state; nothing advances time by being on screen.',
         'Pauses compose: the world resumes only when every surface that paused it has released it.',
       ],
-      feedbackText: 'Current time, curfew state, and the deadline live in the HUD permanently. Wait and Rest never surprise you — the result is printed on the button. Curfew announces itself in the world, in text, and in sound.',
+      feedbackText: 'The evening timeline at the top shows the time, the four stages of the evening, and a countdown to the next boundary; the last countdown runs to the 24:00 deadline. Wait and Rest never surprise you — the result is printed on the button. Each stage boundary — 21:00, 22:00, and 23:30 — stops the evening for a moment that names what changed, then the street loudspeaker speaks. Curfew announces itself in the world, in text, and in sound.',
       recoveryTitle: 'Autosave and Restart Attempt are different promises',
       recoveryText: 'Autosave is continuity: the current life of the run, resumable from the menu. Restart Attempt restores the Operation Attempt baseline: one immutable record of the moment you left, written transactionally before the autosave that records leaving. A crash can never produce a run that claims departure without holding the baseline to restart from. Before confirmation, George reads back its departure time, contacts consulted, Paranoia condition, cover, held abilities, and research — plus exactly what will be discarded.',
       recoveryPoints: [
@@ -637,13 +637,13 @@ export const EN_GAME_BIBLE_CHAPTERS: GameBibleChapter[] = [
     id: 'hud',
     group: 'PRESENTATION',
     title: 'HUD and Information Architecture',
-    summary: `Four narrow lanes in ${rules.hudHeight} of the screen — minimap, protagonist, George, current beat — and everything deeper runs as a pausing overlay, including this archive. The city keeps the pixels.`,
+    summary: `An evening timeline and a Paranoia panel at the top, four narrow lanes in ${rules.hudHeight} of the screen at the bottom — minimap, protagonist, George, current beat — and everything deeper runs as a pausing overlay, including this archive. The city keeps the pixels.`,
     keywords: ['four lanes', 'dock', 'overlays', 'pause', 'F1', 'search', 'focus', 'archive'],
     sourceRefs: [source('45 HUD & Information Architecture'), source('Game Design')],
     relatedChapterIds: ['knowledge', 'condition', 'narrative', 'equivalence'],
     copy: {
       overviewTitle: 'Persistent truth, optional depth',
-      overviewText: `The permanent interface is one dock, ${rules.hudHeight} of the viewport, four lanes: knowledge minimap, protagonist (cover, continuous Paranoia slider plus named condition, and ability state), George, and the current beat. That is the entire standing footprint. Everything richer — Character, dossier, dialogue, terminals, debrief, failure, and this Game Design Bible — is an overlay that takes focus, pauses the simulation, and gives both back on close. The design position: a surveillance game about reading a city cannot bury the city under instrumentation.`,
+      overviewText: `The permanent interface is a top bar and one dock. At the top: the evening timeline with the clock, observation state, and the countdown to the next boundary, and beside it the Paranoia panel — a continuous slider with its named condition and the next threshold. At the bottom: one dock, ${rules.hudHeight} of the viewport, four lanes: knowledge minimap, protagonist (cover and ability state), George, and the current beat. That is the entire standing footprint. Everything richer — Character, dossier, dialogue, terminals, debrief, failure, and this Game Design Bible — is an overlay that takes focus, pauses the simulation, and gives both back on close. The design position: a surveillance game about reading a city cannot bury the city under instrumentation.`,
       principleTitle: 'The district is the interface',
       principleBody: 'No duplicate objective panels, no scrolling event log, no permanent world labels, no minimap routing, no chat window. If information is not needed to act in the next thirty seconds, it belongs in an overlay you chose to open.',
       flowTitle: 'Using this archive',

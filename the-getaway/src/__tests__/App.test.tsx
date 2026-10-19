@@ -292,7 +292,7 @@ describe('canonical Level 0 runtime entry', () => {
     });
 
     expect(await screen.findByTestId('level0-failure')).toBeInTheDocument();
-    expect(screen.getByText('24:00')).toBeInTheDocument();
+    expect(screen.getByTestId('level0-clock')).toHaveTextContent('24:00');
     expect(store.getState().level0Runtime.run?.worldClock.pauseOwners).toContain('failure');
   });
 

@@ -1,11 +1,13 @@
 import { act, render, screen } from '@testing-library/react';
-import { Provider } from 'react-redux';
+import { useEffect } from 'react';
+import { Provider, useSelector } from 'react-redux';
 import Level0StreetMomentBanner from '../components/level0/Level0StreetMomentBanner';
+import { useEveningCrossings } from '../components/level0/hud/useEveningCrossings';
 import { LEVEL0_LAYOUT_CONTRACT } from '../content/levels/level0/layoutContract';
 import { createTestLevel0RunState } from '../game/level0/testing/createTestLevel0RunState';
 import { createWorldClockState } from '../game/level0/runtime/worldClock';
 import { departLevel0Operation } from '../game/level0/runtime/safehouse';
-import { resetGame, store } from '../store';
+import { resetGame, store, type RootState } from '../store';
 import {
   advanceLevel0Clock,
   hydrateLevel0Run,
@@ -20,15 +22,22 @@ jest.mock('../game/feedback/audioCues', () => ({
   primeLevel0AudioCues: jest.fn(),
 }));
 
-const renderBanner = () => {
-  const run = store.getState().level0Runtime.run;
-  if (!run) throw new Error('Expected an active Level 0 run');
-  return render(
-    <Provider store={store}>
-      <Level0StreetMomentBanner run={run} />
-    </Provider>
-  );
+// The shell owns crossing detection; this harness closes each stage moment at
+// once so the PA that follows it can be observed.
+const Harness = () => {
+  const run = useSelector((state: RootState) => state.level0Runtime?.run ?? null);
+  const { activeMoment, completeMoment } = useEveningCrossings(run, false);
+  useEffect(() => {
+    if (activeMoment) completeMoment();
+  }, [activeMoment, completeMoment]);
+  return run ? <Level0StreetMomentBanner run={run} /> : null;
 };
+
+const renderBanner = () => render(
+  <Provider store={store}>
+    <Harness />
+  </Provider>
+);
 
 describe('Level 0 street-moment presentation queue', () => {
   beforeEach(() => {
@@ -43,7 +52,7 @@ describe('Level 0 street-moment presentation queue', () => {
     jest.useRealTimers();
   });
 
-  it('presents every street boundary from a large jump in canonical order', () => {
+  it('announces only the latest PA of a large jump, after its stage moments', () => {
     const run = createTestLevel0RunState('street-queue');
     run.worldClock = createWorldClockState(20 * 60 + 55);
     store.dispatch(hydrateLevel0Run(run));
@@ -54,20 +63,14 @@ describe('Level 0 street-moment presentation queue', () => {
     });
 
     const announcement = () => screen.getByTestId('level0-street-announcement');
-    expect(announcement()).toHaveAttribute('data-moment-id', 'clock.2100');
+    expect(announcement()).toHaveAttribute('data-pa-minute', String(23 * 60 + 30));
+    expect(announcement()).toHaveTextContent(
+      'The final service is departing. Route reconciliation at midnight.'
+    );
 
-    act(() => jest.advanceTimersByTime(4_500));
-    expect(announcement()).toHaveAttribute('data-moment-id', 'clock.2130');
-
-    act(() => jest.advanceTimersByTime(4_500));
-    expect(announcement()).toHaveAttribute('data-moment-id', 'clock.2200');
-
-    act(() => jest.advanceTimersByTime(4_500));
-    expect(announcement()).toHaveAttribute('data-moment-id', 'clock.2330');
-
-    act(() => jest.advanceTimersByTime(4_500));
+    act(() => jest.advanceTimersByTime(6_000));
     expect(screen.queryByTestId('level0-street-announcement')).not.toBeInTheDocument();
-    expect(playLevel0FeedbackCue).toHaveBeenCalledTimes(4);
+    expect(playLevel0FeedbackCue).toHaveBeenCalledTimes(1);
     expect(playLevel0FeedbackCue).toHaveBeenLastCalledWith('last-train');
   });
 
@@ -93,41 +96,27 @@ describe('Level 0 street-moment presentation queue', () => {
     const departure = departLevel0Operation(run, departureAnchor.position);
     if (!departure.baseline) throw new Error('Expected an operation-attempt baseline');
     store.dispatch(hydrateLevel0Run(departure.run));
-    const view = renderBanner();
+    renderBanner();
 
     act(() => {
       store.dispatch(advanceLevel0Clock({ realDeltaMilliseconds: 10_000 }));
     });
-    const crossedRun = store.getState().level0Runtime.run;
-    if (!crossedRun) throw new Error('Expected a crossed Level 0 run');
-    view.rerender(
-      <Provider store={store}>
-        <Level0StreetMomentBanner run={crossedRun} />
-      </Provider>
-    );
     expect(screen.getByTestId('level0-street-announcement')).toHaveAttribute(
-      'data-moment-id',
-      'clock.2100'
+      'data-pa-minute',
+      String(21 * 60)
     );
-    act(() => jest.advanceTimersByTime(4_500));
+    act(() => jest.advanceTimersByTime(6_000));
 
     act(() => {
       store.dispatch(restartAttempt(departure.baseline!));
     });
-    const restartedRun = store.getState().level0Runtime.run;
-    if (!restartedRun) throw new Error('Expected a restarted Level 0 run');
-    view.rerender(
-      <Provider store={store}>
-        <Level0StreetMomentBanner run={restartedRun} />
-      </Provider>
-    );
     act(() => {
       store.dispatch(advanceLevel0Clock({ realDeltaMilliseconds: 10_000 }));
     });
 
     expect(screen.getByTestId('level0-street-announcement')).toHaveAttribute(
-      'data-moment-id',
-      'clock.2100'
+      'data-pa-minute',
+      String(21 * 60)
     );
     expect(playLevel0FeedbackCue).toHaveBeenCalledTimes(2);
   });

@@ -42,7 +42,8 @@ export type PauseOwner =
   | 'debrief'
   | 'mission_recap'
   | 'failure'
-  | 'completion';
+  | 'completion'
+  | 'stage';
 
 export type Level0ClockBoundaryId =
   | 'clock.2100'

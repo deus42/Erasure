@@ -1,0 +1,41 @@
+/* Block 1, V2a: over the canvas, under the HUD (F0 §8). */
+.level0-paranoia-vignette {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  background: none;
+  pointer-events: none;
+  transition: background 0.5s;
+}
+
+.level0-paranoia-vignette[data-paranoia-tier='uneasy'] {
+  background: var(--ui-vignette-uneasy);
+}
+
+.level0-paranoia-vignette[data-paranoia-tier='shaken'] {
+  background: var(--ui-vignette-shaken);
+}
+
+.level0-paranoia-vignette[data-paranoia-tier='breaking'],
+.level0-paranoia-vignette[data-paranoia-tier='breakdown'] {
+  background: var(--ui-vignette-breaking);
+}
+
+.level0-paranoia-vignette.is-pursuit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: var(--ui-pursuit-edge-low);
+  animation: level0-pursuit-edge 2.4s ease-in-out infinite;
+}
+
+@keyframes level0-pursuit-edge {
+  0%, 100% { box-shadow: var(--ui-pursuit-edge-low); }
+  50% { box-shadow: var(--ui-pursuit-edge-high); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level0-paranoia-vignette.is-pursuit::after {
+    animation: none;
+  }
+}

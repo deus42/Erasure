@@ -36,8 +36,10 @@ import type {
 import {
   acquirePauseOwner,
   advanceWorldClock,
+  jumpWorldClockMinutes,
   releasePauseOwner,
 } from '../game/level0/runtime/worldClock';
+import type { Level0StageMomentId } from '../game/level0/city/streetMoments';
 import type { WorldClockEvent } from '../game/level0/runtime/worldClock';
 
 export interface Level0RuntimeState {
@@ -181,6 +183,26 @@ const level0RuntimeSlice = createSlice({
       state.clockEventIds = result.events.map((event) => event.id);
       state.run = applyClockFailure(state.run, result.events);
     },
+    level0StageMomentOpened: (state, action: PayloadAction<Level0StageMomentId>) => {
+      if (!state.run || !action.payload) return;
+      state.run.worldClock = acquirePauseOwner(state.run.worldClock, 'stage');
+    },
+    level0StageMomentClosed: (state) => {
+      if (!state.run) return;
+      state.run.worldClock = releasePauseOwner(state.run.worldClock, 'stage');
+    },
+    // Development only: the dev clock (`game/level0/dev/level0DevClock.ts`) is the sole caller.
+    level0DevClockJumped: (state, action: PayloadAction<{ minutes: number }>) => {
+      if (!state.run) return;
+      const result = jumpWorldClockMinutes(
+        state.run.worldClock,
+        action.payload.minutes,
+        state.run.completion
+      );
+      state.run.worldClock = result.state;
+      state.clockEventIds = result.events.map((event) => event.id);
+      state.run = applyClockFailure(state.run, result.events);
+    },
     syncLevel0PlayerCheckpoint: (
       state,
       action: PayloadAction<{ position: WorldPoint; facing: WorldPoint }>
@@ -313,6 +335,9 @@ export const {
   commitLevel0Gate,
   hydrateLevel0Run,
   initializeLevel0Run,
+  level0DevClockJumped,
+  level0StageMomentClosed,
+  level0StageMomentOpened,
   markLevel0SaveIncompatible,
   releaseLevel0Pause,
   researchLevel0Ability,

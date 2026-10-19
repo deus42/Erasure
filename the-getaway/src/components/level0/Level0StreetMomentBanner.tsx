@@ -4,25 +4,21 @@ import type { RootState } from '../../store';
 import type { Level0RunState } from '../../game/level0/runtime/types';
 import { playLevel0FeedbackCue } from '../../game/feedback/audioCues';
 import {
-  getStreetMomentContent,
-  LEVEL0_STREET_MOMENT_CONTENT,
   streetStageAt,
+  type Level0PaAnnouncement,
 } from '../../game/level0/city/streetMoments';
-import type { StreetMomentId } from '../../game/level0/runtime/worldClock';
+import { LEVEL0_STREET_LAST_TRAIN_MINUTE } from '../../game/level0/runtime/worldClock';
 import { localizeLevel0CityCopy } from '../../game/level0/city/routeNames';
 import {
   computeAmbienceGain,
   LEVEL0_AMBIENCE_EMITTERS,
 } from '../../game/level0/audio/thresholdAmbience';
 import { LEVEL0_LAYOUT_CONTRACT } from '../../content/levels/level0/layoutContract';
+import { subscribeLevel0PaAnnouncements } from './hud/useEveningCrossings';
 import './Level0StreetMomentBanner.css';
 
-const ANNOUNCEMENT_VISIBLE_MS = 4_500;
+const ANNOUNCEMENT_VISIBLE_MS = 6_000;
 const CAPTION_GAIN_THRESHOLD = 0.06;
-const NO_CLOCK_EVENTS: string[] = [];
-
-const isStreetMomentId = (id: string): id is StreetMomentId =>
-  id in LEVEL0_STREET_MOMENT_CONTENT;
 
 const AMBIENCE_CAPTION_SOURCES = Object.values(LEVEL0_AMBIENCE_EMITTERS).flatMap(
   (definition) => {
@@ -39,19 +35,14 @@ export interface Level0StreetMomentBannerProps {
   run: Level0RunState;
 }
 
-// Street moments must always READ even when the provisional audio cues cannot
-// play, so PA text is the guaranteed channel. The queue consumes the ordered
-// authoritative clock-event stream: an explicit jump that crosses several
-// boundaries announces every crossing in order, one at a time.
+// Street PA is the guaranteed channel for the evening schedule (F0 §6): the
+// shell publishes at most one announcement per time jump, after any stage
+// moment closes, and the banner shows them one at a time.
 const Level0StreetMomentBanner = ({ run }: Level0StreetMomentBannerProps) => {
   const locale = useSelector((state: RootState) => state.settings.locale);
-  const clockEventIds = useSelector(
-    (state: RootState) => state.level0Runtime?.clockEventIds ?? NO_CLOCK_EVENTS
-  );
   const ukrainian = locale === 'uk';
-  const [queue, setQueue] = useState<StreetMomentId[]>([]);
-  const announcedCueRef = useRef<StreetMomentId | null>(null);
-  const processedSignatureRef = useRef('');
+  const [queue, setQueue] = useState<Level0PaAnnouncement[]>([]);
+  const announcedCueRef = useRef<Level0PaAnnouncement | null>(null);
   const previousRunRef = useRef({
     sessionId: run.sessionId,
     currentMinute: run.worldClock.currentMinute,
@@ -67,35 +58,28 @@ const Level0StreetMomentBanner = ({ run }: Level0StreetMomentBannerProps) => {
       currentMinute: run.worldClock.currentMinute,
     };
     if (!attemptReset) return;
-    processedSignatureRef.current = '';
     announcedCueRef.current = null;
     setQueue([]);
   }, [run.sessionId, run.worldClock.currentMinute]);
 
-  const clockEventSignature = clockEventIds.join('|');
-  useEffect(() => {
-    if (!clockEventSignature || processedSignatureRef.current === clockEventSignature) return;
-    processedSignatureRef.current = clockEventSignature;
-    const streetIds = clockEventSignature.split('|').filter(isStreetMomentId);
-    if (streetIds.length === 0) return;
-    setQueue((current) => [...current, ...streetIds]);
-  }, [clockEventSignature]);
+  useEffect(() => subscribeLevel0PaAnnouncements((announcement) => {
+    setQueue((current) => [...current, announcement]);
+  }), []);
 
-  const activeId = queue[0] ?? null;
+  const active = queue[0] ?? null;
 
   useEffect(() => {
-    if (!activeId) return undefined;
-    if (announcedCueRef.current !== activeId) {
-      announcedCueRef.current = activeId;
-      playLevel0FeedbackCue(activeId === 'clock.2330' ? 'last-train' : 'street-pa');
+    if (!active) return undefined;
+    if (announcedCueRef.current !== active) {
+      announcedCueRef.current = active;
+      playLevel0FeedbackCue(active.minute === LEVEL0_STREET_LAST_TRAIN_MINUTE ? 'last-train' : 'street-pa');
     }
     const timer = window.setTimeout(() => {
       setQueue((current) => current.slice(1));
     }, ANNOUNCEMENT_VISIBLE_MS);
     return () => window.clearTimeout(timer);
-  }, [activeId]);
+  }, [active]);
 
-  const active = activeId ? getStreetMomentContent(activeId) : null;
 
   const stage = streetStageAt(run.worldClock.currentMinute);
   const playerPosition = run.player.position;
@@ -121,12 +105,13 @@ const Level0StreetMomentBanner = ({ run }: Level0StreetMomentBannerProps) => {
         <div
           className="level0-street-moments__announcement"
           data-testid="level0-street-announcement"
-          data-moment-id={active.id}
+          data-pa-minute={active.minute}
         >
-          <div className="level0-street-moments__announcement-kicker">
-            {localizeLevel0CityCopy(active.subtitle, ukrainian)}
-          </div>
-          <div>{localizeLevel0CityCopy(active.announcement, ukrainian)}</div>
+          <span className="level0-street-moments__announcement-kicker">PA</span>
+          <span className="level0-street-moments__announcement-line">
+            {ukrainian ? active.uk : active.en}
+          </span>
+          <span className="level0-street-moments__announcement-japanese" lang="ja">{active.ja}</span>
         </div>
       ) : null}
       {nearbyCaption ? (

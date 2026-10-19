@@ -72,6 +72,7 @@ const PAUSE_OWNERS: PauseOwner[] = [
   'mission_recap',
   'failure',
   'completion',
+  'stage',
 ];
 
 const MISSION_STATES = new Set([

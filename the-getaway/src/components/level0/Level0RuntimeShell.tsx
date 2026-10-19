@@ -12,7 +12,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
 } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import type { GameBibleUiState } from '../../content/gameBible/types';
@@ -92,6 +91,8 @@ import {
   hydrateLevel0Run,
   initializeLevel0Run,
   initialLevel0RuntimeState,
+  level0StageMomentClosed,
+  level0StageMomentOpened,
   releaseLevel0Pause,
   researchLevel0Ability,
   restartAttempt,
@@ -104,9 +105,13 @@ import Level0CharacterPanel from './Level0CharacterPanel';
 import Level0CoverSelect from './Level0CoverSelect';
 import Level0GameBible from './Level0GameBible';
 import Level0GameCanvas from './Level0GameCanvas';
+import Level0ParanoiaPanel from './hud/Level0ParanoiaPanel';
+import Level0ParanoiaVignette from './hud/Level0ParanoiaVignette';
+import Level0StageMoment from './hud/Level0StageMoment';
+import Level0TimeBar from './hud/Level0TimeBar';
+import { useEveningCrossings } from './hud/useEveningCrossings';
 import {
   LEVEL0_ABILITY_COPY,
-  LEVEL0_PARANOIA_TIER_COPY,
   LEVEL0_RESEARCH_COPY,
   describeLevel0Cover,
   describeLevel0ParanoiaEvent,
@@ -161,6 +166,11 @@ const formatWorldTime = (minute: number): string => {
   const minutes = clamped % 60;
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 };
+
+// Compact HUD below 0.8 of the 1920×1080 design scale (V2 «Компактный режим»).
+const isCompactHud = (): boolean =>
+  typeof window !== 'undefined' &&
+  Math.min(window.innerWidth / 1920, window.innerHeight / 1080) < 0.8;
 
 const LEVEL0_RUNTIME_INITIAL_ZOOM_LABEL = LEVEL0_RUNTIME_VISUAL.defaultZoom.toFixed(2);
 
@@ -334,6 +344,7 @@ const Level0RuntimeShell = () => {
   const [coverSelectOpen, setCoverSelectOpen] = useState(false);
   const [characterOpen, setCharacterOpen] = useState(false);
   const [bibleOpen, setBibleOpen] = useState(false);
+  const [compactHud, setCompactHud] = useState(isCompactHud);
   const [pendingSafehouseAction, setPendingSafehouseAction] = useState<PendingSafehouseAction | null>(null);
   const [gateBlockCoverage, setGateBlockCoverage] = useState<{
     sessionId: string | null;
@@ -942,6 +953,8 @@ const Level0RuntimeShell = () => {
     const handleBibleShortcut = (event: KeyboardEvent) => {
       if (event.key !== 'F1') return;
       if (coverSelectOpen || characterOpen || pendingSafehouseAction || terminalMission) return;
+      // A stage moment owns the keyboard until it closes.
+      if (store.getState().level0Runtime.run?.worldClock.pauseOwners.includes('stage')) return;
       event.preventDefault();
       event.stopPropagation();
       if (!bibleOpen) openBible();
@@ -993,6 +1006,49 @@ const Level0RuntimeShell = () => {
     nodeEnv: process.env.NODE_ENV,
     getGameBibleUiState: () => bibleUiStateRef.current,
   }), []);
+
+  useEffect(() => {
+    const handleResize = () => setCompactHud(isCompactHud());
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // Development clock: `window.__level0Dev.jumpTo('HH:MM')`. The literal
+  // condition lets the production build drop the module entirely.
+  useEffect(() => {
+    let uninstall: (() => void) | undefined;
+    let cancelled = false;
+    if (process.env.NODE_ENV === 'development') {
+      void import('../../game/level0/dev/level0DevClock').then(({ installLevel0DevClock }) => {
+        if (!cancelled) uninstall = installLevel0DevClock(store);
+      });
+    }
+    return () => {
+      cancelled = true;
+      uninstall?.();
+    };
+  }, []);
+
+  // Stage moments wait for every other overlay and for the scene (F0 §5).
+  const eveningBlocked = !sceneReady || menuOpen || coverSelectOpen || characterOpen ||
+    bibleOpen || pendingSafehouseAction !== null ||
+    (run?.worldClock.pauseOwners.some((owner) => owner !== 'stage') ?? true);
+  const { activeMoment, completeMoment } = useEveningCrossings(run, eveningBlocked);
+  const activeMomentId = activeMoment?.id ?? null;
+  const stagePauseHeld = run?.worldClock.pauseOwners.includes('stage') ?? false;
+
+  useEffect(() => {
+    if (activeMomentId) dispatch(level0StageMomentOpened(activeMomentId));
+  }, [activeMomentId, dispatch]);
+
+  useEffect(() => {
+    if (!activeMomentId && stagePauseHeld) dispatch(level0StageMomentClosed());
+  }, [activeMomentId, dispatch, stagePauseHeld]);
+
+  const closeStageMoment = useCallback(() => {
+    dispatch(level0StageMomentClosed());
+    completeMoment();
+  }, [completeMoment, dispatch]);
 
   const clockEventSignature = runtime.clockEventIds.join('|');
   useEffect(() => {
@@ -1129,17 +1185,12 @@ const Level0RuntimeShell = () => {
 
   const failed = run.mission === 'L0_FAILED';
   const backgroundControlsLocked =
-    bibleOpen || characterOpen || pendingSafehouseAction !== null || terminalMission || Boolean(run.hidzuEpisode?.progress?.conversation);
+    bibleOpen || characterOpen || pendingSafehouseAction !== null || terminalMission ||
+    Boolean(run.hidzuEpisode?.progress?.conversation) || activeMoment !== null;
   const cleanVisualProof = typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('cleanVisual') === '1';
   const paranoiaTier = deriveLevel0ParanoiaTier(run.paranoia);
-  const paranoiaTierLabel = localizeLevel0Copy(
-    LEVEL0_PARANOIA_TIER_COPY[paranoiaTier],
-    ukrainian
-  );
-  const paranoiaSliderStyle = {
-    '--paranoia-position': `${run.paranoia}%`,
-  } as CSSProperties;
+  const pursuit = run.surveillance.level === 'pursuit';
   const pendingResearch = pendingSafehouseAction?.kind === 'research'
     ? LEVEL0_RESEARCH_CATALOG[pendingSafehouseAction.optionId]
     : null;
@@ -1155,7 +1206,7 @@ const Level0RuntimeShell = () => {
 
   return (
     <main
-      className={`level0-runtime${cleanVisualProof ? ' level0-runtime--clean-visual' : ''}`}
+      className={`level0-runtime${cleanVisualProof ? ' level0-runtime--clean-visual' : ''}${compactHud ? ' is-compact' : ''}`}
       data-testid="level0-runtime-hud"
     >
       <div data-testid="level0-runtime-background" inert={backgroundControlsLocked ? true : undefined}>
@@ -1176,6 +1227,8 @@ const Level0RuntimeShell = () => {
           onObservationToggle={toggleObservation}
         />
 
+        <Level0ParanoiaVignette tier={paranoiaTier} pursuit={pursuit} />
+
         <header className="level0-runtime__topbar">
           <button
             type="button"
@@ -1185,16 +1238,17 @@ const Level0RuntimeShell = () => {
           >
             {ukrainian ? 'Меню' : 'Menu'} <span>Esc</span>
           </button>
-          <div className="level0-runtime__status">
-            <strong>{formatWorldTime(run.worldClock.currentMinute)}</strong>
-            <span>{run.worldClock.phase.replace('-', ' ')}</span>
-            <span className={run.worldClock.curfewActive ? 'is-danger' : ''}>
-              {run.worldClock.curfewActive
-                ? ukrainian ? 'КОМЕНДАНТСЬКА ГОДИНА' : 'CURFEW ACTIVE'
-                : ukrainian ? 'КОМЕНДАНТСЬКА 22:00' : 'CURFEW 22:00'}
-            </span>
-            <span>{ukrainian ? 'ДЕДЛАЙН 24:00' : 'DEADLINE 24:00'}</span>
-          </div>
+          <Level0TimeBar
+            minute={run.worldClock.currentMinute}
+            surveillance={run.surveillance}
+            ukrainian={ukrainian}
+          />
+          <Level0ParanoiaPanel
+            paranoia={run.paranoia}
+            tier={paranoiaTier}
+            pursuit={pursuit}
+            ukrainian={ukrainian}
+          />
         </header>
 
         {observationActive ? (
@@ -1216,32 +1270,9 @@ const Level0RuntimeShell = () => {
               {run.hidzuEpisode ? 'WASD / Click · E · Shift · O' : `${ukrainian ? 'Масштаб ' : 'Zoom '}${LEVEL0_RUNTIME_INITIAL_ZOOM_LABEL}`}
             </small>
           </div>
-          <div className="level0-runtime__lane" data-paranoia-tier={paranoiaTier}>
+          <div className="level0-runtime__lane">
             <span className="lane-label">{ukrainian ? 'ПРОТАГОНІСТ' : 'PROTAGONIST'}</span>
             <strong>{describeLevel0Cover(run.identity.coverId, ukrainian)}</strong>
-            <div className="level0-runtime__meters">
-              <span>
-                {ukrainian ? 'ПАРАНОЯ' : 'PARANOIA'}{' '}
-                <b>{paranoiaTierLabel}</b>
-              </span>
-              <div
-                className="level0-runtime__paranoia-slider"
-                data-testid="level0-paranoia-slider-hud"
-                role="meter"
-                aria-label={ukrainian ? 'Параноя' : 'Paranoia'}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={run.paranoia}
-                aria-valuetext={paranoiaTierLabel}
-                style={paranoiaSliderStyle}
-              >
-                <span className="level0-runtime__paranoia-fill" aria-hidden="true" />
-                <span className="level0-runtime__paranoia-thumb" aria-hidden="true" />
-                <span className="level0-runtime__paranoia-thresholds" aria-hidden="true">
-                  <i /><i /><i />
-                </span>
-              </div>
-            </div>
             <div className="level0-runtime__ability-strip" aria-label={ukrainian ? 'Здібності' : 'Abilities'}>
               {run.abilities.heldAbilityIds.slice(0, 3).map((abilityId) => {
                 const state = resolveLevel0AbilityState(abilityId, run.paranoia);
@@ -1332,6 +1363,15 @@ const Level0RuntimeShell = () => {
           </div>
         </section>
       </div>
+
+      {activeMoment ? (
+        <Level0StageMoment
+          key={activeMoment.id}
+          moment={activeMoment}
+          ukrainian={ukrainian}
+          onClosed={closeStageMoment}
+        />
+      ) : null}
 
       {run.hidzuEpisode?.progress?.conversation ? <HidzuEpisodeInteraction episode={run.hidzuEpisode} ukrainian={ukrainian} run={run} /> : null}
 

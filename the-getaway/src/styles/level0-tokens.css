@@ -10,13 +10,44 @@
   --ui-line: rgba(81, 118, 151, 0.45);
   --ui-text: #e6e9ef;
   --ui-muted: #8d97a6;
-  --ui-blue: #7096c0;
-  --ui-button: #41648f;
-  --ui-amber: #d49d57;
-  --ui-danger: #e0483e;
-  --ui-george: #7cc6d8;
+  --ui-blue: #5c97d6;
+  --ui-button: #2f63a2;
+  --ui-amber: #eaa243;
+  --ui-danger: #ee3c2f;
+  --ui-george: #6bd1ea;
   /* Shadows and scrims only. */
   --ui-black: #000000;
+
+  /* Block 1, V2a: HUD tokens (V2 «Общие правила»). */
+  --ui-glass-cool: rgba(10, 17, 31, 0.86);
+  --ui-glass-step: rgba(30, 23, 14, 0.82);
+  --ui-dock-backing: rgba(7, 10, 16, 0.92);
+  --ui-text-soft: #c9cfda;
+  --ui-blue-text: #c4ddf7;
+  --ui-blue-line: rgba(92, 151, 214, 0.7);
+  --ui-button-line: #417ec8;
+  --ui-amber-line: rgba(234, 162, 67, 0.55);
+  --ui-danger-text: #f2b7b2;
+  --ui-danger-line: rgba(238, 60, 47, 0.6);
+  --ui-george-line: rgba(107, 209, 234, 0.6);
+  --ui-seg-past: rgba(141, 151, 166, 0.38);
+  --ui-seg-future: rgba(141, 151, 166, 0.2);
+  --ui-seg-now: rgba(234, 162, 67, 0.35);
+  --ui-divider: #0b0f17;
+  --ui-par-track: rgba(92, 151, 214, 0.18);
+  --ui-dim: rgba(0, 0, 0, 0.66);
+  --ui-chip-off: rgba(255, 255, 255, 0.14);
+  --ui-label-bg: rgba(9, 15, 28, 0.94);
+  --ui-band: linear-gradient(90deg, rgba(7, 9, 14, 0), rgba(7, 9, 14, 0.92) 18%, rgba(7, 9, 14, 0.92) 82%, rgba(7, 9, 14, 0));
+  --hud-u: min(100vw / 1920, 100vh / 1080);
+  --ui-shadow: 0 calc(var(--hud-u) * 20) calc(var(--hud-u) * 48) rgba(0, 0, 0, 0.45);
+  /* Paranoia vignettes and the pursuit pulse (F0 §8). */
+  --ui-vignette-uneasy: radial-gradient(ellipse 78% 72% at 50% 44%, transparent 52%, rgba(22, 48, 118, 0.3) 100%);
+  --ui-vignette-shaken: radial-gradient(ellipse 72% 66% at 50% 44%, transparent 44%, rgba(30, 64, 160, 0.48) 100%);
+  --ui-vignette-breaking: radial-gradient(ellipse 64% 58% at 50% 44%, transparent 36%, rgba(10, 14, 30, 0.78) 100%);
+  --ui-pursuit-edge-low: inset 0 0 150px rgba(238, 60, 47, 0.3);
+  --ui-pursuit-edge-high: inset 0 0 190px rgba(238, 60, 47, 0.42);
+  --ui-jp: 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', sans-serif;
 
   --ui-font: 'DM Sans Variable', 'DM Sans', 'Onest', -apple-system, 'Helvetica Neue', Arial, sans-serif;
   --ui-mono: 'DM Mono', 'IBM Plex Mono', ui-monospace, Menlo, monospace;
