@@ -38,19 +38,19 @@ The aliases make the register stable while Linear keys are created. Exact keys m
 | T9A | GET-213 | Legible gates, Cold Iron evidence, George, departure, and failure reporting |
 | T10A | GET-214 | Curfew moments, named routes, grounding actions, civilian schedules, and street sound |
 | T10B | GET-215 | Presentation-only actor blending through authored street-light regions |
-| B1 | pending | Block 1 umbrella: specifications in `docs/specs/block-1/` |
-| B1-V1 | pending | Tokens, fonts, cooler UI |
-| B1-V2a | pending | HUD top: timeline, Paranoia, stage moments, PA |
-| B1-V2b | pending | HUD dock and current step |
-| B1-V2c | pending | Main menu and Character screen |
-| B1-V3 | pending | World labels and HiDPI canvas |
+| B1 | GET-217 | Block 1 umbrella: specifications in `docs/specs/block-1/` |
+| B1-V1 | GET-218 | Tokens, fonts, cooler UI |
+| B1-V2a | GET-219 | HUD top: timeline, Paranoia, stage moments, PA |
+| B1-V2b | GET-220 | HUD dock and current step |
+| B1-V2c | GET-221 | Main menu and Character screen |
+| B1-V3 | GET-222 | World labels and HiDPI canvas |
 | B1-V4 | pending | Dialogue window, graph and voice pass |
 | B1-V5 | pending | Ending screens |
 | B1-A1 | pending | Chime, tick and heartbeat audio |
 | B1-Y1 | pending | Systems loop, Paranoia values, timetable data, balance tests |
 | B1-Y2 | pending | Street life by stage |
 | B1-E1 | pending | Ending logic |
-| B1-W1 | pending | Wet light on the accepted block |
+| B1-W1 | GET-223 | Wet light on the accepted block |
 | B1-W2 | pending | Replace greybox cubes |
 | B1-W3 | pending | Block staging: café, stop, greenery, safehouse door |
 | B1-C0 | pending | Tokyo cast sheet |

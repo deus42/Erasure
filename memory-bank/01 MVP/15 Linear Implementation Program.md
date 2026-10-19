@@ -35,17 +35,19 @@ The table records creation states and ownership, not current operational state o
 
 ## Block 1 work packages — 2026-10-19
 
-`GDR-GOV-012` adds a second program layer for the next iteration of the HIDZU block. Its copy source is `docs/specs/block-1/`, not this document: each Block 1 ticket description is a full copy of its specification file, and every specification change is re-copied into the ticket and read back. A ticket is created only when its specification exists. Exact keys are pending and are written here and in the [[12 Game Design Decision Register]] alias table on creation.
+`GDR-GOV-012` adds a second program layer for the next iteration of the HIDZU block. Its copy source is `docs/specs/block-1/`, not this document: each Block 1 ticket description is a full copy of its specification file, and every specification change is re-copied into the ticket and read back. A ticket is created only when its specification exists. Exact keys are recorded here and in the [[12 Game Design Decision Register]] alias table.
 
 | Alias | Exact Linear key | Title | Label | Owner / reviewer | Depends on | Copy source |
 |---|---|---|---|---|---|---|
-| B1 | pending | Block 1: HIDZU block to demo quality | Improvement | Requester | — | `docs/specs/block-1/README.md` and `F0-core-time-and-paranoia.md` |
-| B1-V1 | pending | Tokens, fonts and a colder interface | Improvement | Claude / Astra | D0 commit | Plan §7 (`docs/superpowers/plans/2026-10-18-block-1-implementation-plan.md`) |
-| B1-V2a | pending | HUD top: evening timeline, Paranoia panel, stage moments, PA | Feature | Claude / Astra | B1-V1 | `V2-hud.md`, part V2a |
-| B1-V2b | pending | HUD dock and current step | Improvement | Claude / Astra | B1-V2a | `V2-hud.md`, part V2b |
-| B1-V2c | pending | Main menu and Character screen | Improvement | Claude / Astra | B1-V2b | `V2-hud.md`, part V2c |
-| B1-V3 | pending | World labels and a crisp canvas | Improvement | Claude / Astra | B1-V1, B1-V2b | `V3-world-labels.md` |
-| B1-W1 | pending | Wet light on the accepted block | Improvement | Astra / Claude | D0 commit | `W1-wet-light.md` |
+| B1 | GET-217 | Block 1: HIDZU block to demo quality | Improvement | Requester | — | `docs/specs/block-1/README.md` and `F0-core-time-and-paranoia.md` |
+| B1-V1 | GET-218 | Tokens, fonts and a colder interface | Improvement | Claude / Astra | D0 commit | Plan §7 (`docs/superpowers/plans/2026-10-18-block-1-implementation-plan.md`) |
+| B1-V2a | GET-219 | HUD top: evening timeline, Paranoia panel, stage moments, PA | Feature | Claude / Astra | B1-V1 | `V2-hud.md`, part V2a |
+| B1-V2b | GET-220 | HUD dock and current step | Improvement | Claude / Astra | B1-V2a | `V2-hud.md`, part V2b |
+| B1-V2c | GET-221 | Main menu and Character screen | Improvement | Claude / Astra | B1-V2b | `V2-hud.md`, part V2c |
+| B1-V3 | GET-222 | World labels and a crisp canvas | Improvement | Claude / Astra | B1-V1, B1-V2b | `V3-world-labels.md` |
+| B1-W1 | GET-223 | Wet light on the accepted block | Improvement | Astra / Claude | D0 commit | `W1-wet-light.md` |
+
+Linear handoff verified 2026-10-19 after D0 commit `bd4791a5`: seven Block 1 issues created in MVP with the declared parent/blocker relations; full descriptions of GET-139, GET-201, GET-203, GET-204, GET-206, GET-209, GET-210, GET-216, GET-179, GET-213 and GET-214 re-copied from their sections below. All 18 descriptions were read back and compared; differences are limited to Linear Markdown and issue-link normalization. Existing ticket states were preserved; the seven new issues were created Todo. GET-205 and GET-206 received the requested scope handoff comments.
 
 Specifications still to write: B1-A1 (chime, tick, heartbeat), B1-Y1 (systems loop and balance tests), B1-Y2 (street life by stage), B1-E1 (ending logic), B1-V4 (dialogue window and voice pass), B1-V5 (ending screens), B1-W2 (replace greybox cubes), B1-W3 (block staging), B1-C0 (Tokyo cast sheet), B1-C1 (portrait concepts), B1-C2 (character sprites).
 
