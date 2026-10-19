@@ -670,7 +670,7 @@ export const EN_GAME_BIBLE_CHAPTERS: GameBibleChapter[] = [
         'The same overlay rules govern dialogue, terminals, and failure: focus taken, world paused, focus returned.',
         'Both languages present identical structure, rules, and numbers with naturally different prose.',
       ],
-      feedbackText: 'Amber marks your active thread through the archive; the reading surface stays monochrome and calm. Current chapter and section are always visible, search reports its result count, and every control is reachable by keyboard in a contained focus loop.',
+      feedbackText: 'The interface is cold and calm: blue carries the base, the system, Paranoia, and every button; amber marks only the current beat, the clock, and the cost of an action; red means danger; cyan belongs to George and the city’s screens. Inside this archive, amber marks your active thread and the reading surface stays monochrome and calm. Current chapter and section are always visible, search reports its result count, and every control is reachable by keyboard in a contained focus loop.',
       recoveryTitle: 'Focus, pause, and teardown safety',
       recoveryText: 'Opening is idempotent and closing is symmetric: each surface releases exactly the pause it acquired, no matter how it closes — control, Escape, unmount, or a New Game underneath it. If the menu already paused the world, the archive rides along and closing it leaves the menu’s pause intact.',
       recoveryPoints: [

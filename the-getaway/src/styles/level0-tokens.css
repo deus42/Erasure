@@ -1,0 +1,23 @@
+/*
+ * Level 0 interface tokens (Block 1, V1; GDR-UI-007).
+ * The only place where Level 0 interface colours are written as literals.
+ * Blue is the base, Paranoia, system and buttons; amber marks only the current
+ * step, time and action cost; red is danger; cyan is George and city screens.
+ */
+:root {
+  --ui-bg: #07090e;
+  --ui-glass: rgba(15, 21, 31, 0.84);
+  --ui-line: rgba(81, 118, 151, 0.45);
+  --ui-text: #e6e9ef;
+  --ui-muted: #8d97a6;
+  --ui-blue: #7096c0;
+  --ui-button: #41648f;
+  --ui-amber: #d49d57;
+  --ui-danger: #e0483e;
+  --ui-george: #7cc6d8;
+  /* Shadows and scrims only. */
+  --ui-black: #000000;
+
+  --ui-font: 'DM Sans Variable', 'DM Sans', 'Onest', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --ui-mono: 'DM Mono', 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+}

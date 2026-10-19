@@ -43,7 +43,7 @@
 2. D0: перенос в канон, один коммит документов.
 3. Параллельно: Claude — V1 → V2a → V2b → V2c и V3; Астра — W1.
 4. Каждый пакет заканчивается живым показом Deus.
-5. Библия в игре следует за кодом (`GDR-GOV-013`, решение Deus 2026-10-19). Пакет, который вводит правило в игру, в том же изменении: пишет его в `src/content/gameBible/en.ts` и `uk.ts`, переносит ID из `BLOCK1_PENDING_DECISIONS` в `GAME_BIBLE_DECISION_COVERAGE` (`traceability.ts`), а заменённое правило убирает из `BLOCK1_SUPERSEDED_STILL_PLAYED` вместе с его текстом в Библии.
+5. Библия в игре следует за кодом (`GDR-GOV-013`, решение Deus 2026-10-19). Пакет, который вводит правило в игру, в том же изменении: пишет его в `src/content/gameBible/en.ts` и `uk.ts`, переносит ID из `BLOCK1_PENDING_DECISIONS` в `GAME_BIBLE_DECISION_COVERAGE` (`traceability.ts`), а заменённое правило убирает из `BLOCK1_SUPERSEDED_STILL_PLAYED` вместе с его текстом в Библии. V1 уже сделал это для `GDR-UI-007`.
 
 ## Общие файлы
 

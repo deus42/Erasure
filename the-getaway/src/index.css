@@ -45,7 +45,8 @@ a:hover {
   text-shadow: 0 0 8px var(--hud-glow-primary);
 }
 
-button {
+/* Level 0 owns its button styles (Block 1, V1). */
+button:where(:not(:is(.level0-entry, .level0-runtime, .level0-cover-select) *)) {
   border-radius: var(--radius-pill);
   border: var(--hud-border);
   padding: 0.65rem 1.4rem;
@@ -59,14 +60,14 @@ button {
   transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
-button:hover {
+button:where(:not(:is(.level0-entry, .level0-runtime, .level0-cover-select) *)):hover {
   border-color: var(--color-hud-accent);
   box-shadow: 0 0 10px var(--hud-glow-primary), var(--shadow-hud);
   transform: translateY(-1px);
 }
 
-button:focus,
-button:focus-visible {
+button:where(:not(:is(.level0-entry, .level0-runtime, .level0-cover-select) *)):focus,
+button:where(:not(:is(.level0-entry, .level0-runtime, .level0-cover-select) *)):focus-visible {
   outline: none;
   box-shadow: var(--shadow-focus);
 }

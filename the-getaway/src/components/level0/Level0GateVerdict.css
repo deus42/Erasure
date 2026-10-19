@@ -1,13 +1,13 @@
 .level0-gate-verdict {
   padding: 14px;
-  border: 1px solid rgba(212, 201, 179, 0.2);
-  border-left: 3px solid var(--l0-crimson);
-  background: #17191d;
-  color: var(--l0-bone);
+  border: 1px solid var(--ui-line);
+  border-left: 3px solid var(--ui-danger);
+  background: color-mix(in srgb, var(--ui-blue) 7%, var(--ui-bg));
+  color: var(--ui-text);
 }
 
 .level0-gate-verdict[data-status='met'] {
-  border-left-color: var(--l0-cyan);
+  border-left-color: var(--ui-blue);
 }
 
 .level0-gate-verdict header,
@@ -28,20 +28,20 @@
 
 .level0-gate-verdict header p,
 .level0-gate-verdict dt {
-  color: var(--l0-muted);
-  font-size: 9px;
+  color: var(--ui-muted);
+  font-size: 11px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .level0-gate-verdict header strong {
-  color: var(--l0-crimson);
-  font-size: 10px;
+  color: var(--ui-danger);
+  font-size: 11px;
   text-transform: uppercase;
 }
 
 .level0-gate-verdict[data-status='met'] header strong {
-  color: var(--l0-cyan);
+  color: var(--ui-blue);
 }
 
 .level0-gate-verdict dl {
@@ -53,13 +53,13 @@
   flex: 1;
   align-self: stretch;
   padding: 9px;
-  background: #202225;
+  background: color-mix(in srgb, var(--ui-blue) 7%, var(--ui-bg));
 }
 
 .level0-gate-verdict dd {
   max-width: 66%;
-  color: var(--l0-bone);
-  font-size: 10px;
+  color: var(--ui-text);
+  font-size: 11px;
   text-align: right;
 }
 
