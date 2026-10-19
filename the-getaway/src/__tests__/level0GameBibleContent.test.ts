@@ -7,6 +7,8 @@ import {
   validateGameBibleCatalog,
 } from '../content/gameBible/catalog';
 import {
+  BLOCK1_PENDING_DECISIONS,
+  BLOCK1_SUPERSEDED_STILL_PLAYED,
   GAME_BIBLE_DECISION_COVERAGE,
   NON_PLAYER_FACING_DECISIONS,
 } from '../content/gameBible/traceability';
@@ -71,9 +73,28 @@ describe('in-game Game Design Bible content', () => {
     )].map((match) => match[1]);
     const playerFacing = new Set(Object.keys(GAME_BIBLE_DECISION_COVERAGE));
     const internal = new Set(Object.keys(NON_PLAYER_FACING_DECISIONS));
-    expect([...approved].filter((id) => !playerFacing.has(id) && !internal.has(id))).toEqual([]);
-    expect([...playerFacing].filter((id) => !approved.includes(id))).toEqual([]);
+    const pending = new Set(Object.keys(BLOCK1_PENDING_DECISIONS));
+    const stillPlayed = new Set(Object.keys(BLOCK1_SUPERSEDED_STILL_PLAYED));
+    expect(approved.filter((id) => !playerFacing.has(id) && !internal.has(id) && !pending.has(id))).toEqual([]);
+    expect([...playerFacing].filter((id) => !approved.includes(id) && !stillPlayed.has(id))).toEqual([]);
     expect([...internal].filter((id) => !approved.includes(id))).toEqual([]);
+    expect([...pending].filter((id) => !approved.includes(id) || playerFacing.has(id))).toEqual([]);
+  });
+
+  it('keeps describing a superseded rule only until its replacement reaches the build', () => {
+    const registerPath = path.resolve(
+      process.cwd(),
+      '../memory-bank/01 MVP/12 Game Design Decision Register.md'
+    );
+    const register = fs.readFileSync(registerPath, 'utf8');
+    const superseded = [...register.matchAll(
+      /^\| (GDR-[A-Z]+-\d+) \|[^\n]+\| Superseded \|/gm
+    )].map((match) => match[1]);
+    for (const [oldId, replacementId] of Object.entries(BLOCK1_SUPERSEDED_STILL_PLAYED)) {
+      expect(superseded).toContain(oldId);
+      expect(GAME_BIBLE_DECISION_COVERAGE[oldId]).toBeDefined();
+      expect(BLOCK1_PENDING_DECISIONS[replacementId]).toBeDefined();
+    }
   });
 
   it('resolves every canonical source reference used to author the player-facing projection', () => {

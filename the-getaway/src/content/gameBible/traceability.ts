@@ -79,4 +79,54 @@ export const NON_PLAYER_FACING_DECISIONS: Record<string, string> = {
   'GDR-GOV-007': 'The lifecycle of undecided values is internal specification governance.',
   'GDR-GOV-008': 'Canonical authoring and projection ownership is internal documentation governance.',
   'GDR-GOV-009': 'The lineage-references policy is documentation governance; the notes it mandates become player-facing content only when T7A ships them.',
+  'GDR-GOV-011': 'AI Gamer and commit evidence policy is acceptance governance.',
+  'GDR-GOV-012': 'Work-package structure and ownership are delivery governance.',
+  'GDR-GOV-013': 'The rule that the Bible follows the playable build is documentation governance.',
+};
+
+/**
+ * Block 1 (GDR-GOV-013): the Bible describes the build you play. Each Block 1
+ * decision enters the Bible in the package that implements it; until then it is
+ * listed here with that package.
+ */
+export const BLOCK1_PENDING_DECISIONS: Record<string, string> = {
+  'GDR-TIME-005': 'B1-Y1',
+  'GDR-TIME-006': 'B1-V2a, B1-A1',
+  'GDR-TIME-007': 'B1-Y1, B1-Y2',
+  'GDR-TIME-008': 'B1-Y1',
+  'GDR-TIME-009': 'B1-Y1',
+  'GDR-PAR-010': 'B1-Y1',
+  'GDR-PAR-011': 'B1-V2a, B1-A1, B1-Y1, B1-Y2',
+  'GDR-RPG-011': 'B1-Y1',
+  'GDR-MIS-011': 'B1-Y1',
+  'GDR-MIS-012': 'B1-E1, B1-V5',
+  'GDR-SAFE-002': 'B1-E1',
+  'GDR-DLG-004': 'B1-V4',
+  'GDR-DLG-005': 'B1-V4',
+  'GDR-UI-007': 'B1-V1',
+  'GDR-UI-008': 'B1-V2a, B1-V2b',
+  'GDR-UI-009': 'B1-V3',
+  'GDR-UI-010': 'B1-V2b',
+  'GDR-ART-024': 'B1-W1',
+  'GDR-ART-025': 'B1-C1, B1-C2',
+  'GDR-SET-008': 'B1-C0',
+  'GDR-SET-009': 'B1-W3, B1-Y2',
+  'GDR-MOV-006': 'B1-Y1',
+  'GDR-ESC-003': 'B1-Y1, B1-V4',
+};
+
+/**
+ * Superseded decisions the build still plays. The Bible keeps describing them
+ * until the replacing package lands and moves its coverage to the new decision.
+ */
+export const BLOCK1_SUPERSEDED_STILL_PLAYED: Record<string, string> = {
+  'GDR-MIS-003': 'GDR-MIS-011',
+  'GDR-MIS-010': 'GDR-MIS-012',
+  'GDR-PAR-004': 'GDR-PAR-010',
+  'GDR-TIME-003': 'GDR-TIME-009',
+  'GDR-SAFE-001': 'GDR-SAFE-002',
+  'GDR-CIV-003': 'GDR-SET-009',
+  'GDR-UI-002': 'GDR-UI-008',
+  'GDR-UI-005': 'GDR-UI-008',
+  'GDR-ART-005': 'GDR-ART-025',
 };
