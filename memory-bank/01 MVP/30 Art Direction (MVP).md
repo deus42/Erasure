@@ -125,7 +125,7 @@ Blue hour becomes authoritative at `20:00` and curfew at `22:00`. Their complete
 
 - The accepted block receives the 2026-08-10 wet recipe (`art/blender/get205/manifests/wet-blue-black-v4.json`): wet asphalt and sidewalks from source-rendered Cycles reflections, cool facade grading, cyan only on devices, red only on threats, amber only in windows, entrances, and lamps.
 - The pass recolours existing lights only. Geometry and camera are frozen by fingerprint; no light is added, moved, or turned.
-- Colour target (step B): at most 65% neutral pixels and a 69–75% cool share of chromatic pixels, measured by the frozen ruler `docs/specs/block-1/tools/palette_balance.py`. Only the requester changes the ruler.
+- Colour target (step B, saturated by requester decision 2026-10-19): at most 55% neutral pixels and a 69–75% cool share of chromatic pixels, measured by the frozen ruler `docs/specs/block-1/tools/palette_balance.py`. Only the requester changes the ruler.
 - Plates ship at 1× (1586×992) for DPR 1 and 2× (3172×1984) for DPR 2.
 - Lit/dim/off windows 15/15/70 is provisional until the requester's visual review.
 - The trees of the 2026-08-10 bake are objects, not light; they belong to block staging (B1-W3), not to this pass (F0 §11).
@@ -209,7 +209,7 @@ The following records describe the earlier pre-four-block GET-205 generator and 
 
 - Persistent bottom dock of dark glass uses four lanes 24/25/27/24: known-places map, protagonist (cover and abilities), George (cyan orb and line), current step (five-step progress). The world is not visible under the dock (`GDR-UI-008`).
 - The dock is 186 of 1080 pixels tall at 1920×1080 and scales with the HUD unit at other sizes (`GDR-UI-008`). The evening timeline sits top centre and the Paranoia panel top right; below 0.8 scale the HUD uses compact mode.
-- Visual language (`GDR-UI-007`): blue is the base, Paranoia, system, and buttons — steel `#7096c0`, buttons `#41648f`, glass `rgba(15,21,31,.84)`, lines `rgba(81,118,151,.45)`, muted text `#8d97a6`, text `#e6e9ef`. Amber `#d49d57` marks only the current step, time, and action cost. Red `#e0483e` means danger. Cyan `#7cc6d8` is George and city screens only. Every colour is a semantic token.
+- Visual language (`GDR-UI-007`): blue is the base, Paranoia, system, and buttons — steel `#5c97d6`, buttons `#2f63a2`, glass `rgba(15,21,31,.84)`, lines `rgba(81,118,151,.45)`, muted text `#8d97a6`, text `#e6e9ef`. Amber `#eaa243` marks only the current step, time, and action cost. Red `#ee3c2f` means danger. Cyan `#6bd1ea` is George and city screens only. Every colour is a semantic token.
 - Type (`GDR-UI-007`): DM Sans and DM Mono for Latin, Onest and IBM Plex Mono for Cyrillic, all bundled locally.
 - Panels are dark glass (`GDR-UI-007`): `rgba(15,21,31,.84)` with a 10 px backdrop blur, 10 px corner radius, fine rules in the line colour, and restrained shadows.
 - World labels share the HUD style: DM Mono 14 CSS pixels on dark glass, constant on-screen size at any zoom, rendered at device pixel ratio. Places are marked by labels and objects, never by rings on the asphalt (`GDR-UI-009`).

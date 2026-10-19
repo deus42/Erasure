@@ -99,7 +99,7 @@ Each tier is felt through the screen edge, a heartbeat, and the street (`GDR-PAR
 | Breaking | Tunnel vignette `radial-gradient(ellipse 64% 58% at 50% 44%, transparent 36%, rgba(10,14,30,.78) 100%)` | 120 bpm, volume 0.35 | As Shaken |
 | Breakdown (100) | Breakdown ending (`GDR-MIS-012`) | — | — |
 
-Pursuit adds a red edge pulse over any tier: `box-shadow: inset 0 0 150px rgba(224,72,62,.30)` → `inset 0 0 190px rgba(224,72,62,.42)`, period 2.4 s. Under `prefers-reduced-motion` the pulse stops and a static shadow remains. The glances are real actor reactions; Paranoia never shows false information (`GDR-PAR-003`, `GDR-PAR-011`).
+Pursuit adds a red edge pulse over any tier: `box-shadow: inset 0 0 150px rgba(238,60,47,.30)` → `inset 0 0 190px rgba(238,60,47,.42)`, period 2.4 s. Under `prefers-reduced-motion` the pulse stops and a static shadow remains. The glances are real actor reactions; Paranoia never shows false information (`GDR-PAR-003`, `GDR-PAR-011`).
 
 ## 10. Failure, recovery, and Restart Attempt behavior
 

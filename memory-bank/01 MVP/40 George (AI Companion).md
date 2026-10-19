@@ -57,7 +57,7 @@ All five states preserve the same orb silhouette and visual grammar. `quiet` use
 
 - One persistent HUD observation at a time.
 - One small set of authored prompts per mission/state context.
-- George's colour is cyan `#7cc6d8`; cyan belongs only to George and city screens (`GDR-UI-007`).
+- George's colour is cyan `#6bd1ea`; cyan belongs only to George and city screens (`GDR-UI-007`).
 - George comments after a scene, in his lane. He never speaks inside another character's scene; terminals and the locker use an object panel without him (`GDR-DLG-004`, `GDR-DLG-005`).
 - After a scene George may state exact numbers, including Paranoia changes such as `That's +5`. He never states the Paranoia value (`GDR-DLG-004`, `GDR-PAR-011`).
 - At Shaken and above George's stage lines (`GDR-TIME-006`) keep only their first sentence; no other George line is shortened (`GDR-PAR-011`).

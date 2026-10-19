@@ -75,15 +75,15 @@ The HUD gives the player one stable operational read without shrinking the distr
 
 | Role | Value |
 |---|---|
-| Steel blue: base accent, Paranoia, system | `#7096c0` |
-| Buttons | `#41648f` |
+| Steel blue: base accent, Paranoia, system | `#5c97d6` |
+| Buttons | `#2f63a2` |
 | Glass | `rgba(15,21,31,.84)` |
 | Lines | `rgba(81,118,151,.45)` |
 | Muted text | `#8d97a6` |
 | Text | `#e6e9ef` |
-| Amber: current step, time, action cost | `#d49d57` |
-| Danger | `#e0483e` |
-| Cyan: George and city screens | `#7cc6d8` |
+| Amber: current step, time, action cost | `#eaa243` |
+| Danger | `#ee3c2f` |
+| Cyan: George and city screens | `#6bd1ea` |
 
 - Type: DM Sans and DM Mono for Latin, Onest and IBM Plex Mono for Cyrillic, all bundled locally. Weights: DM Sans and Onest 400, 500, 600; DM Mono and IBM Plex Mono 400, 500.
 
@@ -103,7 +103,7 @@ The HUD gives the player one stable operational read without shrinking the distr
 | Uneasy | `radial-gradient(ellipse 78% 72% at 50% 44%, transparent 52%, rgba(22,48,118,.30) 100%)` |
 | Shaken | `radial-gradient(ellipse 72% 66% at 50% 44%, transparent 44%, rgba(30,64,160,.48) 100%)` |
 | Breaking | `radial-gradient(ellipse 64% 58% at 50% 44%, transparent 36%, rgba(10,14,30,.78) 100%)` |
-| Pursuit, over any tier | `box-shadow: inset 0 0 150px rgba(224,72,62,.30)` → `inset 0 0 190px rgba(224,72,62,.42)`, period 2.4 s |
+| Pursuit, over any tier | `box-shadow: inset 0 0 150px rgba(238,60,47,.30)` → `inset 0 0 190px rgba(238,60,47,.42)`, period 2.4 s |
 
 - A stage moment plays at 21:00, 22:00, and 23:30; at 24:00 the ending plays instead. The simulation pauses, a chime sounds, a dim layer `rgba(0,0,0,.66)` covers the world, and a full-width banner shows the time, the stage name, a Japanese line, and "what changed" chips. From 2.5 s the hint `Any key — continue` appears. Chips are plain (line border), blue, or red. Copy is in section 11.
 - The PA strip sits at the bottom left above the dock, with a blue border and a blue `PA` label. The game-language line comes first; the Japanese line comes second and smaller, as on real boards. Each announcement stays 6 s. PA is blue because it is the system's voice, not a city screen. At most one announcement shows per time jump: the latest one crossed, if it is not earlier than the latest boundary crossed. Example: rest 21:45 → 22:15 crosses 21:50 and 22:00; only 22:00 shows.
