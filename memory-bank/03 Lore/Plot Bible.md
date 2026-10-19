@@ -81,31 +81,31 @@ George’s voice is precise, dry, observant, and honest about uncertainty. He al
 
 ## 6. Level 0 cast
 
+The city is Japanese: guards, patrol, café, stop, and passers-by are Japanese residents, and signage is Japanese with English. The contacts are people the system does not see. The theme of the block is who falls outside Hidzu Corporation's order, and the cast makes it visible: recognised residents wear a HIDZU badge with a cyan strip; Lira and Naila wear none (`GDR-SET-008`). Wardrobe rules live in [[01 MVP/48 Actors & Portraits]].
+
 ### Lira
 
-Lira is the primary mission contact. Hidzu Corporation confiscated medical supplies she needs returned. In exchange for the protagonist’s help, she can arrange an outbound transit credential toward Miami.
+Lira is the primary mission contact. She is a Filipina nurse of the unregistered clinic, so the medicine is personal to her (`GDR-SET-008`). Hidzu Corporation confiscated medical supplies she needs returned. In exchange for the protagonist’s help, she can arrange an outbound transit credential toward Miami.
 
 Lira is not a quest vending machine or generic trust meter. Her briefing establishes the human need, the logistics-site problem, the midnight deadline, and the promised passage. Her debrief responds to what the protagonist actually did.
 
-Her precise identity/relationship, the medkit beneficiaries, and the confiscation event remain `OPEN-NAR-004` through `OPEN-NAR-006`.
+Her relationship with the protagonist and how she arranges passage remain `OPEN-NAR-004`; the medkit beneficiaries and the confiscation event remain `OPEN-NAR-005` and `OPEN-NAR-006`.
 
 ### Naila
 
-Naila is an optional contact with systems knowledge and factual context about Hidzu Corporation’s camera network, connected terminal topology, and shipping information. She grants knowledge, not a hacking buff.
-
-Her approved biography, personal stakes, and knowledge provenance remain `OPEN-NAR-010`.
+Naila is an Indonesian former technical intern who cabled HIDZU cameras and lost her status when the programme ended (`GDR-SET-008`). She has systems knowledge and factual context about Hidzu Corporation’s camera network, connected terminal topology, and shipping information. Her camera map is the only key that reveals the service gap, from 22:00 (`GDR-MIS-011`). She waits at the stop board until 22:00, then walks away (`GDR-TIME-007`). She grants knowledge, not a hacking buff.
 
 ### Brant
 
-Brant is an optional contact who understands service routes, delivery timing, and credible public behavior around the logistics site. He grants practical knowledge, not a stealth multiplier.
+Brant is the courier's name until B1-C0 replaces it with a Japanese one (`GDR-SET-008`). The courier is a Japanese insider: he belongs to the system and wears its badge, but he helps. He understands service routes, delivery timing, and credible public behavior around the logistics site. His delivery protocol is the only key to the public check, open 21:00–22:00 (`GDR-MIS-011`); he leaves with his last delivery at 21:30 (`GDR-TIME-007`). He grants practical knowledge, not a stealth multiplier.
 
-His approved biography, role in Tokyo, and knowledge provenance remain `OPEN-NAR-011`.
+His Japanese name, biography, and knowledge provenance remain `OPEN-NAR-011`. The pronoun in current lines is also provisional until B1-C0.
 
 ### Hidzu Corporation security and civilians
 
-Hidzu Corporation security should feel procedural and institutionally confident rather than theatrical or monstrous. Civilians are not decoration: they demonstrate how ordinary people queue, work, wait, comply, avoid attention, and create credible blending contexts.
+Hidzu Corporation security should feel procedural and institutionally confident rather than theatrical or monstrous. Guards are Japanese keibiin who bow and carry a verification tablet (`GDR-SET-008`). Civilians are not decoration: they demonstrate how ordinary people queue, work, wait, comply, avoid attention, and create credible blending contexts.
 
-The exact number, identities, and schedules of Level 0 security and civilians remain content-authoring decisions in [[01 MVP/14 Specification Review Queue]].
+The street is a quiet evening with six to eight people in view, each with a place and a job (`GDR-SET-009`; staging in [[01 MVP/20 Setting & Worldbuilding]]). Exact schedules and per-stage counts remain `OPEN-CIV-001` and `OPEN-SEC-001` in [[01 MVP/14 Specification Review Queue]].
 
 ### Takahiro Kobayashi
 
@@ -123,12 +123,12 @@ Kobayashi appears in propaganda, civic messaging, or broadcast material rather t
 
 ### Preparation
 
-Naila and Brant are optional. Consulting them changes what the protagonist knows and how precisely routes and systems can be understood. Skipping both must remain viable.
+At least one of the two preparation contacts is required, and choosing a contact is choosing a route (`GDR-MIS-011`). The courier's delivery protocol is the only key to the public check (21:00–22:00, 10 world minutes, in view of the post); Naila's camera map is the only key that reveals the service gap (from 22:00). Abilities strengthen a route (Steady Voice, Terminal Craft) but never replace a contact. A first conversation with a contact costs 15 world minutes. Preparing more is bought with time: both contacts and two research options add 60 world minutes and give more abilities (`GDR-TIME-005`; F0 §3).
 
 ### Infiltration
 
-- **Dusk:** public/service activity makes delivery behavior and blending relevant.
-- **Curfew:** reduced public activity makes camera topology, service access, discrete hiding, and the verifier drone more important.
+- **Dusk:** public/service activity makes delivery behavior and blending relevant. The public route uses the delivery window, 21:00–22:00.
+- **Curfew:** reduced public activity makes camera topology, service access, discrete hiding, and the verifier drone more important. The service route opens at 22:00.
 
 The routes are not moral alignment choices or character classes. They are different readings of the same watched city.
 
@@ -157,6 +157,8 @@ Lira and George respond to the factual outcome ledger:
 - medkits returned;
 - manifest recognized, missed, or not inspected;
 - transit validated.
+
+A successful run plays Lira's debrief scene, whose line varies by outcome (clean, chase, Cold Iron copy), then validation at the safehouse, then the demo end card. Medicine returned but validation missed is a separate bittersweet ending, not a failure. Failure (midnight, capture, breakdown) plays a short authored scene in which George names the exact cause (`GDR-MIS-012`).
 
 The optional manifest changes the future Miami handoff state. Miami does not load until a real Level 1 exists.
 
@@ -242,6 +244,18 @@ Informal crews and brokers exist in the wider campaign, but dynamic black market
 
 ## 11. Tone and dialogue
 
+Voice (`GDR-DLG-004`): a Brautigan/Vonnegut voice adapted to Tokyo HIDZU civic absurdity.
+
+- Short dry sentences.
+- One strange concrete detail per scene, in the gesture line.
+- Humor is survival and never stronger than the stakes.
+- Each character has a distinct idiom (below).
+- Rules are spoken as character habits. A guard says “Stopping looks like thinking”, not “Remain in the pedestrian lane for three live seconds”. Exact numbers appear only on chips and in George's lines after a scene.
+- George comments after a scene, in his cyan strip. He never speaks inside another character's scene.
+- The 2025 details (coyote tin, barking bag, three-skies lenses) are not reused. New details are written in the same tone.
+
+General tone:
+
 - Grounded dystopia and institutional paranoia, not gothic fantasy.
 - Short, precise, conversational writing.
 - Humor as survival instinct: dry, human, and never stronger than the stakes.
@@ -249,13 +263,36 @@ Informal crews and brokers exist in the wider campaign, but dynamic black market
 - Corporate optimism and public-service language should contrast with what systems actually do.
 - Distinct voices come from role, knowledge, and personal stakes—not procedural tone mixing.
 - Avoid lore dumps. Each Level 0 line should support immediate understanding, character, decision, or consequence.
-- Use Ukrainian localization as a full equivalent experience, not decorative slang. The broader cultural/language policy for Tokyo signage remains open.
+- Use Ukrainian localization as a full equivalent experience, not decorative slang. Signage is Japanese with English (`GDR-SET-008`); civic displays and PA announcements carry a Japanese line under the game-language line (`GDR-UI-009`, `GDR-TIME-006`). Wider signage copy and cultural review remain `OPEN-NAR-014`.
 
 Example tone, not production dialogue:
 
 - **Human:** “They call it a safety hold. The medicine is still gone.”
 - **Hidzu Corporation:** “Identity continuity protects every resident. Remain available for verification.”
 - **George:** “I know where the camera looked. I do not know what it inferred.”
+
+Character idioms (`GDR-DLG-004`; slice bible §8):
+
+| Who | Idiom |
+|---|---|
+| Lira | Dry, tired, holds the moral line. Receipts, paper cranes. |
+| Naila | Sees systems, not people: “Their cameras don’t look for faces. They look for people who look like they’re thinking.” |
+| The courier (Brant until B1-C0) | Deliveries and deadlines: “Between nine and ten they let in anything with a slip. After ten they don’t let in the rain.” |
+| HIDZU | Polite, calm, frightening: “Have a verified evening.” |
+| George | Precise and honest, a little dry: “I know where the camera looked. I don’t know what it inferred.” |
+
+Approved tone samples (`GDR-DLG-004`; slice bible §8, round 6):
+
+- Lira, gesture: *She folds a pharmacy receipt into a paper crane and leaves it on the railing for the rain.*
+- Lira: “They took the clinic’s medicine and gave us a receipt. HIDZU calls that compliance.”
+- Lira: “An appeal needs a recognized clinic. We stopped being recognized on Tuesday. The patients didn’t get the memo.”
+- Lira: “A seat on the cargo route to Miami. Cargo doesn’t get asked questions. Validate it before midnight, while the route still believes in you.”
+- Gate guard, gesture: *His tablet says HAVE A VERIFIED EVENING. He has read it aloud eleven times tonight.*
+- Gate guard: “Pedestrian lane. Don’t stop. Stopping looks like thinking.” After 22:00: “Processing closed at ten. After ten I’m not a door. I’m a wall.”
+- Interception: “Stop. That case belongs to an ongoing verification.” After Steady Voice: “Go. If I see you again, I’ll have to remember the first time.”
+- George: “She’ll remember your face. Talking won’t work twice. Find cover in the next eight seconds.”
+
+Naila's and the courier's new gestures from the interview page are not yet reviewed by the requester.
 
 ## 12. Visual and audio motifs
 
@@ -266,6 +303,8 @@ Example tone, not production dialogue:
 - Crimson only when danger is real.
 - Repeated identity frames, queue markings, verification tones, and polite warnings.
 - Drone approach announced by a recognizable hum and directional presence before verification.
+- A HIDZU badge with a thin cyan strip on every recognised resident, and none on Lira or Naila (`GDR-SET-008`).
+- The Japanese evening street melody that calls children home, used in the HIDZU block to announce each stage of the evening (`GDR-TIME-006`).
 - Missing-person imagery and shipping/logistics language connect personal loss to Cold Iron without supernatural symbolism.
 
 ## 13. Narrative prohibitions
@@ -278,7 +317,8 @@ Level 0 does not contain or imply:
 - fantasy hacking, EMP powers, noise magic, or unexplained military competence;
 - tactical combat as the narrative climax;
 - AutoBattle;
-- Naila and Brant as mandatory errands;
+- Naila or the courier as a mandatory errand on their own (at least one of the two is required to get in, `GDR-MIS-011`);
+- the 2025 details: the coyote tin, the barking bag, the three-skies lenses (`GDR-DLG-004`);
 - trust points, faction meters, procedural storylets, witness gossip, or reputation as narrative authority;
 - false Paranoia information or hallucinated evidence;
 - Takahiro as a boss fight;
@@ -292,13 +332,14 @@ The following are intentionally unresolved and must be answered before final con
 
 - protagonist’s Tokyo chronology;
 - Takahiro Kobayashi’s title;
-- Lira, Naila, and Brant biographies and prior relationships;
+- Lira's relationship with the protagonist and how she arranges passage (`OPEN-NAR-004`);
+- the courier's Japanese name, biography, and knowledge provenance (`OPEN-NAR-011`, B1-C0);
 - medkit beneficiaries and confiscation event;
 - logistics-site identity (`OPEN-NAR-015`) and manifest contents;
 - fictional reason for the midnight deadline;
 - George’s hardware/substrate;
 - exact capture/interception fiction;
-- district name and Tokyo cultural/language policy.
+- district name, wider signage copy, and cultural review (the bilingual civic-display and PA rule is fixed by `GDR-UI-009` and `GDR-TIME-006`).
 
 The authoritative question wording, recommended baseline, and implementation blockers are in [[01 MVP/14 Specification Review Queue]]. Implementers may not fill these gaps by inference.
 
@@ -308,7 +349,7 @@ Level 0 narrative is ready for implementation only when:
 
 1. A player can explain who Hidzu Corporation is, what Lira needs, why the protagonist wants Miami, why Hidzu Corporation is not yet concerned, and when the deadline occurs without reading external documentation.
 2. The protagonist feels customizable and civilian-scale rather than like a fixed commando.
-3. Naila and Brant change practical knowledge without becoming mandatory.
+3. The player needs at least one of Naila and the courier to get in, and understands that the contact they choose decides the route; neither alone is mandatory (`GDR-MIS-011`).
 4. The optional manifest connects Hidzu Corporation, Eisenclave/Harrow, Cold Iron, and Miami without blocking the local human objective.
 5. George distinguishes known fact, inference, and missing evidence.
 6. The debrief reflects actual actions and costs.

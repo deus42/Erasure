@@ -32,7 +32,7 @@ Intentional local overrides to Vault defaults:
 - Shared execution, Never Guess, task continuity, reporting, and verification policy lives in the Vault Agent Operating System.
 - During Superpowers brainstorming, treat the local visual companion as pre-approved. When upcoming choices would benefit from browser mockups, diagrams, or side-by-side comparisons, open and use it automatically without asking for consent or repeating token-cost or local-URL warnings. Keep text-only questions in text, and honor an explicit opt-out for the current ask.
 - Before model-sensitive routing or claims, inspect current session/runtime metadata, the relevant local config or model-list command, and current official provider documentation. Treat model IDs, aliases, availability, context, pricing, reasoning controls, and tool support as volatile; mark stale or unavailable evidence explicitly and never silently substitute a different model.
-- The AI Gamer gate must pin each fresh Computer Use worker to the exact reviewed model and reasoning level. The requested CLI arguments alone are not model provenance: require current catalog/runtime evidence, fail closed on aliasing or fallback, and record the proven worker model in the gate report.
+- When the AI Gamer runs, it must pin each fresh Computer Use worker to the exact reviewed model and reasoning level. The requested CLI arguments alone are not model provenance: require current catalog/runtime evidence, fail closed on aliasing or fallback, and record the proven worker model in the gate report.
 - Keep the existing player-visible evidence gate: live playtesting and rendered screenshots outrank fixture, synthetic, or configuration-only success.
 
 ## Commit Identity Hygiene
@@ -157,11 +157,13 @@ After visual/behavior acceptance or an explicit finalize/commit instruction, run
 
 Total Jest statement and line coverage must remain above 80%. Resolve regressions before committing.
 
-For every `Feature` or `Improvement`, also run:
+A commit needs a live New Game playthrough of the changed behavior plus green lint, build, tests and coverage.
+
+The AI Gamer is an advisory regression check, not a commit gate (requester decision, 2026-10-18). Run it at milestones: a completed `Feature`, or a full-slice candidate. Use:
 
 `yarn playtest:agent -- --ticket GET-XXX --mode closeout`
 
-Use `yarn playtest:agent -- --ticket GET-XXX --mode affected` as the normal development regression gate. Inspect the newest V2 report under `reports/ai-playtests/`, address or explicitly defer each actionable in-scope finding, rerun when a fix changes behavior, and record the report path. Only `pass` satisfies the gate; `fail` is a proven product regression and `blocked` is an operational/evidence failure that remains incomplete. `Bug` tasks run the AI Gamer only when their scope needs it or the requester asks.
+`--mode affected` is optional during development. Inspect the newest V2 report under `reports/ai-playtests/`, address or explicitly defer each actionable in-scope finding, and record the report path. A `fail` is a proven product regression: fix it, or get the requester to defer it. A `blocked` report is an operational problem and never blocks a commit. Harness work belongs to its own ticket (GET-179) and its own commits, never under a gameplay ticket.
 
 The Definition of Done is implementation + documentation + accepted live evidence + clean required checks + authorized commit + Linear summary + requester verification. A green fixture, contract matrix, or simulated agent state is not a substitute for live proof.
 

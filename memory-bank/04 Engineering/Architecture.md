@@ -6,7 +6,7 @@ canonical-for: implementation-ownership
 
 # Architecture
 
-**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
+**Earlier delivery authority — 2026-10-15; its single-owner clause is replaced by `GDR-GOV-012` (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
 
 Preservation boundary: keep the canonical runtime island and renderer/state/persistence ownership. Selectively reuse historical UI presentation through adapters to current Level 0 state; never remount the retired combat-era application just to recover a dock. City/actor replacement uses the existing manifest/publication seams.
 
@@ -291,7 +291,7 @@ interface CoverIdentity {
 
 interface AbilityDefinition {
   id: Level0AbilityId;               // stable authored key
-  tag: 'hardened' | { fragile: 'uneasy' | 'shaken' };  // lock tier for fragile abilities
+  tag: 'hardened' | { fragile: 'uneasy' | 'shaken' };  // lock tier for fragile abilities; B1-Y1 replaces per-ability tiers with one Uneasy lock (GDR-PAR-011)
 }
 
 interface RunAbilities {
@@ -613,7 +613,7 @@ interface OperationAttemptBaselineReadback {
 }
 ```
 
-`OperationAttemptBaseline` is written once when the player explicitly leaves the safehouse for the operation. George reads the actual departure time, consulted contacts, the Paranoia tier, held abilities, and restoration meaning through `OperationAttemptBaselineReadback` before confirmation. The player-facing **Restart Attempt** action dispatches `restartAttempt`, which hydrates the baseline as a whole and clears all post-departure runtime state. The confirmation overlay owns only `restart_attempt_confirmation`.
+`OperationAttemptBaseline` is written once when the player explicitly leaves the safehouse for the operation. George reads the actual departure time, consulted contacts, the Paranoia tier, held abilities, and restoration meaning through `OperationAttemptBaselineReadback` before confirmation. The player-facing **Restart from departure · HH:MM** action (`GDR-SAFE-002`) dispatches `restartAttempt`, which hydrates the baseline as a whole and clears all post-departure runtime state. The confirmation overlay owns only `restart_attempt_confirmation`.
 
 ### George prompts
 
@@ -953,9 +953,9 @@ The vending-machine coffee and shrine actions use authored `GroundingActionDefin
 
 The Redux runtime keeps only ephemeral Paranoia-event IDs for currently visible feedback. The HUD resolves those IDs back to the authoritative run ledger and renders localized named-tier movement plus authored source copy; it never renders the internal 0–100 value or derives player text from a machine ID. Persistent consequence summaries remain outcome-ledger data and never reuse transient feedback logs.
 
-The pure tier resolver maps the internal value to `calm`, `uneasy`, `shaken`, `breaking`, or terminal `breakdown`. Ability availability is derived from the current tier and the ability definition's `hardened` or `fragile` tag. A fragile ability locks at its declared tier; a hardened ability stays lit. Gates are binary and explain the exact ability, fact, costed path, or missing path—there is no arithmetic total or hidden roll.
+The pure tier resolver maps the internal value to `calm`, `uneasy`, `shaken`, `breaking`, or terminal `breakdown`. Ability availability is derived from the current tier and the ability definition's `hardened` or `fragile` tag. In current code a fragile ability locks at its declared tier; B1-Y1 replaces per-ability tiers with one lock at Uneasy (40) for every fragile ability (`GDR-PAR-011`). A hardened ability stays lit. Gates are binary and explain the exact ability, fact, costed path, or missing path—there is no arithmetic total or hidden roll.
 
-Research uses stable option IDs and an ordered research-event ledger to prevent duplication. Option costs and granted abilities remain replaceable content data whether provisional or approved; they are not duplicated into event payloads beyond the exact resolved option outcome. A research option is consumed only in a clear, unobserved safehouse or during debrief, consumes its declared fact and 15 or 20 world minutes, grants exactly one declared ability, and writes one idempotent event. Domain rejection remains authoritative and the Character UI disables the same action with the same exact explanation.
+Research uses stable option IDs and an ordered research-event ledger to prevent duplication. Option costs and granted abilities remain replaceable content data whether provisional or approved; they are not duplicated into event payloads beyond the exact resolved option outcome. A research option is consumed only in a clear, unobserved safehouse or during debrief, consumes its declared fact and 15 or 20 world minutes in current code (rule now 30 world minutes, `GDR-RPG-011`, changed by B1-Y1; fact consumption remains `OPEN-ABL-002`), grants exactly one declared ability, and writes one idempotent event. Domain rejection remains authoritative and the Character UI disables the same action with the same exact explanation.
 
 ## 11. Time, schedules, and pause
 
@@ -996,7 +996,7 @@ The bottom dock is a fixed four-lane semantic layout:
 1. knowledge minimap;
 2. protagonist;
 3. George;
-4. current quest beat.
+4. current step (`GDR-UI-010`).
 
 Selectors provide one read model per lane. CSS ownership remains component-local and uses semantic tokens. Level 0 styling is scoped through a visual-style data attribute. No component branches on raw theme IDs for painter logic.
 
@@ -1021,7 +1021,7 @@ interface Level0CivicDisplayReadModel {
 
 Each physical recurring display is registered with exactly one role. Transit consumes departures and civic-clock state; verification consumes lane procedure, exact verdict, and manual-review state; sector advisory consumes only eligible authored civic-advisory events. The advisory renderer budgets two readable lines at normal zoom. A missing or invalid model uses that role's truthful empty/error state and cannot borrow another role, rotate generic advertising, or reveal an undiscovered fact. Japanese candidate copy and George translation remain replaceable content under `OPEN-NAR-014` until accepted.
 
-Persistent height must remain within 16–18% at supported desktop viewports. Overlays acquire pause/focus ownership and fit at `1280×720`. Overlay close returns focus to the correct world/control owner without issuing gameplay input.
+The persistent dock is 186 of 1080 pixels tall at 1920×1080 and scales with the HUD unit at other sizes; below 0.8 scale the HUD uses compact mode (`GDR-UI-008`, which replaces the 16–18% band). Overlays acquire pause/focus ownership and fit at `1280×720`. Overlay close returns focus to the correct world/control owner without issuing gameplay input.
 
 The Game Design Bible follows a one-way content path:
 
@@ -1059,9 +1059,9 @@ There are three Level 0 terminal failure causes:
 
 - Paranoia reaches 100 and breakdown stages its surrender (`failure.breakdown`);
 - authored interception resolves to capture;
-- midnight occurs while either Lira return or transit validation remains incomplete.
+- midnight occurs before the medkits are returned to Lira; medkits returned but validation missed by midnight is the bittersweet ending, not a failure (`GDR-MIS-012`).
 
-Failure is a domain event that records the exact cause, freezes simulation, captures a final outcome ledger, and opens the cause-specific failure overlay. Capture derives a short Hidzu Corporation incident report and partial map from real sightings, detected feed changes, Needle verification, and capture evidence only; unseen route gaps remain disconnected. Deadline failure lists the unfinished Lira-return/transit requirements and never fabricates a capture. Breakdown stages its surrender and remains a simple factual explanation. Restart Attempt is available only when a valid `OperationAttemptBaseline` exists; otherwise New Game is offered with an honest explanation.
+Failure is a domain event that records the exact cause, freezes simulation, captures a final outcome ledger, and opens the cause-specific failure overlay. Capture derives a short Hidzu Corporation incident report and partial map from real sightings, detected feed changes, Needle verification, and capture evidence only; unseen route gaps remain disconnected. Deadline failure plays its short authored scene, George names the exact cause in one line (`GDR-MIS-012`), and it never fabricates a capture. Breakdown stages its surrender and remains a simple factual explanation. Restart Attempt is available only when a valid `OperationAttemptBaseline` exists; otherwise New Game is offered with an honest explanation.
 
 ## 17. Validation and diagnostics
 

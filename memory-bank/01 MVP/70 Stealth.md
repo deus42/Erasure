@@ -23,7 +23,7 @@ The player can:
 - break line of sight and move away from a last-known position;
 - use the connected terminal to loop a camera when their build permits it;
 - inspect why hiding, blending, or an interaction is currently invalid;
-- resolve interception through an authored dialogue, Composure, Evasion, or Physical option.
+- resolve interception with one of two answers: talk their way out (Steady Voice, five world minutes, once per evening) or break away (ten world minutes, +20 Paranoia); a second breakaway is capture (`GDR-ESC-003`).
 
 There is no generic stealth-mode toggle, crouch stance, noise-lure power, takedown command, or universal darkness-as-invisibility rule in Level 0.
 
@@ -47,7 +47,7 @@ There is no generic stealth-mode toggle, crouch stance, noise-lure power, takedo
 6. After the authored search and recovery conditions are satisfied, the network steps from `Pursuit` to `Suspicious`, then from `Suspicious` to `Clear`.
 7. The first qualifying difficult surveillance recovery removes exactly five Paranoia once per attempt and is recorded in the outcome ledger.
 
-The dusk route should make blending the most legible recovery tool. The curfew route should make physical hiding and camera topology the most legible recovery tools. Neither route is locked behind its associated contact.
+The dusk route should make blending the most legible recovery tool. The curfew route should make physical hiding and camera topology the most legible recovery tools. Each route needs its contact's key (`GDR-MIS-011`).
 
 ## 5. State model and transitions
 
@@ -119,7 +119,7 @@ The authoritative transition table and unresolved timing values live in [[13 Lev
 - Author enough contexts across all three traversal loops that each route has a viable recovery plan without forming an obvious breadcrumb trail.
 - Each context needs world art, interaction bounds, visibility rules, activation schedule, invalid-state copy, audio treatment, and test anchors.
 - Author one-use camera-loop active, clean, traced, already-spent, unavailable, and interrupted outcomes.
-- Author interception options and costs for at least social/Composure, Evasion, and Physical escape approaches where the protagonist’s build supports them.
+- Author the two interception answers of `GDR-ESC-003` and their costs: talk (Steady Voice, five world minutes, once per evening) and break away (ten world minutes, +20 Paranoia), with a second breakaway ending in capture.
 - Author George lines for first observed rule break, Suspicious, last-known position, Needle dispatch, Pursuit, invalid hiding, recovery, and the explicit reason for insufficient knowledge.
 
 ## 12. Edge cases and prohibited shortcuts

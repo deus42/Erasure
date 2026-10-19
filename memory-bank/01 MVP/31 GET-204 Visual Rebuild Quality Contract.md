@@ -7,6 +7,8 @@ canonical: true
 
 # GET-204 Four-Block KitBash City Quality Contract
 
+**Block 1 override — 2026-10-19:** the dock follows `GDR-UI-008` (186 of 1080 px at 1920×1080, scaled by the HUD unit) and actors follow `GDR-ART-025`; where this GET-204 contract says otherwise, that text is historical.
+
 > Historical boundary: this remains the acceptance and provenance record for the recoverable GET-204 source. `GDR-ART-022` and [[32 GET-205 Reference-Native Layout Contract]] supersede its four-block geography for current Level 0 production. Its named-source, natural-proportion, same-master, and live-evidence lessons remain binding in v8.
 
 ## 1. Authority and outcome

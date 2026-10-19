@@ -9,7 +9,7 @@ canonical: true
 
 `GDR-ART-023` replaces the compact/v8 spatial and delivery freezes. Preserve mission semantics, named civic context, natural Neo Tokyo 2 architecture, dimensional HIDZU, the approved reference relationships, and rendering/state/cutout/publication machinery. Rebuild streets, placement, camera framing, and actor presentation together in a representative playable encounter. Historical coordinates, cameras, actor pixel targets, and composition counts are comparison evidence, not authority over the approved human/door/sidewalk/street/building proportions. Final proof uses the ordinary default New Game build.
 
-**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
+**Earlier delivery authority — 2026-10-15; its single-owner clause is replaced by `GDR-GOV-012` (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
 
 ## Accepted-scene contact integration — 2026-10-17
 
@@ -121,6 +121,17 @@ Blue hour becomes authoritative at `20:00` and curfew at `22:00`. Their complete
 - The public transit shelter provides the physical base for `blend.public_queue`. Its bench visibly supports two or three seats and records the exact seat count; a separate standing envelope records its own capacity. Art never implies more occupants than the geometry can honestly hold.
 - Practical lights must be anchored to visible sources and respect the aligned environment state.
 
+### Block 1 wet light (`GDR-ART-024`)
+
+- The accepted block receives the 2026-08-10 wet recipe (`art/blender/get205/manifests/wet-blue-black-v4.json`): wet asphalt and sidewalks from source-rendered Cycles reflections, cool facade grading, cyan only on devices, red only on threats, amber only in windows, entrances, and lamps.
+- The pass recolours existing lights only. Geometry and camera are frozen by fingerprint; no light is added, moved, or turned.
+- Colour target (step B): at most 65% neutral pixels and a 69–75% cool share of chromatic pixels, measured by the frozen ruler `docs/specs/block-1/tools/palette_balance.py`. Only the requester changes the ruler.
+- Plates ship at 1× (1586×992) for DPR 1 and 2× (3172×1984) for DPR 2.
+- Lit/dim/off windows 15/15/70 is provisional until the requester's visual review.
+- The trees of the 2026-08-10 bake are objects, not light; they belong to block staging (B1-W3), not to this pass (F0 §11).
+- Light keeps the meaning of block law 6 (`GDR-SET-009`): warm is windows, the café, and shop windows; cyan is screens and terminals; red is HIDZU alarm; blue night is the base.
+- Exact material, light, and render values live in the work-package specification `docs/specs/block-1/W1-wet-light.md` (B1-W1).
+
 ### Active GET-205 production path
 
 `GDR-ART-023` replaces the compact/v8 spatial and delivery freezes. Preserve mission semantics, named civic context, natural Neo Tokyo 2 architecture, dimensional HIDZU, the approved reference relationships, and rendering/state/cutout/publication machinery. Rebuild streets, placement, camera framing, and actor presentation together in a representative playable encounter. Historical coordinates, cameras, actor pixel targets, and composition counts are comparison evidence, not authority over the approved human/door/sidewalk/street/building proportions. Final proof uses the ordinary default New Game build.
@@ -167,7 +178,7 @@ The following records describe the earlier pre-four-block GET-205 generator and 
 ### Projection and runtime
 
 - Runtime base projection: `64×32`, `2:1` isometric.
-- Normal play uses a close 2:1 isometric frame with the protagonist in the lower-center lead area and the established 16–18% dock. Under `GDR-ART-023`, derive body scale from the locked blend’s relative proportions rather than a historical absolute pixel target. All human actors share one base scale; zoom changes the world uniformly without counter-scaling actors.
+- Normal play uses a close 2:1 isometric frame with the protagonist in the lower-center lead area and the dock of `GDR-UI-008`: 186 of 1080 pixels at 1920×1080, scaled by the HUD unit at other sizes. Under `GDR-ART-023`, derive body scale from the locked blend’s relative proportions rather than a historical absolute pixel target. All human actors share one base scale; zoom changes the world uniformly without counter-scaling actors.
 - Maximum manual zoom-out reaches a deliberately composed complete mission-neighborhood overview while source-backed city continues one full viewport beyond every visible edge. The dense-city reference supplies the coherence/density relationship without expanding the playable level scope.
 - Building, collision, entrance, mask, and depth anchors derive from the shared layout contract and export metadata.
 - Generated environment layers must not be upscaled blurry composites, mismatched-angle plates, or per-building collage assembled independently in Phaser.
@@ -176,8 +187,9 @@ The following records describe the earlier pre-four-block GET-205 generator and 
 
 ### Actors and portraits
 
-- Twelve grounded actor identities: four protagonists, Lira, Naila, Brant, two Hidzu Corporation security archetypes, and three civilian archetypes.
-- World contract: `64×96`, eight directions, four frames, `idle`, `move`, and `interact`; no attack animation is required.
+- Twelve grounded actor identities keep the GET-206 roles: four protagonists, Lira, Naila, the courier (Brant until B1-C0), two Hidzu Corporation security archetypes, and three civilian archetypes. The city is Japanese, the contacts are people the system does not see, and wardrobe follows the near-future Tokyo rules recorded in [[48 Actors & Portraits]] (`GDR-SET-008`).
+- Characters are rendered in Blender with the city's camera and light, so they carry its shadow on the asphalt and the glow of lamps and screens. Walking uses eight directions with 8–12 frames, driven by real displacement; standing people have an idle pose; the demo poses are sitting, leaning, phone, coffee, trolley, and guard post (`GDR-ART-025`). No attack animation is required.
+- Identities are approved from two or three portrait concepts per character (B1-C1).
 - Foot anchors remain stable within two pixels.
 - Actor presentation is calibrated with the reference-native mission camera so the protagonist, nearby civilians, contacts, and security reproduce the human/door/sidewalk/street/building relationship in the locked KitBash blend. One shared runtime scalar may be derived to meet that relationship; it is an implementation value, not a second visual authority.
 - Actors sample authored `ActorLightRegion` metadata at their foot anchor and ease a subtle semantic amber/cyan tint. `OPEN-ART-005` owns final tint strength/feathering; its reversible baseline is strongest-region-only blending, `250 ms` easing, and restrained intensity.
@@ -191,13 +203,18 @@ The following records describe the earlier pre-four-block GET-205 generator and 
 - Runtime identity is manifest-driven. Stable ownership is limited to `player`, `contact`, `security`, or `civilian`; the active Level 0 scene loads only the selected protagonist plus Lira, Naila, and Brant. Missing or corrupt production art uses a neutral diagnostic figure and fails production acceptance; removed fantasy sheets are never fallback.
 - Live fixed-viewport evidence proves the four protagonist selections and three contact anchors without permanent labels. The portraits are coherent and readable, while the normalized world sprites remain deliberately simple/provisional and are not accepted production-quality character art merely because their matrix validates.
 - Security and civilian records are reusable visual archetypes only. T8/T10 retain names, counts, schedules, placement, detection, and mission ownership.
+- This inventory implements the superseded `GDR-ART-005` contract. `GDR-ART-025` sets its replacement (B1-C1, B1-C2).
 
 ### HUD
 
-- Persistent bottom dock uses four lanes: knowledge minimap, protagonist, George, current quest beat.
-- Target height is `16–18%` of viewport height at supported desktop viewports.
-- Matte ink panels, angular edges, fine bone/brass rules, restrained shadows.
-- No broad glow, glossy glassmorphism, heavy blur, oversized cards, decorative scanlines, or world-obscuring chrome.
+- Persistent bottom dock of dark glass uses four lanes 24/25/27/24: known-places map, protagonist (cover and abilities), George (cyan orb and line), current step (five-step progress). The world is not visible under the dock (`GDR-UI-008`).
+- The dock is 186 of 1080 pixels tall at 1920×1080 and scales with the HUD unit at other sizes (`GDR-UI-008`). The evening timeline sits top centre and the Paranoia panel top right; below 0.8 scale the HUD uses compact mode.
+- Visual language (`GDR-UI-007`): blue is the base, Paranoia, system, and buttons — steel `#7096c0`, buttons `#41648f`, glass `rgba(15,21,31,.84)`, lines `rgba(81,118,151,.45)`, muted text `#8d97a6`, text `#e6e9ef`. Amber `#d49d57` marks only the current step, time, and action cost. Red `#e0483e` means danger. Cyan `#7cc6d8` is George and city screens only. Every colour is a semantic token.
+- Type (`GDR-UI-007`): DM Sans and DM Mono for Latin, Onest and IBM Plex Mono for Cyrillic, all bundled locally.
+- Panels are dark glass (`GDR-UI-007`): `rgba(15,21,31,.84)` with a 10 px backdrop blur, 10 px corner radius, fine rules in the line colour, and restrained shadows.
+- World labels share the HUD style: DM Mono 14 CSS pixels on dark glass, constant on-screen size at any zoom, rendered at device pixel ratio. Places are marked by labels and objects, never by rings on the asphalt (`GDR-UI-009`).
+- No viewfinder corners, no turquoise, no amber theme (`GDR-UI-007`).
+- No broad glow, glossy reflections, blur stronger than 10 px, oversized cards, decorative scanlines, viewfinder corners, or world-obscuring chrome.
 
 ## 7. Inputs from other systems
 
@@ -217,7 +234,7 @@ The following records describe the earlier pre-four-block GET-205 generator and 
 - Actor scale and value hierarchy determine whether surveillance play is human-centered.
 - Lighting layers select schedule atmosphere but do not change detection geometry.
 - Actor-light tint is presentation-only and does not change detection, movement, collision, checks, schedules, or civilian behavior.
-- HUD styling communicates objective, neutral information, technology, time, and danger consistently.
+- HUD styling communicates objective, neutral information, technology, time, and danger consistently through the semantic tokens of `GDR-UI-007`.
 - Prop and landmark selection determines what the minimap and dossier can reference credibly.
 
 ## 9. UI, world, audio, and George feedback
@@ -269,6 +286,9 @@ The following records describe the earlier pre-four-block GET-205 generator and 
 - No baked light that contradicts the upper-left rig or visible practical source.
 - No unresolved external image, deleted temporary-cache path, production-only basename remap at render time, mutation of a historical donor master, mirrored required glyph, or plane/decal HIDZU identity.
 - No tiny actors against monumental buildings, fantasy-Neo costumes, attack poses, military loadouts, or magical gadgets.
+- No actor walking in place without real displacement, and no cast that ignores the Tokyo identities and wardrobe of `GDR-SET-008` (`GDR-ART-025`).
+- No added, moved, or turned light source, and no geometry or camera change, in the wet-light pass (`GDR-ART-024`).
+- No UI colour outside the semantic tokens, no viewfinder corners, no turquoise, and no amber theme (`GDR-UI-007`).
 - No claim of visual success based on checklist completion, generated asset count, configuration, validator output, offline Blender output alone, or an internal/AI rating without live inspected frames.
 
 ## 13. Removed behavior
@@ -276,6 +296,11 @@ The following records describe the earlier pre-four-block GET-205 generator and 
 Removed from the active visual direction: painterly-fantasy Neo characters, the old sparse/fenced four-block compound, exact `84×60` nine-block authority, oversized decorative district scope, sparse nine-building board, isolated landmark collage, generated replacement architecture, blurry upscaled composites, flat procedural road board as final presentation, three-lane HUD, attack-sheet requirement, permanent labels, tactical-combat hierarchy, city-wide translucent buildings, random filler clutter, broad cyan glow, local-evidence-only production, and the previous claim that Blender/kit assets were optional experiments rather than the approved city source.
 
 Historic GET-155 and GET-180 assets remain recoverable evidence/fallback only. They are not current production direction.
+
+Superseded 2026-10-18:
+
+- `GDR-ART-005` (superseded by `GDR-ART-025`): four-frame `idle`/`move`/`interact` sheets as the actor animation contract.
+- Matte ink HUD panels with bone/brass rules (superseded by `GDR-UI-007`). Warm bone text becomes the cold text token; amber leaves buttons, panel frames, and abilities.
 
 ## 14. Post-MVP extensions
 
@@ -295,6 +320,9 @@ Post-MVP may add complex interiors, additional Tokyo districts, Miami art produc
 10. Initial selection, both prefetches/boundaries, direct jumps, Restart Attempt, hydration rewind, stale completions, failed loads, texture disposal, and single-/double-set residency match the authored state without changing clock, crowd, shutter, surveillance, audio, or HUD behavior.
 11. In the T5 candidate, verify no random or stacked actors; exact nonblocking slots for two seated plus one standing transit passenger and two seated café patrons; one public guard plus Needle; `blend.public_queue` eligibility only while its visible group/schedule is active; and explicit unavailability for `blend.delivery_activity`. GET-208 owns broader schedules, delivery population, reactions, and interception behavior.
 12. At normal zoom, the pedestrian verification lane reads its flow and commitment rule before entry; the transit board, verification display, and advisory screen keep distinct jobs; discovered camera cues and Needle's lamp communicate their real state without debug labels.
+13. New Game at 1920×1080: wet asphalt reflects lamps and windows; windows, entrances, and lamps are warm; cyan sits only on devices and red only on threats; the ruler meets the step-B target; at maximum zoom on DPR 2 the 2× plates show no square pixels; geometry, collision, and occlusion match the accepted block (`GDR-ART-024`).
+14. Every UI surface reads in the `GDR-UI-007` tokens: amber only on the current step, time, and action cost; DM Sans/DM Mono and Onest/IBM Plex Mono render on a machine without those fonts installed, in English and Ukrainian.
+15. Walking people move their feet with their real displacement, standing people idle, and posed people hold their place; the cast reads as near-future Tokyo (`GDR-ART-025`, `GDR-SET-008`).
 
 ## 16. Owning Linear ticket
 
@@ -303,4 +331,5 @@ Post-MVP may add complex interiors, additional Tokyo districts, Miami art produc
 - Actors: `T6` (`GET-206`) — Grounded actors, portraits, and entry-flow presentation.
 - Actor lighting: `T10B` (`GET-215`) — `ActorLightRegion` metadata, runtime foot-anchor sampling/tinting, validators, and live visual acceptance under `T10` (`GET-210`).
 - HUD: `T9` (`GET-209`) — Dialogue, George, facts, dossier, social feed, and four-lane HUD.
-- Canonical current layout decision: `GDR-ART-022`; current look/delivery/proportion decisions: `GDR-ART-001`, `GDR-ART-005`, `GDR-ART-007`, `GDR-ART-011` through `GDR-ART-016`, `GDR-CIV-003`, `GDR-SUR-013`, `GDR-UI-001`, `GDR-UI-002`, `GDR-GEO-001`, `GDR-REM-011`, and current supersession notes in [[12 Game Design Decision Register]].
+- Block 1 (keys pending): `B1-W1` — wet light and 2× plates (`GDR-ART-024`); `B1-W2` — replace greybox cubes; `B1-W3` — block staging, café, greenery, safehouse door (`GDR-SET-009`); `B1-C0`, `B1-C1`, `B1-C2` — Tokyo cast, portrait concepts, Blender-rendered actors (`GDR-SET-008`, `GDR-ART-025`); `B1-V1` — tokens and fonts (`GDR-UI-007`); `B1-V2a`, `B1-V2b` — HUD top and dock (`GDR-UI-008`); `B1-V3` — world labels and crisp canvas (`GDR-UI-009`).
+- Canonical current layout: the requester-accepted 2026-10-16 composition (`art/blender/get205/composition-frame/accepted-2026-10-16/acceptance.json`) with the Block 1 staging of `GDR-SET-009`; `GDR-ART-022` and `GDR-ART-023` are superseded; current look/delivery/proportion decisions: `GDR-ART-001`, `GDR-ART-007`, `GDR-ART-011` through `GDR-ART-016`, `GDR-ART-024`, `GDR-ART-025`, `GDR-SET-008`, `GDR-SET-009`, `GDR-SUR-013`, `GDR-UI-001`, `GDR-UI-007`, `GDR-UI-008`, `GDR-GEO-001`, `GDR-REM-011`, and current supersession notes in [[12 Game Design Decision Register]].

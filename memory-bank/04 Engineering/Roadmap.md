@@ -5,7 +5,7 @@ status: current-sequencing
 
 # Roadmap
 
-**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
+**Earlier delivery authority — 2026-10-15; its single-owner clause is replaced by `GDR-GOV-012` (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
 
 This document defines current implementation order and gates. It is not a game-design source of truth and it is not a detailed progress log.
 
@@ -15,6 +15,17 @@ This document defines current implementation order and gates. It is not a game-d
 - Engineering ownership: [[Architecture]].
 - Current evidence and ask history: `progress/<Linear-key>.md`.
 - Live execution state: Linear.
+
+## Next iteration — Block 1, the HIDZU block to demo quality (2026-10-19)
+
+The requester's slice interview fixed the block, the interface, the voice, the cast, the core loop of time and Paranoia, and the endings (`GDR-TIME-005` to `GDR-GOV-012`). Block 1 delivers them as small work packages (`GDR-GOV-012`), each specified in `docs/specs/block-1/` and tracked in [[15 Linear Implementation Program]]:
+
+1. D0 — carry the decisions into the canonical documents; one documentation commit with requester authorization.
+2. In parallel: Claude — V1 tokens and fonts → V2a HUD top → V2b dock → V2c menu and Character screen, and V3 world labels; Astra — W1 wet light.
+3. Then: C0 Tokyo cast sheet → C1 portrait concepts → C2 character sprites; V4 dialogue; W2 cubes → W3 staging; Y1 systems and balance → Y2 street life; A1 audio; E1 and V5 endings.
+4. I1 — a full 20-minute New Game against the balance targets and frame contracts; requester playtest.
+
+Every package ends with a live New Game demonstration to the requester.
 
 ## Current program — GET-139 Tokyo escape vertical slice
 
@@ -136,7 +147,7 @@ Ownership:
 - bump the Level 0 schema, validators, storage keys/envelopes, actions, and reducers;
 - reject stale development saves explicitly rather than partially migrating them;
 - assign confirmation ownership to `restart_attempt_confirmation`;
-- present player-facing **Restart Attempt** copy;
+- present player-facing **Restart Attempt** copy (delivered history; Block 1 replaces the label with **Restart from departure · HH:MM**, `GDR-SAFE-002`);
 - have George read the actual departure time, consulted contacts, the Paranoia tier, held abilities, and restoration meaning before confirmation.
 
 Exit gate: autosave and `OperationAttemptBaseline` remain separate; departure writes the complete baseline before the departed autosave; every baseline field restores exactly through `restartAttempt`; stale saves fail honestly; and no current public/shared or persisted `retry*` name remains.
@@ -209,7 +220,7 @@ Ownership:
 - three civilian archetypes;
 - twelve matching portraits;
 - Takahiro broadcast portrait and the recovered canonical George cyan-core orb art;
-- validated `64×96`, eight-direction, four-frame `idle/move/interact` sets;
+- validated `64×96`, eight-direction, four-frame `idle/move/interact` sets (delivered history; Block 1 replaces them with Blender-rendered eight-direction walks of 8–12 frames, an idle pose and the demo poses, `GDR-ART-025`);
 - cover-select/world/dialogue identity continuity.
 
 Exit gate: all matrices and anchors validate; actors match approved relative reference proportions, share one world scale, remain readable without labels, move/ground correctly, preserve portrait identity, and blend with the actual city. George matches the recovered orb in world/HUD. Final live evidence covers the required viewports and city states; asset validation alone is insufficient.
@@ -331,7 +342,7 @@ Ownership:
 - Fact Ledger and knowledge-map selectors;
 - operation dossier and knowledge minimap;
 - George fourth lane, the same recovered private orb near the protagonist, and authored prompts;
-- fixed four-lane 16–18% dock;
+- fixed four-lane 16–18% dock (delivered history; Block 1 replaces the band with the 186-of-1080 dock scaled by the HUD unit, `GDR-UI-008`);
 - Character-screen entry point and all major overlays;
 - read-only Hidzu Corporation social feed;
 - typed transit-departure/civic-clock, verification-procedure/verdict/manual-review, and two-line sector-advisory world-screen content contracts with stable roles and knowledge filtering;
@@ -402,7 +413,7 @@ Ownership:
 - author the Transit Road vending-machine coffee and Market Ring/Outer Space shrine actions at ten minutes/−10 Paranoia, once each per attempt;
 - preserve one qualifying difficult-surveillance-escape −5 relief and one George warning at each 40/70/90 threshold;
 - author civilian schedule changes, threshold lines, and bilingual content;
-- schedule runtime-owned transit-shelter occupants within exact seated/standing capacities: populated at 18:45, visibly winding down after 21:30, inactive at curfew;
+- schedule runtime-owned transit-shelter occupants within exact seated/standing capacities: populated at 18:45, visibly winding down after 21:30, inactive at curfew (delivered history; Block 1 keeps stop-queue blending until 23:30, `GDR-TIME-007`);
 - author schedule-aware transit departures/civic time, verification procedure/verdict/manual review, and eligible two-line sector advisories without screen-role swaps;
 - spatialize ambience at the Transit Road restaurant, Market Ring workshop, and safehouse-side apartment.
 

@@ -9,10 +9,11 @@ canonical: true
 
 ## 1. Player fantasy and purpose
 
-The player moves through a continuous, human-scale district by reading streets, obstacles, entrances, people, and surveillance for themselves. Movement is immediate and physical rather than delegated to a route planner; interaction makes every consequential state change deliberate; observation gives the player a safe moment to understand only what they have actually learned. This implements `GDR-MOV-001`, `GDR-MOV-002`, `GDR-INT-001`, `GDR-OBS-001`, and `GDR-OBS-002`.
+The player moves through a continuous, human-scale district by reading streets, obstacles, entrances, people, and surveillance for themselves. Movement is immediate and physical rather than delegated to a route planner; interaction makes every consequential state change deliberate; observation gives the player a safe moment to understand only what they have actually learned. This implements `GDR-MOV-001`, `GDR-MOV-002`, `GDR-MOV-006`, `GDR-INT-001`, `GDR-OBS-001`, and `GDR-OBS-002`.
 
 ## 2. Player-visible verbs
 
+- Walk; walking is the protagonist's only movement mode (`GDR-MOV-006`).
 - Move directly toward a clicked world point.
 - Move with WASD as a fully supported equivalent input.
 - Replace the current movement intent with a new click or keyboard direction.
@@ -60,7 +61,8 @@ The player moves through a continuous, human-scale district by reading streets, 
 - Normal-play status lights, IR glints, and authored reflections provide subtle camera warnings. Observation draws exact discovered coverage from the same `ObservationEvidence` geometry.
 - Solid geometry and occlusion are the only spatial blind-spot contract. No special off-grid zone changes George, minimap, surveillance, or Paranoia behavior.
 - Normal play uses a close street-first camera with the protagonist in the lower-center lead area and visible alpha body `68–80 px` (`74 px` nominal) at `1440×900`. Manual minimum zoom reaches the complete mission-neighborhood overview while source-backed city remains beyond every frame edge. `GDR-SUP-006` preserves separate 45°/30° offline-composition, desktop-follow, mobile-follow, and overview roles; their accepted compact targets, offsets, zooms, floor and clamp are frozen by the 2026-09-07 `GDR-ART-022` amendment. Historical v6/dense-r2/composed-r4 camera values no longer own live framing; `OPEN-MOV-003` remains resolved.
-- Exact direct-click arrival and blocked-click behavior is unresolved in `OPEN-MOV-001`; movement speed and isometric WASD mapping are unresolved in `OPEN-MOV-002`.
+- The protagonist only walks; there is no quiet step, sneak, or sprint mode (`GDR-MOV-006`). Risk comes from where and when the player moves.
+- Exact direct-click arrival and blocked-click behavior is unresolved in `OPEN-MOV-001`; the walk speed and isometric WASD mapping remain unresolved in `OPEN-MOV-002`.
 - The approved mission grammar is in `GDR-ART-022`: life street, controlled HIDZU street with a real gate, public approach, logistics depth, one service/sneak bypass, stable semantic IDs, and closed-gate/open-bypass/reset outcomes survive. [[32 GET-205 Reference-Native Layout Contract]] regenerates exact v8 geometry, anchors, collision, probes, and cameras through live acceptance. The old sparse compound, four-block layouts, prior v6 coordinates, replacement-v7, dense-r2 fitted field, and composed-r4 perimeter ring are not valid substitutes.
 
 ## 7. Inputs from other systems
@@ -82,7 +84,7 @@ The player moves through a continuous, human-scale district by reading streets, 
 
 ## 9. UI, world, audio, and George feedback
 
-- A valid interaction target has a contextual affordance that names the action; an unavailable target names the blocker.
+- A valid interaction target has a contextual affordance that names the action; an unavailable target names the blocker. Action prompts show a key box, and contact prompts read "E · Talk". Places are marked by labels and objects, never by rings on the asphalt (`GDR-UI-009`).
 - Invalid movement gives a short reason and, where appropriate, a reachable marker without implying that a route will be chosen automatically.
 - Solid boundaries, entrances, sidewalks, alleys, crossings, and context entrances must be visually readable at normal play zoom.
 - Observation strengthens already-discovered coverage into exact known geometry while keeping unknown devices hidden.
@@ -102,7 +104,7 @@ The player moves through a continuous, human-scale district by reading streets, 
 - Author the `Level0LayoutContract` as the accepted semantic/spatial record for the reference-native neighborhood boundary, traversal purposes, dynamic checkpoint, walkable and blocked surfaces, roads, sidewalks, alleys, crossings, service zones, building footprints, camera clamp, entrances, safehouse boundary, contacts, terminals, surveillance anchors, contexts, and objectives. Stable semantic IDs and outcomes survive; exact v8 coordinates, geometry, collision, probes, and camera values must agree with the requester-accepted live greybox and later source scene.
 - Give every consequential interactable a stable identity, world anchor, eligibility rule, explicit action, unavailable reason, success transition, and player feedback.
 - Author only gameplay-serving city structure: traversable mass, cover from observation, hazards, cameras, entrances, pickups or mission objects, safehouse functions, active contacts, and semantic surface treatment.
-- Validate both primary timings, a no-contact route, interaction reachability, and camera/actor readability before locking the unresolved layout and movement values.
+- Validate both primary timings — the public route with the courier's protocol and the service route with Naila's camera map — interaction reachability, and camera/actor readability before locking the unresolved layout and movement values. A run with neither contact has no way in (`GDR-MIS-011`).
 
 ## 12. Edge cases and prohibited shortcuts
 
@@ -120,6 +122,9 @@ The player moves through a continuous, human-scale district by reading streets, 
 - `GDR-REM-008`: the rejected compound map, vehicles, and parcel-streaming dependencies.
 - `GDR-REM-012`: player-facing F1 help or a Level 0 codex.
 - Automatic pickups and proximity completion superseded by `GDR-INT-001`.
+- `GDR-MOV-006`: the Shift quiet step; the protagonist only walks.
+- Superseded by `GDR-MIS-011`: the no-contact route through the level (`GDR-MIS-003`).
+- `GDR-UI-009`: rings on the asphalt marking places, including the safehouse.
 
 ## 14. Post-MVP extensions
 
@@ -129,7 +134,9 @@ The player moves through a continuous, human-scale district by reading streets, 
 ## 15. Human-play acceptance examples
 
 - `AC-L0-001`: complete cover-select, regain world control, use both click and WASD, interact with Lira, and reach the first decision in under three minutes without a focus-loss click.
-- `AC-L0-002` through `AC-L0-004`: traverse dusk, curfew, and no-contact routes through ordinary direct controls, with no hidden routing or automatic interaction.
+- `AC-L0-002` and `AC-L0-003`: traverse the public and service routes through ordinary direct controls, with no hidden routing or automatic interaction.
+- Hold Shift while moving: the protagonist keeps walking at the same speed, and no quiet step exists.
+- Approach a contact: the prompt reads "E · Talk"; no ring marks the place on the asphalt.
 - Open Observation during an active camera or patrol cycle, pan and inspect known state, then close it; protagonist, clock, patrol, camera, and drone state must remain unchanged.
 - Compare a discovered camera in normal play and Observation; subtle light/reflection warnings and exact coverage must derive from the same geometry, including solid-geometry blind spots.
 - Recover medkits, hand them to Lira, and validate transit only through explicit in-range interactions.
@@ -138,3 +145,5 @@ The player moves through a continuous, human-scale district by reading streets, 
 ## 16. Owning Linear ticket
 
 `T3` (`GET-203`) owns outdoor runtime movement, interaction, Observation, layout integration, time, and persistence primitives. `T8` (`GET-208`) and `T8A` (`GET-212`) own surveillance geometry and context eligibility consumed here; `T9` (`GET-209`) owns inspection/HUD/focus presentation; `T10` (`GET-210`) owns authored mission interactions and end-to-end acceptance.
+
+Block 1 (keys pending): `B1-Y1` removes the quiet step under `GDR-MOV-006`; `B1-V3` owns world labels, the "E · Talk" contact prompt, and the removal of asphalt rings under `GDR-UI-009`; `B1-C2` owns walking driven by real displacement (`GDR-ART-025`).

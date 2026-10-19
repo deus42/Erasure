@@ -19,7 +19,7 @@ The player can:
 - read each cover's short fiction and its three starting abilities;
 - inspect every held ability, its `fragile`/`hardened` tag, and — when locked — the exact tier reason;
 - see every gate as met or not met with its exact reason, before and after choosing;
-- research a new ability at the safehouse by spending a declared fact plus world minutes;
+- research a new ability at the safehouse from a declared fact for 30 world minutes (`GDR-RPG-011`);
 - open the Character screen during paused play.
 
 ## 3. Starting state and prerequisites
@@ -35,8 +35,8 @@ The player can:
 1. The player reads the four covers and selects the playable one.
 2. Level 0 begins at the safehouse at Calm with the cover's three abilities lit.
 3. During play, authored gates consult held abilities, known facts, and the Paranoia tier; each gate shows met or not met with its exact reason before selection and the same verdict after resolution.
-4. When Paranoia enters a higher tier, abilities tagged for that tier lock visibly; `hardened` abilities hold.
-5. At the safehouse, the player may research: a listed option consumes its declared fact plus its world-minute cost and grants one new ability, once.
+4. When Paranoia reaches Uneasy (40), every `fragile` ability locks visibly; `hardened` abilities hold (`GDR-PAR-011`).
+5. At the safehouse, the player may research: a listed option requires its declared fact, costs 30 world minutes (`GDR-RPG-011`), and grants one new ability, once. Whether research consumes its source fact remains `OPEN-ABL-002`.
 6. The debrief records held abilities, research completed, and the peak Paranoia tier, and carries the resulting identity into future Level 1 data.
 
 ## 5. State model and transitions
@@ -73,13 +73,15 @@ Research states per option:
 ### Abilities
 
 - An ability is a named binary key: held or not held. No ranks, no partial states.
-- Every ability is tagged `hardened` (never locks) or `fragile` with a declared lock tier (`fragile: uneasy` locks at Uneasy and above; `fragile: shaken` locks at Shaken and above).
+- Every ability is tagged `hardened` (never locks) or `fragile`. At Uneasy (40) every `fragile` ability locks, including Steady Voice and Spot Patterns, and stays locked at Shaken and Breaking (`GDR-PAR-011`).
 - Each cover starts with exactly three abilities; the Level 0 catalog stays within twelve to sixteen total (`OPEN-ABL-001`).
 - Social abilities tag mostly `fragile`; movement and technical abilities tag mostly `hardened` — character expressed as stress response.
+- Abilities strengthen a route (Steady Voice, Terminal Craft) but never replace a contact (`GDR-MIS-011`): no starting or researched ability opens the public check or reveals the service gap.
 
 ### Gates
 
 - A gate passes when the player holds a designated ability that is currently lit, holds a designated fact, or accepts the gate's declared costed path (`GDR-RPG-009`).
+- The two ways in have one key each (`GDR-MIS-011`): the courier's delivery protocol is the only key to the public check (21:00–22:00, 10 world minutes, in view of the post), and Naila's camera map is the only key that reveals the service gap (from 22:00).
 - Every authored gate keeps at least two real solutions among ability/fact/costed path.
 - Presentation is met/not-met with the exact reason — the missing ability, the locking tier, the missing fact, or the cost — never arithmetic (`GDR-RPG-007`).
 - Every nonterminal failed or refused gate commits a declared worse-but-real path (time, Paranoia, exposure, or route change). Only the final failed capture-escape gate may end the attempt.
@@ -88,8 +90,8 @@ Research states per option:
 ### Research
 
 - Research happens only at the safehouse under the availability policy of `OPEN-SAFE-001`.
-- Each option declares one required fact, a world-minute cost, and the one ability it grants; it can be consumed once.
-- One to two options per run, each costing 15–20 world minutes, remain the reversible trial values (`OPEN-ABL-002`).
+- Each option declares one required fact, its world-minute cost, and the one ability it grants; it can be consumed once.
+- Each research option costs 30 world minutes (`GDR-RPG-011`). The options per cover and whether research consumes its source fact remain `OPEN-ABL-002`.
 - Research never uses randomness, never grants facts, and never removes Paranoia.
 
 ## 7. Inputs from other systems
@@ -103,8 +105,8 @@ Research states per option:
 
 ## 8. Effects on other systems
 
-- Cover and held abilities alter available dialogue, recognition, camera looping, trace risk, pursuit recovery, and interception options.
-- The continuous read-only Paranoia slider, current named tier, and ability lock states appear in the protagonist HUD lane (`GDR-UI-005`).
+- Cover and held abilities alter available dialogue, recognition, camera looping, trace risk, pursuit recovery, and interception options; they never open a way in without a contact (`GDR-MIS-011`).
+- The protagonist HUD lane shows the cover and ability lock states; the continuous read-only Paranoia slider and current named tier sit in the Paranoia panel at the top right (`GDR-UI-008`).
 - Available research appears as a safehouse action.
 - The cover's authored name appears in HUD, dialogue, debrief, and save metadata.
 - The cover selects the protagonist world sprite and portrait consistently.
@@ -113,9 +115,9 @@ Research states per option:
 ## 9. UI, world, audio, and George feedback
 
 - Cover-select explains each cover in concrete Level 0 language — who they were, what they can do — never in genre-role abstractions and never with numbers.
-- The Character screen shows only the cover, held abilities with their lit/locked states and reasons, the continuous read-only Paranoia slider with its named tier, important facts, and long-term consequence summaries.
+- The Character screen shows only the cover, held abilities with their lit/locked states and reasons, the continuous read-only Paranoia slider with its named tier and no printed value (`GDR-PAR-011`), important facts, and long-term consequence summaries.
 - Gate UI shows the verdict and its exact reason where the choice lives, before selection and after resolution.
-- Research options show the required fact, the world-minute cost, and the ability granted before confirmation.
+- Research options show the required fact, the world-minute cost as the time research ends (format in [[80 Day-Night Cycle]]), and the ability granted before confirmation.
 - George may explain an ability, a lock, or a known consequence, but does not recommend a cover, spend time, or reveal hidden gates.
 
 ## 10. Failure, recovery, and Restart Attempt behavior
@@ -130,7 +132,7 @@ Research states per option:
 ## 11. Content-authoring requirements
 
 - Author four covers: bilingual names, one-paragraph fictions, sprite/portrait identities with stable IDs, and the three disabled presentations (`OPEN-NAR-016`).
-- Author the ability catalog with stable IDs, bilingual names, one-line concrete meanings, `fragile`/`hardened` tags, and lock tiers (`OPEN-ABL-001`).
+- Author the ability catalog with stable IDs, bilingual names, one-line concrete meanings, and `fragile`/`hardened` tags (`OPEN-ABL-001`); every `fragile` ability locks at Uneasy (`GDR-PAR-011`).
 - Catalog every Level 0 gate with its context, ability path, fact path, costed path, lock interaction, success, and a concrete fail-forward effect; validator coverage rejects every nonterminal entry whose failure changes only prose.
 - Author research options with required facts, world-minute costs, granted abilities, and bilingual descriptions (`OPEN-ABL-002`).
 - Author Character-screen consequence summaries from stable outcome fields rather than raw logs.
@@ -141,6 +143,7 @@ Research states per option:
 - No fixed Trace/Operative name, free-text naming, Courier/Cadet/Medic origin, or Ghost/Wire/Force package.
 - No gate without a mounted verdict-and-reason, no preview/result drift, no nonterminal wall, and no final failure outside the last capture-escape gate.
 - No ability granted by anything except cover start or completed research; no fact converted into a permanent ability.
+- No starting or researched ability that opens the public check or reveals the service gap in place of a contact (`GDR-MIS-011`).
 - No hidden lock math: every lock names its tier; every lit ability is genuinely usable.
 - No research randomness, chains beyond one step, or options that circumvent `OPEN-SAFE-001` availability.
 - No save migration that guesses how numeric builds map to covers or abilities.
@@ -148,6 +151,10 @@ Research states per option:
 ## 13. Removed behavior
 
 Removed: fixed protagonist, mandatory Trace name, free-form backgrounds, four-attribute/eight-skill numeric builds with creation budgets and caps (superseded `GDR-RPG-001`/`GDR-RPG-002`), the deterministic check formula (superseded `GDR-RPG-003`), XP milestones and safehouse level-ups (superseded `GDR-RPG-005`/`GDR-RPG-006`), callsign entry and appearance-preset selection (superseded `GDR-PC-002`), six-attribute variants, Ghost/Wire/Force packages, large perk trees, combat skill trees, package gadgets, enemy-kill XP, inventory/equipment-derived stats, capstone perks, and automatic level allocation.
+
+- Superseded by `GDR-PAR-011`: per-ability lock tiers (`fragile: uneasy` versus `fragile: shaken`), under which some `fragile` abilities, Steady Voice and Spot Patterns among them, held until Shaken.
+- Superseded by `GDR-RPG-011`: the research trial cost of 15–20 world minutes.
+- Superseded by `GDR-UI-008`: the Paranoia slider and tier in the protagonist HUD lane (`GDR-UI-005`).
 
 ## 14. Post-MVP extensions
 
@@ -158,14 +165,16 @@ Post-MVP may enable the three disabled covers (`GDR-PC-007`), add Level 1 gates,
 1. A first-time player reads the covers and starts playing in under one minute without needing genre knowledge, and no number appears anywhere in the flow.
 2. The three disabled covers render honestly as future selections and cannot be confirmed.
 3. Every authored gate shows met/not-met with its exact reason before choice and the identical verdict after resolution, and every authored gate is solvable at least two ways under normal controls.
-4. Entering Uneasy locks exactly the declared `fragile: uneasy` abilities with the tier named as the reason, while a `hardened` ability passes its gate at every tier.
-5. A research option is unavailable without its fact, consumes exactly its declared fact and world minutes when taken, grants exactly one ability, and cannot be repeated.
+4. Entering Uneasy locks every `fragile` ability, Steady Voice and Spot Patterns included, with the tier named as the reason, while a `hardened` ability passes its gate at every tier.
+5. A research option is unavailable without its fact, costs exactly 30 world minutes when taken, grants exactly one ability, and cannot be repeated; what happens to its source fact follows the `OPEN-ABL-002` decision.
 6. Naila's designated fact guarantees only the manifest recognition it names.
-7. Restart Attempt returns the exact departure cover, abilities, and research state; New Game reopens cover-select with no stale state.
+7. With neither contact consulted, no cover ability or research opens the public check or reveals the service gap.
+8. Restart Attempt returns the exact departure cover, abilities, and research state; New Game reopens cover-select with no stale state.
 
 ## 16. Owning Linear ticket
 
 - Primary: `T7A` (`GET-216`) — Paranoia tiers, binary abilities, cover-select, and research; historic numeric scope remains with `T7` (`GET-207`) as delivered evidence.
 - Integration: `T7A` captures/restores identity in `OperationAttemptBaseline`; `T9A` (`GET-213`) mounts gate verdict/reason presentation and validates fail-forward behavior.
 - Actor identity dependency: `T6` (`GET-206`) — Grounded actors, portraits, and entry-flow presentation.
-- Canonical decisions: `GDR-PC-003`, `GDR-PC-005`, `GDR-PC-006`, `GDR-PC-007`, `GDR-RPG-004`, `GDR-RPG-007`, `GDR-RPG-008`, `GDR-RPG-009`, `GDR-RPG-010`, `GDR-PAR-008`, `GDR-MIS-008`, `GDR-GOV-009`, `GDR-REM-001`, `GDR-REM-002`, and `GDR-REM-006` in [[12 Game Design Decision Register]].
+- Block 1 (keys pending): `B1-Y1` — the Uneasy lock for every `fragile` ability, the 30-minute research cost, and abilities that strengthen but never replace a contact; `B1-V2b` — abilities in the protagonist lane and research cost in the safehouse; `B1-V2c` — the Character screen; `B1-V4` — ability and fact check chips in the dialogue window.
+- Canonical decisions: `GDR-PC-003`, `GDR-PC-005`, `GDR-PC-006`, `GDR-PC-007`, `GDR-RPG-004`, `GDR-RPG-007`, `GDR-RPG-008`, `GDR-RPG-009`, `GDR-RPG-010`, `GDR-RPG-011`, `GDR-PAR-008`, `GDR-PAR-011`, `GDR-MIS-008`, `GDR-MIS-011`, `GDR-UI-008`, `GDR-GOV-009`, `GDR-REM-001`, `GDR-REM-002`, and `GDR-REM-006` in [[12 Game Design Decision Register]].

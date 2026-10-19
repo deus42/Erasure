@@ -6,7 +6,9 @@ canonical: true
 
 # The Getaway — Game Design Bible
 
-**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
+**Block 1 authority — 2026-10-19 (`GDR-GOV-012`):** the requester's slice interview and the block-1 plan define the next iteration of the HIDZU block. Its rules are the "Block 1 decisions" section of [[12 Game Design Decision Register]]; exact values live in the work-package specifications `docs/specs/block-1/` (F0 core loop, V2 HUD, V3 world labels, W1 world light). Work runs as small packages with frame contracts and cross-review; Claude owns specifications, visual language, HUD, labels, dialogue and text, Astra owns world light, staging, characters and systems. This supersedes the single-owner clause of the 2026-10-15 authority below.
+
+**Earlier delivery authority — 2026-10-15; its single-owner clause is replaced by `GDR-GOV-012` (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
 
 This is the entry point to the canonical Game Design Bible. It explains what the game is, what the player experiences, how the systems reinforce one another, and where the exact implementation-ready rules live. A new designer or engineer should be able to begin here, follow the linked chapters, and understand the intended game without reading historical chats, code, tests, screenshots, or Linear. Players receive the same finalized game-design truth through a curated bilingual **Game Design Bible** inside the running game.
 
@@ -16,7 +18,7 @@ The canonical authoring Bible is a package rather than one enormous file. This h
 
 Ordinary New Game now begins the full Lira operation inside the requester-accepted HIDZU composition. The player explicitly accepts the medicine-for-passage bargain, may consult Naila and Brant and research at the safehouse, confirms departure, uses public delivery verification or the service bypass, opens the locker under the live patrol, optionally recognizes/copies the manifest, returns medkits to Lira and validates the issued outbound credential. Only the last two completed requirements unlock the factual Tokyo debrief. Returning to the crossing alone never completes the mission.
 
-The accepted hero/world presentation, HUD treatment and rendering pipeline remain the visual authority. Named Lira/Naila contacts replace temporary aliases of the same civilian. Dossier and civic information do not reveal private knowledge or act for the player. The single camera loop has a live interruptible start, a persistent clean/traced outcome and one use per attempt; human security and Needle remain active. Failure and Restart Attempt retain the explicit cost/baseline contract. Continue Exploring and End Demo remain distinct choices after actual transit validation.
+The accepted block geometry, camera and proportions remain the world authority. The world look changes under `GDR-ART-024` (wet light, colder step B) and the HUD under `GDR-UI-007` and `GDR-UI-008`. Named Lira/Naila contacts replace temporary aliases of the same civilian. Dossier and civic information do not reveal private knowledge or act for the player. The single camera loop has a live interruptible start, a persistent clean/traced outcome and one use per attempt; human security and Needle remain active. Failure and Restart Attempt retain the explicit cost/baseline contract. "Stay in the quarter" and "End demo" remain distinct choices after actual transit validation (`GDR-MIS-012`).
 
 Existing hiding-context entrances become known through nearby unobstructed physical sight. Observation and the dossier retain that knowledge; their ground labels identify usable cover ground, not a safe route. The service-screen label uses the player’s current side, never hidden observer positions. A label click uses ordinary physical movement. Recovery still requires losing the observers and remaining in the actual hiding context with time running.
 
@@ -40,13 +42,17 @@ Level 0 should make the player feel five things in sequence:
 
 1. **Personally motivated.** Cover-select gives ownership, then the safehouse opening establishes the father's Cold Iron trail and the need to secure passage toward Miami without pretending the network already considers the protagonist suspicious.
 2. **Oriented, not lectured.** Lira, the city, George, and contextual onboarding explain the immediate problem through play. The player understands the human stakes before the wider conspiracy.
-3. **Prepared through knowledge.** Naila and Brant can improve the player's understanding, but neither is mandatory. Facts clarify a route or open a specific gate path; they are not generic buffs.
+3. **Prepared through knowledge.** At least one of the two contacts is required, and the choice is the route (`GDR-MIS-011`): the courier's delivery protocol (Brant until B1-C0) opens the public check, Naila's camera map reveals the service gap. Facts clarify a route or open a specific gate path; they are not generic buffs.
 4. **Watched but not pre-condemned.** Ordinary public camera visibility is harmless. Concern begins only when valid visibility is paired with an observed restricted-area breach, protected interaction, medkit removal, failed verification, or detected feed change. Cameras, security, civilians, and Needle communicate only what they can actually perceive.
 5. **Changed by the escape.** Returning the medkits, validating passage, reviewing the factual debrief, and receiving a real progression event turn the prologue into the first persistent campaign chapter.
 
 The tone is tense, intimate, contemporary, and humane. Hidzu Corporation control is frightening because it resembles credible public infrastructure: identity continuity, logistics compliance, transit validation, safety messaging, queues, cameras, and automated verification. Humor is dry survival behavior. Surrealism may exist as metaphor or social absurdity, never as supernatural truth.
 
 ## Design pillars
+
+### Time and Paranoia are the two resources
+
+Time runs from 18:30 to midnight and never comes back; Paranoia rises with risk and falls only through recovery that costs time. Safety is bought with time, and time is bought with risk (`GDR-TIME-005`). The evening moves in four stages — Evening, Delivery window, Curfew, Last train — and each boundary is a stage moment the player sees and hears; an evening timeline counts down to the next one, street announcements warn at thirty and ten minutes, and a tick runs through the last ten (`GDR-TIME-006`). What is possible changes by stage: contacts leave, the public check opens and closes, the service gap opens, patrols tighten, the drone rises (`GDR-TIME-007`). Measured targets keep a careful run tight and push mistakes toward midnight (`GDR-TIME-008`).
 
 ### Surveillance is the antagonist
 
@@ -58,7 +64,7 @@ Conversations are RPG play. Lira establishes the bargain, Naila explains technic
 
 ### Paranoia is consequential and honest
 
-Paranoia is an internal 0–100 resource presented as the named tiers Calm, Uneasy, Shaken, and Breaking, caused by communicated rule-break-linked surveillance exposure, pursuit, authored physical consequences, dangerous escape, capture outcomes, and authored story shocks. Each newly crossed tier may lock only the fragile abilities named by authored ability data; hardened abilities remain available. Reaching 100 stages a contextual breakdown and surrender rather than a medical death. The player may spend ten world minutes for ten relief once at the Transit Road vending machine and once at the Market Ring/Outer Space shrine; the first qualifying difficult surveillance escape may remove five once. It never fabricates clues, changes objective truth, lies through the HUD, or creates hallucinated evidence.
+Paranoia is an internal 0–100 resource presented as the named tiers Calm, Uneasy, Shaken, and Breaking. Its sources are those of `GDR-PAR-010`: a contact conversation while directly observed (+5), being seen in a restricted zone (+2 per second), pursuit start (+10), interception (+10), forced breakaway (+20 and ten world minutes), curfew onset while outside the safehouse (+5, once per attempt), Needle verification of the protagonist (+5), and authored story shocks; there is no other passive gain or decay. Every fragile ability locks at Uneasy (40) (`GDR-PAR-011`); hardened abilities remain available. Reaching 100 stages a contextual breakdown and surrender rather than a medical death. The player may spend ten world minutes for ten relief once at the Transit Road vending machine and once at the Market Ring/Outer Space shrine; the first qualifying difficult surveillance escape may remove five once. It never fabricates clues, changes objective truth, lies through the HUD, or creates hallucinated evidence.
 
 ### Escape matters more than combat
 
@@ -93,7 +99,7 @@ Level 0 is a 15–20 minute outdoor prologue. In one ordinary-control run it mus
 - a customizable protagonist with four grounded appearances and a focused RPG build;
 - a readable safehouse opening and contextual onboarding;
 - Lira's medkit recovery mission and promised outbound passage;
-- optional preparation through Naila and Brant, including a viable neither-contact route;
+- preparation through Naila and Brant, with at least one contact required (`GDR-MIS-011`);
 - a dusk/public approach and a curfew/service approach through the same reference-native neighborhood;
 - readable cameras, explicit interactions, discrete hiding, social blending, one patrol drone, and last-known-position pursuit;
 - a meaningful optional Hidzu Corporation–Harrow shipping clue that never blocks the humanitarian objective;
@@ -101,11 +107,11 @@ Level 0 is a 15–20 minute outdoor prologue. In one ordinary-control run it mus
 - George's canonical orb in the HUD and as a private near-character AR presence;
 - a factual operation dossier, knowledge-based minimap, deterministic debrief, and cause-specific failure reporting;
 - one real progression event that carries into the future campaign;
-- completion, all four run failures, and deterministic Restart Attempt through normal player controls.
+- completion, the three run failures, the bittersweet ending, and restart from departure through normal player controls.
 
 The complete journey is:
 
-`Create → Orient → Accept → Prepare → Depart → Observe → Infiltrate → Recover → Investigate → Escape → Return → Validate → Debrief → Progress → Continue Exploring | End Demo`
+`Create → Orient → Accept → Prepare → Depart → Observe → Infiltrate → Recover → Investigate → Escape → Return (Lira's debrief scene) → Validate → End card → Stay in the quarter | End demo`
 
 [[11 Level 0 Vertical Slice Contract]] explains this journey chronologically. [[13 Level 0 Content and State Matrix]] gives every stable mission state, fact, gate, failure, outcome, and acceptance case.
 
@@ -128,7 +134,7 @@ No major Level 0 system is an island. The following relationships are design con
 | Source system | Produces | Primary consumers | Player-visible result |
 |---|---|---|---|
 | Dialogue and physical discovery | Stable facts with provenance | Checks, George, objectives, dossier, minimap, debrief | Knowledge clarifies one specific action without becoming currency. |
-| Time and schedules | Dusk/curfew context and deadline | Routes, civilians, security, lighting, audio, objectives | The same district supports two legible timings with different social/technical emphasis. |
+| Time and schedules | Four stages, stage moments, timetable, deadline (`GDR-TIME-005`–`008`) | Routes, contacts, civilians, security, lighting, audio, objectives | Every choice costs time or Paranoia; the same district changes what is possible at 21:00, 21:30, 22:00 and 23:30. |
 | Movement and layout | Position, facing, line of sight, interaction eligibility | Surveillance, discovery, hiding/blending, objectives | The player physically earns safety and knowledge; the game does not route for them. |
 | Surveillance network | Clear/Suspicious/Pursuit, source, last-known evidence | Paranoia, George, HUD, safehouse availability, outcome ledger | Escalation is attributable and recoverable rather than omniscient. |
 | Paranoia tiers and abilities | Continuous read-only slider, named tier, and ability locks | Gates, safehouse, failure, dialogue, debrief | The player sees pressure accumulate continuously while named thresholds explain its consequences. |
@@ -147,21 +153,23 @@ Level 0 has three normal run failures:
 
 - Paranoia reaches `100` and the protagonist breaks down, staging a surrender, freeze, or bolt;
 - a final authored interception option fails and the protagonist is captured;
-- midnight arrives before both medkit return and outbound transit validation are complete.
+- midnight arrives before the medkits are returned to Lira.
 
-Failure names the exact cause. Capture alone shows a short Hidzu Corporation incident report and sparse evidence map built only from real sightings, detected feed tampering, Needle verification, and capture evidence; unseen movement remains disconnected. Deadline instead lists unfinished requirements, while breakdown remains a simple, factual, evidence-limited explanation. **Restart Attempt** restores the immutable `OperationAttemptBaseline` created after briefing and optional preparation, when the player explicitly leaves for the operation. Before confirmation, George reads the real departure time, consulted contacts, the Paranoia tier, held abilities, and what will be discarded. Restoration returns identity, abilities, research state, time, facts, known world state, objectives, Paranoia, and deterministic content versions exactly as captured and discards every post-departure movement, fact, device state, mission object, research, Paranoia event, clock advance, and outcome.
+Medkits returned but validation missed by midnight is not a failure: it is the bittersweet ending (`GDR-MIS-012`).
 
-Safehouse Rest advances 30 world minutes and removes 40 Paranoia. Wait advances time in confirmed 30-minute steps. Exact action availability while observed, Suspicious, or in Pursuit remains `OPEN-SAFE-001`; crossing the boundary is never an undocumented reset.
+Every failure plays a short authored scene and George names the exact cause; the button reads "Restart from departure · HH:MM" (`GDR-MIS-012`, `GDR-SAFE-002`). Whether the evidence-limited capture incident report of `GDR-FAIL-001` stays as a secondary card is `OPEN-FAIL-002`. The restart action restores the immutable `OperationAttemptBaseline` created after briefing and optional preparation, when the player explicitly leaves for the operation. Before confirmation, George reads the real departure time, consulted contacts, the Paranoia tier, held abilities, and what will be discarded. Restoration returns identity, abilities, research state, time, facts, known world state, objectives, Paranoia, and deterministic content versions exactly as captured and discards every post-departure movement, fact, device state, mission object, research, Paranoia event, clock advance, and outcome.
 
-After explicit medkit return and transit validation, the deadline can no longer fail the completed run. Debrief and progression occur while simulation is paused. `Continue Exploring` returns to the completed district state; `End Demo` closes the slice. Neither invents another Level 0 operation or loads an absent Miami scene.
+Safehouse Rest advances 30 world minutes and removes 15 Paranoia (`GDR-TIME-009`). Wait advances time in confirmed 30-minute steps. Exact action availability while observed, Suspicious, or in Pursuit remains `OPEN-SAFE-001`; crossing the boundary is never an undocumented reset.
+
+A successful run plays Lira's debrief scene, whose line depends on how the evening went, then validation at the safehouse, then the demo end card with one George line and a one-line summary (`GDR-MIS-012`). After validation the deadline can no longer fail the run. `Stay in the quarter` returns to the completed district state; `End demo` closes the slice. Neither invents another Level 0 operation or loads an absent Miami scene.
 
 ## Visual and audio direction
 
-The locked visual language is graphic surveillance noir: readable midtones, strong ink-like silhouettes, cold institutional materials, sodium practical light, restrained device-bound cyan, and crimson only for real restriction or danger. It is grounded and contemporary, not fantasy-Neo, broad-glow cyberpunk, or a dark tactical board.
+The locked visual language is graphic surveillance noir: readable midtones, strong ink-like silhouettes, cold institutional materials, sodium practical light, restrained device-bound cyan, and crimson only for real restriction or danger. Block 1 brings back the wet light of 2026-08-10 a little colder (`GDR-ART-024`) and sets one interface rule: blue is the base and Paranoia, amber marks only the current step, time and cost, red is danger, cyan is George and city screens (`GDR-UI-007`). It is grounded and contemporary, not fantasy-Neo, broad-glow cyberpunk, or a dark tactical board.
 
 The complete mission integrates early. One internally verified representative encounter proves reference-native city composition, actual Neo Tokyo 2 architecture at natural scale, grounded actors, preserved HUD/George, surveillance, sound, and consequence before the final treatment expands across the slice. The approved concept owns relative composition/proportions, not production pixels or geometry. GDR-ART-023 preserves the existing rendering/publication pipeline; GDR-GOV-010 replaces per-stage approval/commit blockers for this Goal.
 
-Normal play is close and street-first, with the protagonist readable in the lower-center lead area. Manual overview shows the complete mission neighborhood without expanding scope. Actors are separate runtime entities: four protagonist appearances, Lira, Naila, Brant, two security roles, and three civilian archetypes, all with grounded idle/move/interact presentation and matching portraits. People are never baked into city plates. Their foot anchors may sample authored amber/cyan light regions with subtle eased presentation-only tint; lighting never changes detection or movement.
+Normal play is close and street-first, with the protagonist readable in the lower-center lead area. Manual overview shows the complete mission neighborhood without expanding scope. Actors are separate runtime entities: four protagonist appearances, Lira, Naila, Brant, two security roles, and three civilian archetypes. Block 1 re-renders them in Blender with the city's camera and light, dressed for near-future Tokyo; the city is Japanese and the contacts are people the system does not see (`GDR-ART-025`, `GDR-SET-008`). People are never baked into city plates. Their foot anchors may sample authored amber/cyan light regions with subtle eased presentation-only tint; lighting never changes detection or movement.
 
 Audio is mandatory semantic feedback. City ambience, footsteps, interactions, cameras, network transitions, Needle approach/verification, the 21:00/21:30/22:00/23:30 street changes, objectives, safehouse, failure, and completion have distinct authored cue families. A Transit Road restaurant, Market Ring workshop, and safehouse-side apartment provide three spatial threshold sound leaks. There is no Level 0 voice acting, and no critical meaning may be audio-only.
 
@@ -177,7 +185,7 @@ See [[30 Art Direction (MVP)]], [[31 GET-204 Visual Rebuild Quality Contract]], 
 
 - one reference-native outdoor Tokyo mission neighborhood;
 - one Lira medkit operation;
-- two optional preparation contacts;
+- two preparation contacts, at least one required (`GDR-MIS-011`);
 - two primary timings through one continuous space;
 - three one-function terminals, with the single connected camera group usable once per attempt;
 - one optional manifest clue;

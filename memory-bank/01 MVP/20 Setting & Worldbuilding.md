@@ -25,11 +25,12 @@ These verbs express one grounded relationship with the setting: the protagonist 
 - Political background: Harrow and ESD control the United States and prepare Operation Cold Iron.
 - Personal background: the protagonist is an expatriate with a father missing since the Battle of Miami.
 - Current exposure: none. Hidzu Corporation has no reason to treat the protagonist as a problem at Level 0 start.
-- The exact district identity, protagonist chronology, and local cast biographies remain in [[14 Specification Review Queue]].
+- Cast: the city is Japanese, and the contacts are people the system does not see (`GDR-SET-008`). Lira is a Filipina nurse of the unregistered clinic; Naila is an Indonesian former technical intern who cabled HIDZU cameras and lost her status when the programme ended; the courier is a Japanese insider, called Brant until B1-C0 replaces the name with a Japanese one.
+- Still open in [[14 Specification Review Queue]]: the exact district identity (`OPEN-NAR-013`), the protagonist chronology (`OPEN-NAR-001`), Lira's relationship with the protagonist and how she arranges passage (`OPEN-NAR-004`), and the courier's name, biography, and knowledge provenance (`OPEN-NAR-011`).
 
 ## 4. Complete happy-path behavior
 
-The opening communicates corporate order before threat: reliable transit language, public safety messaging, identity checkpoints, service routines, and curated civic sentiment. Lira's mission reveals who falls outside that order. Naila exposes the network's technical shape. Brant exposes its behavioral routines. The cache manifest then connects Hidzu Corporation's infrastructure to Eisenclave, ESD, and Cold Iron. The player leaves with passage toward Miami and a clearer understanding of the system pursuing them.
+The opening communicates corporate order before threat: reliable transit language, public safety messaging, identity checkpoints, service routines, and curated civic sentiment. Lira's mission reveals who falls outside that order. Naila exposes the network's technical shape. Brant, the courier, exposes its behavioral routines. The cache manifest then connects Hidzu Corporation's infrastructure to Eisenclave, ESD, and Cold Iron. The player leaves with passage toward Miami and a clearer understanding of the system pursuing them.
 
 For example, the dusk route can pass an ordinary delivery queue whose markings, announcement, and verifier behavior all appear reasonable. Brant's fact explains how a legitimate courier acts there. Later, the cache's seizure language reveals that the same compliance grammar denied medicine to an undocumented clinic. If the manifest is recognized, identical logistics language links Hidzu Corporation hardware to Cold Iron. The setting therefore advances through repeated concrete institutions, not detached lore exposition.
 
@@ -41,7 +42,7 @@ The district has three authored public states:
 - `Blue-hour transition` — visible reduction in public activity and escalating curfew messaging.
 - `Curfew control` — service alleys, identity scrutiny, sparse civilians, and stronger verifier presence.
 
-These are scheduled presentation/content states, not procedural world simulation. They follow [[80 Day-Night Cycle]] and never create supernatural events.
+These are scheduled presentation/content states, not procedural world simulation. They follow [[80 Day-Night Cycle]] and never create supernatural events. They are lighting and presentation states under the four gameplay stages of `GDR-TIME-006`: Evening uses dusk and, from 20:00, blue hour; the Delivery window keeps blue hour; Curfew and Last train use curfew control.
 
 | Institution | Public promise | Actual Level 0 power | Player-facing evidence |
 |---|---|---|---|
@@ -49,7 +50,7 @@ These are scheduled presentation/content states, not procedural world simulation
 | Hidzu Corporation surveillance network | Faster response and safer streets | Stores concern, last-known position, and identity confirmation | Cameras, network states, verifier drone, security behavior |
 | Hidzu Corporation logistics compliance | Reliable distribution | Seizes goods from invalid identities and routes supplier hardware | Medkit hold, cache locker, shipping manifest |
 | Eisenclave/ESD | American security operations | Integrates Hidzu Corporation capability for Cold Iron | Optional manifest and future-facing dossier consequence |
-| Underground contacts | Mutual aid and practical survival | Supply facts, passage, and human alternatives | Lira, Naila, Brant, clinic need, outbound route |
+| Underground contacts | Mutual aid and practical survival | Supply facts, passage, and human alternatives | Lira and Naila without a HIDZU badge, the courier (Brant until B1-C0), clinic need, outbound route |
 
 ## 6. Rules and tuning values
 
@@ -59,6 +60,29 @@ These are scheduled presentation/content states, not procedural world simulation
 - Takahiro Kobayashi appears through Hidzu Corporation's public image; exact title and Cold Iron knowledge are `OPEN-NAR-003`.
 - Tokyo-to-Miami passage is a covert multi-leg route, never an unexplained direct commute.
 - Technology has a visible owner, location, range, input, and consequence.
+
+### Cast (`GDR-SET-008`)
+
+- The city is Japanese: guards, patrol, café, stop, and passers-by are Japanese residents. Signage is Japanese with English.
+- The contacts are people the system does not see. Lira is a Filipina nurse of the unregistered clinic. Naila is an Indonesian former technical intern who cabled HIDZU cameras and lost her status when the programme ended. The courier is a Japanese insider who belongs to the system but helps, and is called Brant until B1-C0 replaces the name with a Japanese one. Internal IDs stay unchanged; only visible names and text change, and saves do not break.
+- Wardrobe follows the near-future Tokyo rules of the block-1 plan §8, recorded in [[48 Actors & Portraits]]: layered coats, clear umbrellas, some masks, a HIDZU badge with a cyan strip for recognised residents and none for Lira and Naila, keibiin uniforms for security. The badge makes the theme visible without words.
+
+### Street staging (`GDR-SET-009`)
+
+The block is a quiet evening with six to eight people in view, each with a place and a job: Lira by the crossing lamp, Naila at the stop board, the courier at the service entrance with a trolley, a guard facing the street, a patrol circling the yard, two or three residents at the café and on the stop bench, and an occasional passer-by on sidewalks only. A café with an awning, tables, and planters sits on the left plaza; greenery is planters and a few trees.
+
+The eight block laws (slice bible §1) apply:
+
+1. Every person has a place and a job: waiting, sitting, working, guarding, walking a route. Nobody is random.
+2. Pose matches place: at the stop people sit or wait facing the road; in the café they sit at tables; security stands at the post facing the street.
+3. People walk only on sidewalks and crossings. Nobody stands in the roadway.
+4. Contacts stand where it is logical to look for them and are visible at first glance.
+5. Important places are objects, not rings: the safehouse door, the locker, the gate, the board.
+6. Light has meaning: warm is windows, the café, and shop windows (life); cyan is screens and terminals; red is HIDZU alarm; blue night is the base.
+7. Greenery is planters by the café and on the corner and a couple of trees on the plaza. It is life, not overgrowth.
+8. Every object has a purpose: cover, navigation, surveillance, or life. Nothing exists "for density".
+
+Exact schedules and counts per stage remain `OPEN-CIV-001`; human security beyond the gate guard and the yard patrol remains `OPEN-SEC-001`.
 
 ## 7. Inputs from other systems
 
@@ -76,6 +100,8 @@ It also limits solution design. Hidzu Corporation infrastructure may correlate i
 
 - UI uses Hidzu Corporation naming consistently and distinguishes fact from inference.
 - World art shows checkpoints, cameras, terminals, laptops, public screens, service access, queues, identity scanning, and civic messaging without clutter.
+- Signage is Japanese with English (`GDR-SET-008`); civic displays carry the game-language lines plus a Japanese status line (`GDR-UI-009`). Places are marked by labels and objects, never by rings on the asphalt.
+- People are read through place, pose, and wardrobe: a recognised resident wears the HIDZU badge with its cyan strip, Lira and Naila do not (`GDR-SET-008`, `GDR-SET-009`).
 - Audio uses restrained public announcements, device confirmation, drone hum, city ambience, and curfew transition.
 - George explains only what the protagonist knows about these systems.
 - Street time is embodied at 21:00, 21:30, 22:00, and 23:30; three spatial sound leaks and the named Transit Road, Market Ring, and Outer Space routes make the district readable through fiction.
@@ -90,7 +116,8 @@ Failure fiction remains proportional to implemented scope. Capture may end in ad
 ## 11. Content-authoring requirements
 
 - Name and culturally review the district.
-- Define Lira, Naila, Brant, Takahiro, and the medkit beneficiaries.
+- Keep Lira's and Naila's identities as fixed by `GDR-SET-008`. Define Lira's relationship with the protagonist and how she arranges passage (`OPEN-NAR-004`), the courier's Japanese name, biography, and knowledge provenance (B1-C0, `OPEN-NAR-011`), Takahiro, and the medkit beneficiaries.
+- B1-C0 writes the Tokyo cast sheet: names, biographies, wardrobe, poses, and places.
 - Author distinct Hidzu Corporation, Eisenclave, and ESD terminology.
 - Define the manifest contents, midnight deadline fiction, and multi-leg passage. Do not invent a pre-Level-0 flagging event.
 - Author Japanese diegetic language separately from English/Ukrainian localization.
@@ -105,10 +132,14 @@ Every environmental text or public message needs speaker/owner, intended audienc
 - Do not imply supernatural truth.
 - Do not make every screen or citizen a hostile surveillance device.
 - Do not use vague “corporation bad” text where a concrete policy, identity rule, logistics fact, or human consequence can be shown.
+- Do not stage random people, people standing in the roadway, empty plazas, rings on the asphalt, or objects placed only "for density" (`GDR-SET-009`).
+- Do not cast the city's residents, guards, or patrol as anything other than Japanese residents, and do not give Lira or Naila a HIDZU badge (`GDR-SET-008`).
 
 ## 13. Removed behavior
 
 Generic biome city; lawless slums/wasteland opening; mandatory Trace/background lore; Miami-first prologue; supernatural night events; fantasy-Neo styling; generic reputation as world simulation.
+
+Superseded by `GDR-SET-008` (2026-10-18): Naila as a former Hidzu Corporation network contractor (the earlier `OPEN-NAR-010` baseline), and Brant as the courier's name once B1-C0 replaces it.
 
 ## 14. Post-MVP extensions
 
@@ -124,7 +155,11 @@ Tokyo may later gain additional districts, interiors, and consequences, but Leve
 - No player describes the setting as fantasy, supernatural, generic wasteland, or cyber-commando fiction.
 - A player can point to one useful Hidzu Corporation service, one coercive use of the same infrastructure, and one human consequence without consulting the Bible.
 - Recognizing the manifest changes what the player understands about Cold Iron while leaving Lira's local humanitarian objective emotionally primary.
+- At the opening frame the player sees six to eight people, each with a place and a job; nobody stands in the roadway; Lira, Naila, and the courier are visible at first glance where it makes sense to look for them (`GDR-SET-009`).
+- Asked who the system does not see, a player points to Lira and Naila: the residents wear a HIDZU badge with a cyan strip, and they do not (`GDR-SET-008`).
 
 ## 16. Owning Linear ticket
 
 `T1` (`GET-201`) owns canonical lore alignment; `T3` (`GET-203`) owns the district contract; `T5` (`GET-205`) owns Hidzu Corporation environmental identity; `T10` (`GET-210`) and `T10A` (`GET-214`) own authored Level 0 setting delivery.
+
+Block 1 (keys pending): `B1-C0` owns the Tokyo cast sheet and the courier's Japanese name (`GDR-SET-008`); `B1-C1` and `B1-C2` carry the cast into portraits and actors; `B1-W3` owns block staging and `B1-Y2` street life by stage (`GDR-SET-009`); `B1-V3` owns bilingual civic displays (`GDR-UI-009`).

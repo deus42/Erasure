@@ -1,0 +1,712 @@
+<meta charset="utf-8">
+<title>The Getaway UI Mockup</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap">
+<style>
+/* Layout: decision page; game screens stacked, each scaled from a 1920x1080 frame via container units; one dock shown again at 1:1. Single dark look by choice. */
+:root {
+  --page-bg: #07080c;
+  --page-panel: #0f1218;
+  --page-fg: #e9e6df;
+  --page-muted: #9a978f;
+  --page-line: #232833;
+  --page-pick: #d49d57;
+  --page-pick-fg: #1b1207;
+  --page-sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --page-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+body { background: var(--page-bg); color: var(--page-fg); font-family: var(--page-sans); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1280px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 32px 64px; display: grid; gap: 28px; }
+.intro { display: grid; gap: 8px; max-width: 780px; }
+.eyebrow { font: 500 12px/1.2 var(--page-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--page-muted); }
+h1 { font-size: clamp(24px, 3.2vw, 34px); line-height: 1.15; font-weight: 600; text-wrap: balance; margin: 0; }
+h2 { font-size: 19px; font-weight: 600; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.muted { color: var(--page-muted); }
+.controls { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; display: flex; flex-wrap: wrap; gap: 10px 22px; padding: 12px 14px; background: rgba(15,18,24,.94); border: 1px solid var(--page-line); border-radius: 10px; backdrop-filter: blur(8px); }
+.ctl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ctl-label { font: 500 11px/1 var(--page-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--page-muted); }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--page-line); border-radius: 8px; overflow: hidden; }
+.seg button { font: 500 13px/1 var(--page-sans); color: var(--page-fg); background: transparent; border: 0; padding: 8px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--page-line); }
+.seg button[aria-pressed="true"] { background: var(--page-pick); color: var(--page-pick-fg); }
+.seg button:focus-visible { outline: 2px solid var(--page-pick); outline-offset: -2px; }
+.seg button:disabled { opacity: .4; cursor: not-allowed; }
+.stage { display: grid; gap: 10px; }
+.stage-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; }
+.note { font-size: 13px; color: var(--page-muted); }
+.decide { display: grid; gap: 14px; padding: 20px; border: 1px solid var(--page-line); border-radius: 12px; background: var(--page-panel); }
+.decide ol, .decide ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.ref { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.ref img { border-radius: 10px; border: 1px solid var(--page-line); width: 100%; }
+.sw { display: grid; gap: 8px; }
+.sw-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 14px; }
+.chip { width: 34px; height: 22px; border-radius: 5px; border: 1px solid rgba(255,255,255,.12); }
+.hex { font: 12px/1 var(--page-mono); color: var(--page-muted); }
+.oneone { overflow-x: auto; border: 1px solid var(--page-line); border-radius: 10px; background: #050608; }
+.oneone .nowstrip { vertical-align: top; width: 1920px; height: 200px; max-width: none; object-fit: cover; object-position: 0 100%; }
+@media (max-width: 760px) { .ref { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ---- game screens ---- */
+.screen { position: relative; width: 100%; aspect-ratio: 16 / 9; max-width: 100%; overflow: hidden; border-radius: 10px; border: 1px solid var(--page-line); container-type: inline-size; background: #050608; }
+.screen > img.world { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.screen > img.world.crop { height: calc(100% * 1080 / 890); object-position: 50% 0; }
+.ui { --u: calc(100cqw / 1920); position: absolute; inset: 0; color: var(--text); font-family: var(--sans); }
+.ui.one { --u: 1px; position: relative; width: 1920px; height: 200px; overflow: hidden; }
+.v-now { display: none; }
+[data-variant="now"] .v-now { display: block; }
+[data-variant="now"] .v-new { display: none; }
+
+[data-variant="may"] .ui {
+  --base: #0b1321; --panel: linear-gradient(145deg, rgba(8,15,30,.92) 0%, rgba(12,22,42,.82) 50%, rgba(6,12,28,.92) 100%);
+  --line: rgba(59,130,246,.30); --text: #f8fafc; --muted: rgba(226,232,240,.72); --label: #38bdf8;
+  --tech: #38bdf8; --orb: #38bdf8; --warm: #facc15; --safe: #34d399; --danger: #f472b6; --fill: #38bdf8;
+  --radius: calc(var(--u) * 16); --blur: 14px; --track: .26em;
+  --shadow: 0 calc(var(--u) * 28) calc(var(--u) * 58) rgba(10,16,28,.55), 0 0 calc(var(--u) * 26) rgba(56,189,248,.16);
+  --btn-primary: linear-gradient(90deg, #4ade80, #22c55e); --btn-primary-fg: #052e16; --btn-alt: linear-gradient(90deg, #60a5fa, #38bdf8); --btn-alt-fg: #04223a;
+  --btn-bg: rgba(15,23,42,.85); --btn-line: rgba(148,163,184,.35);
+  --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, Menlo, "Courier New", monospace;
+  --display: var(--sans); --stretch: 100%;
+  --title-fill: linear-gradient(90deg, #bae6fd, #38bdf8);
+  --zones: rgba(255,255,255,.08);
+}
+[data-variant="prop"] .ui {
+  --base: #070b14; --panel: rgba(13,20,34,.82); --panel-cool: rgba(10,17,31,.86); --panel-warm: rgba(30,23,14,.82);
+  --line: rgba(70,98,145,.55); --text: #e8ebf1; --muted: #8b96a9; --label: #8b96a9;
+  --tech: #5b86c9; --orb: var(--p-orb); --warm: #d49d57; --warm-soft: #c9a477; --safe: #9fb7dc; --danger: #e0483e; --fill: #5b86c9;
+  --radius: calc(var(--u) * 10); --blur: 10px; --track: .18em;
+  --shadow: 0 calc(var(--u) * 20) calc(var(--u) * 48) rgba(0,0,0,.45);
+  --btn-primary: #4c7cc8; --btn-primary-fg: #f4f7fb; --btn-alt: transparent; --btn-alt-fg: #e8ebf1;
+  --btn-bg: rgba(16,24,40,.75); --btn-line: rgba(91,134,201,.45);
+  --sans: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, Menlo, "Courier New", monospace;
+  --display: var(--sans); --stretch: 100%;
+  --title-fill: linear-gradient(90deg, #e8ebf1, #e8ebf1);
+  --zones: linear-gradient(90deg, rgba(91,134,201,.20) 0 40%, rgba(91,134,201,.38) 40% 70%, rgba(122,162,230,.55) 70% 90%, rgba(224,72,62,.55) 90% 100%);
+}
+[data-variant="prop"][data-surface="matte"] .ui { --panel: #0f1726; --panel-cool: #0c1424; --panel-warm: #1b150e; --blur: 0px; --radius: calc(var(--u) * 3); }
+[data-variant="prop"][data-font="dm"] .ui { --sans: "DM Sans", -apple-system, "Helvetica Neue", Arial, sans-serif; --mono: "DM Mono", ui-monospace, Menlo, monospace; --display: var(--sans); }
+[data-variant="prop"][data-font="archivo"] .ui { --sans: "DM Sans", -apple-system, "Helvetica Neue", Arial, sans-serif; --mono: "DM Mono", ui-monospace, Menlo, monospace; --display: "Archivo", "Arial Narrow", "Helvetica Neue", sans-serif; --stretch: 76%; }
+[data-variant="prop"][data-state="pursuit"] .ui { --fill: #7fa6e6; }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); backdrop-filter: blur(var(--blur)); -webkit-backdrop-filter: blur(var(--blur)); }
+[data-variant="prop"] .panel.cool { --lane-bg: var(--panel-cool); --bk: rgba(124,198,216,.6); }
+[data-variant="prop"] .panel.warm { --lane-bg: var(--panel-warm); --bk: rgba(212,157,87,.7); border-top-color: rgba(212,157,87,.55); }
+[data-variant="prop"] .panel.neutral { --bk: rgba(236,231,221,.28); }
+[data-variant="prop"] .panel.vf { background: var(--lane-bg, var(--panel)); }
+[data-variant="prop"][data-state="pursuit"] .panel.cool.watch { border-color: rgba(210,76,66,.6); --bk: rgba(210,76,66,.9); }
+
+.cap { font: 500 calc(var(--u) * 12)/1 var(--mono); letter-spacing: var(--track); text-transform: uppercase; color: var(--label); }
+.display { font-family: var(--display); font-stretch: var(--stretch); }
+.txt { font-size: calc(var(--u) * 15); line-height: 1.45; }
+.small { font-size: calc(var(--u) * 13); line-height: 1.4; color: var(--muted); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: calc(var(--u) * 8); font: 500 calc(var(--u) * 13)/1 var(--sans); letter-spacing: .04em; color: var(--text); background: var(--btn-bg); border: 1px solid var(--btn-line); border-radius: 999px; padding: calc(var(--u) * 9) calc(var(--u) * 16); white-space: nowrap; }
+.btn.primary { background: var(--btn-primary); color: var(--btn-primary-fg); border-color: transparent; }
+.btn.alt { background: var(--btn-alt); color: var(--btn-alt-fg); }
+.btn.sm { padding: calc(var(--u) * 6) calc(var(--u) * 12); }
+.key { font: 500 calc(var(--u) * 11)/1 var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: calc(var(--u) * 4); padding: calc(var(--u) * 3) calc(var(--u) * 5); }
+[data-variant="may"] .btn { text-transform: uppercase; letter-spacing: .12em; font-weight: 600; }
+.row { display: flex; gap: calc(var(--u) * 8); flex-wrap: wrap; align-items: center; }
+
+/* dock */
+.backing { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--u) * 186); overflow: hidden; }
+.backing img { position: absolute; left: 0; width: 100%; bottom: 0; transform: scaleY(-1); filter: blur(calc(var(--u) * 14)) brightness(.55); height: calc(var(--u) * 1080); object-fit: cover; object-position: 50% 30%; max-width: none; }
+[data-variant="prop"][data-surface="matte"] .backing img { filter: blur(calc(var(--u) * 14)) brightness(.3); }
+.dock { position: absolute; left: calc(var(--u) * 14); right: calc(var(--u) * 14); bottom: calc(var(--u) * 12); height: calc(var(--u) * 162); display: grid; grid-template-columns: 24fr 25fr 27fr 24fr; grid-template-rows: minmax(0, 1fr); gap: calc(var(--u) * 12); }
+.lane { padding: calc(var(--u) * 14) calc(var(--u) * 18); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: calc(var(--u) * 9); min-width: 0; min-height: 0; overflow: hidden; }
+.lane-head { display: flex; justify-content: space-between; align-items: center; gap: calc(var(--u) * 8); }
+.lane-body { min-height: 0; display: grid; gap: calc(var(--u) * 9); align-content: start; }
+.map { position: relative; }
+.map .lane-head { position: absolute; left: calc(var(--u) * 18); right: calc(var(--u) * 18); top: calc(var(--u) * 14); z-index: 1; }
+.map .lane-body { grid-row: 1 / -1; align-content: stretch; margin: calc(var(--u) * -4) calc(var(--u) * -8) calc(var(--u) * -6); }
+.map svg { width: 100%; height: 100%; display: block; }
+.map .ml { fill: var(--muted); font-family: var(--mono); font-size: 9px; }
+.name { font-size: calc(var(--u) * 20); font-weight: 600; letter-spacing: .01em; line-height: 1.1; }
+.par { display: grid; gap: calc(var(--u) * 6); }
+.par-top { display: flex; justify-content: space-between; align-items: baseline; }
+.tier { font-size: calc(var(--u) * 13); font-weight: 600; color: var(--fill); }
+[data-variant="may"] .tier { color: var(--tech); }
+.track { position: relative; height: calc(var(--u) * 6); border-radius: 999px; background: var(--zones); }
+.track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--fill); width: var(--pv, 12%); transition: width .4s ease, background .4s ease; }
+.track s { position: absolute; top: 50%; left: var(--pv, 12%); width: calc(var(--u) * 12); height: calc(var(--u) * 12); margin: calc(var(--u) * -6) 0 0 calc(var(--u) * -6); border-radius: 50%; background: var(--base); border: calc(var(--u) * 2) solid var(--fill); transition: left .4s ease; }
+.zl { position: relative; height: calc(var(--u) * 14); }
+.zl span { position: absolute; top: 0; font: 500 calc(var(--u) * 11)/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.abil { display: inline-flex; align-items: center; gap: calc(var(--u) * 6); font: 500 calc(var(--u) * 12)/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: calc(var(--u) * 6) calc(var(--u) * 9); border-radius: calc(var(--u) * 6); border: 1px solid var(--line); color: var(--text); }
+.abil::before { content: ""; width: calc(var(--u) * 7); height: calc(var(--u) * 7); border-radius: 50%; background: var(--safe); }
+[data-variant="may"] .abil::before { background: var(--tech); }
+[data-variant="prop"] .abil::before { background: var(--warm); }
+[data-variant="prop"] .tag.lit { color: var(--warm); }
+#app[data-orb="blue"] { --p-orb: #7aa2e0; }
+[data-variant="prop"] .panel.george { border-top-color: rgba(124,198,216,.6); }
+[data-variant="prop"] .george .lane-head > .cap { color: var(--orb); }
+[data-variant="prop"] .george .txt { border-left: calc(var(--u) * 2) solid rgba(124,198,216,.7); padding-left: calc(var(--u) * 10); }
+[data-variant="prop"] .george .btn { border-color: rgba(124,198,216,.45); }
+.vig { position: absolute; inset: 0; pointer-events: none; display: none; background: radial-gradient(ellipse 78% 72% at 50% 44%, rgba(0,0,0,0) 52%, rgba(22,48,118,.30) 100%); transition: background .5s ease, box-shadow .5s ease; }
+[data-variant="prop"] .vig { display: block; }
+[data-variant="prop"][data-state="pursuit"] .vig { background: radial-gradient(ellipse 72% 66% at 50% 44%, rgba(0,0,0,0) 44%, rgba(30,64,160,.48) 100%); box-shadow: inset 0 0 calc(var(--u) * 150) rgba(224,72,62,.30); animation: vigPulse 2.4s ease-in-out infinite; }
+@keyframes vigPulse { 50% { box-shadow: inset 0 0 calc(var(--u) * 190) rgba(224,72,62,.42); } }
+.wl { position: absolute; display: none; align-items: center; gap: calc(var(--u) * 8); padding: calc(var(--u) * 5) calc(var(--u) * 10); background: rgba(9,15,28,.94); border: 1px solid rgba(91,134,201,.55); border-radius: calc(var(--u) * 4); font: 500 calc(var(--u) * 14)/1.2 var(--mono); color: var(--text); white-space: nowrap; }
+[data-variant="prop"] .wl { display: flex; }
+.wl.stack { display: none; flex-direction: column; align-items: flex-start; gap: calc(var(--u) * 4); }
+[data-variant="prop"] .wl.stack { display: flex; }
+.wl .sys { color: var(--tech); letter-spacing: .1em; }
+.wl.person { color: var(--warm); border-color: rgba(212,157,87,.6); }
+.wobj { position: absolute; display: none; pointer-events: none; }
+[data-variant="prop"] .wobj { display: block; }
+.worb { width: calc(var(--u) * 30); height: calc(var(--u) * 30); filter: drop-shadow(0 0 calc(var(--u) * 7) rgba(124,198,216,.75)); animation: orbFloat 3s ease-in-out infinite; }
+@keyframes orbFloat { 50% { transform: translateY(calc(var(--u) * -5)); } }
+.chev { width: calc(var(--u) * 18); height: calc(var(--u) * 12); }
+.obs { display: flex; align-items: center; gap: calc(var(--u) * 8); padding-top: calc(var(--u) * 8); border-top: 1px solid var(--line); font: 500 calc(var(--u) * 12)/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--safe); }
+.obs .eye { width: calc(var(--u) * 18); height: calc(var(--u) * 18); }
+[data-state="pursuit"] .obs { color: var(--danger); text-shadow: 0 0 calc(var(--u) * 8) rgba(224,72,62,.6); }
+.pips { display: flex; align-items: center; gap: calc(var(--u) * 4); }
+.pips i { width: calc(var(--u) * 14); height: calc(var(--u) * 4); border-radius: calc(var(--u) * 2); background: rgba(255,255,255,.14); }
+.pips i.done { background: var(--warm); }
+.pips i.now { background: var(--warm); box-shadow: 0 0 calc(var(--u) * 6) rgba(212,157,87,.7); }
+.pips .pipn { margin-left: calc(var(--u) * 6); font: 500 calc(var(--u) * 11)/1 var(--mono); color: var(--muted); }
+#app[data-orb="cyan"] { --p-orb: #7cc6d8; }
+.george-line { display: grid; grid-template-columns: calc(var(--u) * 46) minmax(0, 1fr); gap: calc(var(--u) * 12); align-items: start; }
+.orb { width: calc(var(--u) * 46); height: calc(var(--u) * 46); display: block; }
+[data-state="pursuit"] .dock .orb { animation: orbPulse 1.6s ease-in-out infinite; }
+@keyframes orbPulse { 50% { filter: drop-shadow(0 0 calc(var(--u) * 6) rgba(124,198,216,.55)); } }
+.status { display: inline-flex; align-items: center; gap: calc(var(--u) * 6); font: 500 calc(var(--u) * 12)/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--safe); }
+.status::before { content: ""; width: calc(var(--u) * 7); height: calc(var(--u) * 7); border-radius: 50%; background: currentColor; }
+[data-state="pursuit"] .status { color: var(--danger); }
+.beat-title { font-size: calc(var(--u) * 19); font-weight: 600; color: var(--warm); line-height: 1.2; }
+[data-variant="may"] .beat-title { color: var(--text); }
+.hud-top { position: absolute; top: calc(var(--u) * 18); }
+.menu-btn { left: calc(var(--u) * 18); display: flex; align-items: center; gap: calc(var(--u) * 26); padding: calc(var(--u) * 13) calc(var(--u) * 18); }
+.clock { right: calc(var(--u) * 18); display: grid; gap: calc(var(--u) * 8); padding: calc(var(--u) * 13) calc(var(--u) * 18) calc(var(--u) * 11); min-width: calc(var(--u) * 330); }
+.clock-top { display: flex; justify-content: space-between; align-items: center; gap: calc(var(--u) * 18); }
+.clock .time { font: 500 calc(var(--u) * 30)/1 var(--mono); letter-spacing: .04em; }
+.phase { color: var(--warm-soft, var(--warm)); }
+[data-variant="may"] .phase { color: var(--tech); }
+.tbar { position: relative; height: calc(var(--u) * 4); border-radius: 999px; background: rgba(255,255,255,.10); }
+[data-variant="prop"] .tbar::after { content: ""; position: absolute; left: 63.6%; right: 0; top: 0; bottom: 0; border-radius: 0 999px 999px 0; background: rgba(210,76,66,.30); }
+.tbar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; background: var(--text); opacity: .75; width: var(--tv, 0.3%); z-index: 1; transition: width .4s ease; }
+.tbar b { position: absolute; left: 63.6%; top: calc(var(--u) * -4); width: calc(var(--u) * 2); height: calc(var(--u) * 12); background: var(--warm); z-index: 2; }
+.tl { display: flex; justify-content: space-between; position: relative; }
+.tl span { font: 500 calc(var(--u) * 11)/1 var(--mono); color: var(--muted); letter-spacing: .06em; }
+.tl .cf { position: absolute; left: 63.6%; transform: translateX(-50%); color: var(--warm); }
+.danger-banner { position: absolute; top: calc(var(--u) * 116); left: 50%; transform: translateX(-50%); padding: calc(var(--u) * 11) calc(var(--u) * 20); display: none; gap: calc(var(--u) * 12); align-items: center; border-color: var(--danger); }
+[data-state="pursuit"] .danger-banner { display: flex; }
+
+/* menu screen */
+.dim { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(6,8,12,.35), rgba(6,8,12,.82)); backdrop-filter: blur(calc(var(--u) * 3)); }
+.menu-card { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); width: calc(var(--u) * 600); padding: calc(var(--u) * 44) calc(var(--u) * 48) calc(var(--u) * 32); display: grid; gap: calc(var(--u) * 14); justify-items: center; text-align: center; }
+.menu-card .orb { width: calc(var(--u) * 76); height: calc(var(--u) * 76); }
+.menu-title { font-size: calc(var(--u) * 60); font-weight: 650; line-height: .95; letter-spacing: .01em; background: var(--title-fill); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: calc(var(--u) * 2); }
+[data-font="archivo"][data-variant="prop"] .menu-title { text-transform: uppercase; font-size: calc(var(--u) * 74); letter-spacing: .02em; }
+.menu-btns { display: grid; gap: calc(var(--u) * 11); width: 100%; margin-top: calc(var(--u) * 10); }
+.menu-btns .btn { padding: calc(var(--u) * 15) calc(var(--u) * 18); font-size: calc(var(--u) * 15); justify-content: space-between; }
+.menu-btns .btn.primary { justify-content: center; }
+.menu-foot { display: flex; justify-content: space-between; width: 100%; margin-top: calc(var(--u) * 6); }
+.civic { position: absolute; left: 50%; bottom: calc(var(--u) * 34); transform: translateX(-50%); width: calc(var(--u) * 1180); padding: calc(var(--u) * 12) calc(var(--u) * 22); display: flex; align-items: center; gap: calc(var(--u) * 18); }
+.civic .cap { color: var(--tech); white-space: nowrap; }
+
+/* character screen */
+.sheet { position: absolute; left: calc(var(--u) * 150); right: calc(var(--u) * 150); top: calc(var(--u) * 70); bottom: calc(var(--u) * 70); padding: calc(var(--u) * 30) calc(var(--u) * 34); display: grid; grid-template-rows: auto minmax(0, 1fr); gap: calc(var(--u) * 22); }
+.sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: calc(var(--u) * 20); }
+.sheet-title { font-size: calc(var(--u) * 32); font-weight: 650; letter-spacing: .08em; text-transform: uppercase; background: var(--title-fill); -webkit-background-clip: text; background-clip: text; color: transparent; }
+[data-font="archivo"][data-variant="prop"] .sheet-title { font-size: calc(var(--u) * 40); letter-spacing: .04em; }
+.sheet-body { display: grid; grid-template-columns: calc(var(--u) * 560) minmax(0, 1fr); gap: calc(var(--u) * 22); min-height: 0; }
+.col { display: grid; gap: calc(var(--u) * 14); align-content: start; min-width: 0; }
+.card { padding: calc(var(--u) * 18) calc(var(--u) * 20); display: grid; gap: calc(var(--u) * 10); box-shadow: none; }
+.ident { display: grid; grid-template-columns: calc(var(--u) * 140) minmax(0, 1fr); gap: calc(var(--u) * 18); align-items: start; }
+.portrait { padding: calc(var(--u) * 8); border-radius: calc(var(--radius) * .8); box-shadow: none; }
+.portrait img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; border-radius: calc(var(--radius) * .5); background: #0d0f14; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 12); }
+.acard { padding: calc(var(--u) * 14) calc(var(--u) * 16); display: grid; gap: calc(var(--u) * 6); box-shadow: none; }
+.acard .top { display: flex; justify-content: space-between; align-items: baseline; gap: calc(var(--u) * 8); }
+.acard h4 { margin: 0; font-size: calc(var(--u) * 17); font-weight: 600; }
+.tag { font: 500 calc(var(--u) * 11)/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+.tag.lit { color: var(--safe); }
+.tag.locked { color: var(--muted); }
+.tag.need { color: var(--warm); }
+[data-variant="may"] .tag.lit { color: var(--tech); }
+.facts { display: grid; gap: calc(var(--u) * 7); }
+.facts div { font-size: calc(var(--u) * 14); display: flex; gap: calc(var(--u) * 10); line-height: 1.35; }
+.facts div::before { content: ""; flex: none; width: calc(var(--u) * 6); height: calc(var(--u) * 6); margin-top: calc(var(--u) * 7); border-radius: 50%; background: var(--warm); }
+.facts em { font-style: normal; color: var(--muted); }
+[data-variant="may"] .facts div::before { background: var(--tech); }
+.corner { position: absolute; width: calc(var(--u) * 22); height: calc(var(--u) * 22); border-color: var(--tech); opacity: .7; display: none; }
+[data-variant="may"] .corner { display: block; }
+.corner.tl { left: calc(var(--u) * -1); top: calc(var(--u) * -1); border-left: 2px solid; border-top: 2px solid; }
+.corner.br { right: calc(var(--u) * -1); bottom: calc(var(--u) * -1); border-right: 2px solid; border-bottom: 2px solid; }
+
+/* "now" reproductions (current amber shell) */
+.now { --u: calc(100cqw / 1920); position: absolute; inset: 0; background: #111317; color: #d4c9b3; font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; }
+.now-frame { position: absolute; inset: calc(var(--u) * 70) calc(var(--u) * 90); border: 1px solid rgba(212,201,179,.08); }
+.now-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(var(--u) * 1240); padding: calc(var(--u) * 60) calc(var(--u) * 80); background: rgba(22,23,25,.96); border: 1px solid rgba(212,201,179,.18); border-left: calc(var(--u) * 8) solid #cf9345; display: grid; gap: calc(var(--u) * 26); }
+.now-eyebrow { font: 700 calc(var(--u) * 17)/1 inherit; letter-spacing: .18em; color: #cf9345; }
+.now-title { font: 400 calc(var(--u) * 118)/1 Georgia, "Times New Roman", serif; color: #e7dcc6; }
+.now-sub { font-size: calc(var(--u) * 24); line-height: 1.55; color: #b8ae9c; max-width: calc(var(--u) * 900); }
+.now-btns { display: flex; gap: calc(var(--u) * 12); }
+.now-btn { font: 700 calc(var(--u) * 16)/1 inherit; letter-spacing: .08em; padding: calc(var(--u) * 18) calc(var(--u) * 20); background: #292825; border: 1px solid rgba(212,201,179,.18); color: #d4c9b3; }
+.now-btn.p { background: #5a4128; border-color: #cf9345; }
+.now-btn.d { opacity: .45; }
+.now-strip { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid rgba(212,201,179,.18); }
+.now-strip div { padding: calc(var(--u) * 18); display: grid; gap: calc(var(--u) * 10); font-size: calc(var(--u) * 15); }
+.now-strip div + div { border-left: 1px solid rgba(212,201,179,.18); }
+.now-strip span { font-size: calc(var(--u) * 12); letter-spacing: .14em; color: #8c887f; }
+.now-sheet { position: absolute; left: calc(var(--u) * 360); right: calc(var(--u) * 360); top: calc(var(--u) * 170); bottom: calc(var(--u) * 170); padding: calc(var(--u) * 26); background: rgba(22,23,25,.97); border: 1px solid rgba(212,201,179,.18); display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: calc(var(--u) * 18); }
+.now-head { display: grid; grid-template-columns: calc(var(--u) * 116) minmax(0, 1fr) auto; gap: calc(var(--u) * 20); align-items: start; }
+.now-head img { width: calc(var(--u) * 116); height: calc(var(--u) * 116); object-fit: cover; border: 1px solid rgba(212,201,179,.18); }
+.now-h { font: 400 calc(var(--u) * 46)/1 Georgia, serif; color: #e7dcc6; }
+.now-lbl { font-size: calc(var(--u) * 12); font-weight: 700; letter-spacing: .16em; color: #cf9345; }
+.now-p { font-size: calc(var(--u) * 17); line-height: 1.5; color: #c2b8a6; }
+.now-close { font-size: calc(var(--u) * 12); font-weight: 700; letter-spacing: .1em; padding: calc(var(--u) * 12) calc(var(--u) * 16); border: 1px solid #58aab2; color: #d4c9b3; }
+.now-par { border: 1px solid rgba(212,201,179,.14); padding: calc(var(--u) * 16); display: grid; gap: calc(var(--u) * 10); }
+.now-track { height: calc(var(--u) * 7); background: #292825; position: relative; }
+.now-track i { position: absolute; left: 0; top: 0; bottom: 0; width: 2%; background: #cf9345; }
+.now-cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: calc(var(--u) * 16); min-height: 0; }
+.now-col { border: 1px solid rgba(212,201,179,.14); padding: calc(var(--u) * 16); display: grid; gap: calc(var(--u) * 12); align-content: start; }
+.now-ab { border-left: calc(var(--u) * 3) solid #58aab2; padding: calc(var(--u) * 10) calc(var(--u) * 14); background: #1b1c1e; display: grid; gap: calc(var(--u) * 6); }
+.now-ab strong { font: 400 calc(var(--u) * 19)/1.2 Georgia, serif; color: #e7dcc6; }
+.now-ab em { font-style: normal; font-size: calc(var(--u) * 12); color: #cf9345; letter-spacing: .1em; }
+
+/* dialogue stage */
+.only-may, .only-prop { display: none; }
+[data-variant="may"] .only-may { display: block; }
+[data-variant="prop"] .only-prop { display: block; }
+.nd-panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(var(--u) * 746); padding: calc(var(--u) * 34) calc(var(--u) * 38); background: #17191d; border: 1px solid rgba(212,201,179,.16); border-left: calc(var(--u) * 6) solid #cf9345; display: grid; gap: calc(var(--u) * 16); font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; color: #d4c9b3; }
+.nd-sp { font-size: calc(var(--u) * 12); letter-spacing: .16em; color: #cf9345; }
+.nd-t { font: 400 calc(var(--u) * 34)/1.2 Georgia, serif; color: #e7dcc6; }
+.nd-gate { border: 1px solid rgba(212,201,179,.16); border-left: calc(var(--u) * 3) solid #58aab2; padding: calc(var(--u) * 14); display: grid; gap: calc(var(--u) * 10); }
+.nd-gate b { font-size: calc(var(--u) * 20); color: #e7dcc6; }
+.nd-gate .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 8); font-size: calc(var(--u) * 12); color: #8c887f; }
+.nd-gate .row2 span { background: #1f2124; padding: calc(var(--u) * 8); display: flex; justify-content: space-between; }
+.nd-p { font-size: calc(var(--u) * 17); line-height: 1.5; }
+.nd-btns { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 8); }
+.nd-btns span { font-size: calc(var(--u) * 14); padding: calc(var(--u) * 10) calc(var(--u) * 12); background: #292825; border: 1px solid rgba(212,201,179,.2); }
+.nd-btns span.p { background: #5a4128; border-color: #cf9345; }
+.od-card { position: absolute; left: 50%; bottom: calc(var(--u) * 80); transform: translateX(-50%); width: calc(var(--u) * 906); padding: calc(var(--u) * 30) calc(var(--u) * 32); display: grid; gap: calc(var(--u) * 16); }
+.od-row { display: grid; grid-template-columns: calc(var(--u) * 72) minmax(0, 1fr); gap: calc(var(--u) * 18); align-items: start; }
+.od-row img { width: calc(var(--u) * 72); height: calc(var(--u) * 72); object-fit: cover; border: 1px solid var(--line); }
+.od-line { font-size: calc(var(--u) * 26); font-weight: 600; line-height: 1.3; }
+.od-opt { display: grid; grid-template-columns: calc(var(--u) * 30) minmax(0, 1fr); gap: calc(var(--u) * 12); padding: calc(var(--u) * 14) calc(var(--u) * 16); border: 1px solid var(--line); border-radius: calc(var(--u) * 6); align-items: start; }
+.od-opt .n { width: calc(var(--u) * 26); height: calc(var(--u) * 26); display: grid; place-items: center; font: 600 calc(var(--u) * 13)/1 var(--mono); border: 1px solid var(--line); border-radius: calc(var(--u) * 4); }
+.od-opt .t { font-size: calc(var(--u) * 18); }
+.od-meta { font: 600 calc(var(--u) * 12)/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase; margin-top: calc(var(--u) * 6); }
+.pd-card { position: absolute; left: 50%; bottom: calc(var(--u) * 70); transform: translateX(-50%); width: calc(var(--u) * 880); padding: calc(var(--u) * 26) calc(var(--u) * 30); display: grid; grid-template-columns: calc(var(--u) * 116) minmax(0, 1fr); gap: calc(var(--u) * 26); }
+.pd-por { display: grid; gap: calc(var(--u) * 10); align-content: start; }
+.pd-por img { width: calc(var(--u) * 116); height: calc(var(--u) * 116); object-fit: cover; border-radius: calc(var(--u) * 6); border: 1px solid rgba(212,157,87,.45); }
+.pd-name { font: 600 calc(var(--u) * 15)/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--warm); }
+.pd-role { font-size: calc(var(--u) * 13); color: var(--muted); line-height: 1.35; }
+.pd-main { display: grid; gap: calc(var(--u) * 14); min-width: 0; }
+.pd-hist { display: grid; gap: calc(var(--u) * 5); font-size: calc(var(--u) * 14); color: var(--muted); opacity: .75; padding-bottom: calc(var(--u) * 10); border-bottom: 1px solid var(--line); }
+.pd-hist b { font: 600 calc(var(--u) * 11)/1 var(--mono); letter-spacing: .14em; margin-right: calc(var(--u) * 8); }
+.pd-gest { font-size: calc(var(--u) * 16); font-style: italic; color: var(--muted); line-height: 1.45; }
+.pd-say { font-size: calc(var(--u) * 23); line-height: 1.4; color: var(--text); }
+.pd-opts { display: grid; gap: calc(var(--u) * 6); margin-top: calc(var(--u) * 4); }
+.pd-opt { display: grid; grid-template-columns: calc(var(--u) * 28) minmax(0, 1fr) auto; gap: calc(var(--u) * 12); align-items: center; padding: calc(var(--u) * 9) calc(var(--u) * 12); border-radius: calc(var(--u) * 6); border: 1px solid transparent; font-size: calc(var(--u) * 17); }
+.pd-opt:hover { background: rgba(76,124,200,.12); }
+.pd-opt .k { width: calc(var(--u) * 24); height: calc(var(--u) * 24); display: grid; place-items: center; font: 600 calc(var(--u) * 12)/1 var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: calc(var(--u) * 4); }
+.pd-opt.locked { color: var(--muted); }
+.chipg { display: inline-flex; align-items: center; gap: calc(var(--u) * 5); font: 600 calc(var(--u) * 11)/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; padding: calc(var(--u) * 4) calc(var(--u) * 7); border-radius: calc(var(--u) * 3); margin-right: calc(var(--u) * 10); vertical-align: calc(var(--u) * 2); }
+.chipg.lit { color: var(--warm); border: 1px solid rgba(212,157,87,.6); }
+.chipg.no { color: var(--muted); border: 1px solid var(--line); }
+.cost { font: 500 calc(var(--u) * 13)/1 var(--mono); white-space: nowrap; }
+.cost.time { color: var(--warm); }
+.cost.par { color: #7fa6e6; }
+.cost.why { color: var(--muted); }
+.pd-foot { display: flex; justify-content: space-between; font: 500 calc(var(--u) * 12)/1 var(--mono); color: var(--muted); letter-spacing: .08em; padding-top: calc(var(--u) * 8); border-top: 1px solid var(--line); }
+</style>
+
+<div class="wrap" id="app" data-variant="prop" data-orb="cyan" data-surface="glass" data-font="dm" data-state="clear">
+
+  <header class="intro">
+    <div class="eyebrow">The Getaway · шаг 1 плана восстановления · версия 9</div>
+    <h1>Макет интерфейса вокруг принятой графики</h1>
+    <p class="muted">Содержимое на всех вариантах одинаковое и взято из текущей игры. Меняется только вид. «Сейчас» на улице — настоящий кадр игры от 17 октября; остальное — HTML-макет поверх того же кадра в масштабе 1920×1080. Ниже тот же док показан в натуральную величину.</p>
+  </header>
+
+  <div class="controls" role="group" aria-label="Параметры макета">
+    <div class="ctl"><span class="ctl-label">Вариант</span>
+      <div class="seg" data-key="variant">
+        <button type="button" id="v-now" data-val="now" aria-pressed="false">Сейчас</button>
+        <button type="button" id="v-may" data-val="may" aria-pressed="false">Май, как было</button>
+        <button type="button" id="v-prop" data-val="prop" aria-pressed="true">Предложение</button>
+      </div>
+    </div>
+    <div class="ctl"><span class="ctl-label">Состояние</span>
+      <div class="seg new-only" data-key="state">
+        <button type="button" id="st-clear" data-val="clear" aria-pressed="true">Спокойно</button>
+        <button type="button" id="st-pursuit" data-val="pursuit" aria-pressed="false">Погоня</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="stage" aria-labelledby="h-street">
+    <div class="stage-head"><h2 id="h-street">Улица и нижний док</h2><span class="note">Док — 17% высоты, полосы 24 / 25 / 27 / 24. Синий — основа и паранойя, амбер — акценты, красный — опасность</span></div>
+    <div class="screen">
+      <img class="world" src="assets/street-now.jpg" alt="Кадр игры: перекрёсток HIDZU, Лира, Наила, остановка">
+      <div class="ui v-new">
+        <div class="vig"></div>
+        <div class="wl stack" style="left:calc(var(--u)*404);top:calc(var(--u)*527);min-width:calc(var(--u)*168)"><span class="sys">TRANSIT · 18:31</span><span>Evening services</span></div>
+        <div class="wl person" style="left:calc(var(--u)*404);top:calc(var(--u)*617);min-width:calc(var(--u)*72)">Naila</div>
+        <div class="wl" style="left:calc(var(--u)*481);top:calc(var(--u)*603);min-width:calc(var(--u)*112)"><span class="key">E</span><span>Talk</span></div>
+        <div class="wl" style="left:calc(var(--u)*754);top:calc(var(--u)*704);min-width:calc(var(--u)*106)">Safehouse</div>
+        <div class="wobj" style="left:calc(var(--u)*719);top:calc(var(--u)*586)"><svg class="chev" viewBox="0 0 18 12" aria-hidden="true"><path d="M1 1 L9 10 L17 1" style="fill:none;stroke:#d49d57;stroke-width:2.4;stroke-linejoin:round"/></svg></div>
+        <div class="wobj" style="left:calc(var(--u)*497);top:calc(var(--u)*636)"><svg class="worb" viewBox="0 0 64 64" aria-label="George"><circle cx="32" cy="32" r="32" style="fill:#0c1018"/><path d="M32 16 L46 24 L32 32 L18 24 Z" style="fill:rgba(255,255,255,.10)"/><circle cx="32" cy="32" r="10" style="fill:none;stroke:var(--orb);stroke-width:2.5"/><circle cx="32" cy="32" r="6" style="fill:none;stroke:var(--orb);stroke-width:1.5"/><path d="M32 22 V26 M32 38 V42 M22 32 H26 M38 32 H42" style="stroke:var(--orb);stroke-width:2;stroke-linecap:round"/><circle cx="32" cy="32" r="2" style="fill:var(--orb)"/></svg></div>
+        <div class="backing" id="dock-backing"><img src="assets/street-now.jpg" alt=""></div>
+
+        <div class="hud-top menu-btn panel vf neutral"><span class="cap" style="color:var(--text)">Menu</span><span class="key">Esc</span></div>
+        <div class="hud-top clock panel vf cool">
+          <div class="clock-top">
+            <span class="time" data-t-clear="18:31" data-t-pursuit="20:04">18:31</span>
+            <span class="cap phase" data-t-clear="Dusk" data-t-pursuit="Blue hour">Dusk</span>
+          </div>
+          <div class="tbar"><i></i><b></b></div>
+          <div class="tl"><span>18:30</span><span class="cf">Curfew 22:00</span><span>24:00</span></div>
+          <div class="obs"><svg class="eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12 C5 6.5 9 4 12 4 C15 4 19 6.5 22 12 C19 17.5 15 20 12 20 C9 20 5 17.5 2 12 Z" style="fill:none;stroke:currentColor;stroke-width:1.7"/><circle cx="12" cy="12" r="3.3" style="fill:currentColor"/></svg><span data-t-clear="Unobserved" data-t-pursuit="Pursuit · Needle verifying">Unobserved</span></div>
+        </div>
+        <div class="danger-banner panel"><span class="status">Pursuit</span><span class="txt">Security noticed you. Break the sightline behind the service screen.</span></div>
+
+        <div class="dock" id="dock-src">
+          <div class="lane panel vf cool watch map">
+            <div class="lane-head"><span class="cap">Map</span><span class="small">Known places</span></div>
+            <div class="lane-body">
+              <svg viewBox="100 4 220 118" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Изометрическая схема известных мест">
+                <polygon points="210.0,8.0 305.3,63.0 210.0,118.0 114.7,63.0" style="fill:rgba(255,255,255,.025)"/>
+                <polygon points="210.0,12.4 246.2,33.3 210.0,54.2 173.8,33.3" style="fill:rgba(255,255,255,.075);stroke:rgba(255,255,255,.10);stroke-width:.6"/>
+                <polygon points="261.4,42.1 297.6,63.0 261.4,83.9 225.2,63.0" style="fill:rgba(255,255,255,.075);stroke:rgba(255,255,255,.10);stroke-width:.6"/>
+                <polygon points="158.6,42.1 194.8,63.0 158.6,83.9 122.4,63.0" style="fill:rgba(255,255,255,.075);stroke:rgba(255,255,255,.10);stroke-width:.6"/>
+                <polygon points="210.0,71.8 246.2,92.7 210.0,113.6 173.8,92.7" style="fill:rgba(255,255,255,.075);stroke:rgba(255,255,255,.10);stroke-width:.6"/>
+                <polygon points="265.3,48.7 290.0,63.0 267.2,76.2 242.4,61.9" style="fill:none;stroke:var(--tech);stroke-width:1;stroke-dasharray:2 2"/>
+                <polygon points="211.9,75.1 234.8,88.3 231.9,89.9 209.0,76.8" style="fill:var(--muted);opacity:.7"/>
+                <line x1="222.4" y1="65.8" x2="236.7" y2="74.0" class="chk" style="stroke:var(--muted);stroke-width:2.2"/>
+                <polygon points="234.8,59.5 238.3,65.5 231.3,65.5" style="fill:var(--tech)"/>
+                <polygon points="253.8,82.6 257.3,88.6 250.3,88.6" style="fill:var(--tech)"/>
+                <rect x="263.2" y="59.0" width="8" height="8" style="fill:var(--tech)"/><text x="275.2" y="66.0" class="ml">HIDZU</text>
+                <circle cx="197.6" cy="67.9" r="5.5" style="fill:none;stroke:var(--safe);stroke-width:1.6"/><text x="189.6" y="79.9" text-anchor="end" class="ml">Safehouse</text>
+                <circle cx="205.2" cy="57.0" r="3.6" style="fill:var(--warm)"/><text x="198.2" y="54.0" text-anchor="end" class="ml">Lira</text>
+                <circle cx="156.7" cy="56.4" r="3.6" style="fill:var(--warm)"/><text x="149.7" y="59.4" text-anchor="end" class="ml">Naila</text>
+                <circle cx="206.2" cy="66.3" r="3.4" style="fill:var(--text)"/>
+                <circle cx="206.2" cy="66.3" r="7.5" style="fill:none;stroke:var(--text);stroke-opacity:.45"/>
+                <text x="225.5" y="99.9" class="ml">Screen</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="lane panel vf neutral">
+            <div class="lane-head"><span class="cap">Protagonist</span><span class="btn sm">Character <span class="key">C</span></span></div>
+            <div class="lane-body">
+              <div class="name display">The Neighbor</div>
+              <div class="par">
+                <div class="par-top"><span class="cap">Paranoia</span><span class="tier" data-t-clear="Calm" data-t-pursuit="Uneasy">Calm</span></div>
+                <div class="track ptrack"><i></i><s></s></div>
+              </div>
+              <div class="row"><span class="abil">Read people</span><span class="abil">Negotiate</span><span class="abil">Blend in</span></div>
+            </div>
+          </div>
+
+          <div class="lane panel vf cool watch george">
+            <div class="lane-head"><span class="cap">George</span><span class="status" data-t-clear="Clear" data-t-pursuit="Pursuit">Clear</span></div>
+            <div class="lane-body">
+              <div class="george-line">
+                <svg class="orb" viewBox="0 0 64 64" aria-hidden="true">
+                  <circle cx="32" cy="32" r="32" style="fill:#0c1018"/>
+                  <path d="M32 16 L46 24 L32 32 L18 24 Z" style="fill:rgba(255,255,255,.10)"/>
+                  <circle cx="32" cy="32" r="10" style="fill:none;stroke:var(--orb);stroke-width:2.5"/>
+                  <circle cx="32" cy="32" r="6" style="fill:none;stroke:var(--orb);stroke-width:1.5"/>
+                  <path d="M32 22 V26 M32 38 V42 M22 32 H26 M38 32 H42" style="stroke:var(--orb);stroke-width:2;stroke-linecap:round"/>
+                  <circle cx="32" cy="32" r="2" style="fill:var(--orb)"/>
+                  <path d="M8 8 H12 V12 M56 8 H52 V12 M8 56 H12 V52 M56 56 H52 V52" style="fill:none;stroke:var(--orb);stroke-width:1.5;opacity:.4"/>
+                </svg>
+                <span class="txt" data-t-clear="Lira is beside the crossing. Hear her offer before heading toward HIDZU." data-t-pursuit="He is checking where he last saw you. Get behind the service screen and stay out of sight.">Lira is beside the crossing. Hear her offer before heading toward HIDZU.</span>
+              </div>
+              <div class="row"><span class="btn sm">What do I know?</span><span class="btn sm">Observe <span class="key">O</span></span></div>
+            </div>
+          </div>
+
+          <div class="lane panel vf warm">
+            <div class="lane-head"><span class="cap">Current beat</span><span class="pips"><i></i><i></i><i></i><i></i><i></i><span class="pipn" data-t-clear="1 / 5" data-t-pursuit="4 / 5">1 / 5</span></span></div>
+            <div class="lane-body">
+              <div class="beat-title display" data-t-clear="Meet Lira at the crossing" data-t-pursuit="Lose them, then return to Lira">Meet Lira at the crossing</div>
+              <div class="small" data-t-clear="She waits beside the starting crossing. Walk close and press E." data-t-pursuit="Break sight behind the service screen. The case stays with you.">She waits beside the starting crossing. Walk close and press E.</div>
+              <div class="row"><span class="btn sm">Wait 30m</span><span class="btn sm">Rest 30m</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" aria-labelledby="h-one">
+    <div class="stage-head"><h2 id="h-one">Док в натуральную величину</h2><span class="note">1920 px по ширине, как на мониторе. Текст не мельче 12 px. Прокрути вбок</span></div>
+    <div class="oneone"><div class="ui one v-new" id="dock-one"></div><img class="v-now nowstrip" src="assets/street-now.jpg" alt="Текущий док в натуральную величину"></div>
+  </section>
+
+  <section class="stage" aria-labelledby="h-menu">
+    <div class="stage-head"><h2 id="h-menu">Главное меню</h2><span class="note">Структура мая: орб, заголовок, кнопки-пилюли, отдельные настройки. Внизу — гражданское объявление HIDZU</span></div>
+    <div class="screen">
+      <img class="world crop" src="assets/street-now.jpg" alt="">
+      <div class="now v-now">
+        <div class="now-frame"></div>
+        <div class="now-card">
+          <div class="now-eyebrow">HIDZU CONTROL DISTRICT / LEVEL 0</div>
+          <div class="now-title">Tokyo Escape</div>
+          <div class="now-sub">Surveillance, paranoia, dialogue, and escape through controlled Tokyo.</div>
+          <div class="now-btns"><span class="now-btn p">NEW GAME</span><span class="now-btn d">CONTINUE</span><span class="now-btn">GAME DESIGN BIBLE F1</span><span class="now-btn">УКР</span></div>
+          <div class="now-strip"><div><span>IDENTITY</span>Authored civilian cover</div><div><span>PRESSURE</span>Named Paranoia conditions</div><div><span>CHOICES</span>Ability, fact, or declared cost</div></div>
+        </div>
+      </div>
+      <div class="ui v-new">
+        <div class="dim"></div>
+        <div class="menu-card panel vf cool">
+          <svg class="orb" viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="32" r="32" style="fill:#0c1018"/>
+            <path d="M32 16 L46 24 L32 32 L18 24 Z" style="fill:rgba(255,255,255,.10)"/>
+            <circle cx="32" cy="32" r="10" style="fill:none;stroke:var(--orb);stroke-width:2.5"/>
+            <circle cx="32" cy="32" r="6" style="fill:none;stroke:var(--orb);stroke-width:1.5"/>
+            <path d="M32 22 V26 M32 38 V42 M22 32 H26 M38 32 H42" style="stroke:var(--orb);stroke-width:2;stroke-linecap:round"/>
+            <circle cx="32" cy="32" r="2" style="fill:var(--orb)"/>
+            <path d="M8 8 H12 V12 M56 8 H52 V12 M8 56 H12 V52 M56 56 H52 V52" style="fill:none;stroke:var(--orb);stroke-width:1.5;opacity:.4"/>
+          </svg>
+          <span class="cap" style="color:var(--tech)">The Getaway · Level 0</span>
+          <div class="menu-title display">Tokyo Escape</div>
+          <div class="small" style="font-size:calc(var(--u)*15);max-width:calc(var(--u)*420)">One evening. One district. Medicine for Lira, a way out for you.</div>
+          <div class="menu-btns">
+            <span class="btn primary">New game</span>
+            <span class="btn">Continue <span class="key">18:46 · The Neighbor</span></span>
+            <span class="btn">Game Design Bible <span class="key">F1</span></span>
+            <span class="btn alt">Settings <span class="key">Language · Sound · Text size</span></span>
+          </div>
+          <div class="menu-foot"><span class="cap">EN · УК</span><span class="cap">Alpha · Level 0</span></div>
+        </div>
+        <div class="civic panel vf cool"><span class="cap">HIDZU civic notice</span><span class="small">Curfew begins at 22:00. Unregistered presence after curfew is reviewed for your safety.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" aria-labelledby="h-char">
+    <div class="stage-head"><h2 id="h-char">Character screen</h2><span class="note">Рамка «Operative Profile», внутри — кавер, способности, исследования, факты. Без SPECIAL, XP и уровней</span></div>
+    <div class="screen">
+      <img class="world crop" src="assets/street-now.jpg" alt="">
+      <div class="now v-now" style="background:rgba(10,11,13,.82)">
+        <div class="now-sheet">
+          <div class="now-head">
+            <img src="assets/portrait.png" alt="Портрет протагониста">
+            <div style="display:grid;gap:calc(var(--u)*10)"><span class="now-lbl">PROTAGONIST PROFILE</span><span class="now-h">The Neighbor</span><span class="now-p">You learned which shopkeepers talk, which queues move, and when a polite question opens more than a locked door.</span></div>
+            <span class="now-close">CLOSE</span>
+          </div>
+          <div class="now-par"><span class="now-lbl" style="font-size:calc(var(--u)*12)">PARANOIA CONDITION · <span style="color:#e7dcc6">Calm</span></span><div class="now-track"><i></i></div><span class="now-p" style="font-size:calc(var(--u)*14)">No recorded stress source.</span></div>
+          <div class="now-cols">
+            <div class="now-col"><span class="now-lbl">ABILITIES</span>
+              <div class="now-ab"><strong>Read People</strong><span class="now-p" style="font-size:calc(var(--u)*14)">Recognize what another person is protecting or withholding.</span><em>LIT · FRAGILE</em></div>
+              <div class="now-ab"><strong>Negotiate</strong><span class="now-p" style="font-size:calc(var(--u)*14)">Turn a credible conversation into a practical opening.</span><em>LIT · FRAGILE</em></div>
+              <div class="now-ab"><strong>Blend In</strong><span class="now-p" style="font-size:calc(var(--u)*14)">Behave like you belong inside an authored public context.</span><em>LIT · FRAGILE</em></div>
+            </div>
+            <div class="now-col"><span class="now-lbl">RESEARCH</span>
+              <div class="now-ab" style="border-left-color:#cf9345"><strong>Study Naila’s camera topology</strong><span class="now-p" style="font-size:calc(var(--u)*14)">Consume the topology fact and spend twenty world minutes to learn Terminal Craft.</span><em>FACT REQUIRED</em></div>
+              <div class="now-ab" style="border-left-color:#cf9345"><strong>Rehearse Brant’s delivery protocol</strong><span class="now-p" style="font-size:calc(var(--u)*14)">Consume the protocol fact and spend fifteen world minutes to learn Steady Voice.</span><em>FACT REQUIRED</em></div>
+              <span class="now-lbl">KNOWN FACTS</span><span class="now-p">No verified facts yet.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="ui v-new">
+        <div class="dim"></div>
+        <div class="sheet panel vf neutral">
+          <span class="corner tl"></span><span class="corner br"></span>
+          <div class="sheet-head">
+            <div style="display:grid;gap:calc(var(--u)*8)"><div class="sheet-title display">Operative profile</div><span class="small">Cover · Abilities · Research · Facts</span></div>
+            <div class="row"><span class="btn" style="border-color:var(--tech)">Profile</span><span class="btn">Dossier</span><span class="btn">Close <span class="key">Esc</span></span></div>
+          </div>
+          <div class="sheet-body">
+            <div class="col">
+              <div class="card panel">
+                <div class="ident">
+                  <div class="portrait panel vf cool"><img src="assets/portrait.png" alt="Портрет протагониста"></div>
+                  <div style="display:grid;gap:calc(var(--u)*8)">
+                    <span class="cap">Cover · playable</span>
+                    <span class="name display" style="font-size:calc(var(--u)*28)">The Neighbor</span>
+                    <span class="small">You learned which shopkeepers talk, which queues move, and when a polite question opens more than a locked door.</span>
+                  </div>
+                </div>
+              </div>
+              <div class="card panel">
+                <div class="par">
+                  <div class="par-top"><span class="cap">Paranoia</span><span class="tier" data-t-clear="Calm" data-t-pursuit="Uneasy">Calm</span></div>
+                  <div class="track ptrack"><i></i><s></s></div>
+                  <div class="zl"><span style="left:0">Calm</span><span style="left:40%">Uneasy</span><span style="left:70%">Shaken</span><span style="left:90%">Break</span></div>
+                </div>
+                <span class="small" data-t-clear="No recorded stress source." data-t-pursuit="Observed at the service locker · logistics camera.">No recorded stress source.</span>
+              </div>
+              <div class="card panel vf warm">
+                <span class="cap">Known facts</span>
+                <div class="facts">
+                  <div><span>Lira needs the confiscated clinic medkits <em>· Lira</em></span></div>
+                  <div><span>Public delivery processing closes at 22:00 <em>· Lira</em></span></div>
+                  <div><span>Connected camera terminal <em>· Naila</em></span></div>
+                </div>
+              </div>
+            </div>
+            <div class="col">
+              <div class="row"><span class="btn" style="box-shadow:inset 0 0 0 1px var(--tech)">Abilities</span><span class="btn">Research</span><span class="btn">Facts</span></div>
+              <div class="grid2">
+                <div class="acard panel"><div class="top"><h4 class="display">Read People</h4><span class="tag lit">Lit · fragile</span></div><span class="small">Recognize what another person is protecting or withholding.</span></div>
+                <div class="acard panel"><div class="top"><h4 class="display">Negotiate</h4><span class="tag lit">Lit · fragile</span></div><span class="small">Turn a credible conversation into a practical opening.</span></div>
+                <div class="acard panel"><div class="top"><h4 class="display">Blend In</h4><span class="tag lit">Lit · fragile</span></div><span class="small">Behave like you belong inside an authored public context.</span></div>
+                <div class="acard panel" style="opacity:.7"><div class="top"><h4 class="display">Steady Voice</h4><span class="tag locked">Not held</span></div><span class="small">Hold a cover story under questioning. Learn it through research.</span></div>
+              </div>
+              <span class="cap" style="margin-top:calc(var(--u)*6)">Research at the safehouse</span>
+              <div class="grid2">
+                <div class="acard panel vf warm"><div class="top"><h4 class="display">Study Naila’s camera topology</h4></div><span class="small">Spend the topology fact and 20 world minutes → Terminal Craft.</span><span class="tag need">Fact required</span></div>
+                <div class="acard panel vf warm"><div class="top"><h4 class="display">Rehearse Brant’s delivery protocol</h4></div><span class="small">Spend the protocol fact and 15 world minutes → Steady Voice.</span><span class="tag need">Fact required</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" aria-labelledby="h-dlg">
+    <div class="stage-head"><h2 id="h-dlg">Диалог: первая встреча с Лирой</h2><span class="note">Сейчас — экран правил. Май — твоя форма и голос. Предложение — твоя форма и голос плюс новые проверки</span></div>
+    <div class="screen">
+      <img class="world crop" src="assets/street-now.jpg" alt="">
+      <div class="now v-now" style="background:rgba(10,11,13,.72)">
+        <div class="nd-panel">
+          <div class="nd-sp">LIRA</div>
+          <div class="nd-t">“They seized the clinic’s last shipment.”</div>
+          <div class="nd-gate"><span style="font-size:calc(var(--u)*11);letter-spacing:.14em;color:#8c887f">SITUATION GATE <span style="float:right;color:#58aab2">MET</span></span><b>Read Lira’s stakes</b><div class="row2"><span>CHOSEN PATH <em style="font-style:normal;color:#d4c9b3">Read People</em></span><span>CONDITION <em style="font-style:normal;color:#d4c9b3">Met: Read People.</em></span></div></div>
+          <div class="nd-p">“The clinic lost its recognized identity. HIDZU calls that compliance. People still get sick. The medkits are in the service locker behind the checkpoint.”</div>
+          <div class="nd-p">“Delivery processing is open before 22:00. After curfew use the service side. Brant knows deliveries; Naila knows their cameras. Neither is compulsory.”</div>
+          <div class="nd-p">Clear and unobserved.</div>
+          <div class="nd-btns"><span class="p">“Why can’t the clinic appeal?” · Read People</span><span>“I will recover the medicine.”</span><span>Return to the street</span></div>
+        </div>
+      </div>
+      <div class="ui v-new">
+        <div class="dim" style="background:radial-gradient(ellipse at 50% 40%, rgba(6,8,12,.2), rgba(6,8,12,.7))"></div>
+        <div class="only-may">
+          <div class="od-card panel">
+            <span class="cap">Lira the smuggler</span>
+            <div class="od-row"><img src="assets/lira.png" alt="Портрет Лиры"><div class="od-line">Lira taps ash into a ration tin shaped like a coyote. “Need gear, gossip, or a miracle? Silver buys silence. Favours keep you breathing past curfew. Tonight I need one cache back.”</div></div>
+            <div class="od-opt"><span class="n">1</span><div><div class="t">What’s humming through the market tonight?</div><div class="od-meta" style="color:#38bdf8">Extract Lira’s market pulse and reserve locker intel.</div><div class="od-meta" style="color:#34d399">Reward: +30 XP · +₿18</div></div></div>
+            <div class="od-opt"><span class="n">2</span><div><div class="t">Walk me through the cache job.</div><div class="od-meta" style="color:#facc15">Quest · Start: Market cache recovery</div></div></div>
+            <div class="od-opt"><span class="n">3</span><div><div class="t">Keep that halo crooked, Lira.</div></div></div>
+            <span class="cap" style="text-align:right;color:var(--muted)">Press 1-9 to respond, Esc to disengage</span>
+          </div>
+        </div>
+        <div class="only-prop">
+          <div class="pd-card panel">
+            <div class="pd-por"><img src="assets/lira.png" alt="Портрет Лиры"><span class="pd-name">Lira</span></div>
+            <div class="pd-main">
+              <div class="pd-gest">She folds a pharmacy receipt into a paper crane and leaves it on the railing for the rain.</div>
+              <div class="pd-say">“They took the clinic’s medicine and gave us a receipt. HIDZU calls that compliance.”</div>
+              <div class="pd-opts">
+                <div class="pd-opt"><span class="k">1</span><span><span class="chipg lit">Read People</span>Why can’t the clinic just appeal?</span><span></span></div>
+                <div class="pd-opt"><span class="k">2</span><span>Where are the medkits now?</span><span class="cost time">5 min</span></div>
+                <div class="pd-opt"><span class="k">3</span><span>I’ll bring them back.</span><span></span></div>
+                <div class="pd-opt"><span class="k">4</span><span>Not tonight.</span><span></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="decide" aria-labelledby="h-new">
+    <h2 id="h-new">Версии 7–9</h2>
+    <ul>
+      <li>Твои решения: орб George — циан, кнопки — синие, стекло, DM Sans + DM Mono.</li>
+      <li>Циан = голос George, и только он: орб в доке, его рамка, линия и подсказки, плюс парящий орб у героя в мире. Так циан подкреплён и в HUD, и на улице.</li>
+      <li>Индикатор наблюдения под часами: глаз и состояние. «Unobserved» → «Pursuit · Needle verifying». Главная механика видна всегда.</li>
+      <li>Паранойя давит на экран: синяя виньетка по краям; при погоне она сгущается и по краю пульсирует красный.</li>
+      <li>Метки в мире — в том же стиле: табло и сейфхаус синие, люди амбером, «E · Talk» с клавишей. Над Лирой — амберная метка текущего шага.</li>
+      <li>Прогресс вечера в полосе текущего шага: 5 делений амбером (1/5 → 4/5 при погоне).</li>
+      <li>Экран «Диалог» (версия 9, упрощён): портрет, жест, реплика, 3–4 ответа под цифрами. Проверка — чип перед ответом (здесь Read People), цена — справа, только если она есть (здесь 5 минут). Закрытые ответы, цена в Paranoia и история разговора появляются только когда нужны, в этом кадре их нет. Правила не в речи.</li>
+      <li>Амбер теперь только докрашивает: люди, текущий шаг, прогресс, время, способности, факты. Не кнопки.</li>
+    </ul>
+  </section>
+
+  <section class="decide" aria-labelledby="h-ref">
+    <h2 id="h-ref">Откуда цвета предложения</h2>
+    <div class="ref">
+      <img src="assets/reference.jpg" alt="Референс kitbash-reference2: мокрый ночной перекрёсток HIDZU с тёплыми витринами">
+      <div class="sw">
+        <p class="muted">Синий — основа и паранойя. Амбер докрашивает. Красный — опасность. Циан — голос George.</p>
+        <div class="sw-row"><span class="chip" style="background:#070b14"></span><span>Основа: ночь, стекло</span><span class="hex">#070b14 · #0d1422</span></div>
+        <div class="sw-row"><span class="chip" style="background:#e8ebf1"></span><span>Текст</span><span class="hex">#e8ebf1</span></div>
+        <div class="sw-row"><span class="chip" style="background:#5b86c9"></span><span>Синий: основа, паранойя, система, кнопки</span><span class="hex">#5b86c9 · #7fa6e6</span></div>
+        <div class="sw-row"><span class="chip" style="background:var(--p-orb)"></span><span>Циан: только George — орб, его линия, орб в мире</span><span class="hex" id="orbhex">#7cc6d8</span></div>
+        <div class="sw-row"><span class="chip" style="background:#d49d57"></span><span>Амбер докрашивает: люди, текущий шаг, прогресс, время</span><span class="hex">#d49d57</span></div>
+        <div class="sw-row"><span class="chip" style="background:#e0483e"></span><span>Красный: опасность, погоня, после комендантского часа</span><span class="hex">#e0483e</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="decide" aria-labelledby="h-decide">
+    <h2 id="h-decide">Что решить</h2>
+    <ol>
+      <li>Это направление фиксируем как финальное для UI и отдаём в план Астре?</li>
+      <li>Что из новых вещей лишнее: виньетка, орб в мире, индикатор наблюдения, метка над Лирой, прогресс 1/5?</li>
+      <li>Высота дока 17% — подходит?</li>
+    </ol>
+    <p class="muted">Не менялось намеренно: мир и графика, содержимое (текущие системы), структура экранов мая. Это макет для решения, а не код игры.</p>
+  </section>
+</div>
+
+<script>
+(function () {
+  var app = document.getElementById('app');
+  var one = document.getElementById('dock-one');
+  var src = document.getElementById('dock-src');
+  var back = document.getElementById('dock-backing');
+  if (one && src && back) {
+    var b2 = back.cloneNode(true); b2.removeAttribute('id'); one.appendChild(b2);
+    var d2 = src.cloneNode(true); d2.removeAttribute('id'); one.appendChild(d2);
+  }
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem('getaway-ui-mock-v9') || '{}') || {}; } catch (e) { saved = {}; }
+  function apply() {
+    var state = app.dataset.state;
+    var variant = app.dataset.variant;
+    document.querySelectorAll('[data-t-clear]').forEach(function (el) {
+      el.textContent = state === 'pursuit' ? el.dataset.tPursuit : el.dataset.tClear;
+    });
+    document.querySelectorAll('.ptrack').forEach(function (t) {
+      t.style.setProperty('--pv', state === 'pursuit' ? '46%' : '12%');
+    });
+    document.querySelectorAll('.tbar').forEach(function (t) {
+      t.style.setProperty('--tv', state === 'pursuit' ? '28.5%' : '0.3%');
+    });
+    var oh = document.getElementById('orbhex');
+    if (oh) oh.textContent = app.dataset.orb === 'cyan' ? '#7cc6d8' : '#7aa2e0';
+    document.querySelectorAll('.pips').forEach(function (pp) {
+      var cur = state === 'pursuit' ? 4 : 1;
+      pp.querySelectorAll('i').forEach(function (i, idx) { i.className = idx + 1 < cur ? 'done' : (idx + 1 === cur ? 'now' : ''); });
+    });
+    document.querySelectorAll('.chk').forEach(function (el) {
+      el.style.stroke = state === 'pursuit' ? 'var(--danger)' : 'var(--muted)';
+    });
+    document.querySelectorAll('.seg').forEach(function (seg) {
+      var key = seg.dataset.key;
+      seg.querySelectorAll('button').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(app.dataset[key] === b.dataset.val));
+        if (seg.classList.contains('prop-only')) b.disabled = variant !== 'prop';
+        if (seg.classList.contains('new-only')) b.disabled = variant === 'now';
+      });
+    });
+    try { localStorage.setItem('getaway-ui-mock-v9', JSON.stringify({ variant: variant, orb: app.dataset.orb, surface: app.dataset.surface, font: app.dataset.font, state: state })); } catch (e) {}
+  }
+  ['variant', 'state'].forEach(function (k) { if (saved[k]) app.dataset[k] = saved[k]; });
+  document.querySelectorAll('.seg').forEach(function (seg) {
+    seg.addEventListener('click', function (ev) {
+      var b = ev.target.closest('button');
+      if (!b || b.disabled) return;
+      app.dataset[seg.dataset.key] = b.dataset.val;
+      apply();
+    });
+  });
+  apply();
+})();
+</script>

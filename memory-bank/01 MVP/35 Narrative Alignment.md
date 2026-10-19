@@ -24,7 +24,7 @@ All narrative content follows [[03 Lore/Plot Bible]], [[11 Level 0 Vertical Slic
 
 ## 4. Complete happy-path behavior
 
-Cover-select establishes one authored civilian life and its binary abilities. George frames the Miami goal and current lack of Hidzu Corporation concern without a lore dump. Lira makes the humanitarian bargain. Optional Naila and Brant conversations provide distinct facts. World messages show Hidzu Corporation's public story. The optional manifest can be recognized and explicitly copied. Lira's return and the safehouse debrief interpret only actual outcomes and point toward the father, Cold Iron, and Miami.
+Cover-select establishes one authored civilian life and its binary abilities. George frames the Miami goal and current lack of Hidzu Corporation concern without a lore dump. Lira makes the humanitarian bargain. Naila and Brant conversations (one required, `GDR-MIS-011`; Brant until B1-C0) provide distinct facts. World messages show Hidzu Corporation's public story. The optional manifest can be recognized and explicitly copied. Lira's return and the safehouse debrief interpret only actual outcomes and point toward the father, Cold Iron, and Miami.
 
 The emotional arc is `purpose → obligation → preparation → self-created exposure → controlled fear → earned escape → accountability → forward purpose`. Lira first asks for action, not allegiance. Naila and Brant reveal different survival literacies. The infiltration demonstrates the gap between Hidzu Corporation's public language and its effects. Return makes the player face the costs they accepted. Debrief converts those concrete events into durable self-knowledge and campaign direction.
 
@@ -78,7 +78,7 @@ Fail-forward is not cosmetic failure. It must change a declared cost or route co
 
 For every node record speaker, audience, emotional intent, exact player line, prerequisites, visible requirement, fact inputs, state effects, fail-forward, history text, English/UK copy, Plot Bible anchor, and owning decision IDs.
 
-Every debrief clause also needs an exact ledger predicate and mutually compatible ordering. Content must cover contacts both/one/neither, dusk/curfew, camera history unused/active/clean/traced, network peak, Needle verification, interception, Paranoia peak and significant sources/recovery, cover/abilities/research, the four Cold Iron evidence states, medkit return, transit validation, and deadline margin without producing contradictory prose.
+Every debrief clause also needs an exact ledger predicate and mutually compatible ordering. Content must cover contacts both/one, dusk/curfew, camera history unused/active/clean/traced, network peak, Needle verification, interception, Paranoia peak and significant sources/recovery, cover/abilities/research, the four Cold Iron evidence states, medkit return, transit validation, and deadline margin without producing contradictory prose.
 
 ## 12. Edge cases and prohibited shortcuts
 

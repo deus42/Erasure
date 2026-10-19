@@ -33,9 +33,27 @@ These aliases and exact Linear keys are authoritative for the implementation pro
 
 The table records creation states and ownership, not current operational state or a requirement to finish art before integrating gameplay. `GDR-GOV-010` authorizes the 2026-10-15 full-slice Goal: after this separately validated specification commit, one implementation owner coordinates existing tickets, connects the complete functional mission early, proves a representative encounter, and completes all requirements. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. All final closure and provisional-decision rules remain in force.
 
+## Block 1 work packages — 2026-10-19
+
+`GDR-GOV-012` adds a second program layer for the next iteration of the HIDZU block. Its copy source is `docs/specs/block-1/`, not this document: each Block 1 ticket description is a full copy of its specification file, and every specification change is re-copied into the ticket and read back. A ticket is created only when its specification exists. Exact keys are pending and are written here and in the [[12 Game Design Decision Register]] alias table on creation.
+
+| Alias | Exact Linear key | Title | Label | Owner / reviewer | Depends on | Copy source |
+|---|---|---|---|---|---|---|
+| B1 | pending | Block 1: HIDZU block to demo quality | Improvement | Requester | — | `docs/specs/block-1/README.md` and `F0-core-time-and-paranoia.md` |
+| B1-V1 | pending | Tokens, fonts and a colder interface | Improvement | Claude / Astra | D0 commit | Plan §7 (`docs/superpowers/plans/2026-10-18-block-1-implementation-plan.md`) |
+| B1-V2a | pending | HUD top: evening timeline, Paranoia panel, stage moments, PA | Feature | Claude / Astra | B1-V1 | `V2-hud.md`, part V2a |
+| B1-V2b | pending | HUD dock and current step | Improvement | Claude / Astra | B1-V2a | `V2-hud.md`, part V2b |
+| B1-V2c | pending | Main menu and Character screen | Improvement | Claude / Astra | B1-V2b | `V2-hud.md`, part V2c |
+| B1-V3 | pending | World labels and a crisp canvas | Improvement | Claude / Astra | B1-V1, B1-V2b | `V3-world-labels.md` |
+| B1-W1 | pending | Wet light on the accepted block | Improvement | Astra / Claude | D0 commit | `W1-wet-light.md` |
+
+Specifications still to write: B1-A1 (chime, tick, heartbeat), B1-Y1 (systems loop and balance tests), B1-Y2 (street life by stage), B1-E1 (ending logic), B1-V4 (dialogue window and voice pass), B1-V5 (ending screens), B1-W2 (replace greybox cubes), B1-W3 (block staging), B1-C0 (Tokyo cast sheet), B1-C1 (portrait concepts), B1-C2 (character sprites).
+
 `OPEN-*` items are ticket acceptance/freeze gates rather than a program-wide start gate. Each ticket may implement the queue's recorded recommendation as a reversible provisional trial only when its progress note and Linear comment identify the assumption, implementation seam, live proof, and rollback path. Provisional behavior cannot move beyond `In Review` or be described as final until the requester accepts, changes, postpones, or removes the decision.
 
 ## GET-139 — Tokyo escape vertical slice
+
+**Block 1 override — 2026-10-19:** Where this description conflicts with the Block 1 decisions in [[12 Game Design Decision Register]], those decisions win and the conflicting text is historical. Here that covers: optional contacts (`GDR-MIS-011`); the Continue Exploring / End Demo choice (`GDR-MIS-012`); the midnight list of unfinished requirements (`GDR-MIS-012`); the "Restart Attempt" label in the flow (GDR-SAFE-002).
 
 **Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
 
@@ -121,6 +139,8 @@ Run the complete matrix at 1280×720, 1440×900, and 1920×1080 in English and U
 Maintain decision/document/ticket bidirectional traceability, full 16-section specs, complete self-contained issue descriptions, resolved-open atomicity, valid links, current-authority terminology, Markdown hygiene, normalized Linear parity, and exact dependency relations. Record the five created keys and validation evidence in `progress/GET-139.md`. Do not commit until explicitly authorized and do not move any issue to `Done` until requester verification.
 
 ## T1 — Canonical game-design bible and decision register
+
+**Block 1 override — 2026-10-19:** Where this description conflicts with the Block 1 decisions in [[12 Game Design Decision Register]], those decisions win and the conflicting text is historical. Here that covers: optional contacts (`GDR-MIS-011`); the Continue Exploring / End Demo choice (`GDR-MIS-012`); the 16–18% dock height (`GDR-UI-008`).
 
 - **Label:** Improvement
 - **Initial state:** In Progress
@@ -340,6 +360,8 @@ Append the complete recovery/disposition ledger and reproduction commands to `pr
 
 ## T3 — Level 0 runtime and shared outdoor-layout contract
 
+**Block 1 override — 2026-10-19:** Where this description conflicts with the Block 1 decisions in [[12 Game Design Decision Register]], those decisions win and the conflicting text is historical. Here that covers: Rest removing 40 Paranoia (`GDR-TIME-009`); `OPEN-TIME-001` listed as an open blocker (resolved by `GDR-TIME-008`); midnight after the medkits are returned is the bittersweet ending, not failure (GDR-MIS-012).
+
 **Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
 
 - **Label:** Feature
@@ -438,6 +460,8 @@ Canonical detail is in [[11 Level 0 Vertical Slice Contract]] starting state, mo
 Update Architecture only for implemented ownership/data flow, the layout/content schema, Building Positioning Runbook inputs, MVP Readiness evidence states, and `progress/GET-203.md`. Add focused tests for layout validation, reachability without pathfinding, movement override/sliding, interaction results, pause ownership, clock boundaries, camera reset, save envelopes, baseline immutability, and incompatibility. After live proof and requester acceptance, run relevant validators plus the AGENTS closeout suite and guided AI regression; record human evidence separately because automation cannot accept movement feel or layout readability.
 
 ## T4 — Four-block Neo Tokyo 2 city rebuild
+
+**Block 1 override — 2026-10-19:** Where this description conflicts with the Block 1 decisions in [[12 Game Design Decision Register]], those decisions win and the conflicting text is historical. Here that covers: the 16–18% dock height (`GDR-UI-008`).
 
 **Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
 
@@ -740,6 +764,8 @@ Atomically update the Decision Register, Review Queue, layout contract, Art Dire
 
 ## T6 — Grounded actors, portraits, and entry-flow presentation
 
+**Block 1 override — 2026-10-19:** Where this description conflicts with the Block 1 decisions in [[12 Game Design Decision Register]], those decisions win and the conflicting text is historical. Here that covers: the 64×96 four-frame actor matrix (`GDR-ART-025`; frame size and anchor are open under `OPEN-ACT-002`); `OPEN-NAR-010` listed as an open blocker (resolved by `GDR-SET-008`).
+
 **Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
 
 - **Label:** Improvement
@@ -1019,6 +1045,8 @@ Update surveillance/stealth/combat specs only with approved tuning, Architecture
 
 ## T9 — Dialogue, George, facts, dossier, social feed, and four-lane HUD
 
+**Block 1 override — 2026-10-19:** Where this description conflicts with the Block 1 decisions in [[12 Game Design Decision Register]], those decisions win and the conflicting text is historical. Here that covers: the 16–18% dock height (`GDR-UI-008`).
+
 **Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
 
 - **Label:** Feature
@@ -1120,6 +1148,8 @@ Update Dialogue/George/Facts/HUD/Social/Quest specs only with approved resolved 
 
 ## T10 — Tokyo escape content, audio, onboarding, and end-to-end acceptance
 
+**Block 1 override — 2026-10-19:** Where this description conflicts with the Block 1 decisions in [[12 Game Design Decision Register]], those decisions win and the conflicting text is historical. Here that covers: optional contacts (`GDR-MIS-011`); the Continue Exploring / End Demo choice (`GDR-MIS-012`); the deadline list of unfinished requirements (`GDR-MIS-012`); `OPEN-TIME-001` pacing bands and its listing as an open blocker (resolved by `GDR-TIME-008`); `OPEN-NAR-010` listed as an open blocker (resolved by `GDR-SET-008`); midnight after the medkits are returned is the bittersweet ending, not failure (GDR-MIS-012).
+
 **Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
 
 - **Label:** Feature
@@ -1216,6 +1246,8 @@ Update canonical specs only for approved final values, Plot Bible for final auth
 - **Status: Canceled — absorbed by T7A (GET-216) on 2026-08-07.** The complete rename scope (Restart Attempt vocabulary, `OperationAttemptBaseline`, v3 schema boundary, validators, UI copy, stale-save rejection) executes inside T7A's single v2→v3 window, and T3A's blocks edges (T8A, GET-179 modernization) transferred to T7A. The historical 14-section contract remains in Git history and on the canceled Linear issue.
 
 ## T7A — Pivot the protagonist to Paranoia tiers, binary abilities, cover-select, and research
+
+**Block 1 override — 2026-10-19:** Where this description conflicts with the Block 1 decisions in [[12 Game Design Decision Register]], those decisions win and the conflicting text is historical. Here that covers: the Paranoia slider in the protagonist lane (`GDR-UI-008` moves it to the top-right Paranoia panel); `OPEN-TIME-001` listed as an open blocker (resolved by `GDR-TIME-008`); citations of GDR-TIME-003 and GDR-UI-005, superseded by GDR-TIME-009 and GDR-UI-008.
 
 - **Label:** Improvement
 - **Initial state:** Todo
@@ -1400,6 +1432,8 @@ Update surveillance/stealth/Paranoia/observation/civilian specs, Architecture, s
 
 ## H1 — Modernize GET-179 guided Level 0 vocabulary and milestone probes
 
+**Block 1 override — 2026-10-19:** Where this description conflicts with the Block 1 decisions in [[12 Game Design Decision Register]], those decisions win and the conflicting text is historical. Here that covers: the "Restart Attempt" control label (`GDR-SAFE-002`: "Restart from departure · HH:MM").
+
 **Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
 
 - **Existing Linear issue:** GET-179
@@ -1478,6 +1512,8 @@ Inspect one deterministic reachable report and one guided report. Both use only 
 Replace the complete GET-179 Linear description from this section while preserving its current metadata/state. Update Architecture diagnostics, acceptance matrix/readiness, bridge schema/profile docs, and existing GET-179 progress/evidence surfaces as applicable. Validate command/probe uniqueness, legacy rejection, reachability provenance, deterministic replay, report classification, and no direct mutation in canonical profiles. Run relevant tests/build and the guided profile after the owning runtime work exists; do not claim blocked future milestones now.
 
 ## T9A — Make gates, evidence, George, departure, and failure fully legible
+
+**Block 1 override — 2026-10-19:** Where this description conflicts with the Block 1 decisions in [[12 Game Design Decision Register]], those decisions win and the conflicting text is historical. Here that covers: `OPEN-UI-001` and `OPEN-NAR-010` listed as open blockers (resolved by `GDR-UI-008` and `GDR-SET-008`).
 
 **Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
 
@@ -1564,6 +1600,8 @@ Implements GDR-RPG-007, GDR-RPG-009, GDR-PAR-009, GDR-FACT-002, GDR-GEO-004, GDR
 Update Dialogue/Facts/George/HUD/Failure/Safehouse specs, Architecture, state matrix, readiness, localization, and the child progress note. Add breakdown parity, catalog fail-forward, Cold Iron transition/copy/persistence, George-limit, baseline presentation, capture non-disclosure, cause-specific failure, pause/focus, and bilingual tests. Inspect live overlays/maps at all viewports. Run Improvement closeout only after normal-control acceptance; no DOM/fixture proof substitutes for legibility/truth.
 
 ## T10A — Make curfew, routes, recovery, and street sound live in the city
+
+**Block 1 override — 2026-10-19:** Where this description conflicts with the Block 1 decisions in [[12 Game Design Decision Register]], those decisions win and the conflicting text is historical. Here that covers: `OPEN-TIME-001` listed as an open blocker (resolved by `GDR-TIME-008`).
 
 **Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
 

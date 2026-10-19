@@ -5,7 +5,7 @@ type: spine
 
 # MVP Spine
 
-**Current delivery authority — 2026-10-15 (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
+**Earlier delivery authority — 2026-10-15; its single-owner clause is replaced by `GDR-GOV-012` (`GDR-GOV-010`, `GDR-ART-023`, `GDR-UI-006`):** the requester authorized one coordinated full-slice delivery with one implementation owner. After the separately validated specification commit, wire and play the complete mission before final city art. Internal integration/visual gates replace per-child implementation-commit and requester-acceptance prerequisites for this Goal. Preserve good historical/current UI and the rendering pipeline; rebuild rejected city/actor presentation. Final acceptance, implementation commits, and Linear Done remain with the requester. OPEN recommendations remain explicit reversible trials, not approvals.
 
 ## Product thesis
 
@@ -29,7 +29,7 @@ The Hidzu Corporation network is visible, systemic, and fallible. Ordinary publi
 
 ### Paranoia
 
-Paranoia is an honest internal 0–100 resource presented through a continuous read-only slider and the named tiers Calm, Uneasy, Shaken, and Breaking; the exact number is never printed in normal play. It is caused by rule-break-linked surveillance exposure, pursuit, authored physical consequences, dangerous escape, capture outcomes, and authored shocks. Rising tiers lock `fragile` abilities instead of subtracting numbers, and 100 is breakdown: the protagonist stages a surrender and the attempt ends. Two one-use city grounding actions trade ten world minutes for ten relief, and the first qualifying difficult escape can remove five. It never creates false UI, hallucinations, or fake objectives.
+Paranoia is an honest internal 0–100 resource presented through a continuous read-only slider and the named tiers Calm, Uneasy, Shaken, and Breaking; the exact number is never printed in normal play. Its sources are the list of `GDR-PAR-010` — observed contact conversation, restricted-zone exposure, pursuit start, interception, forced breakaway, curfew onset outside the safehouse, Needle verification, and authored shocks — with no other passive gain or decay. Rising tiers lock `fragile` abilities instead of subtracting numbers, and 100 is breakdown: the protagonist stages a surrender and the attempt ends. Two one-use city grounding actions trade ten world minutes for ten relief, and the first qualifying difficult escape can remove five. It never creates false UI, hallucinations, or fake objectives.
 
 ### Dialogue and facts
 
@@ -37,7 +37,7 @@ Dialogue changes knowledge and practical possibilities. Lira, Naila, and Brant a
 
 ### Escape
 
-Movement, observation, hiding, blending, timing, and evasion are the primary tension verbs. A caught protagonist receives one short deterministic confrontation with social, composure, evasion, or physical options when supported. There is no Level 0 combat mode.
+Movement, observation, hiding, blending, timing, and evasion are the primary tension verbs. A caught protagonist receives one short deterministic interception with two answers: talk your way out (Steady Voice, five world minutes, once per evening) or break away (ten world minutes, +20 Paranoia); a second breakaway is capture (`GDR-ESC-003`). There is no Level 0 combat mode.
 
 ### George
 
@@ -53,7 +53,7 @@ Level 0 is one dense reference-native outdoor Tokyo mission neighborhood with th
 
 ## Player agency contract
 
-The player chooses their cover, whether to seek optional preparation, when to depart, which route context to exploit, which risks to accept, whether to inspect optional evidence, how to escape, and whether to continue exploring after completion. The game may clarify consequences and known risk; it may not choose a route, perform an interaction, conceal deterministic requirements, invent knowledge, or convert failure into an unexplained state change.
+The player chooses their cover, which contact to see before departure (at least one is required, `GDR-MIS-011`), when to depart, which route context to exploit, which risks to accept, whether to inspect optional evidence, how to escape, and whether to continue exploring after completion. The game may clarify consequences and known risk; it may not choose a route, perform an interaction, conceal deterministic requirements, invent knowledge, or convert failure into an unexplained state change.
 
 Skipping optional content creates less information or fewer open gate paths, never a silent dead end. Every gated choice presents its met/not-met verdict and exact reason before selection and the same verdict after resolution. Any cover can still finish the mission through another authored path. A failed nonterminal gate changes time, Paranoia, route clarity, or another declared state and explains that change; only the final failed capture-escape gate may end the attempt.
 
@@ -62,33 +62,33 @@ Skipping optional content creates less information or fewer open gate paths, nev
 1. **Choose a cover.** Pick the playable cover of the protagonist; read its fiction and three abilities; no numbers, no typing.
 2. **Wake exposed.** Begin inside the safehouse boundary at 18:30. George gives only immediate context and controls.
 3. **Meet Lira.** Learn that Hidzu Corporation seized medical supplies, the cache is in a logistics site, passage toward Miami is the payment, and midnight is the deadline.
-4. **Prepare or proceed.** Consult Naila, Brant, both, or neither. Preparation yields specific facts, not buffs.
+4. **Prepare or proceed.** Consult Naila, the courier (Brant until B1-C0), or both; at least one is required (`GDR-MIS-011`). Preparation yields specific facts, not buffs.
 5. **Choose timing through play.** Infiltrate before 22:00 through public delivery activity or wait for curfew and use the service alley.
 6. **Read the network.** Observe known cameras, public behavior, entrances, hiding/blending contexts, and the verifier drone. Use George and the dossier only within known information.
 7. **Recover the medkits.** Explicitly operate the cache-locker terminal and take the mission object; the observed removal is a valid surveillance rule break.
 8. **Investigate optionally.** Progress Cold Iron evidence from Naila warning to manifest recognition, then optionally spend five world minutes to copy it. Missing or declining the copy never blocks completion.
 9. **Escape honestly.** Resolve Suspicious or Pursuit through line-of-sight break, direction change, hiding, blending, or an authored confrontation—not an invisible exit trigger.
-10. **Return to Lira.** Explicitly hand over the medkits. Lira reads the actual outcome ledger.
-11. **Validate passage.** Use the outbound terminal at the safehouse before midnight.
-12. **Recover and progress.** Rest, review the dossier, consult George, complete any eligible research, and receive the factual debrief.
-13. **Close.** Choose `Continue Exploring` or `End Demo`. Do not load Miami until Level 1 exists.
+10. **Return to Lira.** Explicitly hand over the medkits. Lira's debrief scene reads the actual outcome ledger; her line varies by outcome (clean, chase, Cold Iron copy).
+11. **Validate passage.** Use the outbound terminal at the safehouse before midnight. Medkits returned but validation missed is the bittersweet ending, not a failure.
+12. **End card.** The board confirms the route, George says one line, and a one-line summary closes the run (`GDR-MIS-012`).
+13. **Close.** Choose `Stay in the quarter` or `End demo`. Do not load Miami until Level 1 exists.
 
 The loop is complete only when all transitions are explicit. Medkits require explicit cache interaction and explicit handoff. Manifest copying requires its own five-world-minute confirmation. Passage requires explicit credential issuance and explicit outbound-terminal validation. Pursuit must be resolved rather than erased by crossing the safehouse boundary. Debrief reads the outcome ledger rather than reconstructing history from presentation state. Failure uses a cause-specific surface: only capture receives a Hidzu Corporation incident report and surveillance-limited evidence map.
 
 ## First-run pacing target
 
-The following segment bands are the explicit reversible trial baseline for `OPEN-TIME-001`, not Approved tuning. Segment maxima do not stack; the Approved governing target remains a 15–20 minute complete first run with the first meaningful decision inside three minutes.
+The following segment bands are a reversible planning guide, not Approved tuning; `OPEN-TIME-001` is resolved by the measured balance runs of `GDR-TIME-008`. Segment maxima do not stack; the Approved governing target remains a 15–20 minute complete first run with the first meaningful decision inside three minutes.
 
 | Segment | Target wall-clock time | Simulation ownership |
 |---|---:|---|
 | Cover-select | under 1 min | Paused |
 | Safehouse and Lira | 2–3 min | Paused during dialogue |
-| Optional preparation | 0–4 min | Mixed |
+| Preparation (one contact required, `GDR-MIS-011`) | 0–4 min | Mixed |
 | Infiltration and recovery | 6–8 min | Running except observation/terminal UI |
 | Escape and return | 3–4 min | Mixed |
 | Validation and debrief | 2–3 min | Paused |
 
-The 18:30–00:00 world window equals eleven minutes of unpaused simulation at 30×. Dialogue, menus, character, dossier, observation, terminals, debrief, and failure pause the simulation, allowing the complete experience to land at 15–20 wall-clock minutes without lying about the deadline. Exact route timings remain a provisional tuning and final pacing-acceptance item in [[14 Specification Review Queue]].
+The 18:30–00:00 world window equals eleven minutes of unpaused simulation at 30×. Dialogue, menus, character, dossier, observation, terminals, debrief, and failure pause the simulation, allowing the complete experience to land at 15–20 wall-clock minutes without lying about the deadline. Route timing targets are the four balance runs of `GDR-TIME-008`; the demo lasts about 20 minutes.
 
 ## Campaign continuity
 
@@ -103,7 +103,7 @@ MVP quality is demonstrated in the actual player-visible build. A fixture can pr
 ## Authored content minimum
 
 - one complete Lira operation and factual debrief;
-- optional Naila and Brant preparation with a viable neither-contact run;
+- Naila and Brant preparation, with at least one contact required (`GDR-MIS-011`);
 - dusk/public and curfew/service route contexts in the same reference-native neighborhood;
 - three one-function terminals: one-use camera feed, cache locker, and outbound validation;
 - one optional Cold Iron chain with unknown, Naila-warning, recognized, and copied states;
