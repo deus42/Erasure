@@ -36,7 +36,7 @@ The player can:
 2. Level 0 begins at the safehouse at Calm with the cover's three abilities lit.
 3. During play, authored gates consult held abilities, known facts, and the Paranoia tier; each gate shows met or not met with its exact reason before selection and the same verdict after resolution.
 4. When Paranoia reaches Uneasy (40), every `fragile` ability locks visibly; `hardened` abilities hold (`GDR-PAR-011`).
-5. At the safehouse, the player may research: a listed option requires its declared fact, costs 30 world minutes (`GDR-RPG-011`), and grants one new ability, once. Whether research consumes its source fact remains `OPEN-ABL-002`.
+5. At the safehouse, the player may research: a listed option requires its declared fact, costs 30 world minutes (`GDR-RPG-011`), and grants one new ability, once. The fact stays known: research does not take the key the contact gave (`GDR-RPG-012`).
 6. The debrief records held abilities, research completed, and the peak Paranoia tier, and carries the resulting identity into future Level 1 data.
 
 ## 5. State model and transitions
@@ -91,7 +91,7 @@ Research states per option:
 
 - Research happens only at the safehouse under the availability policy of `OPEN-SAFE-001`.
 - Each option declares one required fact, its world-minute cost, and the one ability it grants; it can be consumed once.
-- Each research option costs 30 world minutes (`GDR-RPG-011`). The options per cover and whether research consumes its source fact remain `OPEN-ABL-002`.
+- Each research option costs 30 world minutes (`GDR-RPG-011`). Research keeps its source fact (`GDR-RPG-012`); the options per cover remain `OPEN-ABL-002`.
 - Research never uses randomness, never grants facts, and never removes Paranoia.
 
 ## 7. Inputs from other systems

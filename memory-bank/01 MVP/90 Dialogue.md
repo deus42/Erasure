@@ -78,7 +78,7 @@ Each choice resolves in this order:
 - Every nonterminal failed gate changes the situation through its declared time, Paranoia, access, position, objective-precision, or surveillance effect and communicates that worse-but-real path. Only the final failed capture-escape choice may end the attempt.
 - Optional exposition grants no ability, undeclared fact, credits, inventory, or relationship score.
 - Dialogue pauses time, cameras, drone, NPC schedules, movement, and pursuit.
-- A first conversation with a contact costs 15 world minutes (`GDR-MIS-011`). A contact conversation while the protagonist is directly observed adds +5 Paranoia (`GDR-PAR-010`). Dialogue is never a Paranoia-recovery source.
+- A first conversation with a contact (accepting Lira's offer, consulting Brant or Naila) costs 15 world minutes; it adds +5 Paranoia only if the protagonist is directly observed at that moment (`GDR-MIS-013`, `GDR-PAR-010`). Ability checks at Brant and Naila no longer change this cost and stay as information; Lira's optional question keeps its Read People path. Dialogue is never a Paranoia-recovery source.
 - Abilities strengthen a route (Steady Voice, Terminal Craft) but never replace a contact's route key (`GDR-MIS-011`).
 - Interception offers two answers (`GDR-DLG-005`). Breaking away costs 10 world minutes and +20 Paranoia (`GDR-PAR-010`); talking costs 5 world minutes, needs Steady Voice, and works once per evening (`GDR-ESC-003`).
 - Characters speak rules as their own habits. Exact numbers appear only on chips and in George's lines after a scene (`GDR-DLG-004`). The gate guard says “Stopping looks like thinking,” not “Remain in the pedestrian lane for three live seconds.”

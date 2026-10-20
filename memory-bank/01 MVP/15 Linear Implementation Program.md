@@ -46,10 +46,11 @@ The table records creation states and ownership, not current operational state o
 | B1-V2c | GET-221 | Main menu and Character screen | Improvement | Claude / Astra | B1-V2b | `V2-hud.md`, part V2c |
 | B1-V3 | GET-222 | World labels and a crisp canvas | Improvement | Claude / Astra | B1-V1, B1-V2b | `V3-world-labels.md` |
 | B1-W1 | GET-223 | Wet light on the accepted block | Improvement | Astra / Claude | D0 commit | `W1-wet-light.md` |
+| B1-Y1 | pending | Evening systems: time × Paranoia, timetable, balance tests | Feature | Astra / Claude | B1-V2b, B1-W1 | `Y1-systems.md` |
 
 Linear handoff verified 2026-10-19 after D0 commit `bd4791a5`: seven Block 1 issues created in MVP with the declared parent/blocker relations; full descriptions of GET-139, GET-201, GET-203, GET-204, GET-206, GET-209, GET-210, GET-216, GET-179, GET-213 and GET-214 re-copied from their sections below. All 18 descriptions were read back and compared; differences are limited to Linear Markdown and issue-link normalization. Existing ticket states were preserved; the seven new issues were created Todo. GET-205 and GET-206 received the requested scope handoff comments.
 
-Specifications still to write: B1-A1 (chime, tick, heartbeat), B1-Y1 (systems loop and balance tests), B1-Y2 (street life by stage), B1-E1 (ending logic), B1-V4 (dialogue window and voice pass), B1-V5 (ending screens), B1-W2 (replace greybox cubes), B1-W3 (block staging), B1-C0 (Tokyo cast sheet), B1-C1 (portrait concepts), B1-C2 (character sprites).
+Specifications still to write: B1-A1 (chime, tick, heartbeat), B1-Y2 (street life by stage), B1-E1 (ending logic), B1-V4 (dialogue window and voice pass), B1-V5 (ending screens), B1-W2 (replace greybox cubes), B1-W3 (block staging), B1-C0 (Tokyo cast sheet), B1-C1 (portrait concepts), B1-C2 (character sprites).
 
 `OPEN-*` items are ticket acceptance/freeze gates rather than a program-wide start gate. Each ticket may implement the queue's recorded recommendation as a reversible provisional trial only when its progress note and Linear comment identify the assumption, implementation seam, live proof, and rollback path. Provisional behavior cannot move beyond `In Review` or be described as final until the requester accepts, changes, postpones, or removes the decision.
 
