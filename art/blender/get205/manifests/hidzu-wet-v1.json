@@ -1,0 +1,6021 @@
+{
+  "schemaVersion": 1,
+  "id": "hidzu-wet-v1",
+  "ticket": "GET-223",
+  "stage": "surface-correction",
+  "status": "accepted-validated-authorized-for-commit",
+  "sourceSha256": "03117a49981fccfc06dfa8a27e2e7dd69858f61fe103ec636fab68e1a962cd21",
+  "donorSha256": "e1450abcfb33fb357370ac04a635c687b527b8e292c281e1f0724ce3006c47e3",
+  "authority": "docs/specs/block-1/W1-wet-light.md",
+  "ruler": "docs/specs/block-1/tools/palette_balance.py",
+  "target": {
+    "step": "B",
+    "neutralPctMax": 55,
+    "coolShareMin": 69,
+    "coolShareMax": 75,
+    "fullBrightnessPctMaxExclusive": 0.5,
+    "authorityUpdate": {
+      "status": "Changed in the working tree on 2026-10-19 by Deus's decision 'World and HUD' (more saturation). Not committed yet: it waits for Deus's go-ahead for a docs commit together with the matching register, art direction and slice-bible rows. The GET-223 Linear description must be re-copied from W1 after that commit.",
+      "w1Section4": {
+        "neutralPct": "at most 55 (was at most 65; step B measures 60.5, the live block 81.5)",
+        "coolShare": "69-75 (unchanged)",
+        "brightnessOne": "under 0.5% of pixels (unchanged)"
+      },
+      "rule": "Only the five light numbers and exposure are tuned. If at most 55% neutral cannot be reached within them, stop and report (W1 §9). Do not adjust facade saturation on your own."
+    }
+  },
+  "roleApproval": {
+    "path": "art/blender/get205/.generated/hidzu-wet-v1/role-review-claude.json",
+    "sha256": "28290c1e8056e231cbc9df48e83942ba9df6fb628af24954107145c5540bb903",
+    "reviewedTableSha256": "37999926f631c237fb7359196b300823c5ae5427d6b62071558d09914ab90224",
+    "verdict": "APPROVED"
+  },
+  "passes": [
+    {
+      "id": "01-materials",
+      "stage": "materials",
+      "status": "measured",
+      "variables": {
+        "surfaces": {
+          "Study curb": {
+            "dark_color": [
+              0.022,
+              0.032,
+              0.043,
+              1
+            ],
+            "light_color": [
+              0.022,
+              0.032,
+              0.043,
+              1
+            ],
+            "puddle_roughness": 0.08,
+            "base_roughness": 0.29,
+            "macro_scale": 0.28,
+            "micro_scale": 4.6,
+            "bump_strength": 0.065,
+            "bump_distance": 0.018,
+            "coat_weight": 0.24
+          },
+          "Study pedestrian concrete": {
+            "dark_color": [
+              0.022,
+              0.032,
+              0.043,
+              1
+            ],
+            "light_color": [
+              0.022,
+              0.032,
+              0.043,
+              1
+            ],
+            "puddle_roughness": 0.08,
+            "base_roughness": 0.29,
+            "macro_scale": 0.28,
+            "micro_scale": 4.6,
+            "bump_strength": 0.065,
+            "bump_distance": 0.018,
+            "coat_weight": 0.24
+          },
+          "Study worn asphalt": {
+            "dark_color": [
+              0.008,
+              0.016,
+              0.027,
+              1
+            ],
+            "light_color": [
+              0.008,
+              0.016,
+              0.027,
+              1
+            ],
+            "puddle_roughness": 0.055,
+            "base_roughness": 0.21,
+            "macro_scale": 0.32,
+            "micro_scale": 4.5,
+            "bump_strength": 0.07,
+            "bump_distance": 0.018,
+            "coat_weight": 0.34
+          }
+        },
+        "facades": {
+          "BlackPanels": {
+            "tint": [
+              0.13,
+              0.24,
+              0.38,
+              1.0
+            ],
+            "tint_strength": 0.58,
+            "saturation": 0.38,
+            "value": 0.78,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.014,
+              0.028,
+              0.047,
+              1.0
+            ],
+            "fallback_metallic": 0.72,
+            "coat_weight": 0.12
+          },
+          "BlackPanels.001": {
+            "tint": [
+              0.13,
+              0.24,
+              0.38,
+              1.0
+            ],
+            "tint_strength": 0.58,
+            "saturation": 0.38,
+            "value": 0.78,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.014,
+              0.028,
+              0.047,
+              1.0
+            ],
+            "fallback_metallic": 0.72,
+            "coat_weight": 0.12
+          },
+          "BlackPanels.002": {
+            "tint": [
+              0.13,
+              0.24,
+              0.38,
+              1.0
+            ],
+            "tint_strength": 0.58,
+            "saturation": 0.38,
+            "value": 0.78,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.014,
+              0.028,
+              0.047,
+              1.0
+            ],
+            "fallback_metallic": 0.72,
+            "coat_weight": 0.12
+          },
+          "BlackPanelsLong": {
+            "tint": [
+              0.12,
+              0.24,
+              0.39,
+              1.0
+            ],
+            "tint_strength": 0.6,
+            "saturation": 0.36,
+            "value": 0.76,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.014,
+              0.027,
+              0.045,
+              1.0
+            ],
+            "fallback_metallic": 0.74,
+            "coat_weight": 0.12
+          },
+          "BlackPanelsLong.001": {
+            "tint": [
+              0.12,
+              0.24,
+              0.39,
+              1.0
+            ],
+            "tint_strength": 0.6,
+            "saturation": 0.36,
+            "value": 0.76,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.014,
+              0.027,
+              0.045,
+              1.0
+            ],
+            "fallback_metallic": 0.74,
+            "coat_weight": 0.12
+          },
+          "BlackPanelsLong.002": {
+            "tint": [
+              0.12,
+              0.24,
+              0.39,
+              1.0
+            ],
+            "tint_strength": 0.6,
+            "saturation": 0.36,
+            "value": 0.76,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.014,
+              0.027,
+              0.045,
+              1.0
+            ],
+            "fallback_metallic": 0.74,
+            "coat_weight": 0.12
+          },
+          "BrownPanels": {
+            "tint": [
+              0.14,
+              0.25,
+              0.38,
+              1.0
+            ],
+            "tint_strength": 0.56,
+            "saturation": 0.22,
+            "value": 0.72,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.032,
+              0.047,
+              0.062,
+              1.0
+            ],
+            "fallback_metallic": 0.62,
+            "coat_weight": 0.12
+          },
+          "BrownPanels.001": {
+            "tint": [
+              0.14,
+              0.25,
+              0.38,
+              1.0
+            ],
+            "tint_strength": 0.56,
+            "saturation": 0.22,
+            "value": 0.72,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.032,
+              0.047,
+              0.062,
+              1.0
+            ],
+            "fallback_metallic": 0.62,
+            "coat_weight": 0.12
+          },
+          "BrownPanels.002": {
+            "tint": [
+              0.14,
+              0.25,
+              0.38,
+              1.0
+            ],
+            "tint_strength": 0.56,
+            "saturation": 0.22,
+            "value": 0.72,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.032,
+              0.047,
+              0.062,
+              1.0
+            ],
+            "fallback_metallic": 0.62,
+            "coat_weight": 0.12
+          },
+          "DecorGPanels": {
+            "tint": [
+              0.15,
+              0.29,
+              0.44,
+              1.0
+            ],
+            "tint_strength": 0.52,
+            "saturation": 0.3,
+            "value": 0.74,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.032,
+              0.055,
+              0.078,
+              1.0
+            ],
+            "fallback_metallic": 0.58,
+            "coat_weight": 0.12
+          },
+          "DecorGPanels.001": {
+            "tint": [
+              0.15,
+              0.29,
+              0.44,
+              1.0
+            ],
+            "tint_strength": 0.52,
+            "saturation": 0.3,
+            "value": 0.74,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.032,
+              0.055,
+              0.078,
+              1.0
+            ],
+            "fallback_metallic": 0.58,
+            "coat_weight": 0.12
+          },
+          "DecorGPanels.002": {
+            "tint": [
+              0.15,
+              0.29,
+              0.44,
+              1.0
+            ],
+            "tint_strength": 0.52,
+            "saturation": 0.3,
+            "value": 0.74,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.032,
+              0.055,
+              0.078,
+              1.0
+            ],
+            "fallback_metallic": 0.58,
+            "coat_weight": 0.12
+          },
+          "MetalBlack": {
+            "tint": [
+              0.11,
+              0.23,
+              0.4,
+              1.0
+            ],
+            "tint_strength": 0.6,
+            "saturation": 0.42,
+            "value": 0.84,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.011,
+              0.025,
+              0.045,
+              1.0
+            ],
+            "fallback_metallic": 0.88,
+            "coat_weight": 0.12
+          },
+          "MetalBlack.001": {
+            "tint": [
+              0.11,
+              0.23,
+              0.4,
+              1.0
+            ],
+            "tint_strength": 0.6,
+            "saturation": 0.42,
+            "value": 0.84,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.011,
+              0.025,
+              0.045,
+              1.0
+            ],
+            "fallback_metallic": 0.88,
+            "coat_weight": 0.12
+          },
+          "MetalBlack.002": {
+            "tint": [
+              0.11,
+              0.23,
+              0.4,
+              1.0
+            ],
+            "tint_strength": 0.6,
+            "saturation": 0.42,
+            "value": 0.84,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.011,
+              0.025,
+              0.045,
+              1.0
+            ],
+            "fallback_metallic": 0.88,
+            "coat_weight": 0.12
+          },
+          "MetalBlack.003": {
+            "tint": [
+              0.11,
+              0.23,
+              0.4,
+              1.0
+            ],
+            "tint_strength": 0.6,
+            "saturation": 0.42,
+            "value": 0.84,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.011,
+              0.025,
+              0.045,
+              1.0
+            ],
+            "fallback_metallic": 0.88,
+            "coat_weight": 0.12
+          },
+          "MetalPanels": {
+            "tint": [
+              0.15,
+              0.29,
+              0.47,
+              1.0
+            ],
+            "tint_strength": 0.54,
+            "saturation": 0.46,
+            "value": 0.86,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.02,
+              0.04,
+              0.066,
+              1.0
+            ],
+            "fallback_metallic": 0.86,
+            "coat_weight": 0.12
+          },
+          "MetalPanels.001": {
+            "tint": [
+              0.15,
+              0.29,
+              0.47,
+              1.0
+            ],
+            "tint_strength": 0.54,
+            "saturation": 0.46,
+            "value": 0.86,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.02,
+              0.04,
+              0.066,
+              1.0
+            ],
+            "fallback_metallic": 0.86,
+            "coat_weight": 0.12
+          },
+          "MetalStriated": {
+            "tint": [
+              0.13,
+              0.27,
+              0.43,
+              1.0
+            ],
+            "tint_strength": 0.58,
+            "saturation": 0.42,
+            "value": 0.84,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.016,
+              0.033,
+              0.057,
+              1.0
+            ],
+            "fallback_metallic": 0.84,
+            "coat_weight": 0.12
+          },
+          "MetalStriated.001": {
+            "tint": [
+              0.13,
+              0.27,
+              0.43,
+              1.0
+            ],
+            "tint_strength": 0.58,
+            "saturation": 0.42,
+            "value": 0.84,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.016,
+              0.033,
+              0.057,
+              1.0
+            ],
+            "fallback_metallic": 0.84,
+            "coat_weight": 0.12
+          },
+          "MetalStriated.002": {
+            "tint": [
+              0.13,
+              0.27,
+              0.43,
+              1.0
+            ],
+            "tint_strength": 0.58,
+            "saturation": 0.42,
+            "value": 0.84,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.016,
+              0.033,
+              0.057,
+              1.0
+            ],
+            "fallback_metallic": 0.84,
+            "coat_weight": 0.12
+          },
+          "MetalStriated.003": {
+            "tint": [
+              0.13,
+              0.27,
+              0.43,
+              1.0
+            ],
+            "tint_strength": 0.58,
+            "saturation": 0.42,
+            "value": 0.84,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.016,
+              0.033,
+              0.057,
+              1.0
+            ],
+            "fallback_metallic": 0.84,
+            "coat_weight": 0.12
+          },
+          "Panels": {
+            "tint": [
+              0.17,
+              0.31,
+              0.47,
+              1.0
+            ],
+            "tint_strength": 0.5,
+            "saturation": 0.4,
+            "value": 0.82,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.045,
+              0.065,
+              0.085,
+              1.0
+            ],
+            "fallback_metallic": 0.78,
+            "coat_weight": 0.12
+          },
+          "Panels.001": {
+            "tint": [
+              0.17,
+              0.31,
+              0.47,
+              1.0
+            ],
+            "tint_strength": 0.5,
+            "saturation": 0.4,
+            "value": 0.82,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.045,
+              0.065,
+              0.085,
+              1.0
+            ],
+            "fallback_metallic": 0.78,
+            "coat_weight": 0.12
+          },
+          "Panels.002": {
+            "tint": [
+              0.17,
+              0.31,
+              0.47,
+              1.0
+            ],
+            "tint_strength": 0.5,
+            "saturation": 0.4,
+            "value": 0.82,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.045,
+              0.065,
+              0.085,
+              1.0
+            ],
+            "fallback_metallic": 0.78,
+            "coat_weight": 0.12
+          },
+          "Props": {
+            "tint": [
+              0.14,
+              0.26,
+              0.4,
+              1.0
+            ],
+            "tint_strength": 0.52,
+            "saturation": 0.34,
+            "value": 0.8,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.028,
+              0.047,
+              0.068,
+              1.0
+            ],
+            "fallback_metallic": 0.28,
+            "coat_weight": 0.12
+          },
+          "Props.001": {
+            "tint": [
+              0.14,
+              0.26,
+              0.4,
+              1.0
+            ],
+            "tint_strength": 0.52,
+            "saturation": 0.34,
+            "value": 0.8,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.028,
+              0.047,
+              0.068,
+              1.0
+            ],
+            "fallback_metallic": 0.28,
+            "coat_weight": 0.12
+          },
+          "Props.002": {
+            "tint": [
+              0.14,
+              0.26,
+              0.4,
+              1.0
+            ],
+            "tint_strength": 0.52,
+            "saturation": 0.34,
+            "value": 0.8,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.028,
+              0.047,
+              0.068,
+              1.0
+            ],
+            "fallback_metallic": 0.28,
+            "coat_weight": 0.12
+          },
+          "Props.003": {
+            "tint": [
+              0.14,
+              0.26,
+              0.4,
+              1.0
+            ],
+            "tint_strength": 0.52,
+            "saturation": 0.34,
+            "value": 0.8,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.028,
+              0.047,
+              0.068,
+              1.0
+            ],
+            "fallback_metallic": 0.28,
+            "coat_weight": 0.12
+          },
+          "SolarPanels": {
+            "tint": [
+              0.06,
+              0.22,
+              0.44,
+              1.0
+            ],
+            "tint_strength": 0.6,
+            "saturation": 0.18,
+            "value": 0.52,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.007,
+              0.028,
+              0.066,
+              1.0
+            ],
+            "fallback_metallic": 0.72,
+            "coat_weight": 0.12
+          },
+          "SolarPanels.001": {
+            "tint": [
+              0.06,
+              0.22,
+              0.44,
+              1.0
+            ],
+            "tint_strength": 0.6,
+            "saturation": 0.18,
+            "value": 0.52,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.007,
+              0.028,
+              0.066,
+              1.0
+            ],
+            "fallback_metallic": 0.72,
+            "coat_weight": 0.12
+          },
+          "Tar": {
+            "tint": [
+              0.11,
+              0.22,
+              0.34,
+              1.0
+            ],
+            "tint_strength": 0.44,
+            "saturation": 0.22,
+            "value": 0.62,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.006,
+              0.016,
+              0.029,
+              1.0
+            ],
+            "fallback_metallic": 0.18,
+            "coat_weight": 0.12
+          },
+          "Tar.001": {
+            "tint": [
+              0.11,
+              0.22,
+              0.34,
+              1.0
+            ],
+            "tint_strength": 0.44,
+            "saturation": 0.22,
+            "value": 0.62,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.006,
+              0.016,
+              0.029,
+              1.0
+            ],
+            "fallback_metallic": 0.18,
+            "coat_weight": 0.12
+          },
+          "Tar.002": {
+            "tint": [
+              0.11,
+              0.22,
+              0.34,
+              1.0
+            ],
+            "tint_strength": 0.44,
+            "saturation": 0.22,
+            "value": 0.62,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.006,
+              0.016,
+              0.029,
+              1.0
+            ],
+            "fallback_metallic": 0.18,
+            "coat_weight": 0.12
+          },
+          "Tar.003": {
+            "tint": [
+              0.11,
+              0.22,
+              0.34,
+              1.0
+            ],
+            "tint_strength": 0.44,
+            "saturation": 0.22,
+            "value": 0.62,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.006,
+              0.016,
+              0.029,
+              1.0
+            ],
+            "fallback_metallic": 0.18,
+            "coat_weight": 0.12
+          },
+          "WhitePanels": {
+            "tint": [
+              0.24,
+              0.38,
+              0.55,
+              1.0
+            ],
+            "tint_strength": 0.42,
+            "saturation": 0.46,
+            "value": 0.9,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.14,
+              0.18,
+              0.22,
+              1.0
+            ],
+            "fallback_metallic": 0.56,
+            "coat_weight": 0.12
+          },
+          "WhitePanels.001": {
+            "tint": [
+              0.24,
+              0.38,
+              0.55,
+              1.0
+            ],
+            "tint_strength": 0.42,
+            "saturation": 0.46,
+            "value": 0.9,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.14,
+              0.18,
+              0.22,
+              1.0
+            ],
+            "fallback_metallic": 0.56,
+            "coat_weight": 0.12
+          },
+          "WhitePanels.002": {
+            "tint": [
+              0.24,
+              0.38,
+              0.55,
+              1.0
+            ],
+            "tint_strength": 0.42,
+            "saturation": 0.46,
+            "value": 0.9,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.14,
+              0.18,
+              0.22,
+              1.0
+            ],
+            "fallback_metallic": 0.56,
+            "coat_weight": 0.12
+          },
+          "WhitePanels.003": {
+            "tint": [
+              0.24,
+              0.38,
+              0.55,
+              1.0
+            ],
+            "tint_strength": 0.42,
+            "saturation": 0.46,
+            "value": 0.9,
+            "roughness_range": [
+              0.18,
+              0.48
+            ],
+            "fallback_base": [
+              0.14,
+              0.18,
+              0.22,
+              1.0
+            ],
+            "fallback_metallic": 0.56,
+            "coat_weight": 0.12
+          }
+        },
+        "windowStates": {
+          "HIDZU_EPISODE.hidzu.MediumE_Light": {
+            "bucket": 29,
+            "state": "dim",
+            "slots": [
+              0,
+              1
+            ]
+          },
+          "HIDZU_EPISODE.hidzu.MediumE_Glass": {
+            "bucket": 53,
+            "state": "off",
+            "slots": [
+              1
+            ]
+          },
+          "HIDZU_EPISODE.life.SmallF_Light": {
+            "bucket": 9,
+            "state": "active",
+            "slots": [
+              0,
+              1
+            ]
+          },
+          "HIDZU_EPISODE.life.SmallF_Glass": {
+            "bucket": 89,
+            "state": "off",
+            "slots": [
+              1
+            ]
+          },
+          "HIDZU_EPISODE.west-return.SmallB_Light": {
+            "bucket": 54,
+            "state": "off",
+            "slots": [
+              0,
+              1
+            ]
+          },
+          "HIDZU_EPISODE.west-return.SmallB_Glass": {
+            "bucket": 9,
+            "state": "active",
+            "slots": [
+              1
+            ]
+          },
+          "HIDZU_EPISODE.south-return.SmallE_Light": {
+            "bucket": 18,
+            "state": "dim",
+            "slots": [
+              0,
+              1
+            ]
+          },
+          "HIDZU_EPISODE.south-return.SmallE_Glass": {
+            "bucket": 79,
+            "state": "off",
+            "slots": [
+              1
+            ]
+          },
+          "HIDZU_EPISODE.service.SmallJ_Light": {
+            "bucket": 83,
+            "state": "off",
+            "slots": [
+              0,
+              1
+            ]
+          },
+          "HIDZU_EPISODE.service.SmallJ_GlassTri": {
+            "bucket": 31,
+            "state": "off",
+            "slots": [
+              1
+            ]
+          },
+          "HIDZU_EPISODE.service.SmallJ_Glass": {
+            "bucket": 29,
+            "state": "dim",
+            "slots": [
+              1
+            ]
+          },
+          "HIDZU_EPISODE.north.MediumG_Light": {
+            "bucket": 91,
+            "state": "off",
+            "slots": [
+              0,
+              1
+            ]
+          },
+          "HIDZU_EPISODE.north.MediumG_GlassTri": {
+            "bucket": 89,
+            "state": "off",
+            "slots": [
+              1
+            ]
+          },
+          "HIDZU_EPISODE.north.MediumG_Glass": {
+            "bucket": 71,
+            "state": "off",
+            "slots": [
+              1
+            ]
+          },
+          "HIDZU_EPISODE.outer-west.MediumD_Light": {
+            "bucket": 9,
+            "state": "active",
+            "slots": [
+              0,
+              1
+            ]
+          },
+          "HIDZU_EPISODE.outer-west.MediumD_Glass": {
+            "bucket": 60,
+            "state": "off",
+            "slots": [
+              1
+            ]
+          },
+          "HIDZU_EPISODE.outer-west-return.MediumA_Light": {
+            "bucket": 93,
+            "state": "off",
+            "slots": [
+              0,
+              1
+            ]
+          },
+          "HIDZU_EPISODE.outer-west-return.MediumA_GlassTri": {
+            "bucket": 31,
+            "state": "off",
+            "slots": [
+              1
+            ]
+          },
+          "HIDZU_EPISODE.outer-west-return.MediumA_Glass": {
+            "bucket": 78,
+            "state": "off",
+            "slots": [
+              1
+            ]
+          },
+          "HIDZU_EPISODE.outer-north-hidzu.LargeB_Light": {
+            "bucket": 14,
+            "state": "active",
+            "slots": [
+              0,
+              1
+            ]
+          },
+          "HIDZU_EPISODE.outer-north-hidzu.LargeB_Glass": {
+            "bucket": 90,
+            "state": "off",
+            "slots": [
+              1
+            ]
+          },
+          "HIDZU_EPISODE.outer-east-north.MediumB_Light": {
+            "bucket": 26,
+            "state": "dim",
+            "slots": [
+              0,
+              1
+            ]
+          },
+          "HIDZU_EPISODE.outer-east-north.MediumB_Glass": {
+            "bucket": 63,
+            "state": "off",
+            "slots": [
+              1
+            ]
+          },
+          "HIDZU_EPISODE.outer-east.MediumH_Glass": {
+            "bucket": 47,
+            "state": "off",
+            "slots": [
+              1
+            ]
+          },
+          "HIDZU_EPISODE.outer-north-life.MediumC_Light": {
+            "bucket": 53,
+            "state": "off",
+            "slots": [
+              0,
+              1
+            ]
+          },
+          "HIDZU_EPISODE.outer-north-life.MediumC_Glass": {
+            "bucket": 73,
+            "state": "off",
+            "slots": [
+              1
+            ]
+          },
+          "HIDZU_EPISODE.outer-south-west.MediumJ_Light": {
+            "bucket": 60,
+            "state": "off",
+            "slots": [
+              0,
+              1
+            ]
+          },
+          "HIDZU_EPISODE.outer-south-west.MediumJ_Glass": {
+            "bucket": 7,
+            "state": "active",
+            "slots": [
+              1
+            ]
+          },
+          "HIDZU_EPISODE.outer-south.SmallA_Light": {
+            "bucket": 74,
+            "state": "off",
+            "slots": [
+              0,
+              1
+            ]
+          },
+          "HIDZU_EPISODE.outer-south.SmallA_Glass": {
+            "bucket": 17,
+            "state": "dim",
+            "slots": [
+              1
+            ]
+          },
+          "MediumF_Light": {
+            "bucket": 65,
+            "state": "off",
+            "slots": [
+              0
+            ]
+          },
+          "MediumE_Light": {
+            "bucket": 29,
+            "state": "dim",
+            "slots": [
+              0
+            ]
+          },
+          "SmallB_Light": {
+            "bucket": 69,
+            "state": "off",
+            "slots": [
+              0
+            ]
+          }
+        },
+        "glass": {
+          "Glass": {
+            "componentCounts": {
+              "active": 384,
+              "dim": 1547,
+              "off": 4464
+            },
+            "objects": {
+              "HIDZU_EPISODE.hidzu.MediumE_Glass": {
+                "active": 30,
+                "dim": 97,
+                "off": 315
+              },
+              "HIDZU_EPISODE.life.SmallF_Glass": {
+                "active": 26,
+                "dim": 112,
+                "off": 278
+              },
+              "HIDZU_EPISODE.north.MediumG_Glass": {
+                "active": 40,
+                "dim": 176,
+                "off": 524
+              },
+              "HIDZU_EPISODE.outer-east-north.MediumB_Glass": {
+                "active": 20,
+                "dim": 116,
+                "off": 282
+              },
+              "HIDZU_EPISODE.outer-east.MediumH_Glass": {
+                "active": 15,
+                "dim": 60,
+                "off": 195
+              },
+              "HIDZU_EPISODE.outer-north-hidzu.LargeB_Glass": {
+                "active": 29,
+                "dim": 158,
+                "off": 410
+              },
+              "HIDZU_EPISODE.outer-north-life.MediumC_Glass": {
+                "active": 12,
+                "dim": 56,
+                "off": 141
+              },
+              "HIDZU_EPISODE.outer-south-west.MediumJ_Glass": {
+                "active": 48,
+                "dim": 182,
+                "off": 575
+              },
+              "HIDZU_EPISODE.outer-south.SmallA_Glass": {
+                "active": 30,
+                "dim": 113,
+                "off": 316
+              },
+              "HIDZU_EPISODE.outer-west-return.MediumA_Glass": {
+                "active": 60,
+                "dim": 194,
+                "off": 601
+              },
+              "HIDZU_EPISODE.outer-west.MediumD_Glass": {
+                "active": 19,
+                "dim": 85,
+                "off": 287
+              },
+              "HIDZU_EPISODE.service.SmallJ_Glass": {
+                "active": 30,
+                "dim": 97,
+                "off": 276
+              },
+              "HIDZU_EPISODE.south-return.SmallE_Glass": {
+                "active": 20,
+                "dim": 80,
+                "off": 207
+              },
+              "HIDZU_EPISODE.west-return.SmallB_Glass": {
+                "active": 5,
+                "dim": 21,
+                "off": 57
+              }
+            },
+            "nonGlassPreservation": {
+              "HIDZU_EPISODE.hidzu.MediumE_Glass": {
+                "polygonCountBefore": 442,
+                "polygonCountAfter": 442,
+                "glassPolygonCount": 374,
+                "nonGlassPolygonCountBefore": 68,
+                "nonGlassPolygonCountAfter": 68,
+                "nonGlassAssignmentsSha256Before": "72c3b30ac1becccc45cb23110afb986cde826fff586d4b2da3c8adb81d30fada",
+                "nonGlassAssignmentsSha256After": "72c3b30ac1becccc45cb23110afb986cde826fff586d4b2da3c8adb81d30fada",
+                "unchanged": true
+              },
+              "HIDZU_EPISODE.life.SmallF_Glass": {
+                "polygonCountBefore": 534,
+                "polygonCountAfter": 534,
+                "glassPolygonCount": 480,
+                "nonGlassPolygonCountBefore": 54,
+                "nonGlassPolygonCountAfter": 54,
+                "nonGlassAssignmentsSha256Before": "02d918ca0095a382f70b4202dce1ceb065c5f23f40d687b9605991da1eb5a56a",
+                "nonGlassAssignmentsSha256After": "02d918ca0095a382f70b4202dce1ceb065c5f23f40d687b9605991da1eb5a56a",
+                "unchanged": true
+              },
+              "HIDZU_EPISODE.north.MediumG_Glass": {
+                "polygonCountBefore": 740,
+                "polygonCountAfter": 740,
+                "glassPolygonCount": 628,
+                "nonGlassPolygonCountBefore": 112,
+                "nonGlassPolygonCountAfter": 112,
+                "nonGlassAssignmentsSha256Before": "13c6c086611206f2cf5d064ee43b5154d23a694847875c9d0b4c8f80327c8de8",
+                "nonGlassAssignmentsSha256After": "13c6c086611206f2cf5d064ee43b5154d23a694847875c9d0b4c8f80327c8de8",
+                "unchanged": true
+              },
+              "HIDZU_EPISODE.outer-east-north.MediumB_Glass": {
+                "polygonCountBefore": 418,
+                "polygonCountAfter": 418,
+                "glassPolygonCount": 370,
+                "nonGlassPolygonCountBefore": 48,
+                "nonGlassPolygonCountAfter": 48,
+                "nonGlassAssignmentsSha256Before": "74ad3da2e597f867d80dc0560e8e90fb9d45f55da4aa0b4ec66ab46ebee0c000",
+                "nonGlassAssignmentsSha256After": "74ad3da2e597f867d80dc0560e8e90fb9d45f55da4aa0b4ec66ab46ebee0c000",
+                "unchanged": true
+              },
+              "HIDZU_EPISODE.outer-east.MediumH_Glass": {
+                "polygonCountBefore": 308,
+                "polygonCountAfter": 308,
+                "glassPolygonCount": 262,
+                "nonGlassPolygonCountBefore": 46,
+                "nonGlassPolygonCountAfter": 46,
+                "nonGlassAssignmentsSha256Before": "27cb15c365306ddd3072ea2b45a8e8e2edbf34f0f434304c163a14752742385f",
+                "nonGlassAssignmentsSha256After": "27cb15c365306ddd3072ea2b45a8e8e2edbf34f0f434304c163a14752742385f",
+                "unchanged": true
+              },
+              "HIDZU_EPISODE.outer-north-hidzu.LargeB_Glass": {
+                "polygonCountBefore": 601,
+                "polygonCountAfter": 601,
+                "glassPolygonCount": 514,
+                "nonGlassPolygonCountBefore": 87,
+                "nonGlassPolygonCountAfter": 87,
+                "nonGlassAssignmentsSha256Before": "b95e93a3293db8731d112ad1f94f92b48962b0d61040915a99223071496dc7d9",
+                "nonGlassAssignmentsSha256After": "b95e93a3293db8731d112ad1f94f92b48962b0d61040915a99223071496dc7d9",
+                "unchanged": true
+              },
+              "HIDZU_EPISODE.outer-north-life.MediumC_Glass": {
+                "polygonCountBefore": 424,
+                "polygonCountAfter": 424,
+                "glassPolygonCount": 357,
+                "nonGlassPolygonCountBefore": 67,
+                "nonGlassPolygonCountAfter": 67,
+                "nonGlassAssignmentsSha256Before": "732103d255ccd5878d0a68adf10ae7f59fcdff5e3f18b1d5575075acf9fea5f5",
+                "nonGlassAssignmentsSha256After": "732103d255ccd5878d0a68adf10ae7f59fcdff5e3f18b1d5575075acf9fea5f5",
+                "unchanged": true
+              },
+              "HIDZU_EPISODE.outer-south-west.MediumJ_Glass": {
+                "polygonCountBefore": 829,
+                "polygonCountAfter": 829,
+                "glassPolygonCount": 699,
+                "nonGlassPolygonCountBefore": 130,
+                "nonGlassPolygonCountAfter": 130,
+                "nonGlassAssignmentsSha256Before": "1a60e4a7e6132fed782a24d7c2b35a43ead706a5806516275e7b400ac046a34d",
+                "nonGlassAssignmentsSha256After": "1a60e4a7e6132fed782a24d7c2b35a43ead706a5806516275e7b400ac046a34d",
+                "unchanged": true
+              },
+              "HIDZU_EPISODE.outer-south.SmallA_Glass": {
+                "polygonCountBefore": 482,
+                "polygonCountAfter": 482,
+                "glassPolygonCount": 416,
+                "nonGlassPolygonCountBefore": 66,
+                "nonGlassPolygonCountAfter": 66,
+                "nonGlassAssignmentsSha256Before": "1bdfb8ce3e6325f4a7984d1eb85246e8bdb0dd0832de67f7251356ccaaf97133",
+                "nonGlassAssignmentsSha256After": "1bdfb8ce3e6325f4a7984d1eb85246e8bdb0dd0832de67f7251356ccaaf97133",
+                "unchanged": true
+              },
+              "HIDZU_EPISODE.outer-west-return.MediumA_Glass": {
+                "polygonCountBefore": 855,
+                "polygonCountAfter": 855,
+                "glassPolygonCount": 755,
+                "nonGlassPolygonCountBefore": 100,
+                "nonGlassPolygonCountAfter": 100,
+                "nonGlassAssignmentsSha256Before": "9d30a04c464b9bcbfc62242ecd8b9f54f66e407eb55531b4229cd1d65a7bf1b5",
+                "nonGlassAssignmentsSha256After": "9d30a04c464b9bcbfc62242ecd8b9f54f66e407eb55531b4229cd1d65a7bf1b5",
+                "unchanged": true
+              },
+              "HIDZU_EPISODE.outer-west.MediumD_Glass": {
+                "polygonCountBefore": 399,
+                "polygonCountAfter": 399,
+                "glassPolygonCount": 336,
+                "nonGlassPolygonCountBefore": 63,
+                "nonGlassPolygonCountAfter": 63,
+                "nonGlassAssignmentsSha256Before": "5aefd76427d56e92223514f9ea7b79fc96d92719c196aaa52c2cb966117f5d38",
+                "nonGlassAssignmentsSha256After": "5aefd76427d56e92223514f9ea7b79fc96d92719c196aaa52c2cb966117f5d38",
+                "unchanged": true
+              },
+              "HIDZU_EPISODE.service.SmallJ_Glass": {
+                "polygonCountBefore": 404,
+                "polygonCountAfter": 404,
+                "glassPolygonCount": 373,
+                "nonGlassPolygonCountBefore": 31,
+                "nonGlassPolygonCountAfter": 31,
+                "nonGlassAssignmentsSha256Before": "aea98f6c57f1243d037b628c720f1287025c4dbf782bb5ad9d4e854a3958f037",
+                "nonGlassAssignmentsSha256After": "aea98f6c57f1243d037b628c720f1287025c4dbf782bb5ad9d4e854a3958f037",
+                "unchanged": true
+              },
+              "HIDZU_EPISODE.south-return.SmallE_Glass": {
+                "polygonCountBefore": 307,
+                "polygonCountAfter": 307,
+                "glassPolygonCount": 291,
+                "nonGlassPolygonCountBefore": 16,
+                "nonGlassPolygonCountAfter": 16,
+                "nonGlassAssignmentsSha256Before": "0a2db75750f34ffe6043ea782b3314326ee77aeda317db1c63b082cef8e2005c",
+                "nonGlassAssignmentsSha256After": "0a2db75750f34ffe6043ea782b3314326ee77aeda317db1c63b082cef8e2005c",
+                "unchanged": true
+              },
+              "HIDZU_EPISODE.west-return.SmallB_Glass": {
+                "polygonCountBefore": 84,
+                "polygonCountAfter": 84,
+                "glassPolygonCount": 74,
+                "nonGlassPolygonCountBefore": 10,
+                "nonGlassPolygonCountAfter": 10,
+                "nonGlassAssignmentsSha256Before": "0c96ef890f3fcf3e162df5dad34cea078c27ac9f71d843c2e0f870097f226b1d",
+                "nonGlassAssignmentsSha256After": "0c96ef890f3fcf3e162df5dad34cea078c27ac9f71d843c2e0f870097f226b1d",
+                "unchanged": true
+              }
+            }
+          },
+          "Glass.001": {
+            "componentCounts": {
+              "active": 16,
+              "dim": 45,
+              "off": 107
+            },
+            "objects": {
+              "MediumF_Glass": {
+                "active": 16,
+                "dim": 45,
+                "off": 107
+              }
+            },
+            "nonGlassPreservation": {
+              "MediumF_Glass": {
+                "polygonCountBefore": 168,
+                "polygonCountAfter": 168,
+                "glassPolygonCount": 168,
+                "nonGlassPolygonCountBefore": 0,
+                "nonGlassPolygonCountAfter": 0,
+                "nonGlassAssignmentsSha256Before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "nonGlassAssignmentsSha256After": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "unchanged": true
+              }
+            }
+          },
+          "Glass.002": {
+            "componentCounts": {
+              "active": 27,
+              "dim": 103,
+              "off": 312
+            },
+            "objects": {
+              "MediumE_Glass": {
+                "active": 27,
+                "dim": 103,
+                "off": 312
+              }
+            },
+            "nonGlassPreservation": {
+              "MediumE_Glass": {
+                "polygonCountBefore": 442,
+                "polygonCountAfter": 442,
+                "glassPolygonCount": 442,
+                "nonGlassPolygonCountBefore": 0,
+                "nonGlassPolygonCountAfter": 0,
+                "nonGlassAssignmentsSha256Before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "nonGlassAssignmentsSha256After": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "unchanged": true
+              }
+            }
+          },
+          "Glass.003": {
+            "componentCounts": {
+              "active": 2,
+              "dim": 19,
+              "off": 62
+            },
+            "objects": {
+              "SmallB_Glass": {
+                "active": 2,
+                "dim": 19,
+                "off": 62
+              }
+            },
+            "nonGlassPreservation": {
+              "SmallB_Glass": {
+                "polygonCountBefore": 84,
+                "polygonCountAfter": 84,
+                "glassPolygonCount": 84,
+                "nonGlassPolygonCountBefore": 0,
+                "nonGlassPolygonCountAfter": 0,
+                "nonGlassAssignmentsSha256Before": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "nonGlassAssignmentsSha256After": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+                "unchanged": true
+              }
+            }
+          }
+        }
+      },
+      "lights": {
+        "Sky": {
+          "watts": 4700.0,
+          "color": [
+            0.5,
+            0.6100000143051147,
+            0.7799999713897705
+          ]
+        },
+        "Sky return": {
+          "watts": 2400.0,
+          "color": [
+            0.6399999856948853,
+            0.699999988079071,
+            0.8199999928474426
+          ]
+        },
+        "Street practical": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.699999988079071,
+            0.4300000071525574
+          ]
+        },
+        "Street practical.001": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.699999988079071,
+            0.4300000071525574
+          ]
+        },
+        "Street practical.002": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.699999988079071,
+            0.4300000071525574
+          ]
+        },
+        "Street practical.003": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.699999988079071,
+            0.4300000071525574
+          ]
+        },
+        "Street practical.004": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.699999988079071,
+            0.4300000071525574
+          ]
+        },
+        "Corner entry downlight": {
+          "watts": 32.0,
+          "color": [
+            1.0,
+            0.7599999904632568,
+            0.5199999809265137
+          ]
+        },
+        "Life shop entry downlight": {
+          "watts": 32.0,
+          "color": [
+            1.0,
+            0.7599999904632568,
+            0.5199999809265137
+          ]
+        },
+        "Wing entry downlight": {
+          "watts": 32.0,
+          "color": [
+            1.0,
+            0.7599999904632568,
+            0.5199999809265137
+          ]
+        }
+      },
+      "exposure": 0.15000000596046448,
+      "wetSourceSha256": "e00659d4e47ce9ce07812726350552a8146dac42903f1639864e7a22328c904a",
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-wet-v1/passes/01-materials/frame.png",
+        "imageSha256": "1725ff7622c95e5c2cfb12da32f762cb0d3548da67ae064dacbd52790c0d77c7",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 18.59,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/passes/01-materials/frame.png",
+          "neutralPct": 83.7,
+          "warmPct": 4.9,
+          "coolPct": 11.3,
+          "coolShare": 69.9,
+          "fullBrightnessPct": 0.00019068055160069967
+        }
+      },
+      "inspection": "Wet surface and localized reflections present; existing neutral lighting leaves 83.7% neutral. Geometry fingerprint matches. Continue to specified light colours; do not tune materials."
+    },
+    {
+      "id": "02-light-base",
+      "stage": "light",
+      "status": "measured",
+      "variables": {
+        "k_sky": 1.0,
+        "k_fill": 1.0,
+        "k_lamp": 1.0,
+        "k_door": 1.0,
+        "k_world": 0.48
+      },
+      "lights": {
+        "Sky": {
+          "watts": 4700.0,
+          "color": [
+            0.3799999952316284,
+            0.5699999928474426,
+            0.8999999761581421
+          ]
+        },
+        "Sky return": {
+          "watts": 2400.0,
+          "color": [
+            0.2199999988079071,
+            0.4300000071525574,
+            0.7200000286102295
+          ]
+        },
+        "Street practical": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.001": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.002": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.003": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.004": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Corner entry downlight": {
+          "watts": 32.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Life shop entry downlight": {
+          "watts": 32.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Wing entry downlight": {
+          "watts": 32.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        }
+      },
+      "exposure": 0.15000000596046448,
+      "wetSourceSha256": "cf524824939c37f2c15c0e6d9b3aa51131176bd574e21b93c9adb2ca37b22639",
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-wet-v1/passes/02-light-base/frame.png",
+        "imageSha256": "38052e24fd3797224195211b3d86f4b88ffd6cc94c78170cdabbe440d681fec1",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 16.469,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/passes/02-light-base/frame.png",
+          "neutralPct": 83.5,
+          "warmPct": 6.2,
+          "coolPct": 10.1,
+          "coolShare": 62.2,
+          "fullBrightnessPct": 0.008135703534963186
+        }
+      }
+    },
+    {
+      "id": "03-light-cool",
+      "stage": "light",
+      "status": "measured",
+      "variables": {
+        "k_sky": 4.0,
+        "k_fill": 4.0,
+        "k_lamp": 1.0,
+        "k_door": 1.0,
+        "k_world": 0.6
+      },
+      "lights": {
+        "Sky": {
+          "watts": 18800.0,
+          "color": [
+            0.3799999952316284,
+            0.5699999928474426,
+            0.8999999761581421
+          ]
+        },
+        "Sky return": {
+          "watts": 9600.0,
+          "color": [
+            0.2199999988079071,
+            0.4300000071525574,
+            0.7200000286102295
+          ]
+        },
+        "Street practical": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.001": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.002": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.003": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.004": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Corner entry downlight": {
+          "watts": 32.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Life shop entry downlight": {
+          "watts": 32.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Wing entry downlight": {
+          "watts": 32.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        }
+      },
+      "exposure": 0.15000000596046448,
+      "wetSourceSha256": "067668b9c0c2a91aded61905ecbced8b756872e13836032e80b2f099b5ac9742",
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-wet-v1/passes/03-light-cool/frame.png",
+        "imageSha256": "5cad7c7926367e3920db0242ee7d229bcb773f961167fcc52877dfa12e7235cb",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 15.422,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/passes/03-light-cool/frame.png",
+          "neutralPct": 41.6,
+          "warmPct": 4.1,
+          "coolPct": 53.9,
+          "coolShare": 92.9,
+          "fullBrightnessPct": 0.007118740593092788
+        }
+      }
+    },
+    {
+      "id": "04-light-warm",
+      "stage": "light",
+      "status": "measured",
+      "variables": {
+        "k_sky": 4.0,
+        "k_fill": 4.0,
+        "k_lamp": 4.0,
+        "k_door": 4.0,
+        "k_world": 0.6
+      },
+      "lights": {
+        "Sky": {
+          "watts": 18800.0,
+          "color": [
+            0.3799999952316284,
+            0.5699999928474426,
+            0.8999999761581421
+          ]
+        },
+        "Sky return": {
+          "watts": 9600.0,
+          "color": [
+            0.2199999988079071,
+            0.4300000071525574,
+            0.7200000286102295
+          ]
+        },
+        "Street practical": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.001": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.002": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.003": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.004": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Corner entry downlight": {
+          "watts": 128.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Life shop entry downlight": {
+          "watts": 128.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Wing entry downlight": {
+          "watts": 128.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        }
+      },
+      "exposure": 0.15000000596046448,
+      "wetSourceSha256": "4641a8b631233d1c6a2826100c5924d1bdc32251f1aef09941f7ebe87cc3d3d9",
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-wet-v1/passes/04-light-warm/frame.png",
+        "imageSha256": "6d75fd090e07b46bcd0b37503d277f4d824e7bb7a6d16e57d1389343261318e7",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 15.786,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/passes/04-light-warm/frame.png",
+          "neutralPct": 43.3,
+          "warmPct": 7.1,
+          "coolPct": 49.2,
+          "coolShare": 87.4,
+          "fullBrightnessPct": 0.058983850628483096
+        }
+      }
+    },
+    {
+      "id": "05-light-balance",
+      "stage": "light",
+      "status": "measured",
+      "variables": {
+        "k_sky": 2.0,
+        "k_fill": 2.0,
+        "k_lamp": 4.0,
+        "k_door": 4.0,
+        "k_world": 0.6
+      },
+      "lights": {
+        "Sky": {
+          "watts": 9400.0,
+          "color": [
+            0.3799999952316284,
+            0.5699999928474426,
+            0.8999999761581421
+          ]
+        },
+        "Sky return": {
+          "watts": 4800.0,
+          "color": [
+            0.2199999988079071,
+            0.4300000071525574,
+            0.7200000286102295
+          ]
+        },
+        "Street practical": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.001": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.002": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.003": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.004": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Corner entry downlight": {
+          "watts": 128.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Life shop entry downlight": {
+          "watts": 128.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Wing entry downlight": {
+          "watts": 128.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        }
+      },
+      "exposure": 0.15000000596046448,
+      "wetSourceSha256": "d5b904788d31c93812a11fe99a68bce892b52fc8e50b6f06e92258294ce09844",
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-wet-v1/passes/05-light-balance/frame.png",
+        "imageSha256": "c2e45f97aa6eb7475da521d2fd4fd30e20b34afa7bbab8f58f61826c64213eed",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 16.473,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/passes/05-light-balance/frame.png",
+          "neutralPct": 61.1,
+          "warmPct": 9.8,
+          "coolPct": 28.6,
+          "coolShare": 74.5,
+          "fullBrightnessPct": 0.060000813570353494
+        }
+      }
+    },
+    {
+      "id": "06-exposure",
+      "stage": "render-settings",
+      "status": "measured",
+      "variables": {
+        "samples": 256,
+        "adaptiveThreshold": 0.01,
+        "look": "AgX - Medium High Contrast",
+        "exposure": 0.75
+      },
+      "lights": {
+        "Sky": {
+          "watts": 9400.0,
+          "color": [
+            0.3799999952316284,
+            0.5699999928474426,
+            0.8999999761581421
+          ]
+        },
+        "Sky return": {
+          "watts": 4800.0,
+          "color": [
+            0.2199999988079071,
+            0.4300000071525574,
+            0.7200000286102295
+          ]
+        },
+        "Street practical": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.001": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.002": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.003": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.004": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Corner entry downlight": {
+          "watts": 128.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Life shop entry downlight": {
+          "watts": 128.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Wing entry downlight": {
+          "watts": 128.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        }
+      },
+      "exposure": 0.75,
+      "wetSourceSha256": "696cccc2b679cedc3a29633da69feee6971b8cbe0dd4ec514e7f46ca855e3f11",
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-wet-v1/passes/06-exposure/frame.png",
+        "imageSha256": "a0e24b04eeb3b197ddf78be3d96b6440b93a2204e3d258b2af8821a19a341a03",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 16.699,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/passes/06-exposure/frame.png",
+          "neutralPct": 48.1,
+          "warmPct": 10.3,
+          "coolPct": 41.1,
+          "coolShare": 79.9,
+          "fullBrightnessPct": 0.19894337550339664
+        }
+      }
+    },
+    {
+      "id": "07-light-trim",
+      "stage": "light",
+      "status": "measured",
+      "variables": {
+        "k_sky": 1.5,
+        "k_fill": 1.5,
+        "k_lamp": 4.0,
+        "k_door": 4.0,
+        "k_world": 0.6
+      },
+      "lights": {
+        "Sky": {
+          "watts": 7050.0,
+          "color": [
+            0.3799999952316284,
+            0.5699999928474426,
+            0.8999999761581421
+          ]
+        },
+        "Sky return": {
+          "watts": 3600.0,
+          "color": [
+            0.2199999988079071,
+            0.4300000071525574,
+            0.7200000286102295
+          ]
+        },
+        "Street practical": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.001": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.002": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.003": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.004": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Corner entry downlight": {
+          "watts": 128.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Life shop entry downlight": {
+          "watts": 128.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Wing entry downlight": {
+          "watts": 128.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        }
+      },
+      "exposure": 0.75,
+      "wetSourceSha256": "8a19dcea9e9e0f310565b19e0c42d08f45ba7894e2d697c77c996b1561be4a67",
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-wet-v1/passes/07-light-trim/frame.png",
+        "imageSha256": "898f8b76844d726b9c6aaba21b960bd5fc9c52013247b32f7e5efa7330d6f906",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 16.939,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/passes/07-light-trim/frame.png",
+          "neutralPct": 54.8,
+          "warmPct": 11.9,
+          "coolPct": 32.6,
+          "coolShare": 73.2,
+          "fullBrightnessPct": 0.20142222267420573
+        }
+      }
+    },
+    {
+      "id": "08-final-exposure",
+      "stage": "render-settings",
+      "status": "measured",
+      "variables": {
+        "samples": 256,
+        "adaptiveThreshold": 0.01,
+        "look": "AgX - Medium High Contrast",
+        "exposure": 0.83
+      },
+      "lights": {
+        "Sky": {
+          "watts": 7050.0,
+          "color": [
+            0.3799999952316284,
+            0.5699999928474426,
+            0.8999999761581421
+          ]
+        },
+        "Sky return": {
+          "watts": 3600.0,
+          "color": [
+            0.2199999988079071,
+            0.4300000071525574,
+            0.7200000286102295
+          ]
+        },
+        "Street practical": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.001": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.002": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.003": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.004": {
+          "watts": 180.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Corner entry downlight": {
+          "watts": 128.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Life shop entry downlight": {
+          "watts": 128.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Wing entry downlight": {
+          "watts": 128.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        }
+      },
+      "exposure": 0.8299999833106995,
+      "wetSourceSha256": "f390c8795bd9dfc449e857b16f0daf194df9f5bc573984f64ae18a617119b689",
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-wet-v1/passes/08-final-exposure/frame.png",
+        "imageSha256": "328d8be6e0bb9f6427cfe1961c5ccfec4c61dcb4effab23023817847c447ef5b",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 16.938,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/passes/08-final-exposure/frame.png",
+          "neutralPct": 52.8,
+          "warmPct": 12.0,
+          "coolPct": 34.6,
+          "coolShare": 74.2,
+          "fullBrightnessPct": 0.22138012040841235
+        }
+      }
+    },
+    {
+      "id": "09-reduce-warm",
+      "stage": "light",
+      "status": "measured",
+      "variables": {
+        "k_sky": 1.5,
+        "k_fill": 1.5,
+        "k_lamp": 1.0,
+        "k_door": 1.0,
+        "k_world": 0.6
+      },
+      "lights": {
+        "Sky": {
+          "watts": 7050.0,
+          "color": [
+            0.3799999952316284,
+            0.5699999928474426,
+            0.8999999761581421
+          ]
+        },
+        "Sky return": {
+          "watts": 3600.0,
+          "color": [
+            0.2199999988079071,
+            0.4300000071525574,
+            0.7200000286102295
+          ]
+        },
+        "Street practical": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.001": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.002": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.003": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.004": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Corner entry downlight": {
+          "watts": 32.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Life shop entry downlight": {
+          "watts": 32.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Wing entry downlight": {
+          "watts": 32.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        }
+      },
+      "exposure": 0.8299999833106995,
+      "wetSourceSha256": "e0451d92f206c4c808f5e628aed09ff7a0f949ba9fb9afdbe020f4b1d3994c5c",
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-wet-v1/passes/09-reduce-warm/frame.png",
+        "imageSha256": "618b7b17837deed7c960c15c4e7ed3abc72ff569680b0cbe51c08f7c44db1ec9",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 17.883,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/passes/09-reduce-warm/frame.png",
+          "neutralPct": 53.1,
+          "warmPct": 6.2,
+          "coolPct": 40.1,
+          "coolShare": 86.5,
+          "fullBrightnessPct": 0.15101899686775416
+        }
+      },
+      "inspection": "Lamp and entrance output reduced to one quarter. Floor yellow wash is smaller, but mirror patches remain. Surface needs separate correction."
+    },
+    {
+      "id": "10-local-wet-patches",
+      "stage": "surface-correction",
+      "status": "measured",
+      "variables": {
+        "Study curb": {
+          "role": "kerb",
+          "wetRoughness": 0.2,
+          "baseRoughness": 0.64,
+          "roughnessStops": [
+            [
+              0.25,
+              0.2
+            ],
+            [
+              0.36,
+              0.2
+            ],
+            [
+              0.43,
+              0.64
+            ],
+            [
+              0.58,
+              0.64
+            ]
+          ],
+          "coatWeightRange": [
+            0.05999999865889549,
+            0
+          ],
+          "coatMaskNoiseRange": [
+            0.3,
+            0.42
+          ]
+        },
+        "Study pedestrian concrete": {
+          "role": "sidewalk",
+          "wetRoughness": 0.2,
+          "baseRoughness": 0.64,
+          "roughnessStops": [
+            [
+              0.25,
+              0.2
+            ],
+            [
+              0.36,
+              0.2
+            ],
+            [
+              0.43,
+              0.64
+            ],
+            [
+              0.58,
+              0.64
+            ]
+          ],
+          "coatWeightRange": [
+            0.05999999865889549,
+            0
+          ],
+          "coatMaskNoiseRange": [
+            0.3,
+            0.42
+          ]
+        },
+        "Study worn asphalt": {
+          "role": "road",
+          "wetRoughness": 0.14,
+          "baseRoughness": 0.55,
+          "roughnessStops": [
+            [
+              0.25,
+              0.14
+            ],
+            [
+              0.36,
+              0.14
+            ],
+            [
+              0.43,
+              0.55
+            ],
+            [
+              0.58,
+              0.55
+            ]
+          ],
+          "coatWeightRange": [
+            0.10000000149011612,
+            0
+          ],
+          "coatMaskNoiseRange": [
+            0.3,
+            0.42
+          ]
+        }
+      },
+      "lights": {
+        "Sky": {
+          "watts": 7050.0,
+          "color": [
+            0.3799999952316284,
+            0.5699999928474426,
+            0.8999999761581421
+          ]
+        },
+        "Sky return": {
+          "watts": 3600.0,
+          "color": [
+            0.2199999988079071,
+            0.4300000071525574,
+            0.7200000286102295
+          ]
+        },
+        "Street practical": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.001": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.002": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.003": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.004": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Corner entry downlight": {
+          "watts": 32.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Life shop entry downlight": {
+          "watts": 32.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Wing entry downlight": {
+          "watts": 32.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        }
+      },
+      "exposure": 0.8299999833106995,
+      "wetSourceSha256": "58805c6fdc48e703f6e39709a281138e03d1b378a2fc0b56bec3ea9fe5c8617c",
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-wet-v1/passes/10-local-wet-patches/frame.png",
+        "imageSha256": "558c6f412a17d707f88e0692a0dafb535933c855e617c99cfdb3ef9d629b7515",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 17.665,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/passes/10-local-wet-patches/frame.png",
+          "neutralPct": 52.0,
+          "warmPct": 5.6,
+          "coolPct": 41.4,
+          "coolShare": 88.0,
+          "fullBrightnessPct": 0.13449334906236016
+        }
+      },
+      "inspection": "Rejected internally: continuous coat removed, but overly broad matte reflection makes street too uniformly hazy."
+    },
+    {
+      "id": "11-local-reflections",
+      "stage": "surface-correction",
+      "status": "measured",
+      "variables": {
+        "Study curb": {
+          "role": "kerb",
+          "wetRoughness": 0.15,
+          "baseRoughness": 0.57,
+          "roughnessStops": [
+            [
+              0.25,
+              0.15
+            ],
+            [
+              0.4,
+              0.15
+            ],
+            [
+              0.47,
+              0.57
+            ],
+            [
+              0.58,
+              0.57
+            ]
+          ],
+          "coatWeightRange": [
+            0.05999999865889549,
+            0
+          ],
+          "coatMaskNoiseRange": [
+            0.36,
+            0.47
+          ],
+          "specularRange": [
+            0.5,
+            0.2199999988079071
+          ]
+        },
+        "Study pedestrian concrete": {
+          "role": "sidewalk",
+          "wetRoughness": 0.15,
+          "baseRoughness": 0.57,
+          "roughnessStops": [
+            [
+              0.25,
+              0.15
+            ],
+            [
+              0.4,
+              0.15
+            ],
+            [
+              0.47,
+              0.57
+            ],
+            [
+              0.58,
+              0.57
+            ]
+          ],
+          "coatWeightRange": [
+            0.05999999865889549,
+            0
+          ],
+          "coatMaskNoiseRange": [
+            0.36,
+            0.47
+          ],
+          "specularRange": [
+            0.5,
+            0.2199999988079071
+          ]
+        },
+        "Study worn asphalt": {
+          "role": "road",
+          "wetRoughness": 0.1,
+          "baseRoughness": 0.48,
+          "roughnessStops": [
+            [
+              0.25,
+              0.1
+            ],
+            [
+              0.4,
+              0.1
+            ],
+            [
+              0.47,
+              0.48
+            ],
+            [
+              0.58,
+              0.48
+            ]
+          ],
+          "coatWeightRange": [
+            0.10000000149011612,
+            0
+          ],
+          "coatMaskNoiseRange": [
+            0.36,
+            0.47
+          ],
+          "specularRange": [
+            0.5,
+            0.18000000715255737
+          ]
+        }
+      },
+      "lights": {
+        "Sky": {
+          "watts": 7050.0,
+          "color": [
+            0.3799999952316284,
+            0.5699999928474426,
+            0.8999999761581421
+          ]
+        },
+        "Sky return": {
+          "watts": 3600.0,
+          "color": [
+            0.2199999988079071,
+            0.4300000071525574,
+            0.7200000286102295
+          ]
+        },
+        "Street practical": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.001": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.002": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.003": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.004": {
+          "watts": 45.0,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Corner entry downlight": {
+          "watts": 32.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Life shop entry downlight": {
+          "watts": 32.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Wing entry downlight": {
+          "watts": 32.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        }
+      },
+      "exposure": 0.8299999833106995,
+      "wetSourceSha256": "2fe6f841edc45bb736d4bb2f0c383d9cb2e4d02fa653eabb432dd07b662fbb0d",
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-wet-v1/passes/11-local-reflections/frame.png",
+        "imageSha256": "d599aa8d48e1f4fbda1e1d31f9a585935ac5cd1d47d2e4954c55d1d910c1b2d3",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 19.564,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/passes/11-local-reflections/frame.png",
+          "neutralPct": 54.0,
+          "warmPct": 5.3,
+          "coolPct": 39.7,
+          "coolShare": 88.2,
+          "fullBrightnessPct": 0.13379418703982426
+        }
+      },
+      "inspection": "Local patches and darker intervals restored. Lamp reflections much smaller. Whole-frame cool share is now 88.2%, so do not call full colour target passed. Next light pass localizes warmth at entrances rather than street lamps."
+    },
+    {
+      "id": "12-entry-light-balance",
+      "stage": "light",
+      "status": "measured",
+      "variables": {
+        "k_sky": 1.0,
+        "k_fill": 1.0,
+        "k_lamp": 0.65,
+        "k_door": 2.5,
+        "k_world": 0.48
+      },
+      "lights": {
+        "Sky": {
+          "watts": 4700.0,
+          "color": [
+            0.3799999952316284,
+            0.5699999928474426,
+            0.8999999761581421
+          ]
+        },
+        "Sky return": {
+          "watts": 2400.0,
+          "color": [
+            0.2199999988079071,
+            0.4300000071525574,
+            0.7200000286102295
+          ]
+        },
+        "Street practical": {
+          "watts": 29.25,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.001": {
+          "watts": 29.25,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.002": {
+          "watts": 29.25,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.003": {
+          "watts": 29.25,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.004": {
+          "watts": 29.25,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Corner entry downlight": {
+          "watts": 80.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Life shop entry downlight": {
+          "watts": 80.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Wing entry downlight": {
+          "watts": 80.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        }
+      },
+      "exposure": 0.8299999833106995,
+      "wetSourceSha256": "04d99fc9c3c3616a2d50caa96df8faec23d6792e548b0f25e441c016dd0aee64",
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-wet-v1/passes/12-entry-light-balance/frame.png",
+        "imageSha256": "a1cf87d824fbffc650e82e205210599c5ed452ba00b02fa556e45297306622e0",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 17.415,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/passes/12-entry-light-balance/frame.png",
+          "neutralPct": 67.6,
+          "warmPct": 8.2,
+          "coolPct": 22.8,
+          "coolShare": 73.5,
+          "fullBrightnessPct": 0.14803166822600985
+        }
+      },
+      "inspection": "Local entrance light restored, street lamps reduced. Colour balance passes, neutral threshold fails."
+    },
+    {
+      "id": "13-exposure-readability",
+      "stage": "render-settings",
+      "status": "measured",
+      "variables": {
+        "samples": 256,
+        "adaptiveThreshold": 0.01,
+        "look": "AgX - Medium High Contrast",
+        "exposure": 1.2
+      },
+      "lights": {
+        "Sky": {
+          "watts": 4700.0,
+          "color": [
+            0.3799999952316284,
+            0.5699999928474426,
+            0.8999999761581421
+          ]
+        },
+        "Sky return": {
+          "watts": 2400.0,
+          "color": [
+            0.2199999988079071,
+            0.4300000071525574,
+            0.7200000286102295
+          ]
+        },
+        "Street practical": {
+          "watts": 29.25,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.001": {
+          "watts": 29.25,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.002": {
+          "watts": 29.25,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.003": {
+          "watts": 29.25,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.004": {
+          "watts": 29.25,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Corner entry downlight": {
+          "watts": 80.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Life shop entry downlight": {
+          "watts": 80.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Wing entry downlight": {
+          "watts": 80.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        }
+      },
+      "exposure": 1.2000000476837158,
+      "wetSourceSha256": "34837342559565a521694235c87eaf3f21cae92736dacad33ceb8130e01ce92a",
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-wet-v1/passes/13-exposure-readability/frame.png",
+        "imageSha256": "f32b4eac2d8d75164acb7307d1cafb7b805d5c0d2b62e151b7784c3a46118d0d",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 16.786,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/passes/13-exposure-readability/frame.png",
+          "neutralPct": 58.3,
+          "warmPct": 8.6,
+          "coolPct": 31.5,
+          "coolShare": 78.5,
+          "fullBrightnessPct": 0.21210033356384494
+        }
+      },
+      "inspection": "Exposure-only check for readable dark facade detail; numeric palette incomplete."
+    },
+    {
+      "id": "14-local-entry-final",
+      "stage": "light",
+      "status": "measured",
+      "variables": {
+        "k_sky": 1.05,
+        "k_fill": 1.05,
+        "k_lamp": 0.5,
+        "k_door": 3.5,
+        "k_world": 0.6
+      },
+      "lights": {
+        "Sky": {
+          "watts": 4935.0,
+          "color": [
+            0.3799999952316284,
+            0.5699999928474426,
+            0.8999999761581421
+          ]
+        },
+        "Sky return": {
+          "watts": 2520.0,
+          "color": [
+            0.2199999988079071,
+            0.4300000071525574,
+            0.7200000286102295
+          ]
+        },
+        "Street practical": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.001": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.002": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.003": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.004": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Corner entry downlight": {
+          "watts": 112.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Life shop entry downlight": {
+          "watts": 112.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Wing entry downlight": {
+          "watts": 112.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        }
+      },
+      "exposure": 1.2000000476837158,
+      "wetSourceSha256": "2e625f6346be9f7b08e9f25f2f0dd05bc15ec549e44942643e9d88bb204df91f",
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-wet-v1/passes/14-local-entry-final/frame.png",
+        "imageSha256": "e501aab304fb0e53a2477d6cd54c5d6ffdf57323f5f804be1277a79bffeb1125",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 18.183,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/passes/14-local-entry-final/frame.png",
+          "neutralPct": 54.7,
+          "warmPct": 9.1,
+          "coolPct": 34.3,
+          "coolShare": 79.1,
+          "fullBrightnessPct": 0.2244945694178904
+        }
+      },
+      "inspection": "Strong amber entrance tint still casts orange on road; rejected internally."
+    },
+    {
+      "id": "15-dark-asphalt-intervals",
+      "stage": "surface-correction",
+      "status": "measured",
+      "variables": {
+        "Study curb": {
+          "role": "kerb",
+          "wetRoughness": 0.15,
+          "baseRoughness": 0.52,
+          "roughnessStops": [
+            [
+              0.25,
+              0.15
+            ],
+            [
+              0.39,
+              0.15
+            ],
+            [
+              0.47,
+              0.52
+            ],
+            [
+              0.58,
+              0.52
+            ]
+          ],
+          "coatWeightRange": [
+            0.05999999865889549,
+            0
+          ],
+          "coatMaskNoiseRange": [
+            0.36,
+            0.47
+          ],
+          "specularRange": [
+            0.5,
+            0.07999999821186066
+          ],
+          "baseColor": [
+            0.015399999999999999,
+            0.0224,
+            0.030099999999999995
+          ]
+        },
+        "Study pedestrian concrete": {
+          "role": "sidewalk",
+          "wetRoughness": 0.15,
+          "baseRoughness": 0.52,
+          "roughnessStops": [
+            [
+              0.25,
+              0.15
+            ],
+            [
+              0.39,
+              0.15
+            ],
+            [
+              0.47,
+              0.52
+            ],
+            [
+              0.58,
+              0.52
+            ]
+          ],
+          "coatWeightRange": [
+            0.05999999865889549,
+            0
+          ],
+          "coatMaskNoiseRange": [
+            0.36,
+            0.47
+          ],
+          "specularRange": [
+            0.5,
+            0.07999999821186066
+          ],
+          "baseColor": [
+            0.015399999999999999,
+            0.0224,
+            0.030099999999999995
+          ]
+        },
+        "Study worn asphalt": {
+          "role": "road",
+          "wetRoughness": 0.1,
+          "baseRoughness": 0.42,
+          "roughnessStops": [
+            [
+              0.25,
+              0.1
+            ],
+            [
+              0.39,
+              0.1
+            ],
+            [
+              0.47,
+              0.42
+            ],
+            [
+              0.58,
+              0.42
+            ]
+          ],
+          "coatWeightRange": [
+            0.10000000149011612,
+            0
+          ],
+          "coatMaskNoiseRange": [
+            0.36,
+            0.47
+          ],
+          "specularRange": [
+            0.5,
+            0.05000000074505806
+          ],
+          "baseColor": [
+            0.0044,
+            0.0088,
+            0.01485
+          ]
+        }
+      },
+      "lights": {
+        "Sky": {
+          "watts": 4935.0,
+          "color": [
+            0.3799999952316284,
+            0.5699999928474426,
+            0.8999999761581421
+          ]
+        },
+        "Sky return": {
+          "watts": 2520.0,
+          "color": [
+            0.2199999988079071,
+            0.4300000071525574,
+            0.7200000286102295
+          ]
+        },
+        "Street practical": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.001": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.002": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.003": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.004": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Corner entry downlight": {
+          "watts": 112.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Life shop entry downlight": {
+          "watts": 112.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Wing entry downlight": {
+          "watts": 112.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        }
+      },
+      "exposure": 1.2000000476837158,
+      "wetSourceSha256": "16126a6c4b8c10d136a876a0e2d28a12112f0a21b19c4f543724d60966888419",
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-wet-v1/passes/15-dark-asphalt-intervals/frame.png",
+        "imageSha256": "6ae5dd14cabf79902ef7b338b40f1f662b6ea32b272491b7d4b50f62e3a4f45a",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 17.759,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/passes/15-dark-asphalt-intervals/frame.png",
+          "neutralPct": 62.1,
+          "warmPct": 8.8,
+          "coolPct": 28.3,
+          "coolShare": 76.3,
+          "fullBrightnessPct": 0.2206173982020095
+        }
+      },
+      "inspection": "Dark intervals improved; amber reflection hue remains too yellow."
+    },
+    {
+      "id": "16-warm-white-local",
+      "stage": "light",
+      "status": "measured",
+      "variables": {
+        "k_sky": 1.05,
+        "k_fill": 1.05,
+        "k_lamp": 0.5,
+        "k_door": 3.5,
+        "k_world": 0.6,
+        "practicalWhite": true
+      },
+      "lights": {
+        "Sky": {
+          "watts": 4935.0,
+          "color": [
+            0.3799999952316284,
+            0.5699999928474426,
+            0.8999999761581421
+          ]
+        },
+        "Sky return": {
+          "watts": 2520.0,
+          "color": [
+            0.2199999988079071,
+            0.4300000071525574,
+            0.7200000286102295
+          ]
+        },
+        "Street practical": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.699999988079071,
+            0.4300000071525574
+          ]
+        },
+        "Street practical.001": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.699999988079071,
+            0.4300000071525574
+          ]
+        },
+        "Street practical.002": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.699999988079071,
+            0.4300000071525574
+          ]
+        },
+        "Street practical.003": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.699999988079071,
+            0.4300000071525574
+          ]
+        },
+        "Street practical.004": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.699999988079071,
+            0.4300000071525574
+          ]
+        },
+        "Corner entry downlight": {
+          "watts": 112.0,
+          "color": [
+            1.0,
+            0.7599999904632568,
+            0.5199999809265137
+          ]
+        },
+        "Life shop entry downlight": {
+          "watts": 112.0,
+          "color": [
+            1.0,
+            0.7599999904632568,
+            0.5199999809265137
+          ]
+        },
+        "Wing entry downlight": {
+          "watts": 112.0,
+          "color": [
+            1.0,
+            0.7599999904632568,
+            0.5199999809265137
+          ]
+        }
+      },
+      "exposure": 1.2000000476837158,
+      "wetSourceSha256": "3e47261202fd0bd40c609ae449c9b5bc6bb568b4f8f04bc41b53b99d486315aa",
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-wet-v1/passes/16-warm-white-local/frame.png",
+        "imageSha256": "9be186fc73435f8d43d0ccc250b6eb482cb567d960e5898741ccc831e09956f5",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 17.831,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/passes/16-warm-white-local/frame.png",
+          "neutralPct": 64.1,
+          "warmPct": 4.4,
+          "coolPct": 31.4,
+          "coolShare": 87.7,
+          "fullBrightnessPct": 0.20707907903835981
+        }
+      },
+      "inspection": "Warm-white practical colours remove yellow flood. Reflections occupy discrete patches separated by dark asphalt. Inspected beside original reference. Old palette target not met; cannot publish through unchanged exporter."
+    },
+    {
+      "id": "17-warm-local-reference",
+      "stage": "light",
+      "status": "measured",
+      "variables": {
+        "k_sky": 1.05,
+        "k_fill": 1.05,
+        "k_lamp": 0.5,
+        "k_door": 3.0,
+        "k_world": 0.6,
+        "practicalWhite": false
+      },
+      "lights": {
+        "Sky": {
+          "watts": 4935.0,
+          "color": [
+            0.3799999952316284,
+            0.5699999928474426,
+            0.8999999761581421
+          ]
+        },
+        "Sky return": {
+          "watts": 2520.0,
+          "color": [
+            0.2199999988079071,
+            0.4300000071525574,
+            0.7200000286102295
+          ]
+        },
+        "Street practical": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.001": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.002": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.003": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.004": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Corner entry downlight": {
+          "watts": 96.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Life shop entry downlight": {
+          "watts": 96.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Wing entry downlight": {
+          "watts": 96.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        }
+      },
+      "exposure": 1.2000000476837158,
+      "wetSourceSha256": "ffb7d95182b5081e9f38e2ccde33263817d39c234dc7767137229a4c5a3dbbfe",
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-wet-v1/passes/17-warm-local-reference/frame.png",
+        "imageSha256": "47676a8978332dd69176d7c2d85064258621e2dfab3b0bbfcf81f0a0a387425e",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 17.055,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/passes/17-warm-local-reference/frame.png",
+          "neutralPct": 62.5,
+          "warmPct": 8.2,
+          "coolPct": 28.5,
+          "coolShare": 77.7,
+          "fullBrightnessPct": 0.21419781963145262
+        }
+      },
+      "inspection": "Warm practical colours restored per Deus clarification. Small localized highlights and dark intervals retained. No additional cool grading; this is the candidate for live reference review."
+    },
+    {
+      "id": "18-soft-reflection-lobe",
+      "stage": "surface-correction",
+      "status": "measured",
+      "variables": {
+        "Study curb": {
+          "role": "kerb",
+          "wetRoughness": 0.26,
+          "baseRoughness": 0.54,
+          "roughnessStops": [
+            [
+              0.18,
+              0.26
+            ],
+            [
+              0.3,
+              0.26
+            ],
+            [
+              0.68,
+              0.54
+            ],
+            [
+              0.82,
+              0.54
+            ]
+          ],
+          "coatWeightRange": [
+            0.014999999664723873,
+            0
+          ],
+          "coatMaskNoiseRange": [
+            0.25,
+            0.68
+          ],
+          "specularRange": [
+            0.28,
+            0.10000000149011612
+          ],
+          "baseColor": [
+            0.015399999999999999,
+            0.0224,
+            0.030099999999999995
+          ]
+        },
+        "Study pedestrian concrete": {
+          "role": "sidewalk",
+          "wetRoughness": 0.26,
+          "baseRoughness": 0.54,
+          "roughnessStops": [
+            [
+              0.18,
+              0.26
+            ],
+            [
+              0.3,
+              0.26
+            ],
+            [
+              0.68,
+              0.54
+            ],
+            [
+              0.82,
+              0.54
+            ]
+          ],
+          "coatWeightRange": [
+            0.014999999664723873,
+            0
+          ],
+          "coatMaskNoiseRange": [
+            0.25,
+            0.68
+          ],
+          "specularRange": [
+            0.28,
+            0.10000000149011612
+          ],
+          "baseColor": [
+            0.015399999999999999,
+            0.0224,
+            0.030099999999999995
+          ]
+        },
+        "Study worn asphalt": {
+          "role": "road",
+          "wetRoughness": 0.23,
+          "baseRoughness": 0.46,
+          "roughnessStops": [
+            [
+              0.18,
+              0.23
+            ],
+            [
+              0.3,
+              0.23
+            ],
+            [
+              0.68,
+              0.46
+            ],
+            [
+              0.82,
+              0.46
+            ]
+          ],
+          "coatWeightRange": [
+            0.02500000037252903,
+            0
+          ],
+          "coatMaskNoiseRange": [
+            0.25,
+            0.68
+          ],
+          "specularRange": [
+            0.28,
+            0.07999999821186066
+          ],
+          "baseColor": [
+            0.0044,
+            0.0088,
+            0.01485
+          ]
+        }
+      },
+      "lights": {
+        "Sky": {
+          "watts": 4935.0,
+          "color": [
+            0.3799999952316284,
+            0.5699999928474426,
+            0.8999999761581421
+          ]
+        },
+        "Sky return": {
+          "watts": 2520.0,
+          "color": [
+            0.2199999988079071,
+            0.4300000071525574,
+            0.7200000286102295
+          ]
+        },
+        "Street practical": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.001": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.002": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.003": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.004": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Corner entry downlight": {
+          "watts": 96.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Life shop entry downlight": {
+          "watts": 96.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Wing entry downlight": {
+          "watts": 96.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        }
+      },
+      "exposure": 1.2000000476837158,
+      "wetSourceSha256": "9e4e359cd8630ad2ada0d8ff5b31499bfe3f0fd2d7bb806cb00515964f46db1d",
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-wet-v1/passes/18-soft-reflection-lobe/frame.png",
+        "imageSha256": "8fae6e69e61746b2043948da7e54813801e4173abca3400151c8df0de2a31d8b",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 16.578,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/passes/18-soft-reflection-lobe/frame.png",
+          "neutralPct": 61.1,
+          "warmPct": 9.8,
+          "coolPct": 28.3,
+          "coolShare": 74.2,
+          "fullBrightnessPct": 0.20803248179636336
+        }
+      }
+    },
+    {
+      "id": "19-soft-curb-reflections",
+      "stage": "surface-correction",
+      "status": "rejected-technical",
+      "variables": {
+        "Study curb": {
+          "role": "kerb",
+          "wetRoughness": 0.26,
+          "baseRoughness": 0.54,
+          "roughnessStops": [
+            [
+              0.18,
+              0.26
+            ],
+            [
+              0.3,
+              0.26
+            ],
+            [
+              0.68,
+              0.54
+            ],
+            [
+              0.82,
+              0.54
+            ]
+          ],
+          "coatWeightRange": [
+            0.014999999664723873,
+            0
+          ],
+          "coatMaskNoiseRange": [
+            0.25,
+            0.68
+          ],
+          "specularRange": [
+            0.28,
+            0.10000000149011612
+          ],
+          "wetCoverage": {
+            "source": "frozen pavement boundaries",
+            "sigmaMetres": 0.85,
+            "packedMaskSize": 1024,
+            "bounds": [
+              [
+                -15.92411994934082,
+                -9.613622188568115
+              ],
+              [
+                3.2342324554920197,
+                13.581795692443848
+              ]
+            ]
+          },
+          "baseColor": [
+            0.015399999999999999,
+            0.0224,
+            0.030099999999999995
+          ]
+        },
+        "Study pedestrian concrete": {
+          "role": "sidewalk",
+          "wetRoughness": 0.26,
+          "baseRoughness": 0.54,
+          "roughnessStops": [
+            [
+              0.18,
+              0.26
+            ],
+            [
+              0.3,
+              0.26
+            ],
+            [
+              0.68,
+              0.54
+            ],
+            [
+              0.82,
+              0.54
+            ]
+          ],
+          "coatWeightRange": [
+            0.014999999664723873,
+            0
+          ],
+          "coatMaskNoiseRange": [
+            0.25,
+            0.68
+          ],
+          "specularRange": [
+            0.28,
+            0.10000000149011612
+          ],
+          "wetCoverage": {
+            "source": "frozen pavement boundaries",
+            "sigmaMetres": 0.85,
+            "packedMaskSize": 1024,
+            "bounds": [
+              [
+                -15.92411994934082,
+                -9.613622188568115
+              ],
+              [
+                3.2342324554920197,
+                13.581795692443848
+              ]
+            ]
+          },
+          "baseColor": [
+            0.015399999999999999,
+            0.0224,
+            0.030099999999999995
+          ]
+        },
+        "Study worn asphalt": {
+          "role": "road",
+          "wetRoughness": 0.23,
+          "baseRoughness": 0.46,
+          "roughnessStops": [
+            [
+              0.18,
+              0.23
+            ],
+            [
+              0.3,
+              0.23
+            ],
+            [
+              0.68,
+              0.46
+            ],
+            [
+              0.82,
+              0.46
+            ]
+          ],
+          "coatWeightRange": [
+            0.02500000037252903,
+            0
+          ],
+          "coatMaskNoiseRange": [
+            0.25,
+            0.68
+          ],
+          "specularRange": [
+            0.28,
+            0.07999999821186066
+          ],
+          "wetCoverage": {
+            "source": "frozen pavement boundaries",
+            "sigmaMetres": 0.85,
+            "packedMaskSize": 1024,
+            "bounds": [
+              [
+                -15.92411994934082,
+                -9.613622188568115
+              ],
+              [
+                3.2342324554920197,
+                13.581795692443848
+              ]
+            ]
+          },
+          "baseColor": [
+            0.0044,
+            0.0088,
+            0.01485
+          ]
+        }
+      },
+      "lights": {
+        "Sky": {
+          "watts": 4935.0,
+          "color": [
+            0.3799999952316284,
+            0.5699999928474426,
+            0.8999999761581421
+          ]
+        },
+        "Sky return": {
+          "watts": 2520.0,
+          "color": [
+            0.2199999988079071,
+            0.4300000071525574,
+            0.7200000286102295
+          ]
+        },
+        "Street practical": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.001": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.002": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.003": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.004": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Corner entry downlight": {
+          "watts": 96.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Life shop entry downlight": {
+          "watts": 96.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Wing entry downlight": {
+          "watts": 96.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        }
+      },
+      "exposure": 1.2000000476837158,
+      "wetSourceSha256": "7c11af218f5ac249e1081ff388c923fd9c8cb254c66dae8431875e73b8fead2d",
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-wet-v1/passes/19-soft-curb-reflections/frame.png",
+        "imageSha256": "6d21534b37d470533914f8574521022d3b1c6530ea769e888cc0a0912ef86481",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 18.65,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/passes/19-soft-curb-reflections/frame.png",
+          "neutralPct": 65.8,
+          "warmPct": 6.1,
+          "coolPct": 28.0,
+          "coolShare": 82.1,
+          "fullBrightnessPct": 0.20746044014156123
+        }
+      },
+      "inspection": "Invalid material coverage: face normal selected vertical side on reverse-wound pavement; NaN detected in log. Never published. Repaired by selecting highest horizontal face, skipping degenerate edges and finite coverage guard."
+    },
+    {
+      "id": "19r1-soft-curb-reflections",
+      "stage": "surface-correction",
+      "status": "measured",
+      "variables": {
+        "Study curb": {
+          "role": "kerb",
+          "wetRoughness": 0.26,
+          "baseRoughness": 0.54,
+          "roughnessStops": [
+            [
+              0.18,
+              0.26
+            ],
+            [
+              0.3,
+              0.26
+            ],
+            [
+              0.68,
+              0.54
+            ],
+            [
+              0.82,
+              0.54
+            ]
+          ],
+          "coatWeightRange": [
+            0.014999999664723873,
+            0
+          ],
+          "coatMaskNoiseRange": [
+            0.25,
+            0.68
+          ],
+          "specularRange": [
+            0.28,
+            0.10000000149011612
+          ],
+          "wetCoverage": {
+            "source": "frozen pavement boundaries",
+            "sigmaMetres": 0.85,
+            "packedMaskSize": 1024,
+            "bounds": [
+              [
+                -15.92411994934082,
+                -13.581795692443848
+              ],
+              [
+                22.317289352416992,
+                13.581795692443848
+              ]
+            ]
+          },
+          "baseColor": [
+            0.015399999999999999,
+            0.0224,
+            0.030099999999999995
+          ]
+        },
+        "Study pedestrian concrete": {
+          "role": "sidewalk",
+          "wetRoughness": 0.26,
+          "baseRoughness": 0.54,
+          "roughnessStops": [
+            [
+              0.18,
+              0.26
+            ],
+            [
+              0.3,
+              0.26
+            ],
+            [
+              0.68,
+              0.54
+            ],
+            [
+              0.82,
+              0.54
+            ]
+          ],
+          "coatWeightRange": [
+            0.014999999664723873,
+            0
+          ],
+          "coatMaskNoiseRange": [
+            0.25,
+            0.68
+          ],
+          "specularRange": [
+            0.28,
+            0.10000000149011612
+          ],
+          "wetCoverage": {
+            "source": "frozen pavement boundaries",
+            "sigmaMetres": 0.85,
+            "packedMaskSize": 1024,
+            "bounds": [
+              [
+                -15.92411994934082,
+                -13.581795692443848
+              ],
+              [
+                22.317289352416992,
+                13.581795692443848
+              ]
+            ]
+          },
+          "baseColor": [
+            0.015399999999999999,
+            0.0224,
+            0.030099999999999995
+          ]
+        },
+        "Study worn asphalt": {
+          "role": "road",
+          "wetRoughness": 0.23,
+          "baseRoughness": 0.46,
+          "roughnessStops": [
+            [
+              0.18,
+              0.23
+            ],
+            [
+              0.3,
+              0.23
+            ],
+            [
+              0.68,
+              0.46
+            ],
+            [
+              0.82,
+              0.46
+            ]
+          ],
+          "coatWeightRange": [
+            0.02500000037252903,
+            0
+          ],
+          "coatMaskNoiseRange": [
+            0.25,
+            0.68
+          ],
+          "specularRange": [
+            0.28,
+            0.07999999821186066
+          ],
+          "wetCoverage": {
+            "source": "frozen pavement boundaries",
+            "sigmaMetres": 0.85,
+            "packedMaskSize": 1024,
+            "bounds": [
+              [
+                -15.92411994934082,
+                -13.581795692443848
+              ],
+              [
+                22.317289352416992,
+                13.581795692443848
+              ]
+            ]
+          },
+          "baseColor": [
+            0.0044,
+            0.0088,
+            0.01485
+          ]
+        }
+      },
+      "lights": {
+        "Sky": {
+          "watts": 4935.0,
+          "color": [
+            0.3799999952316284,
+            0.5699999928474426,
+            0.8999999761581421
+          ]
+        },
+        "Sky return": {
+          "watts": 2520.0,
+          "color": [
+            0.2199999988079071,
+            0.4300000071525574,
+            0.7200000286102295
+          ]
+        },
+        "Street practical": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.001": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.002": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.003": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Street practical.004": {
+          "watts": 22.5,
+          "color": [
+            1.0,
+            0.46000000834465027,
+            0.17000000178813934
+          ]
+        },
+        "Corner entry downlight": {
+          "watts": 96.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Life shop entry downlight": {
+          "watts": 96.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        },
+        "Wing entry downlight": {
+          "watts": 96.0,
+          "color": [
+            1.0,
+            0.3799999952316284,
+            0.10000000149011612
+          ]
+        }
+      },
+      "exposure": 1.2000000476837158,
+      "wetSourceSha256": "7e978ba952813ae6fa3b790c452aab6c8d3cfaf87b672776b8548485fb16f5ca",
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-wet-v1/passes/19r1-soft-curb-reflections/frame.png",
+        "imageSha256": "d15caa07a9953f378c2c9dfcdda4581312df78accf7e7b0ba10a37360345df50",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 19.358,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/passes/19r1-soft-curb-reflections/frame.png",
+          "neutralPct": 63.4,
+          "warmPct": 7.9,
+          "coolPct": 28.4,
+          "coolShare": 78.3,
+          "fullBrightnessPct": 0.20733331977382743
+        }
+      }
+    }
+  ],
+  "prepare": {
+    "seconds": 3.03,
+    "fingerprint": "art/blender/get205/.generated/hidzu-wet-v1/fingerprint-before.json",
+    "frozenFiles": "art/blender/get205/.generated/hidzu-wet-v1/frozen-files-before.json",
+    "materialRoles": "art/blender/get205/.generated/hidzu-wet-v1/material-roles.json",
+    "objectCount": 476,
+    "materialCount": 90,
+    "roleCounts": {
+      "facade": 39,
+      "foliage": 6,
+      "glass": 8,
+      "kerb": 2,
+      "metal": 4,
+      "other": 9,
+      "practical": 1,
+      "road": 5,
+      "road-marking": 2,
+      "sidewalk": 5,
+      "signage-cyan": 2,
+      "threat-red": 2,
+      "window": 5
+    },
+    "sourceFilesUnchanged": true,
+    "render": "not run: step 0 inventory only; no variable pass before role approval"
+  },
+  "openReview": [],
+  "scopeExtensions": [
+    {
+      "date": "2026-10-19",
+      "authority": "Direct requester approval in this chat",
+      "files": [
+        "the-getaway/src/content/gameBible/en.ts",
+        "the-getaway/src/content/gameBible/uk.ts",
+        "the-getaway/src/content/gameBible/traceability.ts"
+      ],
+      "scope": "W1 rule documentation only; coordinate with concurrent V2a edits",
+      "commitAllowed": false
+    },
+    {
+      "date": "2026-10-19",
+      "authority": "Deus explicit reply: Да, разрешаю строки 96 и 98",
+      "scope": "Actual world/layer image expressions instead of stale specification line numbers 95/97"
+    }
+  ],
+  "reviewRequest": {
+    "recipient": "Claude",
+    "sessionTitle": "Astra game progress review",
+    "sessionId": "local_eddbc0f1-a596-4494-82d4-70e53febb01a",
+    "delivery": "Verified sent through Claude desktop UI",
+    "resultPath": "art/blender/get205/.generated/hidzu-wet-v1/role-review-claude.json",
+    "status": "awaiting verdict"
+  },
+  "finalRoleTable": [
+    {
+      "name": "Ads",
+      "family": "Ads",
+      "objectCount": 13,
+      "proposedRole": "other",
+      "unused": false
+    },
+    {
+      "name": "Ads.001",
+      "family": "Ads",
+      "objectCount": 1,
+      "proposedRole": "other",
+      "unused": false
+    },
+    {
+      "name": "Ads.002",
+      "family": "Ads",
+      "objectCount": 1,
+      "proposedRole": "other",
+      "unused": false
+    },
+    {
+      "name": "Ads.003",
+      "family": "Ads",
+      "objectCount": 1,
+      "proposedRole": "other",
+      "unused": false
+    },
+    {
+      "name": "Asphalt.001",
+      "family": "Asphalt",
+      "objectCount": 0,
+      "proposedRole": "road",
+      "unused": true
+    },
+    {
+      "name": "Asphalt.002",
+      "family": "Asphalt",
+      "objectCount": 0,
+      "proposedRole": "road",
+      "unused": true
+    },
+    {
+      "name": "Asphalt.003",
+      "family": "Asphalt",
+      "objectCount": 0,
+      "proposedRole": "road",
+      "unused": true
+    },
+    {
+      "name": "BlackPanels",
+      "family": "BlackPanels",
+      "objectCount": 13,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "BlackPanels.001",
+      "family": "BlackPanels",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "BlackPanels.002",
+      "family": "BlackPanels",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "BlackPanelsLong",
+      "family": "BlackPanelsLong",
+      "objectCount": 14,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "BlackPanelsLong.001",
+      "family": "BlackPanelsLong",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "BlackPanelsLong.002",
+      "family": "BlackPanelsLong",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "BrownPanels",
+      "family": "BrownPanels",
+      "objectCount": 9,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "BrownPanels.001",
+      "family": "BrownPanels",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "BrownPanels.002",
+      "family": "BrownPanels",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "Charcoal steel",
+      "family": "Charcoal steel",
+      "objectCount": 0,
+      "proposedRole": "metal",
+      "unused": true
+    },
+    {
+      "name": "Charcoal steel.001",
+      "family": "Charcoal steel",
+      "objectCount": 1,
+      "proposedRole": "metal",
+      "unused": false
+    },
+    {
+      "name": "Cool concrete sidewalk",
+      "family": "Cool concrete sidewalk",
+      "objectCount": 0,
+      "proposedRole": "sidewalk",
+      "unused": true
+    },
+    {
+      "name": "DecorGPanels",
+      "family": "DecorGPanels",
+      "objectCount": 10,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "DecorGPanels.001",
+      "family": "DecorGPanels",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "DecorGPanels.002",
+      "family": "DecorGPanels",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "Device cyan",
+      "family": "Device cyan",
+      "objectCount": 0,
+      "proposedRole": "signage-cyan",
+      "unused": true
+    },
+    {
+      "name": "Device cyan.001",
+      "family": "Device cyan",
+      "objectCount": 1,
+      "proposedRole": "signage-cyan",
+      "unused": false
+    },
+    {
+      "name": "Door dark glazing",
+      "family": "Door dark glazing",
+      "objectCount": 3,
+      "proposedRole": "other",
+      "unused": false
+    },
+    {
+      "name": "Door metal",
+      "family": "Door metal",
+      "objectCount": 12,
+      "proposedRole": "metal",
+      "unused": false
+    },
+    {
+      "name": "Gate security",
+      "family": "Gate security",
+      "objectCount": 0,
+      "proposedRole": "other",
+      "unused": true
+    },
+    {
+      "name": "Glass",
+      "family": "Glass",
+      "objectCount": 14,
+      "proposedRole": "glass",
+      "unused": false
+    },
+    {
+      "name": "Glass.001",
+      "family": "Glass",
+      "objectCount": 1,
+      "proposedRole": "glass",
+      "unused": false
+    },
+    {
+      "name": "Glass.002",
+      "family": "Glass",
+      "objectCount": 1,
+      "proposedRole": "glass",
+      "unused": false
+    },
+    {
+      "name": "Glass.003",
+      "family": "Glass",
+      "objectCount": 1,
+      "proposedRole": "glass",
+      "unused": false
+    },
+    {
+      "name": "GlassTri",
+      "family": "GlassTri",
+      "objectCount": 3,
+      "proposedRole": "other",
+      "unused": false
+    },
+    {
+      "name": "Grass.001",
+      "family": "Grass",
+      "objectCount": 0,
+      "proposedRole": "foliage",
+      "unused": true
+    },
+    {
+      "name": "Grass.002",
+      "family": "Grass",
+      "objectCount": 0,
+      "proposedRole": "foliage",
+      "unused": true
+    },
+    {
+      "name": "Hero",
+      "family": "Hero",
+      "objectCount": 0,
+      "proposedRole": "other",
+      "unused": true
+    },
+    {
+      "name": "Light",
+      "family": "Light",
+      "objectCount": 13,
+      "proposedRole": "window",
+      "unused": false
+    },
+    {
+      "name": "Light.001",
+      "family": "Light",
+      "objectCount": 1,
+      "proposedRole": "window",
+      "unused": false
+    },
+    {
+      "name": "Light.002",
+      "family": "Light",
+      "objectCount": 1,
+      "proposedRole": "window",
+      "unused": false
+    },
+    {
+      "name": "Light.003",
+      "family": "Light",
+      "objectCount": 1,
+      "proposedRole": "window",
+      "unused": false
+    },
+    {
+      "name": "MetalBlack",
+      "family": "MetalBlack",
+      "objectCount": 13,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "MetalBlack.001",
+      "family": "MetalBlack",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "MetalBlack.002",
+      "family": "MetalBlack",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "MetalBlack.003",
+      "family": "MetalBlack",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "MetalPanels",
+      "family": "MetalPanels",
+      "objectCount": 7,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "MetalPanels.001",
+      "family": "MetalPanels",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "MetalStriated",
+      "family": "MetalStriated",
+      "objectCount": 14,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "MetalStriated.001",
+      "family": "MetalStriated",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "MetalStriated.002",
+      "family": "MetalStriated",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "MetalStriated.003",
+      "family": "MetalStriated",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "Pale worn curb",
+      "family": "Pale worn curb",
+      "objectCount": 0,
+      "proposedRole": "kerb",
+      "unused": true
+    },
+    {
+      "name": "Panels",
+      "family": "Panels",
+      "objectCount": 5,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "Panels.001",
+      "family": "Panels",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "Panels.002",
+      "family": "Panels",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "Planter green",
+      "family": "Planter green",
+      "objectCount": 1,
+      "proposedRole": "foliage",
+      "unused": false
+    },
+    {
+      "name": "Planter green.001",
+      "family": "Planter green",
+      "objectCount": 1,
+      "proposedRole": "foliage",
+      "unused": false
+    },
+    {
+      "name": "Planter green.002",
+      "family": "Planter green",
+      "objectCount": 1,
+      "proposedRole": "foliage",
+      "unused": false
+    },
+    {
+      "name": "Planter green.003",
+      "family": "Planter green",
+      "objectCount": 1,
+      "proposedRole": "foliage",
+      "unused": false
+    },
+    {
+      "name": "Practical warm white",
+      "family": "Practical warm white",
+      "objectCount": 0,
+      "proposedRole": "practical",
+      "unused": true
+    },
+    {
+      "name": "Props",
+      "family": "Props",
+      "objectCount": 14,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "Props.001",
+      "family": "Props",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "Props.002",
+      "family": "Props",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "Props.003",
+      "family": "Props",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "Security warning",
+      "family": "Security warning",
+      "objectCount": 0,
+      "proposedRole": "threat-red",
+      "unused": true
+    },
+    {
+      "name": "Shelter civilian A",
+      "family": "Shelter civilian A",
+      "objectCount": 0,
+      "proposedRole": "other",
+      "unused": true
+    },
+    {
+      "name": "Shelter civilian B",
+      "family": "Shelter civilian B",
+      "objectCount": 0,
+      "proposedRole": "other",
+      "unused": true
+    },
+    {
+      "name": "Shelter dark glass",
+      "family": "Shelter dark glass",
+      "objectCount": 0,
+      "proposedRole": "other",
+      "unused": true
+    },
+    {
+      "name": "SolarPanels",
+      "family": "SolarPanels",
+      "objectCount": 4,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "SolarPanels.001",
+      "family": "SolarPanels",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "Sparse inhabited windows",
+      "family": "Sparse inhabited windows",
+      "objectCount": 30,
+      "proposedRole": "window",
+      "unused": false
+    },
+    {
+      "name": "StoneFloor.001",
+      "family": "StoneFloor",
+      "objectCount": 0,
+      "proposedRole": "sidewalk",
+      "unused": true
+    },
+    {
+      "name": "StoneFloor.002",
+      "family": "StoneFloor",
+      "objectCount": 0,
+      "proposedRole": "sidewalk",
+      "unused": true
+    },
+    {
+      "name": "StoneFloor.003",
+      "family": "StoneFloor",
+      "objectCount": 0,
+      "proposedRole": "sidewalk",
+      "unused": true
+    },
+    {
+      "name": "Study curb",
+      "family": "Study curb",
+      "objectCount": 183,
+      "proposedRole": "kerb",
+      "unused": false
+    },
+    {
+      "name": "Study dark steel",
+      "family": "Study dark steel",
+      "objectCount": 15,
+      "proposedRole": "metal",
+      "unused": false
+    },
+    {
+      "name": "Study pedestrian concrete",
+      "family": "Study pedestrian concrete",
+      "objectCount": 13,
+      "proposedRole": "sidewalk",
+      "unused": false
+    },
+    {
+      "name": "Study road markings",
+      "family": "Study road markings",
+      "objectCount": 19,
+      "proposedRole": "road-marking",
+      "unused": false
+    },
+    {
+      "name": "Study security",
+      "family": "Study security",
+      "objectCount": 4,
+      "proposedRole": "threat-red",
+      "unused": false
+    },
+    {
+      "name": "Study shelter glazing",
+      "family": "Study shelter glazing",
+      "objectCount": 1,
+      "proposedRole": "other",
+      "unused": false
+    },
+    {
+      "name": "Study worn asphalt",
+      "family": "Study worn asphalt",
+      "objectCount": 1,
+      "proposedRole": "road",
+      "unused": false
+    },
+    {
+      "name": "Tar",
+      "family": "Tar",
+      "objectCount": 14,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "Tar.001",
+      "family": "Tar",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "Tar.002",
+      "family": "Tar",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "Tar.003",
+      "family": "Tar",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "Wet blue-black asphalt",
+      "family": "Wet blue-black asphalt",
+      "objectCount": 0,
+      "proposedRole": "road",
+      "unused": true
+    },
+    {
+      "name": "WhitePanels",
+      "family": "WhitePanels",
+      "objectCount": 12,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "WhitePanels.001",
+      "family": "WhitePanels",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "WhitePanels.002",
+      "family": "WhitePanels",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "WhitePanels.003",
+      "family": "WhitePanels",
+      "objectCount": 1,
+      "proposedRole": "facade",
+      "unused": false
+    },
+    {
+      "name": "Worker",
+      "family": "Worker",
+      "objectCount": 0,
+      "proposedRole": "other",
+      "unused": true
+    },
+    {
+      "name": "Worn ivory road paint",
+      "family": "Worn ivory road paint",
+      "objectCount": 0,
+      "proposedRole": "road-marking",
+      "unused": true
+    }
+  ],
+  "approvedExceptions": [
+    {
+      "material": "Study curb",
+      "object": "Corner entry handle",
+      "proposedRole": "other",
+      "reason": "Letter, wall pier or door handle; not a wet kerb"
+    },
+    {
+      "material": "Study curb",
+      "object": "HIDZU letters",
+      "proposedRole": "other",
+      "reason": "Letter, wall pier or door handle; not a wet kerb"
+    },
+    {
+      "material": "Study curb",
+      "object": "Life shop entry handle",
+      "proposedRole": "other",
+      "reason": "Letter, wall pier or door handle; not a wet kerb"
+    },
+    {
+      "material": "Study curb",
+      "object": "Wall pier",
+      "proposedRole": "other",
+      "reason": "Letter, wall pier or door handle; not a wet kerb"
+    },
+    {
+      "material": "Study curb",
+      "object": "Wall pier.001",
+      "proposedRole": "other",
+      "reason": "Letter, wall pier or door handle; not a wet kerb"
+    },
+    {
+      "material": "Study curb",
+      "object": "Wall pier.002",
+      "proposedRole": "other",
+      "reason": "Letter, wall pier or door handle; not a wet kerb"
+    },
+    {
+      "material": "Study curb",
+      "object": "Wall pier.003",
+      "proposedRole": "other",
+      "reason": "Letter, wall pier or door handle; not a wet kerb"
+    },
+    {
+      "material": "Study curb",
+      "object": "Wing entry handle",
+      "proposedRole": "other",
+      "reason": "Letter, wall pier or door handle; not a wet kerb"
+    },
+    {
+      "material": "Study pedestrian concrete",
+      "object": "East frontage wall",
+      "proposedRole": "other",
+      "reason": "Wall, bench or planter; not a wet walking surface"
+    },
+    {
+      "material": "Study pedestrian concrete",
+      "object": "Shelter bench",
+      "proposedRole": "other",
+      "reason": "Wall, bench or planter; not a wet walking surface"
+    },
+    {
+      "material": "Study pedestrian concrete",
+      "object": "Threshold planter",
+      "proposedRole": "other",
+      "reason": "Wall, bench or planter; not a wet walking surface"
+    },
+    {
+      "material": "Study pedestrian concrete",
+      "object": "Threshold planter.001",
+      "proposedRole": "other",
+      "reason": "Wall, bench or planter; not a wet walking surface"
+    },
+    {
+      "material": "Study pedestrian concrete",
+      "object": "Threshold planter.002",
+      "proposedRole": "other",
+      "reason": "Wall, bench or planter; not a wet walking surface"
+    },
+    {
+      "material": "Study pedestrian concrete",
+      "object": "Threshold planter.003",
+      "proposedRole": "other",
+      "reason": "Wall, bench or planter; not a wet walking surface"
+    }
+  ],
+  "approvalConstraints": [
+    {
+      "id": "C1",
+      "text": "Exceptions: before any material changes, duplicate the original 'Study curb' and 'Study pedestrian concrete' once each (bpy material.copy() of the untouched accepted material), naming them 'Study curb (W1 keep)' and 'Study pedestrian concrete (W1 keep)'. Reassign only the slots of the 14 listed objects to these copies. Mesh vertices, transforms and slot counts stay the same. fingerprint-after must show only material names changed on exactly these 14 objects."
+    },
+    {
+      "id": "C2",
+      "text": "Glass: the role 'glass' is the material 'Glass' plus its single-object copies Glass.001 (MediumF_Glass), Glass.002 (MediumE_Glass) and Glass.003 (SmallB_Glass), handled by the recipe's assign_glass_window_variants logic unchanged. GlassTri, Door dark glazing, Study shelter glazing and Shelter dark glass move to role 'other': unchanged, never emissive, shelter transparency kept."
+    },
+    {
+      "id": "C3",
+      "text": "Facade copies (.001/.002/.003) use exactly their family's recipe profile values (tint, strength, saturation, value, fallback, metallic, coat 0.12, roughness 0.18-0.48)."
+    },
+    {
+      "id": "C4",
+      "text": "Window state per object: sha256(object name) % 100 < 15 active, < 30 dim, otherwise off. It applies to every window-role slot on that object (Light, Light copies, Sparse inhabited windows). Only window-role slots change; Glass and GlassTri slots on the same objects follow C2."
+    },
+    {
+      "id": "C5",
+      "text": "Unused datablocks (zero users) are not edited, assigned or deleted."
+    },
+    {
+      "id": "C6",
+      "text": "Barrier stays on Study road markings in pass 1. If the red at HIDZU reads too weak in the pass renders, a material-only copy of Study road markings on the Barrier object, set to threat-red, is pre-approved. Record it in the manifest as its own pass."
+    },
+    {
+      "id": "C7",
+      "text": "Record the final role table (with C1-C6 applied) in art/blender/get205/manifests/hidzu-wet-v1.json before pass 1 renders, together with this review's sha256."
+    },
+    {
+      "id": "C8",
+      "text": "Confirmed clarification of C2/C4 (2026-10-19, after Astra's question). The recipe's assign_glass_window_variants sets material_index on every polygon of each connected component, including polygons that carry Sparse inhabited windows or other non-Glass materials. Procedure per object: (1) record the original material index of every polygon whose material is not the object's Glass material (Glass or Glass.001-.003); (2) run the unchanged component logic (union-find, fingerprint, sha256 bucket, is_large rule, active cutoff 14 for listed clusters, otherwise 6) using that object's own glass material as source; (3) restore the recorded indices so only the original Glass polygons carry glass variants; (4) then apply C4 to the Light and Sparse inhabited windows slots only. The 'off' variant is the object's own original glass material, unmodified (Glass for the 14 Glass objects; Glass.001, .002 or .003 for MediumF_Glass, MediumE_Glass and SmallB_Glass). GlassTri, door glazing and shelter glazing are not touched. Record per-object polygon counts before and after in the manifest; the set of non-Glass polygons and their materials must be identical before and after the glass step."
+    }
+  ],
+  "export": {
+    "status": "complete",
+    "sourceSha256": "7e978ba952813ae6fa3b790c452aab6c8d3cfaf87b672776b8548485fb16f5ca",
+    "plates": [
+      {
+        "id": "world",
+        "seconds": 98.798,
+        "samples": 256,
+        "width": 3172,
+        "height": 1984,
+        "sha256": "396e90b943df87fcd421cbdc4c41b1eb13c5bc40d1591364508c647825a76a1e"
+      },
+      {
+        "id": "corner",
+        "seconds": 51.786,
+        "samples": 256,
+        "width": 3172,
+        "height": 1984,
+        "sha256": "a51249bff3f890386dd3439f64b6217c7f5691520c461ee1e9243754799a7b42"
+      },
+      {
+        "id": "life",
+        "seconds": 48.97,
+        "samples": 256,
+        "width": 3172,
+        "height": 1984,
+        "sha256": "0c22142619b14fca34bd78fcef310775ca036685c8c5be662026ce6ae387a468"
+      },
+      {
+        "id": "east",
+        "seconds": 40.015,
+        "samples": 256,
+        "width": 3172,
+        "height": 1984,
+        "sha256": "4cab5b35b5abd2740587beb0611da5e529b7df39c1ee3e2ffc15eefcf92077da"
+      },
+      {
+        "id": "foreground",
+        "seconds": 43.882,
+        "samples": 256,
+        "width": 3172,
+        "height": 1984,
+        "sha256": "39123dfc60c512d7cd113b319628069a44f9813d97a3ae4a25649f99cfb90e7e"
+      },
+      {
+        "id": "shelter",
+        "seconds": 31.699,
+        "samples": 256,
+        "width": 3172,
+        "height": 1984,
+        "sha256": "4b98759f606bf79345ff8d07d2e0e04723072ecd8c07573f38897aaf4c672a35"
+      },
+      {
+        "id": "wall",
+        "seconds": 30.154,
+        "samples": 256,
+        "width": 3172,
+        "height": 1984,
+        "sha256": "39c018e84b739abb49d20c9b6c2a21879a3ec767dbb2c6faef69cc8830768c19"
+      },
+      {
+        "id": "barrier",
+        "seconds": 35.844,
+        "samples": 256,
+        "width": 3172,
+        "height": 1984,
+        "sha256": "8558a12b25ce0e390718396aa7926273b1dbf74e3df2e9d97f4845e1dc315d74"
+      },
+      {
+        "id": "locker",
+        "seconds": 40.175,
+        "samples": 256,
+        "width": 3172,
+        "height": 1984,
+        "sha256": "14dc71aef1d14fcb12f43ddbe277c8d1f48d78f0294718b5e90243ef55834f67"
+      }
+    ],
+    "layerRegistrationUnchanged": true,
+    "fingerprintDiff": "art/blender/get205/.generated/hidzu-wet-v1/fingerprint-diff.json",
+    "downsample": "Lanczos 3172x1984 to 1586x992",
+    "alignment": [
+      {
+        "layer": "corner",
+        "bestOffsetLogicalPixels": [
+          0,
+          0
+        ],
+        "unshiftedMismatchPct": 0.012457796037912378
+      },
+      {
+        "layer": "life",
+        "bestOffsetLogicalPixels": [
+          0,
+          0
+        ],
+        "unshiftedMismatchPct": 0.005148374893218891
+      },
+      {
+        "layer": "east",
+        "bestOffsetLogicalPixels": [
+          0,
+          0
+        ],
+        "unshiftedMismatchPct": 0.007245860960826587
+      },
+      {
+        "layer": "foreground",
+        "bestOffsetLogicalPixels": [
+          0,
+          0
+        ],
+        "unshiftedMismatchPct": 0.004512773054549892
+      },
+      {
+        "layer": "shelter",
+        "bestOffsetLogicalPixels": [
+          0,
+          0
+        ],
+        "unshiftedMismatchPct": 0.004639893422283692
+      },
+      {
+        "layer": "wall",
+        "bestOffsetLogicalPixels": [
+          0,
+          0
+        ],
+        "unshiftedMismatchPct": 0.000572041654802099
+      },
+      {
+        "layer": "barrier",
+        "bestOffsetLogicalPixels": [
+          0,
+          0
+        ],
+        "unshiftedMismatchPct": 0.00025424073546759956
+      },
+      {
+        "layer": "locker",
+        "bestOffsetLogicalPixels": [
+          0,
+          0
+        ],
+        "unshiftedMismatchPct": 0.0
+      }
+    ],
+    "assembledMetrics": {
+      "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/final-assembled-1x.png",
+      "neutralPct": 63.7,
+      "warmPct": 7.8,
+      "coolPct": 28.1,
+      "coolShare": 78.2,
+      "fullBrightnessPct": 0.15553176992230403
+    },
+    "outputs": {
+      "the-getaway/public/environment/hidzu-wet/manifest.json": "6e710caeceead7ac0fd8cb5ea04ae43bdf17be22b9a57163339ae538eb736eb7",
+      "the-getaway/public/environment/hidzu-wet/1x/manifest.json": "6e710caeceead7ac0fd8cb5ea04ae43bdf17be22b9a57163339ae538eb736eb7",
+      "the-getaway/public/environment/hidzu-wet/1x/world.png": "d47fec2151ac7ab0a027b4c47a722934630f3d3020d6b09388b7c3c242b33c16",
+      "the-getaway/public/environment/hidzu-wet/1x/corner.png": "a0f28386c2ce415ccc84d5daa18bb558ba0985267dc39511bd7f04433f4f070a",
+      "the-getaway/public/environment/hidzu-wet/1x/life.png": "40aba01276fd97566527674c838b694b481f38824462e16960aa2417e47e311a",
+      "the-getaway/public/environment/hidzu-wet/1x/east.png": "db1763dec9824cc55750fdf2406f09c4d0533f73ca05b11ed96b3c2b0f1ba7d7",
+      "the-getaway/public/environment/hidzu-wet/1x/foreground.png": "10e8778d7e7fecbda0c41abd1b8968015b55fcb5b9fa29b4d38e8ee919f3b2bc",
+      "the-getaway/public/environment/hidzu-wet/1x/shelter.png": "93272924e0afb3e9721ff89637c83c6c9fd0f078763a154585205c10caa7d5b3",
+      "the-getaway/public/environment/hidzu-wet/1x/wall.png": "127e1f59c13961632c7b1e77459be67908c2b15cd083f016067f9f5a6074e7c7",
+      "the-getaway/public/environment/hidzu-wet/1x/barrier.png": "e7da80d6a6a422bcd7081027f954dad02d0c32c859981f320576486a646f2667",
+      "the-getaway/public/environment/hidzu-wet/1x/locker.png": "1d263e355414990b8a23e443f35e0efc586da92ecc2e0c846179a922d304b264",
+      "the-getaway/public/environment/hidzu-wet/2x/manifest.json": "6e710caeceead7ac0fd8cb5ea04ae43bdf17be22b9a57163339ae538eb736eb7",
+      "the-getaway/public/environment/hidzu-wet/2x/world.png": "396e90b943df87fcd421cbdc4c41b1eb13c5bc40d1591364508c647825a76a1e",
+      "the-getaway/public/environment/hidzu-wet/2x/corner.png": "a51249bff3f890386dd3439f64b6217c7f5691520c461ee1e9243754799a7b42",
+      "the-getaway/public/environment/hidzu-wet/2x/life.png": "0c22142619b14fca34bd78fcef310775ca036685c8c5be662026ce6ae387a468",
+      "the-getaway/public/environment/hidzu-wet/2x/east.png": "4cab5b35b5abd2740587beb0611da5e529b7df39c1ee3e2ffc15eefcf92077da",
+      "the-getaway/public/environment/hidzu-wet/2x/foreground.png": "39123dfc60c512d7cd113b319628069a44f9813d97a3ae4a25649f99cfb90e7e",
+      "the-getaway/public/environment/hidzu-wet/2x/shelter.png": "4b98759f606bf79345ff8d07d2e0e04723072ecd8c07573f38897aaf4c672a35",
+      "the-getaway/public/environment/hidzu-wet/2x/wall.png": "39c018e84b739abb49d20c9b6c2a21879a3ec767dbb2c6faef69cc8830768c19",
+      "the-getaway/public/environment/hidzu-wet/2x/barrier.png": "8558a12b25ce0e390718396aa7926273b1dbf74e3df2e9d97f4845e1dc315d74",
+      "the-getaway/public/environment/hidzu-wet/2x/locker.png": "14dc71aef1d14fcb12f43ddbe277c8d1f48d78f0294718b5e90243ef55834f67"
+    },
+    "colourGate": {
+      "numericTargetPassed": false,
+      "referenceReviewApproved": true,
+      "sourceSha256": "7e978ba952813ae6fa3b790c452aab6c8d3cfaf87b672776b8548485fb16f5ca",
+      "measurements": {
+        "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/final-assembled-1x.png",
+        "neutralPct": 63.7,
+        "warmPct": 7.8,
+        "coolPct": 28.1,
+        "coolShare": 78.2,
+        "fullBrightnessPct": 0.15553176992230403
+      }
+    },
+    "candidateOutputs": {
+      "art/blender/get205/.generated/hidzu-wet-v1/candidate-19-export/1x/barrier.png": "e7da80d6a6a422bcd7081027f954dad02d0c32c859981f320576486a646f2667",
+      "art/blender/get205/.generated/hidzu-wet-v1/candidate-19-export/1x/corner.png": "a0f28386c2ce415ccc84d5daa18bb558ba0985267dc39511bd7f04433f4f070a",
+      "art/blender/get205/.generated/hidzu-wet-v1/candidate-19-export/1x/east.png": "db1763dec9824cc55750fdf2406f09c4d0533f73ca05b11ed96b3c2b0f1ba7d7",
+      "art/blender/get205/.generated/hidzu-wet-v1/candidate-19-export/1x/foreground.png": "10e8778d7e7fecbda0c41abd1b8968015b55fcb5b9fa29b4d38e8ee919f3b2bc",
+      "art/blender/get205/.generated/hidzu-wet-v1/candidate-19-export/1x/life.png": "40aba01276fd97566527674c838b694b481f38824462e16960aa2417e47e311a",
+      "art/blender/get205/.generated/hidzu-wet-v1/candidate-19-export/1x/locker.png": "1d263e355414990b8a23e443f35e0efc586da92ecc2e0c846179a922d304b264",
+      "art/blender/get205/.generated/hidzu-wet-v1/candidate-19-export/1x/manifest.json": "6e710caeceead7ac0fd8cb5ea04ae43bdf17be22b9a57163339ae538eb736eb7",
+      "art/blender/get205/.generated/hidzu-wet-v1/candidate-19-export/1x/shelter.png": "93272924e0afb3e9721ff89637c83c6c9fd0f078763a154585205c10caa7d5b3",
+      "art/blender/get205/.generated/hidzu-wet-v1/candidate-19-export/1x/wall.png": "127e1f59c13961632c7b1e77459be67908c2b15cd083f016067f9f5a6074e7c7",
+      "art/blender/get205/.generated/hidzu-wet-v1/candidate-19-export/1x/world.png": "d47fec2151ac7ab0a027b4c47a722934630f3d3020d6b09388b7c3c242b33c16",
+      "art/blender/get205/.generated/hidzu-wet-v1/candidate-19-export/2x/barrier.png": "8558a12b25ce0e390718396aa7926273b1dbf74e3df2e9d97f4845e1dc315d74",
+      "art/blender/get205/.generated/hidzu-wet-v1/candidate-19-export/2x/corner.png": "a51249bff3f890386dd3439f64b6217c7f5691520c461ee1e9243754799a7b42",
+      "art/blender/get205/.generated/hidzu-wet-v1/candidate-19-export/2x/east.png": "4cab5b35b5abd2740587beb0611da5e529b7df39c1ee3e2ffc15eefcf92077da",
+      "art/blender/get205/.generated/hidzu-wet-v1/candidate-19-export/2x/foreground.png": "39123dfc60c512d7cd113b319628069a44f9813d97a3ae4a25649f99cfb90e7e",
+      "art/blender/get205/.generated/hidzu-wet-v1/candidate-19-export/2x/life.png": "0c22142619b14fca34bd78fcef310775ca036685c8c5be662026ce6ae387a468",
+      "art/blender/get205/.generated/hidzu-wet-v1/candidate-19-export/2x/locker.png": "14dc71aef1d14fcb12f43ddbe277c8d1f48d78f0294718b5e90243ef55834f67",
+      "art/blender/get205/.generated/hidzu-wet-v1/candidate-19-export/2x/manifest.json": "6e710caeceead7ac0fd8cb5ea04ae43bdf17be22b9a57163339ae538eb736eb7",
+      "art/blender/get205/.generated/hidzu-wet-v1/candidate-19-export/2x/shelter.png": "4b98759f606bf79345ff8d07d2e0e04723072ecd8c07573f38897aaf4c672a35",
+      "art/blender/get205/.generated/hidzu-wet-v1/candidate-19-export/2x/wall.png": "39c018e84b739abb49d20c9b6c2a21879a3ec767dbb2c6faef69cc8830768c19",
+      "art/blender/get205/.generated/hidzu-wet-v1/candidate-19-export/2x/world.png": "396e90b943df87fcd421cbdc4c41b1eb13c5bc40d1591364508c647825a76a1e",
+      "art/blender/get205/.generated/hidzu-wet-v1/candidate-19-export/manifest.json": "6e710caeceead7ac0fd8cb5ea04ae43bdf17be22b9a57163339ae538eb736eb7"
+    }
+  },
+  "runtimeIntegration": {
+    "status": "live-verified",
+    "baseCommit": "37afac7f",
+    "changedOriginalLines": [
+      83,
+      84,
+      85,
+      96,
+      98,
+      103
+    ],
+    "outsideAllowedLinesUnchanged": true,
+    "textureSet": "1x until V3",
+    "beforeSha256": "533bea6f1bfdce7f699f97dd4f4d65ceccf1aa898aae3b352e10546fe523aaa1",
+    "afterSha256": "de08b321bed0a12e05026598aba2d315d0cef5059bac9e789854ca98589e5e35",
+    "alphaCacheLogicalSize": [
+      1586,
+      992
+    ]
+  },
+  "frozenFileVerification": {
+    "checkedCount": 21,
+    "differences": []
+  },
+  "linearReadback": {
+    "issue": "GET-223",
+    "source": "docs/specs/block-1/W1-wet-light.md",
+    "docsCommit": "a2d46917",
+    "semanticParity": true,
+    "normalizations": [
+      "issue entity markup",
+      "bullet markers",
+      "table separators",
+      "whitespace"
+    ]
+  },
+  "bibleIntegration": {
+    "files": [
+      "en.ts",
+      "uk.ts",
+      "traceability.ts"
+    ],
+    "decision": "GDR-ART-024",
+    "status": "written-after-V2a-commit-37afac7f",
+    "claudeCoordination": "Claude UI: Astra can now edit the Bible files for W1."
+  },
+  "liveVerification": {
+    "candidate": "19r1-soft-curb-reflections",
+    "status": "accepted-by-Deus",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "dpr": 1,
+    "entry": "ordinary New Game → Neighbor → Begin at dusk → Step outside",
+    "route": "Lira dialogue accepted → shelter → crossing → HIDZU gate",
+    "evidence": "art/blender/get205/.generated/hidzu-wet-v1/live-route-proof19.json",
+    "newGameFrame": "art/blender/get205/.generated/hidzu-wet-v1/live-soft-reflections.png",
+    "maxZoomFrame": "art/blender/get205/.generated/hidzu-wet-v1/live-soft-max-zoom.png",
+    "maxZoom": 2.0580075662042874,
+    "zoomRelativeToFit": 1.7,
+    "layerScale": 1,
+    "alphaMaskDimensions": [
+      1586,
+      992
+    ],
+    "alphaMaskCount": 8,
+    "consoleErrors": [],
+    "note": "Real controls only; no teleport/state injection. Runtime/exporter hashes unchanged this turn. Geometry and layer data preserved. Comparison HTML update causes normal Vite reload; no code edits."
+  },
+  "checks": {
+    "lint": {
+      "command": "yarn lint",
+      "exit": 0,
+      "seconds": 7.225,
+      "log": "art/blender/get205/.generated/hidzu-wet-v1/acceptance-2026-10-20/lint.log"
+    },
+    "build": {
+      "command": "yarn build",
+      "exit": 0,
+      "seconds": 10.495,
+      "log": "art/blender/get205/.generated/hidzu-wet-v1/acceptance-2026-10-20/build.log"
+    },
+    "tests": {
+      "command": "yarn test --runInBand",
+      "exit": 0,
+      "seconds": 95.831,
+      "log": "art/blender/get205/.generated/hidzu-wet-v1/acceptance-2026-10-20/tests.log",
+      "suites": 177,
+      "tests": 1261,
+      "snapshots": 2
+    },
+    "coverage": {
+      "command": "yarn test --coverage --runInBand",
+      "exit": 0,
+      "seconds": 200.722,
+      "log": "art/blender/get205/.generated/hidzu-wet-v1/acceptance-2026-10-20/coverage.log",
+      "statements": 80.78,
+      "lines": 80.78,
+      "functions": 87.58,
+      "branches": 72.87,
+      "suites": 177,
+      "tests": 1261,
+      "snapshots": 2
+    },
+    "scopeNote": "Fresh complete closeout on visually accepted 19r1, 2026-10-20; pass 08 results retained only under historicalPass08.",
+    "correction17": {
+      "bibleTests": {
+        "exit": 0,
+        "suites": 2,
+        "tests": 11,
+        "log": "art/blender/get205/.generated/hidzu-wet-v1/bible-correction17.log"
+      },
+      "pythonCompile": "passed",
+      "paletteGuard": "passed native JSON, absent approval rejection, wrong SHA rejection, ordinary numeric acceptance"
+    },
+    "correction19": {
+      "materialValidation": "PASS: finite packed mask, repeatable node graph, zero ground emission, frozen fingerprint",
+      "scriptParse": "PASS",
+      "protectedFiles": 21,
+      "layerOffsets": "eight [0,0]",
+      "preserveRuntimeAndExporter": "PASS SHA256",
+      "liveRoute": "PASS real controls; live-route-proof19.json",
+      "fullCloseout": "PASS: lint, build, 177 suites; statements and lines above 80%. See acceptance-2026-10-20/checks.json."
+    },
+    "historicalPass08": {
+      "lint": {
+        "exit": 0,
+        "log": "art/blender/get205/.generated/hidzu-wet-v1/lint-final.log"
+      },
+      "build": {
+        "exit": 0,
+        "log": "art/blender/get205/.generated/hidzu-wet-v1/build-final.log"
+      },
+      "tests": {
+        "exit": 0,
+        "suites": 177,
+        "tests": 1264,
+        "snapshots": 2,
+        "log": "art/blender/get205/.generated/hidzu-wet-v1/tests-final.log"
+      },
+      "coverage": {
+        "exit": 0,
+        "statements": 80.45,
+        "lines": 80.45,
+        "branches": 72.44,
+        "functions": 87.58,
+        "log": "art/blender/get205/.generated/hidzu-wet-v1/coverage.log"
+      },
+      "earlierConcurrentFailures": "First lint (10 unused symbols) and test run (5 legacy HUD assertions) overlapped Claude V2b edits; Claude fixed them and the complete reruns above passed."
+    }
+  },
+  "reviewArtifacts": {
+    "comparison": "art/blender/get205/.generated/hidzu-wet-v1/soft-reflection-comparison.html",
+    "screenshot": "art/blender/get205/.generated/hidzu-wet-v1/soft-reflection-comparison.png",
+    "liveUrl": "http://127.0.0.1:5174/",
+    "reviewUrl": "http://127.0.0.1:5174/environment/hidzu-wet/review.html"
+  },
+  "remaining": [
+    "Requester verification of committed build before Linear Done.",
+    "DPR2 live verification is owned by V3, per W1 item 4.",
+    "W1b not started."
+  ],
+  "review": {
+    "scope": "W1 soft reflection correction 19r1",
+    "findings": "No in-scope geometry/registration regressions. Deus accepted 19r1 in the current chat. Required checks all pass. Original global colour targets remain outside range under the accepted reference-led exception. No commit; DPR2 acceptance belongs to V3.",
+    "acceptedByDeus": true
+  },
+  "revision": {
+    "request": "Reduce excessive yellow light first, then remove rink-like gloss. Local reflections as reference. Composition, HUD, pipeline unchanged; no commit.",
+    "authority": "Direct Deus instruction 2026-10-19, after visual rejection of pass 08. Authorizes W1 light and wet-surface corrections; existing role assignments stay fixed.",
+    "baseline": "art/blender/get205/.generated/hidzu-wet-v1/rejected-yellow-rink",
+    "baselineWetSha256": "f390c8795bd9dfc449e857b16f0daf194df9f5bc573984f64ae18a617119b689",
+    "failure": "Repeated bright yellow-white pools around Lira, shelter and gate; too much continuous smooth reflective road/sidewalk. Global cool share did not measure this distribution.",
+    "proofTargets": [
+      "Warm pools no longer dominate playable foreground",
+      "Dark matte intervals between local reflections",
+      "No continuous clear coat across road/sidewalk",
+      "Frozen geometry/camera/layers unchanged",
+      "Live New Game and side-by-side reference"
+    ],
+    "candidate": "17-warm-local-reference",
+    "materialCorrection": {
+      "roadBaseRoughness": 0.42,
+      "roadWetRoughness": 0.1,
+      "sidewalkBaseRoughness": 0.52,
+      "sidewalkWetRoughness": 0.15,
+      "coat": "Local procedural mask, zero outside wet patches",
+      "drySpecular": {
+        "road": 0.05,
+        "sidewalk": 0.08
+      },
+      "baseColourMultiplier": {
+        "road": 0.55,
+        "sidewalk": 0.7
+      }
+    },
+    "lightCorrection": {
+      "k_sky": 1.05,
+      "k_fill": 1.05,
+      "k_lamp": 0.5,
+      "k_door": 3,
+      "k_world": 0.6,
+      "lampColour": [
+        1,
+        0.46,
+        0.17
+      ],
+      "doorColour": [
+        1,
+        0.38,
+        0.1
+      ],
+      "exposure": 1.2,
+      "practicalWhite": false
+    },
+    "productionExport": "Published candidate 17, 21 verified files. Geometry and runtime unchanged during correction.",
+    "pendingQuestion": null,
+    "exporterSha256": "a5d8b0c71c20a8a9414aa7ca2da3e05928d61a70110ef1ccf84bac3d57ba16e2",
+    "runtimeSha256": "de08b321bed0a12e05026598aba2d315d0cef5059bac9e789854ca98589e5e35",
+    "prePublicationRuntimeSha256": "de08b321bed0a12e05026598aba2d315d0cef5059bac9e789854ca98589e5e35",
+    "colourExceptionBeforeWarmthClarification": {
+      "approvedBy": "Deus",
+      "date": "2026-10-20",
+      "sourceSha256": "3e47261202fd0bd40c609ae449c9b5bc6bb568b4f8f04bc41b53b99d486315aa",
+      "candidate": "16-warm-white-local",
+      "scope": [
+        "neutralPct",
+        "coolShare"
+      ],
+      "request": "Keep honest measurements; remove only the colour export block for this candidate and show it in game. Geometry, HUD, rendering and layer format unchanged.",
+      "answer": "Да, покажи в игре; оцениваем по референсу"
+    },
+    "postPublicationRuntimeSha256": "de08b321bed0a12e05026598aba2d315d0cef5059bac9e789854ca98589e5e35",
+    "publicationVerification": {
+      "files": 21,
+      "fingerprintMatches": true,
+      "allLayerOffsets": [
+        0,
+        0
+      ],
+      "runtimeUnchanged": true
+    },
+    "rejectedCandidateLiveVerification": {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "entry": "ordinary New Game → Neighbor → Begin at dusk → Step outside",
+      "route": "Lira dialogue → transit shelter → HIDZU gate → return to Lira → wall occlusion",
+      "evidence": "art/blender/get205/.generated/hidzu-wet-v1/live-route-proof.json",
+      "maxZoom": 2.0580075662042874,
+      "zoomRelativeToFit": 1.7,
+      "crop": "art/blender/get205/.generated/hidzu-wet-v1/live-max-zoom-crop-200.jpg",
+      "cropAssessment": "No blocky/stair-step edge regression; 1x texture remains soft at maximum zoom. DPR2/2x runtime selection waits for V3.",
+      "wallOcclusion": {
+        "heroDepth": 738.75,
+        "wallDepth": 739.25,
+        "wallAlpha": 0.28,
+        "position": {
+          "x": 0.888961183034414,
+          "y": 5.893239683148682
+        }
+      },
+      "concurrentChanges": "Claude V2b hot reloads interrupted scene several times. Resumed through normal menu; HUD changes are not W1 edits.",
+      "consoleErrors": [],
+      "finalNewGameFrame": "art/blender/get205/.generated/hidzu-wet-v1/live-new-game-final.jpg",
+      "finalNewGamePosition": {
+        "x": 0,
+        "y": 0
+      },
+      "finalNewGameViewport": [
+        1920,
+        1080,
+        1
+      ],
+      "captureNotes": "Final New Game, comparison and 200% crop use native tab screenshots. Raw CDP captures live-wall-occlusion.jpg and live-max-zoom-crop-200.png are excluded from acceptance evidence because the capture returned an incorrectly scaled top-left region. Wall verification uses the inspected live view and live-route-proof.json."
+    },
+    "serverRecovery": {
+      "approvedBy": "Deus",
+      "answer": "Да, запусти сервер на 5174",
+      "command": "yarn dev",
+      "port": 5174
+    }
+  },
+  "colourExportException": {
+    "approvedBy": "Deus",
+    "date": "2026-10-20",
+    "sourceSha256": "7e978ba952813ae6fa3b790c452aab6c8d3cfaf87b672776b8548485fb16f5ca",
+    "candidate": "19r1-soft-curb-reflections",
+    "scope": [
+      "neutralPct",
+      "coolShare"
+    ],
+    "request": "Keep honest measurements; remove only the colour export block for this candidate and show it in game. Geometry, HUD, rendering and layer format unchanged.",
+    "answer": "Да, покажи в игре; оцениваем по референсу",
+    "clarification": "Deus 2026-10-20: warmth is fine; do not make the scene cold. Match reference road, highlights and where the light falls.",
+    "followupAuthority": "Deus 2026-10-20: keep warmth, soften reflection shape/placement toward reference; show without commit. Continues approved reference-led live review."
+  },
+  "previewColourGate": {
+    "numericTargetPassed": false,
+    "referenceReviewApproved": true,
+    "sourceSha256": "7e978ba952813ae6fa3b790c452aab6c8d3cfaf87b672776b8548485fb16f5ca",
+    "measurements": {
+      "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-wet-v1/passes/19r1-soft-curb-reflections/frame.png",
+      "neutralPct": 63.4,
+      "warmPct": 7.9,
+      "coolPct": 28.4,
+      "coolShare": 78.3,
+      "fullBrightnessPct": 0.20733331977382743
+    }
+  },
+  "softReflectionRevision": {
+    "request": "Keep warmth. Reflections still look like glowing puddles: soften and match reference shape/placement. Composition, HUD, pipeline unchanged; no commit.",
+    "baseline": "before-soft-reflections-17",
+    "initialAssessment": "Bright irregular islands detach from lamps; sharp wet/dry transitions and strong smooth-coat lobe dominate the road.",
+    "proofTargets": [
+      "No bright closed wet-mask outlines",
+      "Soft reflection lobes connected to light direction; dark road retained",
+      "Light colours/energy/exposure unchanged from pass 17",
+      "Geometry/layer fingerprint unchanged; ordinary New Game comparison"
+    ],
+    "preserveHashes": {
+      "art/blender/get205/composition-frame/runtime-export/export_wet.py": "a5d8b0c71c20a8a9414aa7ca2da3e05928d61a70110ef1ccf84bac3d57ba16e2",
+      "the-getaway/src/game/level0/scene/HidzuEpisodeScene.ts": "de08b321bed0a12e05026598aba2d315d0cef5059bac9e789854ca98589e5e35"
+    },
+    "candidate": "19r1-soft-curb-reflections",
+    "lightAndExposureUnchanged": true,
+    "inspection": "Pass 18 removed jagged borders but retained broad pools. 19r1 confines reflection response to a soft 0.85m falloff from existing pavement edges; floating left hotspot removed, central patch shortened toward curb. No light changes.",
+    "previousColourException": {
+      "approvedBy": "Deus",
+      "date": "2026-10-20",
+      "sourceSha256": "ffb7d95182b5081e9f38e2ccde33263817d39c234dc7767137229a4c5a3dbbfe",
+      "candidate": "17-warm-local-reference",
+      "scope": [
+        "neutralPct",
+        "coolShare"
+      ],
+      "request": "Keep honest measurements; remove only the colour export block for this candidate and show it in game. Geometry, HUD, rendering and layer format unchanged.",
+      "answer": "Да, покажи в игре; оцениваем по референсу",
+      "clarification": "Deus 2026-10-20: warmth is fine; do not make the scene cold. Match reference road, highlights and where the light falls."
+    },
+    "publishedFiles": 21,
+    "preservationVerified": true,
+    "previousLiveVerification": {
+      "candidate": 17,
+      "status": "live-reviewed",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "dpr": 1,
+      "entry": "ordinary New Game → Neighbor → Begin at dusk → Step outside",
+      "route": "Lira dialogue → shelter → crossing → HIDZU gate",
+      "evidence": "art/blender/get205/.generated/hidzu-wet-v1/live-route-proof17.json",
+      "newGameFrame": "art/blender/get205/.generated/hidzu-wet-v1/live-warm-correction.png",
+      "maxZoomFrame": "art/blender/get205/.generated/hidzu-wet-v1/live-warm-max-zoom.png",
+      "maxZoom": 2.0580075662042874,
+      "zoomRelativeToFit": 1.7,
+      "layerScale": 1,
+      "alphaMaskDimensions": [
+        1586,
+        992
+      ],
+      "alphaMaskCount": 8,
+      "consoleErrors": [],
+      "note": "Comparison HTML HMR reset the session once; Continue restored the same attempt before Lira interaction. No state injections. Depth runtime includes concurrent collaborator changes; W1 only replaced registered texture data.",
+      "maxZoomDetail": "art/blender/get205/.generated/hidzu-wet-v1/live-warm-max-zoom-detail.png",
+      "finalState": "Fresh ordinary New Game left on street in Observation mode; test viewport overrides cleared."
+    }
+  },
+  "humanAcceptance": {
+    "by": "Deus",
+    "date": "2026-10-20",
+    "directive": "Уже лучше, принимаю этот вариант W1.",
+    "candidate": "19r1-soft-curb-reflections",
+    "sourceSha256": "7e978ba952813ae6fa3b790c452aab6c8d3cfaf87b672776b8548485fb16f5ca",
+    "outputs": {
+      "the-getaway/public/environment/hidzu-wet/manifest.json": "6e710caeceead7ac0fd8cb5ea04ae43bdf17be22b9a57163339ae538eb736eb7",
+      "the-getaway/public/environment/hidzu-wet/1x/manifest.json": "6e710caeceead7ac0fd8cb5ea04ae43bdf17be22b9a57163339ae538eb736eb7",
+      "the-getaway/public/environment/hidzu-wet/1x/world.png": "d47fec2151ac7ab0a027b4c47a722934630f3d3020d6b09388b7c3c242b33c16",
+      "the-getaway/public/environment/hidzu-wet/1x/corner.png": "a0f28386c2ce415ccc84d5daa18bb558ba0985267dc39511bd7f04433f4f070a",
+      "the-getaway/public/environment/hidzu-wet/1x/life.png": "40aba01276fd97566527674c838b694b481f38824462e16960aa2417e47e311a",
+      "the-getaway/public/environment/hidzu-wet/1x/east.png": "db1763dec9824cc55750fdf2406f09c4d0533f73ca05b11ed96b3c2b0f1ba7d7",
+      "the-getaway/public/environment/hidzu-wet/1x/foreground.png": "10e8778d7e7fecbda0c41abd1b8968015b55fcb5b9fa29b4d38e8ee919f3b2bc",
+      "the-getaway/public/environment/hidzu-wet/1x/shelter.png": "93272924e0afb3e9721ff89637c83c6c9fd0f078763a154585205c10caa7d5b3",
+      "the-getaway/public/environment/hidzu-wet/1x/wall.png": "127e1f59c13961632c7b1e77459be67908c2b15cd083f016067f9f5a6074e7c7",
+      "the-getaway/public/environment/hidzu-wet/1x/barrier.png": "e7da80d6a6a422bcd7081027f954dad02d0c32c859981f320576486a646f2667",
+      "the-getaway/public/environment/hidzu-wet/1x/locker.png": "1d263e355414990b8a23e443f35e0efc586da92ecc2e0c846179a922d304b264",
+      "the-getaway/public/environment/hidzu-wet/2x/manifest.json": "6e710caeceead7ac0fd8cb5ea04ae43bdf17be22b9a57163339ae538eb736eb7",
+      "the-getaway/public/environment/hidzu-wet/2x/world.png": "396e90b943df87fcd421cbdc4c41b1eb13c5bc40d1591364508c647825a76a1e",
+      "the-getaway/public/environment/hidzu-wet/2x/corner.png": "a51249bff3f890386dd3439f64b6217c7f5691520c461ee1e9243754799a7b42",
+      "the-getaway/public/environment/hidzu-wet/2x/life.png": "0c22142619b14fca34bd78fcef310775ca036685c8c5be662026ce6ae387a468",
+      "the-getaway/public/environment/hidzu-wet/2x/east.png": "4cab5b35b5abd2740587beb0611da5e529b7df39c1ee3e2ffc15eefcf92077da",
+      "the-getaway/public/environment/hidzu-wet/2x/foreground.png": "39123dfc60c512d7cd113b319628069a44f9813d97a3ae4a25649f99cfb90e7e",
+      "the-getaway/public/environment/hidzu-wet/2x/shelter.png": "4b98759f606bf79345ff8d07d2e0e04723072ecd8c07573f38897aaf4c672a35",
+      "the-getaway/public/environment/hidzu-wet/2x/wall.png": "39c018e84b739abb49d20c9b6c2a21879a3ec767dbb2c6faef69cc8830768c19",
+      "the-getaway/public/environment/hidzu-wet/2x/barrier.png": "8558a12b25ce0e390718396aa7926273b1dbf74e3df2e9d97f4845e1dc315d74",
+      "the-getaway/public/environment/hidzu-wet/2x/locker.png": "14dc71aef1d14fcb12f43ddbe277c8d1f48d78f0294718b5e90243ef55834f67"
+    },
+    "scope": "Visual W1 acceptance of the shown warm/local-reflection candidate; original global palette exception retained. DPR2 waits for V3.",
+    "commitAuthorized": true,
+    "recordedAt": "2026-10-20T05:34:41.252360+00:00",
+    "validation": "All four required automated checks passed on the accepted files.",
+    "linearState": "In Review"
+  },
+  "readiness": "W1 visually accepted and automated validation complete; separate local GET-223 commit explicitly authorized. No full-slice completion claim.",
+  "commitAuthorization": {
+    "by": "Deus",
+    "date": "2026-10-20",
+    "directive": "Теперь закоммить принятый W1 отдельным коммитом GET-223. Только свои изменения, работу Claude не трогай и не пушь.",
+    "scope": "One local GET-223 commit: 28 explicit W1 files; no push; no collaborator files or generated review/test evidence."
+  }
+}

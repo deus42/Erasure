@@ -80,9 +80,9 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   };
   constructor(runtime:HidzuSceneRuntime){super('HidzuEpisodeScene');this.runtime=runtime;}
   preload():void{
-    this.load.json('episode:manifest','/environment/hidzu-accepted/manifest.json');
-    this.load.image('episode:world','/environment/hidzu-accepted/world.png');
-    for(const id of LAYERS)this.load.image(`episode:${id}`,`/environment/hidzu-accepted/${id}.png`);
+    this.load.json('episode:manifest','/environment/hidzu-wet/manifest.json');
+    this.load.image('episode:world','/environment/hidzu-wet/1x/world.png');
+    for(const id of LAYERS)this.load.image(`episode:${id}`,`/environment/hidzu-wet/1x/${id}.png`);
     const actors=HIDZU_EPISODE_ACTOR_MANIFEST;
     this.load.spritesheet(actors.textureKey,actors.path,{frameWidth:actors.frameWidth,frameHeight:actors.frameHeight});
     this.load.image(HIDZU_CONTACT_ACTOR_MANIFEST.textureKey,HIDZU_CONTACT_ACTOR_MANIFEST.path);
@@ -93,14 +93,15 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     this.manifest=this.cache.json.get('episode:manifest') as EpisodeManifest;
     if(!this.manifest||!this.textures.exists('episode:world'))return;
     this.model=this.runtime.getRun()?.hidzuEpisode ?? createHidzuEpisode();
-    this.add.image(0,0,'episode:world').setOrigin(0).setDepth(-10000);
+    const textureScale=(this.textures.get('episode:world').getSourceImage() as HTMLImageElement).width/this.manifest.width;
+    this.add.image(0,0,'episode:world').setOrigin(0).setScale(1/textureScale).setDepth(-10000);
     for(const layer of this.manifest.layers){
-      const image=this.add.image(0,0,`episode:${layer.id}`).setOrigin(0).setDepth(layer.depth);
+      const image=this.add.image(0,0,`episode:${layer.id}`).setOrigin(0).setScale(1/textureScale).setDepth(layer.depth);
       image.setData('id',layer.id);this.architecture.push(image);
       // Read registered alpha once. Per-frame canvas readbacks stall the render loop.
       const surface=document.createElement('canvas');surface.width=this.manifest.width;surface.height=this.manifest.height;
       const ctx=surface.getContext('2d',{willReadFrequently:true})!;
-      ctx.drawImage(image.texture.getSourceImage() as HTMLImageElement,0,0);
+      ctx.drawImage(image.texture.getSourceImage() as HTMLImageElement,0,0,this.manifest.width,this.manifest.height);
       const rgba=ctx.getImageData(0,0,surface.width,surface.height).data;
       const alpha=new Uint8Array(surface.width*surface.height);
       for(let i=0;i<alpha.length;i++)alpha[i]=rgba[i*4+3];
