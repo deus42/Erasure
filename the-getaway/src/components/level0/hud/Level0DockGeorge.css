@@ -1,0 +1,95 @@
+/* Block 1, V2b: George as a message card (May 2026 George lane), cyan voice. */
+.level0-dock-george {
+  border-color: color-mix(in srgb, var(--ui-george) 30%, transparent);
+}
+
+.level0-dock-george__who {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--hud-u) * 9);
+}
+
+.level0-dock-george__who .level0-dock-lane__cap {
+  color: var(--ui-george);
+}
+
+.level0-dock-george__orb {
+  flex: none;
+  width: calc(var(--hud-u) * 26);
+  height: calc(var(--hud-u) * 26);
+}
+
+.level0-dock-george__status {
+  border-color: color-mix(in srgb, var(--ui-blue) 40%, transparent);
+  background: none;
+  color: var(--ui-blue);
+  font-family: var(--ui-mono);
+  font-weight: 500;
+}
+
+.level0-dock-george__status::before {
+  content: '';
+  width: calc(var(--hud-u) * 6);
+  height: calc(var(--hud-u) * 6);
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.level0-dock-george__status[data-observation='pursuit'] {
+  border-color: var(--ui-danger-line);
+  color: var(--ui-danger);
+}
+
+.level0-dock-george__message {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  padding: calc(var(--hud-u) * 8) calc(var(--hud-u) * 12);
+  border: 1px solid color-mix(in srgb, var(--ui-george) 18%, transparent);
+  border-left: 2px solid var(--ui-george-line);
+  border-radius: calc(var(--hud-u) * 12);
+  background: color-mix(in srgb, var(--ui-bg) 45%, transparent);
+  color: var(--ui-text);
+  font-size: max(11px, calc(var(--hud-u) * 14));
+  line-height: 1.4;
+}
+
+.level0-dock-george.is-pursuit .level0-dock-george__orb {
+  animation: level0-george-orb-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes level0-george-orb-pulse {
+  0%, 100% { filter: none; }
+  50% { filter: drop-shadow(0 0 6px var(--ui-george-line)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level0-dock-george.is-pursuit .level0-dock-george__orb {
+    animation: none;
+    filter: drop-shadow(0 0 6px var(--ui-george-line));
+  }
+}
+
+/* GeorgeOrb colours. */
+.george-orb__disk {
+  fill: var(--ui-bg);
+}
+
+.george-orb__facet {
+  fill: var(--ui-chip-off);
+}
+
+.george-orb__ring,
+.george-orb__ticks {
+  fill: none;
+  stroke: var(--ui-george);
+}
+
+.george-orb__core {
+  fill: var(--ui-george);
+}
+
+.level0-runtime.is-compact .level0-dock-george__actions {
+  display: none;
+}

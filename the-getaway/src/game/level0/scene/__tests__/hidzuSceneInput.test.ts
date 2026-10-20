@@ -2,7 +2,7 @@ jest.mock('phaser',()=>({__esModule:true,default:{Scene:class {},Input:{Keyboard
 import { HidzuEpisodeScene, type HidzuSceneRuntime } from '../HidzuEpisodeScene';
 import {createInitialLevel0RunState} from '../../runtime/safehouse';
 import {chooseOperation,createHidzuOperation,syncOperation,setOperationNode,interactOperation,type OperationAnchor} from '../../episode/hidzuOperation';
-import type {HidzuEpisodeState} from '../../episode/hidzuEpisode';
+import {EPISODE_SPAWN,type HidzuEpisodeState} from '../../episode/hidzuEpisode';
 import type {WorldPoint} from '../../layout/types';
 
 type TestScene={model:HidzuEpisodeState;hero:object;manifest:object;destination:WorldPoint|null;controls:Record<string,{isDown:boolean;reset:jest.Mock}>;cameras:object;present:jest.Mock;footstep:jest.Mock;startAudio:jest.Mock;load:Record<string,jest.Mock>;interaction():void;approachContact(id:OperationAnchor):void;approachKnownPlace(id:string):void;preload():void;update(time:number,delta:number):void;};
@@ -28,7 +28,7 @@ describe('accepted scene control continuity',()=>{
   const f=fixture();f.setRun(setOperationNode(f.getRun(),'lira'));
   f.scene.update(1000,50);
   expect(f.scene.destination).toBeNull();expect(f.scene.controls.W.reset).toHaveBeenCalled();
-  expect(f.scene.model.position).toEqual({x:0,y:0});expect(f.scene.present).toHaveBeenCalledWith(false);
+  expect(f.scene.model.position).toEqual(EPISODE_SPAWN);expect(f.scene.present).toHaveBeenCalledWith(false);
  });
  it('accepts the first click after dialogue closes even before the next scene synchronization',()=>{
   const f=fixture();
@@ -110,7 +110,9 @@ describe('accepted scene control continuity',()=>{
 it('steers toward a physically discovered cover entrance without granting recovery or bypassing pause',()=>{
  const f=fixture();f.scene.destination=null;
  f.scene.approachKnownPlace('hide.service_recess');expect(f.scene.destination).toBeNull();
- let run=chooseOperation(setOperationNode(f.getRun(),'lira'),'accept');run=syncOperation(run,run.hidzuEpisode!);f.setRun(run);
+ let run=chooseOperation(setOperationNode(f.getRun(),'lira'),'accept');
+ // Stand beside the service screen so its entrance is physically discovered.
+ run.hidzuEpisode!.position={x:0,y:0};run=syncOperation(run,run.hidzuEpisode!);f.setRun(run);
  const before=JSON.stringify(run);f.scene.approachKnownPlace('hide.service_recess');
  expect(f.scene.destination).toEqual({x:1.3,y:4.2});expect(JSON.stringify(f.getRun())).toBe(before);
  expect(f.runtime.onOperationInteraction).not.toHaveBeenCalled();

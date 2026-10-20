@@ -16,13 +16,20 @@ import {
 } from '../store/level0RuntimeSlice';
 
 jest.mock('../components/level0/Level0GameCanvas', () => {
-  return function MockedLevel0GameCanvas(props: { onSceneReady?: (ready: boolean) => void }) {
+  return function MockedLevel0GameCanvas(props: {
+    onSceneReady?: (ready: boolean) => void;
+    onInteraction?: (anchorId?: string) => void;
+  }) {
     return (
       <div
         data-testid="level0-game-canvas"
         data-has-scene-ready-callback={String(typeof props.onSceneReady === 'function')}
       >
         Level 0 Canvas
+        {/* The scene calls onInteraction when the player presses E. */}
+        <button type="button" data-testid="mock-canvas-press-e" onClick={() => props.onInteraction?.()}>
+          E
+        </button>
       </div>
     );
   };
@@ -183,9 +190,9 @@ describe('canonical Level 0 runtime entry', () => {
       }));
     });
 
-    fireEvent.click(screen.getByTestId('level0-interact'));
+    fireEvent.click(screen.getByTestId('mock-canvas-press-e'));
 
-    expect(screen.getByRole('status')).toHaveTextContent(
+    expect(screen.getByTestId('level0-george-line')).toHaveTextContent(
       'Outbound transit terminal responds. Departure schedules remain visible.'
     );
   });
@@ -218,15 +225,15 @@ describe('canonical Level 0 runtime entry', () => {
   it('pauses the clock and makes interaction unavailable only during observation', async () => {
     render(<App />);
     await startNormalRun();
-    expect(screen.getByTestId('level0-interact')).toBeEnabled();
     fireEvent.click(screen.getByTestId('level0-observation'));
 
     expect(store.getState().level0Runtime.run?.worldClock.pauseOwners).toContain('observation');
     expect(screen.getByTestId('level0-observation')).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByTestId('level0-interact')).toBeDisabled();
+    const feedbackDuringObservation = store.getState().level0Runtime.feedbackId;
+    fireEvent.click(screen.getByTestId('mock-canvas-press-e'));
+    expect(store.getState().level0Runtime.feedbackId).toBe(feedbackDuringObservation);
     fireEvent.click(screen.getByTestId('level0-observation'));
     expect(store.getState().level0Runtime.run?.worldClock.pauseOwners).not.toContain('observation');
-    expect(screen.getByTestId('level0-interact')).toBeEnabled();
   });
 
   it('owns and releases the safehouse confirmation pause without applying a cancelled action', async () => {
@@ -248,7 +255,6 @@ describe('canonical Level 0 runtime entry', () => {
 
     expect(screen.getByTestId('level0-runtime-background')).toHaveAttribute('inert');
     expect(screen.getByTestId('level0-observation')).toBeDisabled();
-    expect(screen.getByTestId('level0-interact')).toBeDisabled();
     expect(screen.getByTestId('safehouse-wait')).toBeDisabled();
     expect(screen.getByTestId('safehouse-rest')).toBeDisabled();
     expect(screen.getByTestId('safehouse-depart')).toBeDisabled();
@@ -306,7 +312,6 @@ describe('canonical Level 0 runtime entry', () => {
     expect(await screen.findByTestId('level0-failure')).toBeInTheDocument();
     expect(screen.getByTestId('level0-runtime-background')).toHaveAttribute('inert');
     expect(screen.getByTestId('level0-observation')).toBeDisabled();
-    expect(screen.getByTestId('level0-interact')).toBeDisabled();
     expect(screen.getByTestId('safehouse-wait')).toBeDisabled();
 
     fireEvent.click(screen.getByTestId('safehouse-wait'));

@@ -1,0 +1,110 @@
+/* Block 1: inside the safehouse — the actions the dock used to carry, one per row with their time cost. */
+.level0-safehouse__scrim {
+  position: absolute;
+  z-index: 44;
+  inset: 0;
+  background: color-mix(in srgb, var(--ui-black) 62%, transparent);
+}
+
+.level0-safehouse {
+  position: absolute;
+  z-index: 45;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--hud-u) * 14);
+  width: min(calc(var(--hud-u) * 620), calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  box-sizing: border-box;
+  padding: calc(var(--hud-u) * 22) calc(var(--hud-u) * 26);
+  overflow: auto;
+  border: 1px solid color-mix(in srgb, var(--ui-blue) 30%, transparent);
+  border-radius: calc(var(--hud-u) * 18);
+  background: linear-gradient(145deg, var(--ui-glass), color-mix(in srgb, var(--ui-glass-cool) 92%, transparent), color-mix(in srgb, var(--ui-bg) 94%, transparent));
+  box-shadow: var(--ui-shadow);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  transform: translate(-50%, -50%);
+}
+
+.level0-safehouse__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--hud-u) * 12);
+}
+
+.level0-safehouse__head h2 {
+  margin: 0;
+  color: var(--ui-blue-text);
+  font: 600 max(14px, calc(var(--hud-u) * 22)) / 1.1 var(--ui-font);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.level0-safehouse__head span {
+  color: var(--ui-muted);
+  font: 500 max(11px, calc(var(--hud-u) * 13)) / 1 var(--ui-mono);
+  letter-spacing: 0.08em;
+}
+
+.level0-safehouse__list {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--hud-u) * 6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.level0-safehouse__list--choices {
+  padding-top: calc(var(--hud-u) * 10);
+  border-top: 1px solid var(--ui-line);
+}
+
+.level0-runtime .level0-safehouse__action {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--hud-u) * 16);
+  width: 100%;
+  min-height: 0;
+  padding: calc(var(--hud-u) * 10) calc(var(--hud-u) * 14);
+  border: 1px solid color-mix(in srgb, var(--ui-blue) 28%, transparent);
+  border-radius: calc(var(--hud-u) * 12);
+  background: color-mix(in srgb, var(--ui-bg) 55%, transparent);
+  color: var(--ui-text);
+  font: 500 max(12px, calc(var(--hud-u) * 15)) / 1.25 var(--ui-font);
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+}
+
+.level0-runtime .level0-safehouse__action:hover:not(:disabled) {
+  border-color: var(--ui-blue-line);
+  background: color-mix(in srgb, var(--ui-button) 40%, var(--ui-bg));
+}
+
+.level0-runtime .level0-safehouse__action:disabled {
+  color: var(--ui-muted);
+  cursor: default;
+  opacity: 0.7;
+}
+
+.level0-safehouse__action span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.level0-safehouse__action em {
+  flex: none;
+  color: var(--ui-muted);
+  font: 500 max(11px, calc(var(--hud-u) * 13)) / 1.2 var(--ui-mono);
+  font-style: normal;
+  text-align: right;
+}
+
+.level0-safehouse__action em[data-cost='true'] {
+  color: var(--ui-amber);
+}

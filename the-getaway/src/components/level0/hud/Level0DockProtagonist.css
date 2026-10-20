@@ -1,0 +1,123 @@
+/* Block 1, V2b: the Operative card (May 2026) with Paranoia back in the dock. */
+.level0-dock-protagonist__identity {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--hud-u) * 3);
+  min-width: 0;
+}
+
+.level0-dock-protagonist__name {
+  overflow: hidden;
+  color: var(--ui-blue-text);
+  font: 600 max(11px, calc(var(--hud-u) * 16)) / 1.1 var(--ui-font);
+  letter-spacing: 0.22em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.level0-dock-protagonist__cover {
+  color: var(--ui-muted);
+  font: 500 max(11px, calc(var(--hud-u) * 11)) / 1.1 var(--ui-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.level0-dock-protagonist__paranoia {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--hud-u) * 5);
+}
+
+.level0-dock-protagonist__paranoia-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--hud-u) * 8);
+  font: 500 max(11px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.level0-dock-protagonist__paranoia-head span {
+  color: var(--ui-blue);
+}
+
+.level0-dock-protagonist__paranoia-head b {
+  color: var(--ui-text);
+  font: 600 max(11px, calc(var(--hud-u) * 13)) / 1 var(--ui-font);
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.level0-dock-protagonist__bar {
+  --paranoia-color: var(--ui-blue);
+  position: relative;
+  height: calc(var(--hud-u) * 7);
+  border-radius: 999px;
+  background: var(--ui-par-track);
+}
+
+.level0-dock-protagonist__bar i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--paranoia-position);
+  border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--paranoia-color) 55%, transparent), var(--paranoia-color));
+  transition: width 400ms ease;
+}
+
+.level0-dock-protagonist__bar s {
+  position: absolute;
+  top: calc(var(--hud-u) * -3);
+  width: 1px;
+  height: calc(var(--hud-u) * 13);
+  background: var(--ui-muted);
+}
+
+.level0-dock-protagonist__paranoia[data-paranoia-tier='breaking'] .level0-dock-protagonist__bar,
+.level0-dock-protagonist__paranoia[data-paranoia-tier='breakdown'] .level0-dock-protagonist__bar {
+  --paranoia-color: var(--ui-danger);
+}
+
+.level0-dock-protagonist__ability[data-state='locked'] {
+  border-color: color-mix(in srgb, var(--ui-muted) 40%, transparent);
+  background: none;
+  color: var(--ui-muted);
+  text-decoration: line-through;
+}
+
+.level0-dock .level0-dock-protagonist__character {
+  width: 100%;
+  margin-top: auto;
+}
+
+.level0-dock-protagonist {
+  position: relative;
+}
+
+.level0-runtime.is-compact .level0-dock-protagonist__cover {
+  display: none;
+}
+
+/* Compact: Character moves up beside the name so the card keeps its rows. */
+.level0-runtime.is-compact .level0-dock .level0-dock-protagonist__character {
+  position: absolute;
+  top: calc(var(--hud-u) * 8);
+  right: calc(var(--hud-u) * 12);
+  width: auto;
+  margin: 0;
+  padding: 1px calc(var(--hud-u) * 9);
+}
+
+.level0-runtime.is-compact .level0-dock-protagonist__character .level0-dock-key {
+  padding: 0 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level0-dock-protagonist__bar i {
+    transition: none;
+  }
+}

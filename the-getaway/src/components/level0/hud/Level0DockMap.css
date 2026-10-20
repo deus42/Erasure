@@ -1,0 +1,62 @@
+/* Block 1, V2b: known-places schematic (GDR-UI-003): places and cameras, no routes. */
+.level0-dock-map .level0-dock-lane__body {
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--ui-blue) 16%, transparent);
+  border-radius: calc(var(--hud-u) * 12);
+  background: color-mix(in srgb, var(--ui-bg) 70%, transparent);
+}
+
+.level0-dock-map__known {
+  overflow: hidden;
+  color: var(--ui-muted);
+  font-size: max(11px, calc(var(--hud-u) * 13));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.level0-dock-map svg {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+}
+
+.level0-dock-map__pavement {
+  fill: color-mix(in srgb, var(--ui-blue) 9%, var(--ui-bg));
+}
+
+.level0-dock-map__building {
+  fill: color-mix(in srgb, var(--ui-blue) 20%, var(--ui-bg));
+  stroke: color-mix(in srgb, var(--ui-blue) 38%, transparent);
+}
+
+.level0-dock-map__place {
+  fill: var(--ui-text);
+}
+
+.level0-dock-map__place.is-target {
+  fill: var(--ui-amber);
+}
+
+.level0-dock-map__area {
+  fill: none;
+  stroke: var(--ui-muted);
+}
+
+.level0-dock-map__camera {
+  fill: var(--ui-muted);
+}
+
+.level0-dock-map__label {
+  fill: var(--ui-muted);
+  font-family: var(--ui-mono);
+}
+
+.level0-dock-map__hero {
+  fill: none;
+  stroke: var(--ui-text);
+}
+
+.level0-runtime.is-compact .level0-dock-map__known {
+  display: none;
+}

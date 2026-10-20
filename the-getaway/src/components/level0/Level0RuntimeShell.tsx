@@ -1,8 +1,8 @@
-import { operationNextAction } from '../../game/level0/episode/hidzuKnowledge';
 import { HidzuIncidentReport } from './HidzuIncidentReport';
-import { OPERATION_CHOICE, operationBeat, setOperationNode } from '../../game/level0/episode/hidzuOperation';
+import { OPERATION_CHOICE, setOperationNode } from '../../game/level0/episode/hidzuOperation';
 import { openHidzuOperation, initializeHidzuOperation, interactHidzuOperation, chooseHidzuOperation } from '../../store/level0RuntimeSlice';
 import { HidzuEpisodeInteraction } from './HidzuEpisodeInteraction';
+import { currentStep, describeLevel0ActionCost } from '../../game/level0/episode/currentStep';
 import { EPISODE_COPY, HIDZU_EPISODE_INTERACT, HIDZU_EPISODE_CHOICE } from '../../game/level0/episode/hidzuEpisode';
 import { setHidzuEpisodeState } from '../../store/level0RuntimeSlice';
 import {
@@ -17,12 +17,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import type { GameBibleUiState } from '../../content/gameBible/types';
 import { LEVEL0_ACTIVE_LAYOUT_CONTRACT } from '../../content/levels/level0/layoutContract';
 import { resolveGet204CityStartPosition } from '../../game/level0/art/get204City';
-import { LEVEL0_RUNTIME_VISUAL } from '../../game/level0/art/get205HidzuRuntime';
 import { resolveLevel0Interaction } from '../../game/level0/interaction/interactionResolver';
-import {
-  deriveLevel0ParanoiaTier,
-  resolveLevel0AbilityState,
-} from '../../game/level0/rpg/gates';
+import { deriveLevel0ParanoiaTier } from '../../game/level0/rpg/gates';
 import { LEVEL0_RESEARCH_CATALOG } from '../../game/level0/rpg/research';
 import type {
   Level0CoverId,
@@ -78,7 +74,6 @@ import { getGeorgeThresholdLine } from '../../game/level0/city/georgeThresholdLi
 import type {
   Level0RunState,
   PauseOwner,
-  SafehouseActionId,
 } from '../../game/level0/runtime/types';
 import type { AppDispatch, RootState } from '../../store';
 import { PERSISTED_STATE_KEY, resetGame, store } from '../../store';
@@ -105,15 +100,20 @@ import Level0CharacterPanel from './Level0CharacterPanel';
 import Level0CoverSelect from './Level0CoverSelect';
 import Level0GameBible from './Level0GameBible';
 import Level0GameCanvas from './Level0GameCanvas';
-import Level0ParanoiaPanel from './hud/Level0ParanoiaPanel';
+import Level0Dock from './hud/Level0Dock';
+import Level0DockGeorge from './hud/Level0DockGeorge';
+import Level0DockMap from './hud/Level0DockMap';
+import Level0DockProtagonist from './hud/Level0DockProtagonist';
+import Level0DockStep, { type Level0DockStepAction } from './hud/Level0DockStep';
+import Level0SafehouseScreen, { type Level0SafehouseAction } from './hud/Level0SafehouseScreen';
+import { getOperationDialogue } from '../../game/level0/episode/hidzuOperationDialogue';
 import Level0ParanoiaVignette from './hud/Level0ParanoiaVignette';
 import Level0StageMoment from './hud/Level0StageMoment';
 import Level0TimeBar from './hud/Level0TimeBar';
 import { useEveningCrossings } from './hud/useEveningCrossings';
 import {
-  LEVEL0_ABILITY_COPY,
+  LEVEL0_PARANOIA_TIER_COPY,
   LEVEL0_RESEARCH_COPY,
-  describeLevel0Cover,
   describeLevel0ParanoiaEvent,
   describeLevel0Source,
   localizeLevel0Copy,
@@ -171,8 +171,6 @@ const formatWorldTime = (minute: number): string => {
 const isCompactHud = (): boolean =>
   typeof window !== 'undefined' &&
   Math.min(window.innerWidth / 1920, window.innerHeight / 1080) < 0.8;
-
-const LEVEL0_RUNTIME_INITIAL_ZOOM_LABEL = LEVEL0_RUNTIME_VISUAL.defaultZoom.toFixed(2);
 
 const FEEDBACK_COPY: Record<string, Level0LocalizedCopy> = {
   'movement.target.accepted': {
@@ -287,14 +285,8 @@ const GENERIC_FEEDBACK_COPY: Level0LocalizedCopy = {
   uk: 'Ситуація змінилася. Перевірте поточну ціль і доступні дії.',
 };
 
-const actionLabel = (
-  actionId: Extract<SafehouseActionId, 'wait' | 'rest' | 'depart'>,
-  ukrainian: boolean
-): string => {
-  if (actionId === 'wait') return ukrainian ? 'Чекати 30 хв' : 'Wait 30m';
-  if (actionId === 'rest') return ukrainian ? 'Відпочити 30 хв' : 'Rest 30m';
-  return ukrainian ? 'Почати операцію' : 'Begin operation';
-};
+// Safehouse steps cost 30 world minutes (GDR-TIME-009); labels use the F0 cost format.
+const SAFEHOUSE_STEP_MINUTES = 30;
 
 const failureTitle = (run: Level0RunState, ukrainian: boolean): string => {
   if (run.failureCause === 'failure.breakdown') {
@@ -963,6 +955,22 @@ const Level0RuntimeShell = () => {
     return () => window.removeEventListener('keydown', handleBibleShortcut, true);
   }, [bibleOpen, characterOpen, coverSelectOpen, openBible, pendingSafehouseAction, terminalMission]);
 
+  // C opens the Character screen, as the dock button shows (V2b).
+  useEffect(() => {
+    const handleCharacterKey = (event: KeyboardEvent) => {
+      if (event.key !== 'c' && event.key !== 'C') return;
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+      const current = store.getState().level0Runtime.run;
+      if (!current || characterOpen || bibleOpen || current.worldClock.pauseOwners.length > 0) return;
+      event.preventDefault();
+      openCharacter();
+    };
+    window.addEventListener('keydown', handleCharacterKey);
+    return () => window.removeEventListener('keydown', handleCharacterKey);
+  }, [bibleOpen, characterOpen, openCharacter]);
+
   useEffect(() => () => {
     if (biblePauseAcquiredRef.current) {
       dispatch(releaseLevel0Pause('bible'));
@@ -1033,7 +1041,13 @@ const Level0RuntimeShell = () => {
   const eveningBlocked = !sceneReady || menuOpen || coverSelectOpen || characterOpen ||
     bibleOpen || pendingSafehouseAction !== null ||
     (run?.worldClock.pauseOwners.some((owner) => owner !== 'stage') ?? true);
-  const { activeMoment, completeMoment } = useEveningCrossings(run, eveningBlocked);
+  const { activeMoment, completeMoment, georgeLine } = useEveningCrossings(run, eveningBlocked);
+  // A George stage line holds from the minute it reaches the dock; the shell keeps
+  // that minute so reopening the HUD after the menu does not restart it.
+  const [georgeLineArrival, setGeorgeLineArrival] = useState<{ line: typeof georgeLine; at: number }>({ line: null, at: 0 });
+  useEffect(() => {
+    setGeorgeLineArrival({ line: georgeLine, at: store.getState().level0Runtime.run?.worldClock.currentMinute ?? 0 });
+  }, [georgeLine]);
   const activeMomentId = activeMoment?.id ?? null;
   const stagePauseHeld = run?.worldClock.pauseOwners.includes('stage') ?? false;
 
@@ -1199,10 +1213,79 @@ const Level0RuntimeShell = () => {
     : null;
   const pendingGrounding = pendingGroundingAction(pendingSafehouseAction);
   const pendingTimeCost = pendingSafehouseAction?.kind === 'wait' || pendingSafehouseAction?.kind === 'rest'
-    ? 30
+    ? SAFEHOUSE_STEP_MINUTES
     : pendingGrounding
       ? pendingGrounding.worldMinuteCost
       : pendingResearch?.worldMinuteCost ?? 0;
+  const step = currentStep(run, ukrainian);
+  // Runs without the HIDZU operation (fixtures and the retiring legacy path) have no
+  // safehouse door; they keep the safehouse buttons under the step.
+  const legacyStepActions: Level0DockStepAction[] = !run.hidzuEpisode?.operation && run.safehouse.insideBoundary
+    ? [
+        ...safehouseActions.map(({ actionId, availability }) => ({
+          key: actionId,
+          testId: `safehouse-${actionId}`,
+          label: actionId === 'depart'
+            ? (ukrainian ? 'Почати операцію' : 'Begin operation')
+            : `${actionId === 'wait' ? (ukrainian ? 'Чекати' : 'Wait') : (ukrainian ? 'Відпочити' : 'Rest')} · ${describeLevel0ActionCost(run.worldClock.currentMinute, SAFEHOUSE_STEP_MINUTES, ukrainian)}`,
+          disabled: backgroundControlsLocked || !availability.available,
+          title: availability.blockedReasonId,
+          onClick: () => requestSafehouseAction(actionId),
+        })),
+        ...Object.values(LEVEL0_RESEARCH_CATALOG).map((option) => {
+          const state = run.abilities.researchState[option.id];
+          return {
+            key: option.id,
+            testId: `safehouse-${option.id}`,
+            label: `${localizeLevel0Copy(LEVEL0_RESEARCH_COPY[option.id].label, ukrainian)} · ${describeLevel0ActionCost(run.worldClock.currentMinute, option.worldMinuteCost, ukrainian)}`,
+            disabled: backgroundControlsLocked || state !== 'available',
+            title: state === 'available' ? undefined : state,
+            onClick: () => requestResearch(option.id),
+          };
+        }),
+      ]
+    : [];
+  const safehouseOpen = run.hidzuEpisode?.operation?.node === 'safehouse';
+  const safehouseTimeActions: Level0SafehouseAction[] = safehouseOpen
+    ? [
+        ...safehouseActions
+          .filter(({ actionId }) => actionId !== 'depart')
+          .map(({ actionId, availability }) => ({
+            key: actionId,
+            testId: `safehouse-${actionId}`,
+            label: actionId === 'wait' ? (ukrainian ? 'Чекати' : 'Wait') : (ukrainian ? 'Відпочити' : 'Rest'),
+            detail: describeLevel0ActionCost(run.worldClock.currentMinute, SAFEHOUSE_STEP_MINUTES, ukrainian),
+            disabled: !availability.available || pendingSafehouseAction !== null,
+            onClick: () => requestSafehouseAction(actionId),
+          })),
+        ...Object.values(LEVEL0_RESEARCH_CATALOG).map((option) => {
+          const state = run.abilities.researchState[option.id];
+          return {
+            key: option.id,
+            testId: `safehouse-${option.id}`,
+            label: localizeLevel0Copy(LEVEL0_RESEARCH_COPY[option.id].label, ukrainian),
+            detail: state === 'available'
+              ? describeLevel0ActionCost(run.worldClock.currentMinute, option.worldMinuteCost, ukrainian)
+              : state === 'consumed'
+                ? (ukrainian ? 'Вже вивчено' : 'Already studied')
+                : option.id === 'research.naila_camera_topology'
+                  ? (ukrainian ? 'Спершу поговоріть із Найлою' : 'Talk to Naila first')
+                  : (ukrainian ? 'Спершу поговоріть із Брантом' : 'Talk to Brant first'),
+            disabled: state !== 'available' || pendingSafehouseAction !== null,
+            onClick: () => requestResearch(option.id),
+          };
+        }),
+      ]
+    : [];
+  const safehouseChoices: Level0SafehouseAction[] = safehouseOpen
+    ? (getOperationDialogue(run, ukrainian)?.choices ?? []).map((choice) => ({
+        key: choice.id,
+        testId: `safehouse-choice-${choice.id}`,
+        label: choice.label,
+        disabled: Boolean(choice.disabled) || pendingSafehouseAction !== null,
+        onClick: () => window.dispatchEvent(new CustomEvent(OPERATION_CHOICE, { detail: choice.id })),
+      }))
+    : [];
 
   return (
     <main
@@ -1243,12 +1326,6 @@ const Level0RuntimeShell = () => {
             surveillance={run.surveillance}
             ukrainian={ukrainian}
           />
-          <Level0ParanoiaPanel
-            paranoia={run.paranoia}
-            tier={paranoiaTier}
-            pursuit={pursuit}
-            ukrainian={ukrainian}
-          />
         </header>
 
         {observationActive ? (
@@ -1262,106 +1339,31 @@ const Level0RuntimeShell = () => {
           </aside>
         ) : null}
 
-        <section className="level0-runtime__dock">
-          <div className="level0-runtime__lane level0-runtime__lane--map">
-            <span className="lane-label">{ukrainian ? 'РАЙОН' : 'DISTRICT'}</span>
-            <strong>Tokyo / Hidzu perimeter</strong>
-            <small>
-              {run.hidzuEpisode ? 'WASD / Click · E · Shift · O' : `${ukrainian ? 'Масштаб ' : 'Zoom '}${LEVEL0_RUNTIME_INITIAL_ZOOM_LABEL}`}
-            </small>
-          </div>
-          <div className="level0-runtime__lane">
-            <span className="lane-label">{ukrainian ? 'ПРОТАГОНІСТ' : 'PROTAGONIST'}</span>
-            <strong>{describeLevel0Cover(run.identity.coverId, ukrainian)}</strong>
-            <div className="level0-runtime__ability-strip" aria-label={ukrainian ? 'Здібності' : 'Abilities'}>
-              {run.abilities.heldAbilityIds.slice(0, 3).map((abilityId) => {
-                const state = resolveLevel0AbilityState(abilityId, run.paranoia);
-                return (
-                  <span key={abilityId} data-state={state.status}>
-                    {localizeLevel0Copy(LEVEL0_ABILITY_COPY[abilityId].label, ukrainian)}
-                  </span>
-                );
-              })}
-            </div>
-            <div className="level0-runtime__controls">
-              <button
-                type="button"
-                data-testid="level0-character-open"
-                ref={characterTriggerRef}
-                disabled={backgroundControlsLocked}
-                onClick={openCharacter}
-              >
-                {ukrainian ? 'Персонаж' : 'Character'}
-              </button>
-            </div>
-          </div>
-          <div className="level0-runtime__lane level0-runtime__lane--feedback">
-            <span className="lane-label">GEORGE / RUNTIME</span>
-            <p role="status" aria-live="polite">{run.hidzuEpisode?.operation ? `${ukrainian ? ({clear:"Чисто",suspicious:"Підозра",pursuit:"Переслідування"}[run.surveillance.level]) : ({clear:"Clear",suspicious:"Suspicious",pursuit:"Pursuit"}[run.surveillance.level])} · ` : ""}{feedbackCopy}</p>
-            <div className="level0-runtime__controls">
-              <button
-                type="button"
-                data-testid="level0-observation"
-                aria-pressed={observationActive}
-                disabled={backgroundControlsLocked}
-                onClick={toggleObservation}
-              >
-                {observationActive
-                  ? ukrainian ? 'Продовжити' : 'Resume'
-                  : ukrainian ? 'Спостерігати' : 'Observe'}
-              </button>
-              <button
-                type="button"
-                data-testid="level0-interact"
-                disabled={backgroundControlsLocked || observationActive}
-                onClick={() => handleInteraction()}
-              >
-                {ukrainian ? 'Взаємодія' : 'Interact'}
-              </button>
-            </div>
-          </div>
-          <div className="level0-runtime__lane level0-runtime__lane--safehouse">
-            <span className="lane-label">{ukrainian ? 'ПОТОЧНИЙ ЕТАП' : 'CURRENT BEAT'}</span>
-            <strong>{run.hidzuEpisode?.operation ? operationBeat(run, ukrainian) : run.hidzuEpisode ? ({approach: ukrainian ? 'Знайдіть обхід HIDZU' : 'Find a way around HIDZU', infiltrate: ukrainian ? 'Заберіть аптечки' : 'Recover the medkits', return: ukrainian ? 'Поверніть вантаж' : 'Return to the crossing', captured: ukrainian ? 'Затримано · E — повторити' : 'Intercepted · E to retry', complete: ukrainian ? 'Епізод завершено' : 'Encounter complete'}[run.hidzuEpisode.phase]) : run.mission.replace('L0_', '').split('_').join(' ')}</strong>
-            {run.safehouse.insideBoundary ? (
-              <>
-                <div className="level0-runtime__controls">
-                  {safehouseActions.map(({ actionId, availability }) => (
-                    <button
-                      type="button"
-                      key={actionId}
-                      data-testid={`safehouse-${actionId}`}
-                      disabled={backgroundControlsLocked || !availability.available}
-                      title={availability.blockedReasonId}
-                      onClick={() => requestSafehouseAction(actionId)}
-                    >
-                      {actionLabel(actionId, ukrainian)}
-                    </button>
-                  ))}
-                </div>
-                <div className="level0-runtime__research-actions">
-                  {Object.values(LEVEL0_RESEARCH_CATALOG).map((option) => {
-                    const state = run.abilities.researchState[option.id];
-                    return (
-                      <button
-                        type="button"
-                        key={option.id}
-                        data-testid={`safehouse-${option.id}`}
-                        disabled={backgroundControlsLocked || state !== 'available'}
-                        title={state === 'available' ? undefined : state}
-                        onClick={() => requestResearch(option.id)}
-                      >
-                        {localizeLevel0Copy(LEVEL0_RESEARCH_COPY[option.id].label, ukrainian)}
-                      </button>
-                    );
-                  })}
-                </div>
-              </>
-            ) : (
-              <small>{run.hidzuEpisode?.operation ? operationNextAction(run, ukrainian) : run.hidzuEpisode ? (ukrainian ? 'Спостерігайте за патрулем. Огорожа перекриває огляд.' : 'Watch the patrol. The service screen blocks sight.') : (ukrainian ? 'Поверніться до безпечного місця для планування.' : 'Return to the safehouse for planning actions.')}</small>
-            )}
-          </div>
-        </section>
+        <Level0Dock>
+          <Level0DockMap run={run} ukrainian={ukrainian} targets={step.targets} />
+          <Level0DockProtagonist
+            run={run}
+            tier={paranoiaTier}
+            ukrainian={ukrainian}
+            disabled={backgroundControlsLocked}
+            characterRef={characterTriggerRef}
+            onCharacter={openCharacter}
+          />
+          <Level0DockGeorge
+            ukrainian={ukrainian}
+            minute={run.worldClock.currentMinute}
+            tier={paranoiaTier}
+            surveillance={run.surveillance}
+            stageLine={georgeLineArrival.line}
+            stageLineArrivedAt={georgeLineArrival.at}
+            fallbackLine={feedbackCopy}
+            observationActive={observationActive}
+            disabled={backgroundControlsLocked}
+            onObserve={toggleObservation}
+            onDossier={run.hidzuEpisode?.operation ? () => dispatch(openHidzuOperation('dossier')) : undefined}
+          />
+          <Level0DockStep step={step} ukrainian={ukrainian} actions={legacyStepActions} />
+        </Level0Dock>
       </div>
 
       {activeMoment ? (
@@ -1373,7 +1375,15 @@ const Level0RuntimeShell = () => {
         />
       ) : null}
 
-      {run.hidzuEpisode?.progress?.conversation ? <HidzuEpisodeInteraction episode={run.hidzuEpisode} ukrainian={ukrainian} run={run} /> : null}
+      {safehouseOpen ? (
+        <Level0SafehouseScreen
+          ukrainian={ukrainian}
+          clock={formatWorldTime(run.worldClock.currentMinute)}
+          tierLabel={localizeLevel0Copy(LEVEL0_PARANOIA_TIER_COPY[paranoiaTier], ukrainian)}
+          timeActions={safehouseTimeActions}
+          choices={safehouseChoices}
+        />
+      ) : run.hidzuEpisode?.progress?.conversation ? <HidzuEpisodeInteraction episode={run.hidzuEpisode} ukrainian={ukrainian} run={run} /> : null}
 
       {pendingSafehouseAction ? (
         <section
@@ -1410,6 +1420,11 @@ const Level0RuntimeShell = () => {
                         : `${localizeLevel0Copy(LEVEL0_RESEARCH_COPY[pendingResearchOptionId].label, false)}? This consumes its fact and ${pendingResearch?.worldMinuteCost ?? 0} minutes.`
                       : ''}
             </h2>
+            {pendingTimeCost > 0 ? (
+              <p className="level0-runtime__cost" data-testid="safehouse-confirmation-cost">
+                {describeLevel0ActionCost(run.worldClock.currentMinute, pendingTimeCost, ukrainian)}
+              </p>
+            ) : null}
             {pendingTimeCost > 0 &&
             run.worldClock.currentMinute + pendingTimeCost >= 24 * 60 &&
             (!run.completion.medkitsReturned || !run.completion.transitValidated) ? (

@@ -29,6 +29,7 @@ export const GAME_BIBLE_DECISION_COVERAGE: GameBibleDecisionCoverage = {
     'GDR-TIME-001', 'GDR-TIME-002', 'GDR-TIME-003', 'GDR-TIME-004',
   ]),
   ...cover('time.recovery', ['GDR-SAFE-001']),
+  ...cover('time.overview', ['GDR-SAFE-003']),
   ...cover('movement.in-play', [
     'GDR-MOV-001', 'GDR-MOV-002', 'GDR-INT-001', 'GDR-INT-002', 'GDR-OBS-001', 'GDR-OBS-002',
     'GDR-SUP-006',
@@ -50,7 +51,7 @@ export const GAME_BIBLE_DECISION_COVERAGE: GameBibleDecisionCoverage = {
   ...cover('narrative.system-links', [
     'GDR-GEO-001', 'GDR-GEO-002', 'GDR-GEO-003', 'GDR-GEO-004', 'GDR-GEO-005',
   ]),
-  ...cover('hud.overview', ['GDR-UI-001', 'GDR-UI-002', 'GDR-UI-004', 'GDR-UI-005', 'GDR-UI-006']),
+  ...cover('hud.overview', ['GDR-UI-001', 'GDR-UI-004', 'GDR-UI-006', 'GDR-UI-008', 'GDR-UI-010']),
   ...cover('knowledge.in-play', [
     'GDR-UI-003', 'GDR-SOC-001', 'GDR-SOC-002', 'GDR-SOC-003',
   ]),
@@ -104,10 +105,7 @@ export const BLOCK1_PENDING_DECISIONS: Record<string, string> = {
   'GDR-SAFE-002': 'B1-E1',
   'GDR-DLG-004': 'B1-V4',
   'GDR-DLG-005': 'B1-V4',
-  'GDR-UI-008': 'B1-V2a, B1-V2b',
   'GDR-UI-009': 'B1-V3',
-  'GDR-UI-010': 'B1-V2b',
-  'GDR-SAFE-003': 'B1-V2b',
   'GDR-ART-024': 'B1-W1',
   'GDR-ART-025': 'B1-C1, B1-C2',
   'GDR-SET-008': 'B1-C0',
@@ -127,7 +125,5 @@ export const BLOCK1_SUPERSEDED_STILL_PLAYED: Record<string, string> = {
   'GDR-TIME-003': 'GDR-TIME-009',
   'GDR-SAFE-001': 'GDR-SAFE-002',
   'GDR-CIV-003': 'GDR-SET-009',
-  'GDR-UI-002': 'GDR-UI-008',
-  'GDR-UI-005': 'GDR-UI-008',
   'GDR-ART-005': 'GDR-ART-025',
 };

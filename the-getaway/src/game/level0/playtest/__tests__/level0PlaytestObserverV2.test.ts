@@ -94,7 +94,7 @@ describe('Level 0 playtest observer v2', () => {
     const observation=JSON.parse(window.render_game_to_text!());
     expect(observation.runtime.episode.contactSpoken).toBe(true);
     observation.runtime.episode.position.x=999;
-    expect(store.getState().level0Runtime.run?.hidzuEpisode?.position.x).toBe(0);
+    expect(store.getState().level0Runtime.run?.hidzuEpisode?.position.x).toBe(episode.position.x);
     uninstall();
   });
 

@@ -141,13 +141,12 @@ describe('GET-205 production runtime', () => {
     ).toBe(GET204_CITY_RUNTIME);
   });
 
-  it('owns one page-level visual selection shared by the shell and Phaser scene', () => {
+  it('owns one page-level visual selection in the Phaser scene', () => {
     const pageVisual = Reflect.get(get205Runtime, 'LEVEL0_RUNTIME_VISUAL');
     const shellSource = readFileSync(runtimeShellPath, 'utf8');
     const sceneSource = readFileSync(level0ScenePath, 'utf8');
 
     expect(pageVisual).toBeDefined();
-    expect(shellSource).toContain('LEVEL0_RUNTIME_VISUAL');
     expect(sceneSource).toContain('LEVEL0_RUNTIME_VISUAL');
     expect(shellSource).not.toMatch(/resolveLevel0RuntimeVisual\(\)/);
     expect(sceneSource).not.toMatch(/resolveLevel0RuntimeVisual\(\)/);

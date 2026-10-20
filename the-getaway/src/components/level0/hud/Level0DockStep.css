@@ -1,0 +1,58 @@
+/* Block 1, V2b: the current step as a quest card (May 2026 "Current beat"). Amber marks the step (GDR-UI-007). */
+.level0-dock-step__pips {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--hud-u) * 4);
+}
+
+.level0-dock-step__pips i {
+  width: calc(var(--hud-u) * 14);
+  height: calc(var(--hud-u) * 4);
+  border-radius: 2px;
+  background: var(--ui-chip-off);
+}
+
+.level0-dock-step__pips i.is-done,
+.level0-dock-step__pips i.is-now {
+  background: var(--ui-amber);
+}
+
+.level0-dock-step__pips em {
+  margin-left: calc(var(--hud-u) * 6);
+  color: var(--ui-muted);
+  font: 500 max(11px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.level0-dock-step__card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--hud-u) * 5);
+  min-height: 0;
+  padding: calc(var(--hud-u) * 9) calc(var(--hud-u) * 12);
+  overflow: hidden;
+  border: 1px solid var(--ui-amber-line);
+  border-radius: calc(var(--hud-u) * 12);
+  background: var(--ui-glass-step);
+}
+
+.level0-dock-step__title {
+  color: var(--ui-amber);
+  font: 600 max(11px, calc(var(--hud-u) * 16)) / 1.2 var(--ui-font);
+}
+
+.level0-dock-step__hint {
+  color: var(--ui-text-soft);
+  font-size: max(11px, calc(var(--hud-u) * 13));
+  line-height: 1.35;
+}
+
+.level0-dock-step__actions .level0-dock-btn {
+  padding: calc(var(--hud-u) * 5) calc(var(--hud-u) * 10);
+  letter-spacing: 0.06em;
+}
+
+.level0-runtime.is-compact .level0-dock-step__hint {
+  display: none;
+}

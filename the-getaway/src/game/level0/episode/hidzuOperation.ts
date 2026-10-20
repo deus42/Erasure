@@ -7,7 +7,7 @@ import { synchronizeLevel0ResearchState } from '../rpg/research';
 import { applyClockResult } from '../runtime/safehouse';
 import { acquirePauseOwner, releasePauseOwner, jumpWorldClockMinutes } from '../runtime/worldClock';
 import { applyLevel0ParanoiaEffect } from '../rpg/paranoia';
-import { createHidzuEpisode, episodeProgress, episodeSightDistance, EPISODE_CONTACT, EPISODE_CACHE, EPISODE_SECURITY, type HidzuEpisodeState } from './hidzuEpisode';
+import { createHidzuEpisode, episodeProgress, episodeSightDistance, EPISODE_CONTACT, EPISODE_CACHE, EPISODE_SECURITY, EPISODE_SPAWN, type HidzuEpisodeState } from './hidzuEpisode';
 import type { WorldPoint } from '../layout/types';
 
 export const OPERATION_CHOICE = 'hidzu-operation:choice';
@@ -38,7 +38,7 @@ export interface HidzuOperation {
 }
 // Interaction anchors mapped to existing accepted geometry. No footprint/camera changes.
 export const OPERATION_ANCHORS = {
-  safehouse: {x:0,y:0}, lira:{x:-2.5,y:.8}, naila:{x:-4.33407,y:-4.01563},
+  safehouse: EPISODE_SPAWN, lira:{x:-2.5,y:.8}, naila:{x:-4.33407,y:-4.01563},
   brant:EPISODE_CONTACT, gate:EPISODE_SECURITY, cache:EPISODE_CACHE,
   camera:HIDZU_CAMERA_TERMINAL,coffee:{x:-6,y:-1.5},shrine:{x:-11,y:1.5},blend:{x:-3.1,y:-4.2},
 } satisfies Record<string,WorldPoint>;

@@ -69,7 +69,8 @@ export const resumeHidzuEpisode = (state: HidzuEpisodeState): HidzuEpisodeState 
   }};
 };
 export interface EpisodeRect { x: number; y: number; w: number; h: number }
-export const EPISODE_SPAWN = { x: 0, y: 0 };
+// The hero starts at the safehouse door: the corner building's street entrance (Deus, 2026-10-19).
+export const EPISODE_SPAWN = { x: -3.75, y: 6.3 };
 export const EPISODE_CONTACT = { x: -7.59873, y: 3.52697 };
 export const EPISODE_GATE = { x: -.2, y: 12.8 };
 export const EPISODE_SECURITY = { x: -2.41887, y: 13.11089 };

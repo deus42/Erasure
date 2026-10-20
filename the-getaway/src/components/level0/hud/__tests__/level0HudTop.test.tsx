@@ -1,5 +1,4 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import Level0ParanoiaPanel from '../Level0ParanoiaPanel';
 import Level0StageMoment, {
   STAGE_MOMENT_AUTO_CLOSE_MS,
   STAGE_MOMENT_EXIT_MS,
@@ -55,30 +54,6 @@ describe('Level0TimeBar (V2a)', () => {
     expect(view.container.querySelector('.level0-timebar__observation')).toHaveTextContent(english);
     view.rerender(<Level0TimeBar minute={at('20:00')} surveillance={surveillance} ukrainian />);
     expect(view.container.querySelector('.level0-timebar__observation')).toHaveTextContent(ukrainianText);
-  });
-});
-
-describe('Level0ParanoiaPanel (V2a)', () => {
-  it('shows the tier, the next threshold and an exact slider, never the number', () => {
-    render(<Level0ParanoiaPanel paranoia={34} tier="calm" pursuit={false} ukrainian={false} />);
-    const panel = screen.getByTestId('level0-paranoia-panel');
-    expect(panel).toHaveTextContent('ParanoiaCalmUneasy at 40');
-    expect(panel.textContent).not.toMatch(/34/);
-    const meter = screen.getByTestId('level0-paranoia-slider-hud');
-    expect(meter).toHaveAttribute('role', 'meter');
-    expect(meter).toHaveAttribute('aria-valuenow', '34');
-    expect(meter.style.getPropertyValue('--paranoia-position')).toBe('34%');
-  });
-
-  it.each([
-    ['uneasy', 55, 'Тривога', 'Похитнутий стан з 70'],
-    ['shaken', 75, 'Похитнутий стан', 'На межі з 90'],
-    ['breaking', 95, 'На межі', 'Зрив на 100'],
-  ] as const)('names %s in Ukrainian with its next threshold', (tier, paranoia, name, hint) => {
-    render(<Level0ParanoiaPanel paranoia={paranoia} tier={tier} pursuit ukrainian />);
-    const panel = screen.getByTestId('level0-paranoia-panel');
-    expect(panel).toHaveTextContent(`Параноя${name}${hint}`);
-    expect(panel).toHaveClass('is-pursuit');
   });
 });
 

@@ -82,8 +82,7 @@
   box-shadow: 0 28px 90px color-mix(in srgb, var(--ui-black) 55%, transparent);
 }
 
-.level0-entry__eyebrow,
-.lane-label {
+.level0-entry__eyebrow {
   margin: 0 0 10px;
   color: var(--ui-blue);
   font-family: var(--ui-mono);
@@ -350,86 +349,6 @@
   color: var(--ui-text);
 }
 
-.level0-runtime__dock {
-  position: absolute;
-  z-index: 25;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  display: grid;
-  grid-template-columns: 1.05fr 1fr 1.4fr 1.35fr;
-  min-height: clamp(118px, 17vh, 168px);
-  padding: 9px 12px 12px;
-  border-top: 3px solid var(--ui-bg);
-  background: color-mix(in srgb, var(--ui-bg) 98%, transparent);
-  box-shadow: 0 -18px 38px color-mix(in srgb, var(--ui-black) 36%, transparent);
-  gap: 7px;
-}
-
-.level0-runtime__lane {
-  min-width: 0;
-  padding: 10px 12px;
-  border: 1px solid var(--ui-line);
-  border-top-color: color-mix(in srgb, var(--ui-blue) 42%, transparent);
-  background: var(--ui-glass);
-  overflow: hidden;
-}
-
-.level0-runtime__lane strong {
-  display: block;
-  overflow: hidden;
-  color: var(--ui-text);
-  font-size: 11px;
-  letter-spacing: 0.03em;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.level0-runtime__lane small {
-  display: block;
-  margin-top: 7px;
-  color: var(--ui-muted);
-  font-size: 11px;
-  line-height: 1.4;
-}
-
-.level0-runtime__lane p {
-  min-height: 30px;
-  margin: 0 0 8px;
-  color: var(--ui-muted);
-  font-size: 11px;
-  line-height: 1.45;
-}
-
-.level0-runtime__ability-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 6px;
-  overflow: hidden;
-}
-
-.level0-runtime__ability-strip span {
-  min-width: 0;
-  max-width: 100%;
-  padding: 3px 5px;
-  border: 1px solid color-mix(in srgb, var(--ui-blue) 28%, transparent);
-  color: var(--ui-blue);
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.level0-runtime__ability-strip span[data-state='locked'] {
-  border-color: color-mix(in srgb, var(--ui-danger) 35%, transparent);
-  color: var(--ui-muted);
-  text-decoration: line-through;
-}
-
 .level0-runtime__controls {
   margin-top: 8px;
 }
@@ -438,28 +357,6 @@
   min-height: 28px;
   padding: 5px 8px;
   font-size: 11px;
-}
-
-.level0-runtime__research-actions {
-  display: flex;
-  gap: 4px;
-  margin-top: 6px;
-}
-
-.level0-runtime__research-actions button {
-  min-width: 0;
-  flex: 1;
-  min-height: 24px;
-  padding: 3px 5px;
-  overflow: hidden;
-  font-size: 11px;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: normal;
-}
-
-.level0-runtime__research-actions button:disabled {
-  opacity: 0.34;
 }
 
 .level0-runtime__failure {
@@ -529,38 +426,6 @@
 }
 
 @media (max-width: 1080px), (max-height: 760px) {
-  .level0-runtime__dock {
-    grid-template-columns: 0.9fr 0.9fr 1.25fr 1.2fr;
-    box-sizing: border-box;
-    /* Block 1 V1: grows to fit 11 px type until V2b replaces the dock. */
-    min-height: min(18vh, 130px);
-    padding: 6px 8px 8px;
-  }
-
-  .level0-runtime__lane {
-    padding: 5px 8px;
-  }
-
-  .level0-runtime__lane .lane-label {
-    margin-bottom: 4px;
-    font-size: 11px;
-  }
-
-  .level0-runtime__lane small {
-    margin-top: 4px;
-  }
-
-  .level0-runtime__lane p {
-    min-height: 22px;
-    margin-bottom: 4px;
-    font-size: 11px;
-    line-height: 1.3;
-  }
-
-  .level0-runtime__ability-strip {
-    margin-top: 3px;
-  }
-
   .level0-runtime__controls {
     margin-top: 4px;
   }
@@ -568,14 +433,6 @@
   .level0-runtime__controls button {
     min-height: 22px;
     padding: 3px 6px;
-  }
-
-  .level0-runtime__research-actions {
-    margin-top: 3px;
-  }
-
-  .level0-runtime__research-actions button {
-    min-height: 20px;
   }
 }
 
@@ -587,12 +444,6 @@
 
   .level0-entry__contract {
     grid-template-columns: 1fr;
-  }
-
-  .level0-runtime__dock {
-    grid-template-columns: repeat(2, 1fr);
-    height: auto;
-    min-height: 220px;
   }
 }
 
@@ -609,11 +460,9 @@
   opacity: 1;
 }
 
-/* GDR-UI-007: amber marks only the current step and time; cyan is George. */
-.level0-runtime__lane--safehouse > strong {
+/* Action cost in the safehouse confirmation (F0 §6): amber marks cost (GDR-UI-007). */
+.level0-runtime__cost {
+  margin: 0;
   color: var(--ui-amber);
-}
-
-.level0-runtime__lane--feedback .lane-label {
-  color: var(--ui-george);
+  font: 500 13px / 1.3 var(--ui-mono);
 }
