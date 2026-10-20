@@ -105,6 +105,7 @@ import Level0DockGeorge from './hud/Level0DockGeorge';
 import Level0DockMap from './hud/Level0DockMap';
 import Level0DockProtagonist from './hud/Level0DockProtagonist';
 import Level0DockStep, { type Level0DockStepAction } from './hud/Level0DockStep';
+import Level0MainMenu, { type Level0MainMenuSave } from './hud/Level0MainMenu';
 import Level0SafehouseScreen, { type Level0SafehouseAction } from './hud/Level0SafehouseScreen';
 import { getOperationDialogue } from '../../game/level0/episode/hidzuOperationDialogue';
 import Level0ParanoiaVignette from './hud/Level0ParanoiaVignette';
@@ -114,6 +115,7 @@ import { useEveningCrossings } from './hud/useEveningCrossings';
 import {
   LEVEL0_PARANOIA_TIER_COPY,
   LEVEL0_RESEARCH_COPY,
+  describeLevel0Cover,
   describeLevel0ParanoiaEvent,
   describeLevel0Source,
   localizeLevel0Copy,
@@ -150,6 +152,22 @@ const readEntryState = (): Level0EntryState => {
     compatibleAutosave: autosave.status === 'compatible',
     incompatibleSave: autosave.status === 'incompatible' || retiredPrototype,
     hasAttemptBaseline: readLevel0OperationAttemptBaseline(storage).status === 'compatible',
+  };
+};
+
+// What the menu shows on Continue and Restart (V2c): the save's clock and cover, the departure time.
+const readMenuSaves = (
+  entry: Level0EntryState
+): { autosave: { minute: number; coverId: Level0RunState['identity']['coverId'] } | null; departureMinute: number | null } => {
+  const storage = getStorage();
+  if (!storage) return { autosave: null, departureMinute: null };
+  const autosave = entry.compatibleAutosave ? readLevel0Autosave(storage) : null;
+  const baseline = entry.hasAttemptBaseline ? readLevel0OperationAttemptBaseline(storage) : null;
+  return {
+    autosave: autosave?.status === 'compatible'
+      ? { minute: autosave.envelope.payload.worldClock.currentMinute, coverId: autosave.envelope.payload.identity.coverId }
+      : null,
+    departureMinute: baseline?.status === 'compatible' ? baseline.envelope.payload.worldClock.currentMinute : null,
   };
 };
 
@@ -332,6 +350,11 @@ const Level0RuntimeShell = () => {
   const locale = useSelector((state: RootState) => state.settings.locale);
   const [entryState, setEntryState] = useState(readEntryState);
   const [menuOpen, setMenuOpen] = useState(true);
+  // Read once per menu opening; openMenu persists the run before it opens.
+  const menuSaves = useMemo(
+    () => (menuOpen ? readMenuSaves(entryState) : null),
+    [entryState, menuOpen]
+  );
   const [sceneReady, setSceneReady] = useState(false);
   const [coverSelectOpen, setCoverSelectOpen] = useState(false);
   const [characterOpen, setCharacterOpen] = useState(false);
@@ -1110,80 +1133,27 @@ const Level0RuntimeShell = () => {
   }
 
   if (!run || menuOpen) {
+    const menuSave: Level0MainMenuSave | null = run
+      ? { time: formatWorldTime(run.worldClock.currentMinute), cover: describeLevel0Cover(run.identity.coverId, ukrainian) }
+      : menuSaves?.autosave
+        ? { time: formatWorldTime(menuSaves.autosave.minute), cover: describeLevel0Cover(menuSaves.autosave.coverId, ukrainian) }
+        : null;
+    const departureMinute = entryState.hasAttemptBaseline ? menuSaves?.departureMinute ?? null : null;
     return (
       <>
-        <main
-          className="level0-entry"
-          data-testid="level0-start-menu"
-          inert={bibleOpen ? true : undefined}
-          aria-hidden={bibleOpen ? true : undefined}
-        >
-          <section className="level0-entry__panel">
-            <p className="level0-entry__eyebrow">HIDZU CONTROL DISTRICT / LEVEL 0</p>
-            <h1>{ukrainian ? 'Втеча з Токіо' : 'Tokyo Escape'}</h1>
-            <p className="level0-entry__promise">
-              {ukrainian
-                ? 'Нагляд, параноя, розмови та втеча в контрольованому Токіо.'
-                : 'Surveillance, paranoia, dialogue, and escape through controlled Tokyo.'}
-            </p>
-            {entryState.incompatibleSave ? (
-              <div className="level0-entry__notice" data-testid="retired-save-notice">
-                {ukrainian
-                  ? 'Старе збереження прототипу несумісне. Почніть Нову гру, щоб створити спробу за чинними правилами.'
-                  : 'A retired prototype save is incompatible. Start New Game to create an attempt under the current rules.'}
-              </div>
-            ) : null}
-            <div className="level0-entry__actions">
-              <button
-                type="button"
-                data-testid="level0-new-game"
-                ref={newGameTriggerRef}
-                onClick={startNewGame}
-              >
-                {ukrainian ? 'Нова гра' : 'New Game'}
-              </button>
-              <button
-                type="button"
-                data-testid="level0-continue"
-                disabled={!run && !entryState.compatibleAutosave}
-                onClick={continueGame}
-              >
-                {ukrainian ? 'Продовжити' : 'Continue'}
-              </button>
-              {entryState.hasAttemptBaseline ? (
-                <button
-                  type="button"
-                  data-testid="level0-restart-attempt-menu"
-                  onClick={restartOperationAttempt}
-                >
-                  {ukrainian ? 'Перезапустити спробу' : 'Restart Attempt'}
-                </button>
-              ) : null}
-              <button type="button" data-testid="level0-bible-open" onClick={openBible}>
-                {ukrainian ? 'Біблія ігрового дизайну' : 'Game Design Bible'} <span>F1</span>
-              </button>
-              <button
-                type="button"
-                className="level0-entry__locale"
-                data-testid="level0-locale-toggle"
-                aria-label={ukrainian ? 'Switch language to English' : 'Перемкнути мову на українську'}
-                onClick={() => dispatch(setLocale(ukrainian ? 'en' : 'uk'))}
-              >
-                {ukrainian ? 'ENG' : 'УКР'}
-              </button>
-            </div>
-            <dl className="level0-entry__contract">
-              <div><dt>Identity</dt><dd>Authored civilian cover</dd></div>
-              <div><dt>Pressure</dt><dd>Named Paranoia conditions</dd></div>
-              <div><dt>Choices</dt><dd>Ability, fact, or declared cost</dd></div>
-            </dl>
-            {run ? (
-              <button type="button" className="level0-entry__resume" onClick={continueGame}>
-                {ukrainian ? 'Повернутися до району' : 'Return to district'}
-              </button>
-            ) : null}
-          </section>
-        </main>
+        <Level0MainMenu
+          ukrainian={ukrainian}
+          covered={bibleOpen}
+          save={menuSave}
+          departureTime={departureMinute === null ? null : formatWorldTime(departureMinute)}
+          retiredSave={entryState.incompatibleSave}
+          newGameRef={newGameTriggerRef}
+          onNewGame={startNewGame}
+          onContinue={continueGame}
+          onRestart={restartOperationAttempt}
+          onBible={openBible}
+          onToggleLanguage={() => dispatch(setLocale(ukrainian ? 'en' : 'uk'))}
+        />
         {bibleOpen ? (
           <Level0GameBible
             locale={locale}
@@ -1447,7 +1417,14 @@ const Level0RuntimeShell = () => {
       ) : null}
 
       {characterOpen ? (
-        <Level0CharacterPanel run={run} ukrainian={ukrainian} onClose={closeCharacter} />
+        <Level0CharacterPanel
+          run={run}
+          ukrainian={ukrainian}
+          onClose={closeCharacter}
+          onDossier={run.hidzuEpisode?.operation
+            ? () => { closeCharacter(); dispatch(openHidzuOperation('dossier')); }
+            : undefined}
+        />
       ) : null}
 
       {failed ? (

@@ -66,7 +66,7 @@ describe('canonical Level 0 runtime entry', () => {
     render(<App />);
 
     expect(await screen.findByTestId('level0-start-menu')).toBeInTheDocument();
-    expect(screen.getByTestId('level0-continue')).toBeDisabled();
+    expect(screen.queryByTestId('level0-continue')).not.toBeInTheDocument();
 
     await startNormalRun();
 
@@ -220,6 +220,12 @@ describe('canonical Level 0 runtime entry', () => {
     const baseline = readLevel0OperationAttemptBaseline(window.localStorage);
     expect(baseline.status).toBe('compatible');
     expect(store.getState().level0Runtime.run?.mission).toBe('L0_OPERATION_DEPARTED');
+
+    // V2c: the menu names the saved clock and cover, and the departure time to restart from.
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(await screen.findByTestId('level0-start-menu')).toBeInTheDocument();
+    expect(screen.getByTestId('level0-continue')).toHaveTextContent('Continue 19:00 · The Neighbor');
+    expect(screen.getByTestId('level0-restart-attempt-menu')).toHaveTextContent('Restart from departure 19:00');
   });
 
   it('pauses the clock and makes interaction unavailable only during observation', async () => {
@@ -360,7 +366,8 @@ describe('canonical Level 0 runtime entry', () => {
     store.dispatch(setLocale('uk'));
     render(<App />);
 
-    expect(await screen.findByRole('heading', { name: /втеча з токіо/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Tokyo Escape' })).toBeInTheDocument();
+    expect(screen.getByTestId('level0-start-menu')).toHaveTextContent('The Getaway · Рівень 0');
     expect(screen.getByTestId('level0-new-game')).toHaveTextContent(/нова гра/i);
   });
 });

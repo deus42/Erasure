@@ -1,4 +1,3 @@
-.level0-entry,
 .level0-runtime {
   position: fixed;
   inset: 0;
@@ -55,131 +54,12 @@
   cursor: wait;
 }
 
-.level0-entry {
-  display: grid;
-  place-items: center;
-  background:
-    linear-gradient(120deg, color-mix(in srgb, var(--ui-bg) 97%, transparent), var(--ui-glass)),
-    repeating-linear-gradient(90deg, transparent 0 79px, color-mix(in srgb, var(--ui-blue) 3%, transparent) 80px);
-}
-
-.level0-entry::before {
-  content: "";
-  position: absolute;
-  inset: 7vh 5vw;
-  border: 1px solid color-mix(in srgb, var(--ui-blue) 24%, transparent);
-  clip-path: polygon(0 0, 97% 0, 100% 9%, 100% 100%, 3% 100%, 0 91%);
-  pointer-events: none;
-}
-
-.level0-entry__panel {
-  position: relative;
-  width: min(660px, calc(100vw - 48px));
-  padding: 42px 46px 38px;
-  border: 1px solid var(--ui-line);
-  border-left: 4px solid var(--ui-blue);
-  background: var(--ui-glass);
-  box-shadow: 0 28px 90px color-mix(in srgb, var(--ui-black) 55%, transparent);
-}
-
-.level0-entry__eyebrow {
-  margin: 0 0 10px;
-  color: var(--ui-blue);
-  font-family: var(--ui-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.18em;
-}
-
-.level0-entry h1 {
-  margin: 0;
-  color: var(--ui-text);
-  font-family: var(--ui-font);
-  font-size: clamp(42px, 7vw, 72px);
-  font-weight: 500;
-  line-height: 0.96;
-  letter-spacing: -0.04em;
-}
-
-.level0-entry__promise {
-  max-width: 580px;
-  margin: 24px 0;
-  color: var(--ui-muted);
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.level0-entry__notice {
-  margin: 0 0 20px;
-  padding: 12px 14px;
-  border: 1px solid color-mix(in srgb, var(--ui-blue) 42%, transparent);
-  background: color-mix(in srgb, var(--ui-button) 28%, transparent);
-  color: var(--ui-text);
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.level0-entry__appearance {
-  min-width: 0;
-  margin: 0 0 18px;
-  padding: 0;
-  border: 0;
-}
-
-.level0-entry__appearance legend {
-  margin: 0 0 9px;
-  padding: 0;
-  color: var(--ui-muted);
-  font-family: var(--ui-mono);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-}
-
-.level0-entry__appearance-options {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 7px;
-}
-
-.level0-entry .level0-entry__appearance-option {
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
-  align-items: center;
-  min-width: 0;
-  min-height: 58px;
-  padding: 4px;
-  overflow: hidden;
-  border-color: var(--ui-line);
-  background: color-mix(in srgb, var(--ui-blue) 7%, var(--ui-bg));
-  text-align: left;
-}
-
-.level0-entry__appearance-option img {
-  width: 48px;
-  height: 48px;
-  object-fit: cover;
-  object-position: 50% 32%;
-  filter: saturate(0.78) contrast(1.04);
-}
-
-.level0-entry__appearance-option span {
-  min-width: 0;
-  padding: 0 6px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.level0-entry__actions,
 .level0-runtime__controls {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.level0-entry button,
 .level0-runtime button {
   min-height: 34px;
   padding: 7px 13px;
@@ -193,80 +73,24 @@
   cursor: pointer;
 }
 
-.level0-entry button:first-child,
 .level0-runtime__controls button:first-child {
   border-color: color-mix(in srgb, var(--ui-blue) 72%, transparent);
   background: var(--ui-button);
 }
 
-.level0-entry button:hover:not(:disabled),
 .level0-runtime button:hover:not(:disabled) {
   border-color: var(--ui-text);
   background: color-mix(in srgb, var(--ui-button) 40%, var(--ui-bg));
 }
 
-.level0-entry .level0-entry__appearance-option:first-child,
-.level0-entry .level0-entry__appearance-option[aria-pressed="false"] {
-  border-color: var(--ui-line);
-  background: color-mix(in srgb, var(--ui-blue) 7%, var(--ui-bg));
-  box-shadow: none;
-}
-
-.level0-entry .level0-entry__appearance-option[aria-pressed="false"]:hover:not(:disabled) {
-  border-color: var(--ui-blue);
-  background: color-mix(in srgb, var(--ui-blue) 7%, var(--ui-bg));
-}
-
-.level0-entry .level0-entry__appearance-option[aria-pressed="true"],
-.level0-entry .level0-entry__appearance-option[aria-pressed="true"]:hover:not(:disabled) {
-  border-color: var(--ui-blue);
-  background: color-mix(in srgb, var(--ui-button) 30%, var(--ui-bg));
-  box-shadow: inset 3px 0 0 var(--ui-blue);
-}
-
-.level0-entry button:focus-visible,
 .level0-runtime button:focus-visible {
   outline: 2px solid var(--ui-blue);
   outline-offset: 2px;
 }
 
-.level0-entry button:disabled,
 .level0-runtime button:disabled {
   cursor: not-allowed;
   opacity: 0.38;
-}
-
-.level0-entry__contract {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1px;
-  margin: 24px 0 0;
-  border: 1px solid var(--ui-line);
-  background: var(--ui-line);
-}
-
-.level0-entry__contract div {
-  padding: 12px;
-  background: color-mix(in srgb, var(--ui-blue) 7%, var(--ui-bg));
-}
-
-.level0-entry__contract dt {
-  margin-bottom: 7px;
-  color: var(--ui-muted);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.level0-entry__contract dd {
-  margin: 0;
-  color: var(--ui-text);
-  font-size: 11px;
-  line-height: 1.45;
-}
-
-.level0-entry__resume {
-  margin-top: 16px;
 }
 
 .level0-runtime canvas {
@@ -434,30 +258,6 @@
     min-height: 22px;
     padding: 3px 6px;
   }
-}
-
-@media (max-width: 760px) {
-  .level0-entry__panel {
-    width: calc(100vw - 28px);
-    padding: 30px 24px;
-  }
-
-  .level0-entry__contract {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Quiet language control beside the Bible trigger (GDR redesign): same chip
-   language as the other entry actions but visually subordinate. */
-.level0-entry__actions .level0-entry__locale {
-  min-width: 58px;
-  opacity: 0.72;
-  letter-spacing: 0.14em;
-}
-
-.level0-entry__actions .level0-entry__locale:hover,
-.level0-entry__actions .level0-entry__locale:focus-visible {
-  opacity: 1;
 }
 
 /* Action cost in the safehouse confirmation (F0 §6): amber marks cost (GDR-UI-007). */

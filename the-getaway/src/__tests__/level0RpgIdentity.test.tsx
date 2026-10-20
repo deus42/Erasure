@@ -218,7 +218,7 @@ describe('Level 0 cover and binary-ability identity', () => {
     render(<Level0CharacterPanel run={run} ukrainian={false} onClose={jest.fn()} />);
 
     expect(screen.getByTestId('level0-character-panel')).toHaveTextContent('Uneasy');
-    expect(screen.getAllByText('LOCKED')).toHaveLength(3);
+    expect(screen.getAllByText('Locked · Uneasy')).toHaveLength(3);
     expect(screen.queryByText(/−1|penalty|check total/i)).not.toBeInTheDocument();
   });
 });
