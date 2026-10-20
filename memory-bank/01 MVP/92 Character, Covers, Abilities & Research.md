@@ -115,7 +115,7 @@ Research states per option:
 ## 9. UI, world, audio, and George feedback
 
 - Cover-select explains each cover in concrete Level 0 language — who they were, what they can do — never in genre-role abstractions and never with numbers.
-- The Character screen shows only the cover, held abilities with their lit/locked states and reasons, the continuous read-only Paranoia slider with its named tier and no printed value (`GDR-PAR-011`), important facts, and long-term consequence summaries.
+- The Character screen shows only the cover, held abilities with their lit/locked states and reasons, the abilities research can still teach marked `Not held`, the continuous read-only Paranoia slider with its named tier and no printed value (`GDR-PAR-011`), important facts, and long-term consequence summaries.
 - Gate UI shows the verdict and its exact reason where the choice lives, before selection and after resolution.
 - Research options show the required fact, the world-minute cost as the time research ends (format in [[80 Day-Night Cycle]]), and the ability granted before confirmation.
 - George may explain an ability, a lock, or a known consequence, but does not recommend a cover, spend time, or reveal hidden gates.
