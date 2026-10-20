@@ -107,6 +107,7 @@ export const BLOCK1_PENDING_DECISIONS: Record<string, string> = {
   'GDR-UI-008': 'B1-V2a, B1-V2b',
   'GDR-UI-009': 'B1-V3',
   'GDR-UI-010': 'B1-V2b',
+  'GDR-SAFE-003': 'B1-V2b',
   'GDR-ART-024': 'B1-W1',
   'GDR-ART-025': 'B1-C1, B1-C2',
   'GDR-SET-008': 'B1-C0',

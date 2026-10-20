@@ -9,7 +9,7 @@ canonical: true
 
 ## 1. Player fantasy and purpose
 
-The safehouse is the protagonist's small pocket of control: a readable outdoor planning boundary where they can understand the operation, wait deliberately, recover at a cost, review what they know, and validate escape. Autosave preserves the current compatible run; Restart Attempt restores the exact `OperationAttemptBaseline` created after an honest departure readback. The player-facing restart label is **Restart from departure · HH:MM** / **Заново з виходу · HH:MM**, where HH:MM is the saved departure time (`GDR-SAFE-002`); this document keeps "Restart Attempt" as the name of the mechanism, and its code and persistence names are unchanged. This implements `GDR-SAFE-002`, `GDR-TIME-009`, `GDR-HLT-004`, `GDR-RPG-010`, `GDR-RPG-011`, `GDR-MIS-009`, `GDR-MIS-012`, and the persistence contract in [[13 Level 0 Content and State Matrix]].
+The safehouse is the protagonist's small pocket of control: a building with a street door — the corner building beside the crossing (`GDR-SAFE-003`) — where they can understand the operation, wait deliberately, recover at a cost, review what they know, and validate escape. Autosave preserves the current compatible run; Restart Attempt restores the exact `OperationAttemptBaseline` created after an honest departure readback. The player-facing restart label is **Restart from departure · HH:MM** / **Заново з виходу · HH:MM**, where HH:MM is the saved departure time (`GDR-SAFE-002`); this document keeps "Restart Attempt" as the name of the mechanism, and its code and persistence names are unchanged. This implements `GDR-SAFE-002`, `GDR-SAFE-003`, `GDR-TIME-009`, `GDR-HLT-004`, `GDR-RPG-010`, `GDR-RPG-011`, `GDR-MIS-009`, `GDR-MIS-012`, and the persistence contract in [[13 Level 0 Content and State Matrix]].
 
 ## 2. Player-visible verbs
 
@@ -25,16 +25,16 @@ The safehouse is the protagonist's small pocket of control: a readable outdoor p
 
 ## 3. Starting state and prerequisites
 
-- After cover-select and Level 0 initialization, the protagonist begins inside the authored safehouse boundary at 18:30 with a new compatible autosave.
+- After cover-select and Level 0 initialization, the protagonist begins at the safehouse door at 18:30 with a new compatible autosave.
 - Rest, safe waiting, research, Character, dossier, George consultation, and the outbound terminal are visible safehouse actions. Rest and research stay available all evening (`GDR-TIME-007`).
 - Transit validation begins unavailable because `fact.transit.credential_issued` has not been acquired; the action explains that blocker.
 - No `OperationAttemptBaseline` exists until the player has accepted Lira's operation, George has read back the real departure state, and the player confirms departure.
-- The outdoor boundary, entrance, preparation, and departure semantics are preserved while exact placement may change under `GDR-ART-023` in [[32 GET-205 Reference-Native Layout Contract]]; Level 0 does not require a full interior.
+- The safehouse is the street door of the corner building (Corner entry, world −4.59, 6.3); its interaction point and the evening's start stand on the pavement in front of it (−3.75, 6.3), and the safehouse boundary is the door's reach (`GDR-SAFE-003`). Pressing E at the door takes the hero inside: the safehouse screen pauses the world and lists Wait and Rest (30 world minutes each), the two research options with their time cost or the contact they still need, departure review, credential validation, dossier, George, and Return to the street. There is no walkable interior map. Saves from before the move are incompatible.
 - Safehouse entry and action availability while directly observed, Suspicious, or in Pursuit is unresolved in `OPEN-SAFE-001`. Until accepted, implementation may not assume that crossing the boundary clears surveillance or makes recovery/planning actions available.
 
 ## 4. Complete happy-path behavior
 
-1. The player enters or begins within the safehouse boundary and sees its planning, waiting, recovery, Character, dossier, George, and outbound-terminal affordances.
+1. The player begins at the safehouse door or walks back to it, presses E, and inside sees its planning, waiting, recovery, research, dossier, George, departure, and outbound-terminal actions.
 2. Before operation departure, the player may inspect known information, research an eligible ability, wait in confirmed 30-minute steps, or Rest.
 3. The player accepts Lira's mission, prepares with at least one contact (without one there is no way in, `GDR-MIS-011`), and begins departure. George reads back the actual departure time, contacts consulted or skipped, the Paranoia tier, held abilities, and exactly what restoration means.
 4. The player confirms or cancels. Confirmation creates `OperationAttemptBaseline` exactly once from that real state and enters `L0_OPERATION_DEPARTED`.
@@ -89,7 +89,7 @@ The safehouse is the protagonist's small pocket of control: a readable outdoor p
 
 ## 9. UI, world, audio, and George feedback
 
-- The safehouse boundary and every action must be readable in the outdoor world at normal zoom without implying an unimplemented interior.
+- The safehouse door must be readable in the world at normal zoom; every action is read inside, on the safehouse screen.
 - Each action states its function and current availability before confirmation. Wait and Rest preview their exact time/resource changes.
 - George's departure readback states actual time, contacts, the Paranoia tier, held abilities, and that Restart Attempt returns to this exact point. Confirmation never reads a planned/default value. The current step names departure as the restart point (`GDR-UI-010`).
 - Save feedback distinguishes current autosave from `OperationAttemptBaseline` without exposing implementation-only data.
@@ -108,7 +108,7 @@ The safehouse is the protagonist's small pocket of control: a readable outdoor p
 
 ## 11. Content-authoring requirements
 
-- Author one reconciled outdoor safehouse boundary and semantic anchors from [[32 GET-205 Reference-Native Layout Contract]] for Rest, Wait, research, Character, dossier, George consultation, departure, and `terminal.outbound_transit`.
+- Keep one safehouse door anchor (`GDR-SAFE-003`) for Rest, Wait, research, dossier, George consultation, departure, and `terminal.outbound_transit`; all of them are reached through the safehouse screen.
 - Give every safehouse action a stable identity, prerequisite, preview, confirmation where consequential, success effect, unavailable reason, world/HUD/audio feedback, and localization node.
 - Bump and version the Level 0 schema for `OperationAttemptBaseline`; reject stale development saves containing retired `retry*` fields with an explicit explanation.
 - `OperationAttemptBaseline` must store schema version; cover identity; held abilities and research state; Paranoia and tier-announcement history; world time; mission/objective states; pre-departure contacts and facts; known locations/devices/contexts; used safehouse/grounding actions; departure anchor; deterministic runtime generation; and required content versions.

@@ -207,8 +207,8 @@ The following records describe the earlier pre-four-block GET-205 generator and 
 
 ### HUD
 
-- Persistent bottom dock of dark glass uses four lanes 24/25/27/24: known-places map, protagonist (cover and abilities), George (cyan orb and line), current step (five-step progress). The world is not visible under the dock (`GDR-UI-008`).
-- The dock is 186 of 1080 pixels tall at 1920×1080 and scales with the HUD unit at other sizes (`GDR-UI-008`). The evening timeline sits top centre and the Paranoia panel top right; below 0.8 scale the HUD uses compact mode.
+- The persistent bottom dock follows the May 2026 structure (commit `40b94f13`) in the current palette: a rounded dark-glass dock with four glass cards 1.2/1/1.05/1.05, pills, and labelled bars — district minimap, protagonist (cover, Paranoia bar, abilities), George (cyan orb and message card), current step (five-step progress). The world is not visible under the dock (`GDR-UI-008`).
+- The dock is 186 of 1080 pixels tall at 1920×1080 and scales with the HUD unit at other sizes (`GDR-UI-008`). The evening timeline sits top centre; Paranoia stays in the protagonist card; below 0.8 scale the HUD uses compact mode.
 - Visual language (`GDR-UI-007`): blue is the base, Paranoia, system, and buttons — steel `#5c97d6`, buttons `#2f63a2`, glass `rgba(15,21,31,.84)`, lines `rgba(81,118,151,.45)`, muted text `#8d97a6`, text `#e6e9ef`. Amber `#eaa243` marks only the current step, time, and action cost. Red `#ee3c2f` means danger. Cyan `#6bd1ea` is George and city screens only. Every colour is a semantic token.
 - Type (`GDR-UI-007`): DM Sans and DM Mono for Latin, Onest and IBM Plex Mono for Cyrillic, all bundled locally.
 - Panels are dark glass (`GDR-UI-007`): `rgba(15,21,31,.84)` with a 10 px backdrop blur, 10 px corner radius, fine rules in the line colour, and restrained shadows.

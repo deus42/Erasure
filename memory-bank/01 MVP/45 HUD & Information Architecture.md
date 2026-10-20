@@ -11,13 +11,13 @@ canonical: true
 
 ## 1. Player fantasy and purpose
 
-The HUD gives the player one stable operational read without shrinking the district into a dashboard. The two player resources of `GDR-TIME-005`, time and Paranoia, sit together at the top; the bottom dock is the knowledge shelf that answers where, who, what George thinks, and what next (`GDR-UI-008`). It keeps only current, truthful, actionable state persistent—known places, protagonist cover and abilities, George, and the current step—while deeper reading surfaces pause the simulation. The interface reads as one cold, calm system with a few warm signals (`GDR-UI-007`). The George and current-task lanes stay separate. George uses the same recovered cyan-core orb identity in the world and HUD; a human face, bust, body, or alternate logo is prohibited. The complete in-game Game Design Bible is an optional long-form reference; changed rules are corrected there, and the one approved editorial addition is the short per-chapter design-lineage note of `GDR-GOV-009` — no decorative quotations, epigraphs, or alternate worldbuilding layer. This implements `GDR-UI-001`, `GDR-UI-003`, `GDR-UI-004`, `GDR-UI-006` through `GDR-UI-010`, `GDR-TIME-006`, `GDR-PAR-011`, `GDR-GEO-001` through `GDR-GEO-005`, `GDR-RPG-007`, `GDR-FAIL-001`, `GDR-MIS-012`, `GDR-SAFE-002`, `GDR-GOV-009`, and `GDR-GOV-001`.
+The HUD gives the player one stable operational read without shrinking the district into a dashboard. Time sits at the top as the evening timeline; Paranoia sits with the protagonist in the dock, where the May 2026 HUD had it; the bottom dock is the knowledge shelf that answers where, who, what George thinks, and what next (`GDR-UI-008`). It keeps only current, truthful, actionable state persistent—the district and known places, protagonist cover, Paranoia and abilities, George, and the current step—while deeper reading surfaces pause the simulation. The interface reads as one cold, calm system with a few warm signals (`GDR-UI-007`). The George and current-task lanes stay separate. George uses the same recovered cyan-core orb identity in the world and HUD; a human face, bust, body, or alternate logo is prohibited. The complete in-game Game Design Bible is an optional long-form reference; changed rules are corrected there, and the one approved editorial addition is the short per-chapter design-lineage note of `GDR-GOV-009` — no decorative quotations, epigraphs, or alternate worldbuilding layer. This implements `GDR-UI-001`, `GDR-UI-003`, `GDR-UI-004`, `GDR-UI-006` through `GDR-UI-010`, `GDR-TIME-006`, `GDR-PAR-011`, `GDR-GEO-001` through `GDR-GEO-005`, `GDR-RPG-007`, `GDR-FAIL-001`, `GDR-MIS-012`, `GDR-SAFE-002`, `GDR-SAFE-003`, `GDR-GOV-009`, and `GDR-GOV-001`.
 
 ## 2. Player-visible verbs
 
 - Read the evening timeline at the top centre: clock, surveillance state, current stage, and the countdown to the next boundary.
-- Read the Paranoia panel at the top right at all times: the continuous slider, the tier name, and the next-threshold hint, with no number.
-- Read the four persistent bottom-dock lanes: known-places map, protagonist cover and abilities, George, and the current step with its five-step progress.
+- Read Paranoia in the dock's protagonist card at all times: the continuous bar and the tier name, with no number; the next-threshold hint shows on the tier name.
+- Read the four persistent bottom-dock cards: district minimap, protagonist cover with Paranoia and abilities, George, and the current step with its five-step progress.
 - Watch a stage moment at 21:00, 22:00, and 23:30 and close it with any key or a click once input is accepted.
 - Read street PA announcements and world labels, including the amber label of the current step's target.
 - Open the known-places map, Character, dossier, social feed, dialogue history, George prompts, debrief, failure, and completion surfaces.
@@ -28,7 +28,7 @@ The HUD gives the player one stable operational read without shrinking the distr
 ## 3. Starting state and prerequisites
 
 - On valid Level 0 initialization, the bottom dock is present with four lanes in this order: known-places map, protagonist, George, current step (`GDR-UI-008`).
-- The top centre shows 18:30, the Evening segment in amber, and the countdown `Deliveries in 150 min`. The Paranoia panel at the top right shows an empty slider, the Calm tier, and the hint `Uneasy at 40`, with no number.
+- The top centre shows 18:30, the Evening segment in amber, and the countdown `Deliveries in 150 min`. The protagonist card in the dock shows an empty Paranoia bar and the Calm tier, with no number; hovering the tier shows `Uneasy at 40`.
 - The run begins at the Calm tier with the cover's abilities lit in the protagonist lane.
 - The current-step lane begins with `l0.meet_lira`, shown as step 1 / 5 `Meet Lira at the crossing`; it shows one current step (`GDR-UI-010`).
 - The known-places map initially shows the safehouse, Lira, and the protagonist.
@@ -41,7 +41,7 @@ The HUD gives the player one stable operational read without shrinking the distr
 1. The player enters the safehouse with the world occupying the viewport above the dock. The dock occupies its approved height and no world is visible beneath it.
 2. The evening timeline advances with the clock. In the last ten world minutes before a boundary the countdown pulses. At 21:00, 22:00, and 23:30 a stage moment pauses the simulation; when it closes, the boundary's PA announcement and George's stage line follow. Other PA announcements appear on the schedule of `GDR-TIME-006`.
 3. The known-places map updates as facts and physical discovery add legitimate knowledge; it never expands into a movement planner.
-4. The Paranoia panel keeps the continuous slider, tier name, and next-threshold hint visible through exploration, surveillance, overlays, failure risk, and recovery; the edge vignette deepens with each tier. The protagonist lane keeps the cover and ability lock states visible.
+4. The protagonist card keeps the continuous Paranoia bar and tier name visible through exploration, surveillance, overlays, failure risk, and recovery, together with the cover and ability lock states; the edge vignette deepens with each tier.
 5. George presents verified current context and authored questions in his lane while the same private cyan-core orb remains a world presence near the protagonist.
 6. The current-step lane advances through five steps: meet Lira, find a way in, depart and get in, bring the case to Lira, and validate before midnight. Its title and hint change with the clock and route (`GDR-UI-010`). The amber world label marks the same step's target.
 7. Opening the Game Design Bible from the start menu shows the finalized sixteen-chapter bilingual reference without constructing a run. Opening it from the paused menu retains the menu pause owner and adds the Bible owner. Eligible `F1` during play adds the Bible owner exactly once.
@@ -53,7 +53,7 @@ The HUD gives the player one stable operational read without shrinking the distr
 
 - The persistent dock remains visible during normal world play and reflects canonical state rather than maintaining a second mission or resource model.
 - The known-places map transitions only when a stable known-location, known-device, known-context, or objective-precision fact is acquired or removed by a valid new run/Restart Attempt restoration.
-- The protagonist lane reflects the current cover and ability states. The Paranoia panel reflects the current named tier; its slider position follows the exact internal value (`GDR-UI-008`).
+- The protagonist card reflects the current cover, ability states, and named Paranoia tier; its bar position follows the exact internal value (`GDR-UI-008`).
 - The George lane selects only authored prompts whose prerequisites are satisfied; unavailable knowledge produces a bounded unknown/insufficient-evidence response.
 - The George lane always gives a reason when useful information is unavailable. Silence carries no hidden gameplay meaning.
 - The current step is one deterministic function of run state and world minute with five steps. Its rows are read top to bottom and the first match wins. The dock lane and the amber world target both read it (`GDR-UI-010`).
@@ -94,7 +94,7 @@ The HUD gives the player one stable operational read without shrinking the distr
 - Top centre: the evening timeline with clock, surveillance state, the stage track, and the countdown. It replaces the corner clock (`GDR-TIME-006`). The four segments are proportional to their minutes: 150, 60, 90, 30 of 330. Past segments are dim, the current segment amber, future segments grey, and the 24:00 mark red; the "now" mark is a white bar. Marks sit at 18:30, 21:00, 22:00, 23:30, and 24:00.
 - The countdown sits right of the track: a "{Next} in" caption and "{N} min", where N is world minutes to the next boundary, rounded up. More than 10 minutes left: amber, static. 10 minutes or less: amber, pulsing once per second. Stage 4: red, `Route closes in {N} min`.
 - The surveillance state sits under the clock as an eye icon and a short word; Pursuit turns both red.
-- Top right: the Paranoia panel, paired with the timeline. It shows the header `Paranoia`, the tier name, one continuous slider at the exact value with ticks at 40, 70, and 90, the next-threshold hint, and no number. Pursuit turns the panel border red. Paranoia is always visible and never renamed `Pressure`. The UI prints no Paranoia value and shows no Health; Paranoia changes appear only on cost chips and in George's lines (`GDR-PAR-011`).
+- Nothing sits top right. Paranoia lives in the dock's protagonist card, where the May 2026 HUD had it: the header `Paranoia`, the tier name, one continuous bar at the exact value with ticks at 40, 70, and 90, and no number; the next-threshold hint shows on the tier name. The bar turns red from Breaking. Paranoia is always visible and never renamed `Pressure`. The UI prints no Paranoia value and shows no Health; Paranoia changes appear only on cost chips and in George's lines (`GDR-PAR-011`).
 - The Paranoia vignette is a layer above the world and below the HUD that takes no pointer input. Uneasy adds a blue edge vignette, Shaken a denser one, Breaking a tunnel; pursuit adds a red edge pulse over any tier (`GDR-PAR-011`). Under reduced motion the pulse becomes a static shadow.
 
 | State | Vignette |
@@ -107,15 +107,16 @@ The HUD gives the player one stable operational read without shrinking the distr
 
 - A stage moment plays at 21:00, 22:00, and 23:30; at 24:00 the ending plays instead. The simulation pauses, a chime sounds, a dim layer `rgba(0,0,0,.66)` covers the world, and a full-width banner shows the time, the stage name, a Japanese line, and "what changed" chips. From 2.5 s the hint `Any key — continue` appears. Chips are plain (line border), blue, or red. Copy is in section 11.
 - The PA strip sits at the bottom left above the dock, with a blue border and a blue `PA` label. The game-language line comes first; the Japanese line comes second and smaller, as on real boards. Each announcement stays 6 s. PA is blue because it is the system's voice, not a city screen. At most one announcement shows per time jump: the latest one crossed, if it is not earlier than the latest boundary crossed. Example: rest 21:45 → 22:15 crosses 21:50 and 22:00; only 22:00 shows.
-- The persistent bottom dock has exactly four functional lanes: known-places map, protagonist (cover and abilities), George (cyan orb and line), and current step (five-step progress).
-- The dock is 186 of 1080 pixels tall at 1920×1080 and scales with the HUD unit at other sizes (`GDR-UI-008`). The dock is a full-width dark-glass backing `rgba(7,10,16,.92)` with a 1 px top line; its lanes use columns 24/25/27/24.
+- The persistent bottom dock follows the May 2026 structure (commit `40b94f13`) in the current palette: a rounded top edge, four glass cards with rounded corners, pills, and labelled bars. It has exactly four cards: district minimap, protagonist, George, and current step.
+- The dock is 186 of 1080 pixels tall at 1920×1080 and scales with the HUD unit at other sizes (`GDR-UI-008`). The dock is a full-width dark glass with a rounded top edge and a 1 px line; its cards use columns 1.2/1/1.05/1.05.
 - The world is not visible under the dock. The world camera ends above it.
-- Map lane: header `Map` and `Known places`; the known-places schematic of [[46 Facts, Dossier, Minimap & Terminals]].
-- Protagonist lane: header `Protagonist` with the `Character` button and key `C`; the cover name; up to three held abilities, each lit (blue dot, text) or locked (empty dot, muted text, exact reason on hover).
-- George lane: header `George` in cyan and the surveillance state; the orb and one line of [[40 George (AI Companion)]]; the buttons `What do I know?` (opens the dossier) and `Observe` (key `O`).
-- Current-step lane: header `Current step` with five progress dots and `{n} / 5`; the title in amber; a muted hint; and, in the safehouse, the rest, wait, and research buttons. Passed and current dots are amber; future dots are off.
-- Below 0.8 HUD scale (for example 1280×720) the HUD uses compact mode: the timeline labels only the current segment and hides the 21:00, 22:00, and 23:30 marks; the dock hides the step hint, `Known places`, and George's buttons. The frame `HUD-street-2150-uk-1280.html` is the compact-mode contract.
-- An action cost sits right of its answer or button. Time cost is amber and shows the arrival time; a Paranoia cost is blue (`GDR-DLG-005`). Safehouse buttons and the safehouse confirmation use the same format, for example `Rest · 30 min → 21:40` / `Відпочити · 30 хв → 21:40`.
+- Map card: header `Map` and `Known places`; the district minimap of [[46 Facts, Dossier, Minimap & Terminals]]: buildings and pavements, known places and cameras, the hero, and no routes.
+- Protagonist card: the cover name in spaced capitals and the line `Cover · Tokyo`; the Paranoia bar with its tier name; up to three held abilities as pills, each lit or locked (struck through, muted, exact reason on hover); the full-width `Character` button with key `C`, which also opens the Character screen.
+- George card: the cyan orb, `George` in cyan, and the surveillance state as a pill; one line of [[40 George (AI Companion)]] in a message card; the buttons `What do I know?` (opens the dossier) and `Observe` (key `O`).
+- Current-step card: header `Current step` with five progress dots and `{n} / 5`; the title in amber and a hint, in a framed card. Passed and current dots are amber; future dots are off. Safehouse actions are not in the dock; they live inside the safehouse ([[44 Safehouse, Save & Restart Attempt]], `GDR-SAFE-003`).
+- The dock has no Interact button: E and clicking interact.
+- Below 0.8 HUD scale (for example 1280×720) the HUD uses compact mode: the timeline labels only the current segment and hides the 21:00, 22:00, and 23:30 marks; the dock hides the step hint, `Known places`, the cover line, and George's buttons, and the `Character` button moves beside the name. The frame `HUD-street-2150-uk-1280.html` is the compact-mode contract.
+- An action cost sits right of its answer or button. Time cost is amber and shows the arrival time; a Paranoia cost is blue (`GDR-DLG-005`). Actions inside the safehouse and the safehouse confirmation use the same format, for example `Rest` with `30 min → 21:40` / `Відпочити` з `30 хв → 21:40`.
 
 | Case | EN | UK |
 |---|---|---|
@@ -153,7 +154,7 @@ Example: `15 min → 21:57 · 3 min before curfew` / `15 хв → 21:57 · 3 х�
 - Wide layout (`>=1200px`) uses a `264px` chapter rail, centered article no wider than `820px`/`76ch`, and `196px` on-page outline. Medium layout (`841–1199px`) uses a `224px` rail and inline section list. Narrow layout (`<=840px`) uses one column, a modal navigation drawer, an expandable on-page list, bounded table scrolling, and targets at least `44px`.
 - The player-visible copy contains finalized end-state design only. It exposes no `OPEN-*`, decision/ticket identifiers, tracker/dependency state, provisional/recommended/unresolved language, historical alternatives, implementation ownership, repository paths, raw wiki links, or test/build/coverage/commit state.
 - Search indexes localized chapter titles, summaries, section titles, body text, and keywords. Results preserve deterministic order and show chapter, section, and localized excerpt.
-- Lane widths and the Paranoia panel are fixed by `GDR-UI-008`. The main menu follows the May 2026 structure in the approved visual language (`B1-V2c`); cover-select presentation remains open under `OPEN-UI-002`. The dialogue window is fixed by `GDR-DLG-005`; the dossier layout remains open under `OPEN-UI-003`, and the place of the capture incident report under `OPEN-FAIL-002`.
+- Card widths and the place of Paranoia are fixed by `GDR-UI-008`. The main menu follows the May 2026 structure in the approved visual language (`B1-V2c`); cover-select presentation remains open under `OPEN-UI-002`. The dialogue window is fixed by `GDR-DLG-005`; the dossier layout remains open under `OPEN-UI-003`, and the place of the capture incident report under `OPEN-FAIL-002`.
 - Accessibility behavior remains an acceptance decision under `OPEN-ACC-001`; semantic localization ownership and equivalence remain acceptance decisions under `OPEN-LOC-001`. Civic displays and PA announcements carry a Japanese line under the game-language line (`GDR-UI-009`, `GDR-TIME-006`); wider signage copy and cultural review remain under `OPEN-NAR-014`. Recorded recommendations may be implemented provisionally through replaceable tokens and localized content.
 
 ## 7. Inputs from other systems
@@ -220,7 +221,7 @@ Example: `15 min → 21:57 · 3 min before curfew` / `15 хв → 21:57 · 3 х�
 - Correct Bible statements made false by this decision pass, and add the short per-chapter design-lineage note of `GDR-GOV-009` phrased to clear the forbidden-text scan; add no chapter epigraphs, quotations, decorative memos, graffiti, Observation vignettes, or George/task-lane merge.
 - Record bilingual semantic review for every chapter, including examples, tables, state flows, keywords, numbers, cause/effect direction, and one back-translation spot-check. Structural parity alone is insufficient.
 
-Timeline and Paranoia panel copy:
+Timeline and Paranoia copy:
 
 | Item | EN | UK |
 |---|---|---|
@@ -234,7 +235,7 @@ Timeline and Paranoia panel copy:
 | Surveillance: clear, directly observed | Watched | Під наглядом |
 | Surveillance: suspicious | Suspicious | Підозра |
 | Surveillance: pursuit | Pursuit | Погоня |
-| Panel header | Paranoia | Параноя |
+| Paranoia header | Paranoia | Параноя |
 | Hint at Calm | Uneasy at 40 | Тривога з 40 |
 | Hint at Uneasy | Shaken at 70 | Похитнутий стан з 70 |
 | Hint at Shaken | Breaking at 90 | На межі з 90 |
@@ -324,7 +325,10 @@ Current-step rows (`GDR-UI-010`). Rows are read top to bottom and the first matc
 - Full route planning, hidden safest-route display, and automatic movement from the minimap.
 - Broad available-quest lists replacing the single current Level 0 beat.
 - `GDR-REM-012`: a short F1 tutorial/help page as a substitute for contextual onboarding. The full finalized reference under `GDR-UI-004` is current and separate.
-- `GDR-UI-005`, superseded by `GDR-UI-008`: the continuous Paranoia slider and named tier inside the protagonist lane. The slider now lives in the top-right Paranoia panel.
+- `GDR-UI-005`, superseded by `GDR-UI-008`, which keeps its continuous Paranoia slider and named tier in the protagonist card.
+- The top-right Paranoia panel tried on 2026-10-19 and rejected live by the requester the same day.
+- The Interact button in the dock, replaced by E and clicking.
+- The safehouse as a ring on the pavement by the crossing, replaced by the corner building's street door (`GDR-SAFE-003`).
 - The corner clock, replaced by the evening timeline and countdown (`GDR-TIME-006`).
 - Rings on the asphalt as place markers, replaced by labels and objects (`GDR-UI-009`).
 - The amber HUD theme, turquoise, and viewfinder corners, replaced by the blue visual language of `GDR-UI-007`.
@@ -362,4 +366,4 @@ Current-step rows (`GDR-UI-010`). Rows are read top to bottom and the first matc
 
 `T1` (`GET-201`) owns the player-facing Game Design Bible and corrects changed rules; `T7A` (`GET-216`) delivers the pivot's Bible content pass, continuous Paranoia slider/ability lane data, and the lineage notes. `T9` (`GET-209`) owns the broader HUD, minimap/dossier, separate George/task lanes, overlays, focus, and localization infrastructure. `T9A` (`GET-213`) owns gate verdicts, George explanations, departure/failure legibility, and Restart Attempt presentation. `T6` (`GET-206`) owns protagonist/George visual assets; `T8A` (`GET-212`) owns network evidence; `T10` (`GET-210`) owns authored mission content, audio, localization completion, and end-to-end acceptance. Historic numeric HUD scope remains with `T7` (`GET-207`) as delivered evidence.
 
-Block 1 (keys pending): `B1-V1` tokens and fonts (`GDR-UI-007`); `B1-V2a` the top of the HUD—timeline, countdown, surveillance state, Paranoia panel and vignette, stage moments, and PA strip (`GDR-UI-008`, `GDR-TIME-006`, `GDR-PAR-011`); `B1-V2b` the dock, current step, and safehouse costs (`GDR-UI-008`, `GDR-UI-010`); `B1-V2c` the main menu and Character screen; `B1-V3` world labels, civic displays, and the HiDPI canvas (`GDR-UI-009`); `B1-V4` the dialogue window (`GDR-DLG-005`); `B1-V5` the ending screens and `B1-E1` the ending logic (`GDR-MIS-012`, `GDR-SAFE-002`); `B1-A1` the chime, tick, and heartbeat.
+Block 1 (keys pending): `B1-V1` tokens and fonts (`GDR-UI-007`); `B1-V2a` the top of the HUD—timeline, countdown, surveillance state, vignette, stage moments, and PA strip (`GDR-UI-008`, `GDR-TIME-006`, `GDR-PAR-011`); `B1-V2b` the dock with Paranoia in the protagonist card, the current step, and the safehouse screen (`GDR-UI-008`, `GDR-UI-010`, `GDR-SAFE-003`); `B1-V2c` the main menu and Character screen; `B1-V3` world labels, civic displays, and the HiDPI canvas (`GDR-UI-009`); `B1-V4` the dialogue window (`GDR-DLG-005`); `B1-V5` the ending screens and `B1-E1` the ending logic (`GDR-MIS-012`, `GDR-SAFE-002`); `B1-A1` the chime, tick, and heartbeat.

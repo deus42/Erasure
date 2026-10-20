@@ -23,7 +23,7 @@ The player cannot consume a generic calming item, wait in open space for passive
 
 ## 3. Starting state and prerequisites
 
-New Level 0 runs begin at internal 0 — the Calm tier. The named tier is always visible in the Paranoia panel at the top right, paired with the evening timeline (`GDR-UI-008`); the underlying 0–100 value drives the continuous slider and is never printed (`GDR-PAR-011`). The system requires an initialized player, current internal value, tier derivation, source ledger, and authored recovery guards.
+New Level 0 runs begin at internal 0 — the Calm tier. The named tier is always visible in the dock's protagonist card, where the May 2026 HUD had it (`GDR-UI-008`); the underlying 0–100 value drives the continuous slider and is never printed (`GDR-PAR-011`). The system requires an initialized player, current internal value, tier derivation, source ledger, and authored recovery guards.
 
 The current internal value, tier, latest communicated source, and any tier-entry announcements are persisted. The presentation derives from this authoritative record; it does not keep a second animated “stress” value that could disagree with gates or failure.
 
@@ -87,7 +87,7 @@ Gates consult the current tier at resolution and record the exact tier used as t
 
 ## 9. UI, world, audio, and George feedback
 
-The Paranoia panel sits at the top right, paired with the evening timeline (`GDR-UI-008`): one continuous read-only slider at the exact value, ticks at 40/70/90, the tier name, and the next-threshold hint, with no number. The Character screen shows the same slider and tier. The protagonist lane shows the cover and ability lock states. The value is never printed; changes appear only as deltas on cost chips and in George's lines (`GDR-PAR-011`). George may identify the verified cause and recovery options and speaks once at each first entry into Uneasy, Shaken, and Breaking. From Shaken his stage lines (`GDR-TIME-006`) keep only their first sentence; no other George line is shortened. His dialogue never directly lowers Paranoia.
+Paranoia sits in the dock's protagonist card (`GDR-UI-008`): one continuous read-only bar at the exact value, ticks at 40/70/90, and the tier name, with no number; the next-threshold hint shows on the tier name, and the bar turns red from Breaking. The same card shows the cover and ability lock states. The Character screen shows the same slider and tier. The value is never printed; changes appear only as deltas on cost chips and in George's lines (`GDR-PAR-011`). George may identify the verified cause and recovery options and speaks once at each first entry into Uneasy, Shaken, and Breaking. From Shaken his stage lines (`GDR-TIME-006`) keep only their first sentence; no other George line is shortened. His dialogue never directly lowers Paranoia.
 
 Each tier is felt through the screen edge, a heartbeat, and the street (`GDR-PAR-011`; exact values from `docs/specs/block-1/F0-core-time-and-paranoia.md` §8):
 
@@ -155,4 +155,4 @@ Future campaign content may make recovery socially or materially costly and may 
 
 `T7A` (`GET-216`) owns resource/tier/lock/save behavior; `T8A` (`GET-212`) owns surveillance-source gating and the difficult-escape event; `T9A` (`GET-213`) owns exact gate/George presentation; `T10A` (`GET-214`) owns the two grounding actions and tier-moment content under `T10` (`GET-210`).
 
-Block 1 (keys pending): `B1-Y1` implements the `GDR-PAR-010` sources and amounts, Rest `−15`, the Uneasy lock, and the balance tests; `B1-V2a` the Paranoia panel and vignettes; `B1-V2b` George's shortened stage lines in the dock; `B1-V2c` the Character screen slider; `B1-A1` the heartbeat; `B1-Y2` the Shaken glances; `B1-E1` and `B1-V5` the breakdown ending.
+Block 1 (keys pending): `B1-Y1` implements the `GDR-PAR-010` sources and amounts, Rest `−15`, the Uneasy lock, and the balance tests; `B1-V2a` the vignettes; `B1-V2b` the Paranoia bar in the protagonist card and George's shortened stage lines in the dock; `B1-V2c` the Character screen slider; `B1-A1` the heartbeat; `B1-Y2` the Shaken glances; `B1-E1` and `B1-V5` the breakdown ending.

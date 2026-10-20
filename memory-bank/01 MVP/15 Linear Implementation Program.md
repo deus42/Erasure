@@ -41,8 +41,8 @@ The table records creation states and ownership, not current operational state o
 |---|---|---|---|---|---|---|
 | B1 | GET-217 | Block 1: HIDZU block to demo quality | Improvement | Requester | — | `docs/specs/block-1/README.md` and `F0-core-time-and-paranoia.md` |
 | B1-V1 | GET-218 | Tokens, fonts and a colder interface | Improvement | Claude / Astra | D0 commit | Plan §7 (`docs/superpowers/plans/2026-10-18-block-1-implementation-plan.md`) |
-| B1-V2a | GET-219 | HUD top: evening timeline, Paranoia panel, stage moments, PA | Feature | Claude / Astra | B1-V1 | `V2-hud.md`, part V2a |
-| B1-V2b | GET-220 | HUD dock and current step | Improvement | Claude / Astra | B1-V2a | `V2-hud.md`, part V2b |
+| B1-V2a | GET-219 | HUD top: evening timeline, stage moments, PA | Feature | Claude / Astra | B1-V1 | `V2-hud.md`, part V2a |
+| B1-V2b | GET-220 | HUD dock with Paranoia, current step, safehouse door | Improvement | Claude / Astra | B1-V2a | `V2-hud.md`, part V2b |
 | B1-V2c | GET-221 | Main menu and Character screen | Improvement | Claude / Astra | B1-V2b | `V2-hud.md`, part V2c |
 | B1-V3 | GET-222 | World labels and a crisp canvas | Improvement | Claude / Astra | B1-V1, B1-V2b | `V3-world-labels.md` |
 | B1-W1 | GET-223 | Wet light on the accepted block | Improvement | Astra / Claude | D0 commit | `W1-wet-light.md` |

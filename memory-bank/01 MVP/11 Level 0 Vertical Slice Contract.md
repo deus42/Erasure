@@ -89,7 +89,7 @@ The player begins inside a clearly readable safehouse boundary at 18:30.
 - Contextual onboarding teaches click-to-move, WASD, interaction, pause ownership, and George access without a separate tutorial screen.
 - The safehouse exposes rest, safe waiting, Character, dossier, George consultation, and the outbound terminal. Transit validation is visible but unavailable until Lira supplies the credential.
 - The player may inspect these actions before departure; unavailable actions explain why.
-- The safehouse is an outdoor-readable planning threshold in the quarter behind the hero neighborhood, not a loading door to an unimplemented interior. Its visual boundary, world collision, surveillance behavior, and action availability must agree.
+- The safehouse is a building: the street door of the corner building beside the crossing (`GDR-SAFE-003`). The evening starts at that door; pressing E there takes the hero inside, to the safehouse screen with every safehouse action. There is no walkable interior map. The door's reach, world collision, surveillance behavior, and action availability must agree.
 
 ## 3. Lira briefing
 
@@ -278,7 +278,7 @@ Lira's debrief line, the end-card summary, and the dossier are deterministic rea
 
 There is no Health meter. The single condition resource is Paranoia; authored physical consequences cost world minutes, raise Paranoia, or end in capture (`GDR-HLT-004`).
 
-- Internal range 0–100; always named `Paranoia`; presented in the top-right Paranoia panel as one continuous slider at the exact value with ticks at 40/70/90, the tier name, and the next-threshold hint, never as a number (`GDR-UI-008`, `GDR-PAR-011`).
+- Internal range 0–100; always named `Paranoia`; presented in the dock's protagonist card as one continuous bar at the exact value with ticks at 40/70/90 and the tier name, with the next-threshold hint on the tier name, never as a number (`GDR-UI-008`, `GDR-PAR-011`).
 - Calm (0–39): full ability set lit.
 - Uneasy (40–69): every `fragile` ability locks, including Steady Voice and Spot Patterns, each naming the tier as its reason; a blue edge vignette and a 60 bpm heartbeat (`GDR-PAR-011`).
 - Shaken (70–89): locks persist and `hardened` abilities hold; a denser vignette, 90 bpm, people within 6 units glance at the protagonist for 1.5 s, and George's stage lines (`GDR-TIME-006`) keep only their first sentence; no other George line is shortened (`GDR-PAR-011`).
@@ -361,12 +361,12 @@ Each failure offers **Restart from departure · HH:MM** / **Заново з ви
 
 ## 17. HUD and information
 
-Top centre holds the evening timeline with the clock, surveillance state, and countdown. Top right holds the Paranoia panel: one continuous slider at the exact value, ticks at 40/70/90, the tier name, the next-threshold hint, and no number (`GDR-UI-008`). The persistent bottom dock is a dark-glass fixed four-lane layout, 186 of 1080 pixels tall, lanes 24/25/27/24; the world is not visible under it (`GDR-UI-008`):
+Top centre holds the evening timeline with the clock, surveillance state, and countdown; nothing sits top right. The persistent bottom dock follows the May 2026 structure in the current palette: a rounded dark-glass dock 186 of 1080 pixels tall with four cards 1.2/1/1.05/1.05; the world is not visible under it (`GDR-UI-008`):
 
-1. known-places map;
-2. protagonist (cover and abilities);
-3. George (cyan orb and line);
-4. current step (five-step progress).
+1. district minimap (buildings, known places and cameras, no routes);
+2. protagonist (cover, the Paranoia bar with its tier name, abilities, Character);
+3. George (cyan orb and message card);
+4. current step (five-step progress); safehouse actions live inside the safehouse (`GDR-SAFE-003`).
 
 Below 0.8 scale the HUD uses compact mode. Stage moments, the PA strip, and the Paranoia vignette follow `GDR-TIME-006` and `GDR-PAR-011`. Blue is the base, Paranoia, system and buttons; amber marks only the current step, time, and action cost; red means danger; cyan is George and city screens only (`GDR-UI-007`).
 

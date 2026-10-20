@@ -60,10 +60,11 @@ Knowledge is practical leverage with an exact source. The general fact ledger re
 - At least one of the two preparation contacts is required. The courier's delivery protocol is the only key to the public check (21:00–22:00, 10 world minutes, in view of the post); Naila's camera map is the only key that reveals the service gap (from 22:00). Abilities strengthen a route (Steady Voice, Terminal Craft) but never replace a contact. Both routes exist (`GDR-MIS-011`).
 - Contact availability is data (`GDR-TIME-007`): Lira all evening; the courier until 21:30; Naila until 22:00. A contact who leaves walks away in the world; facts learned earlier remain.
 - The courier is Brant until `B1-C0` gives him a Japanese name (`GDR-SET-008`). Internal IDs such as `fact.brant.*` stay; only visible names and text change.
-- The known-places map is the first dock lane (`GDR-UI-008`). It draws only discovered places and cameras (`GDR-UI-003`)—no hiding contexts, buildings, routes, or arrows—over a fixed frame of the block. It never issues movement, reveals the safest route, or exposes unknown surveillance.
+- The district minimap is the first dock card (`GDR-UI-008`). Like the May 2026 minimap it draws the district's buildings and pavements, and over them only discovered places and cameras (`GDR-UI-003`)—no hiding contexts, routes, or arrows—in a fixed frame around the playable streets. It never issues movement, reveals the safest route, or exposes unknown surveillance.
 
 | Map element | Treatment |
 |---|---|
+| District | Building footprints and pavements of the block, always shown |
 | Places | Only the known safehouse, Lira, Naila, the courier, HIDZU, and the camera terminal |
 | Known cameras | Muted triangle, point up, 6 CSS px per side (`GDR-UI-003`); hiding contexts are not shown |
 | Precise place | Solid dot in the text colour |
@@ -203,7 +204,7 @@ Narrative prose must not resolve pending fiction by implication. Lira is a Filip
 - `AC-L0-005` through `AC-L0-007` and `AC-L0-025`: prove all four `ColdIronEvidenceState` values, Naila/ability recognition provenance, explicit five-minute no-gate copying, and missed/uninspected outcomes while medkit completion remains possible.
 - `AC-L0-016`: return medkits, play Lira's debrief scene, receive the credential, validate transit explicitly, and see actual facts and outcomes in the dossier and on the demo end card.
 - Return the medicine and let midnight pass before validation: the bittersweet ending plays, not a failure.
-- On the known-places map, see only discovered places and cameras (`GDR-UI-003`); the current step's target is amber and no hiding context, building, or route is drawn. In the street, see the safehouse label after accepting the mission and no ring on the asphalt; the TRANSIT display shows three lines with Japanese.
+- On the district minimap, see the buildings and pavements and only discovered places and cameras (`GDR-UI-003`); the current step's target is amber and no hiding context or route is drawn. In the street, see the safehouse label after accepting the mission and no ring on the asphalt; the TRANSIT display shows three lines with Japanese.
 - Talk to the courier, then wait past 21:30: he walks away with his trolley, and his facts stay in the dossier.
 - Restart Attempt after acquiring post-departure facts and operating terminals; confirm only pre-departure knowledge and terminal state return.
 
