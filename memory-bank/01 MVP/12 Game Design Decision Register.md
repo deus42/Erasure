@@ -47,7 +47,7 @@ The aliases make the register stable while Linear keys are created. Exact keys m
 | B1-V4 | pending | Dialogue window, graph and voice pass |
 | B1-V5 | pending | Ending screens |
 | B1-A1 | pending | Chime, tick and heartbeat audio |
-| B1-Y1 | pending | Systems loop, Paranoia values, timetable data, balance tests |
+| B1-Y1 | GET-224 | Systems loop, Paranoia values, timetable data, balance tests |
 | B1-Y2 | pending | Street life by stage |
 | B1-E1 | pending | Ending logic |
 | B1-W1 | GET-223 | Wet light on the accepted block |
