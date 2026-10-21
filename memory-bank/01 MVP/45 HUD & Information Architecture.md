@@ -138,7 +138,7 @@ Example: `15 min → 21:57 · 3 min before curfew` / `15 хв → 21:57 · 3 х�
 - World labels share the HUD style: DM Mono 14 CSS pixels on dark glass `rgba(9,15,28,.94)` with a 1 px line border, constant on-screen size at any zoom, rendered at device pixel ratio (capped at 2). Labels stay in the world scene, not in the HUD layer. Fonts load before the game canvas starts.
 - A person or place label uses the text colour. The current step's target is amber with an amber chevron above it; the target comes from the current-step function. An action prompt shows a key box before its text. Contact prompts read `E · Talk` / `E · Говорити`; the name is already on the label beside it. Countdown prompts such as `Latch: 5s · E — cancel` keep their text without a key box.
 - Civic displays are bilingual: game-language lines plus a Japanese status line ([[46 Facts, Dossier, Minimap & Terminals]]).
-- Places are marked by labels and objects, never by rings on the asphalt. Label visibility follows the existing focus rules, with one addition: the safehouse label stays visible from mission acceptance until the route is validated.
+- Places are marked by labels and objects, never by rings on the asphalt. Label visibility follows the existing focus rules, with one addition: the safehouse label stays visible from mission acceptance until outbound transit is validated.
 - Contact labels stay clickable and lead to the contact, as before.
 - The hint cue sits on glass 150 CSS px below the top of the canvas, under the timeline; on a canvas narrower than 800 CSS px it sits at 100 px.
 

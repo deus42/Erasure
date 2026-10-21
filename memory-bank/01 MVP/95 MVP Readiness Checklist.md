@@ -23,7 +23,7 @@ The rules changed on 2026-10-18/19 (Block 1 section of [[12 Game Design Decision
 - no Paranoia for pursuit start, interception, curfew onset or Needle; rest removes 40 (`GDR-PAR-010`, `GDR-TIME-009`);
 - Steady Voice and Spot Patterns lock at Shaken instead of Uneasy (`GDR-PAR-011`);
 - no stage moments, timeline, PA schedule, timetable or bittersweet ending (`GDR-TIME-006`, `GDR-TIME-007`, `GDR-MIS-012`);
-- HUD, labels, fonts, world light and cast follow the old presentation (`GDR-UI-007` to `GDR-UI-010`, `GDR-ART-024`, `GDR-ART-025`, `GDR-SET-008`).
+- the cast follows the old presentation (`GDR-ART-025`, `GDR-SET-008`). The HUD, menu, Character screen, world labels, fonts and world light have landed (`GDR-UI-007` to `GDR-UI-010`, `GDR-ART-024`; V3 world labels live-checked 2026-10-20, requester review pending).
 
 ## Full operation integration — 2026-10-17
 
