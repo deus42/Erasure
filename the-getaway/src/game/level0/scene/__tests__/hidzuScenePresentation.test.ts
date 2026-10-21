@@ -1,4 +1,4 @@
-jest.mock('phaser', () => ({ __esModule: true, default: { Scene: class {}, Math:{Distance:{Between:(x:number,y:number,a:number,b:number)=>Math.hypot(x-a,y-b)}} } }));
+jest.mock('phaser', () => ({ __esModule: true, default: { Scene: class {}, GameObjects:{Container:class {}}, Math:{Distance:{Between:(x:number,y:number,a:number,b:number)=>Math.hypot(x-a,y-b)}} } }));
 import * as episodeGeometry from '../../episode/hidzuEpisode';
 import { HidzuEpisodeScene, type HidzuSceneRuntime } from '../HidzuEpisodeScene';
 import { createHidzuOperation } from '../../episode/hidzuOperation';
@@ -6,7 +6,7 @@ import { HIDZU_CONTACT_ACTOR_MANIFEST } from '../../../../content/characters/spr
 import type { WorldPoint } from '../../layout/types';
 
 const chain = () => {
-  const object = { setPosition: jest.fn(), setDepth: jest.fn(), setFrame: jest.fn(), setOrigin: jest.fn(), setScale: jest.fn(), setWordWrapWidth: jest.fn() };
+  const object = { setPosition: jest.fn(), setDepth: jest.fn(), setFrame: jest.fn(), setOrigin: jest.fn(), setScale: jest.fn(), setWordWrapWidth: jest.fn(), setWrapWidth: jest.fn(), setStrokeStyle: jest.fn(), placeAt: jest.fn() };
   Object.values(object).forEach(method => method.mockReturnValue(object));
   return object;
 };
@@ -16,7 +16,7 @@ type Presentation = {
   manifest: { width:number; height:number; origin:WorldPoint; axisX:WorldPoint; axisY:WorldPoint };
   model:ReturnType<typeof createHidzuOperation>;
   alphaMasks:Map<string,Uint8Array>; architecture:Layer[]; lira:Sprite; contactFrames:{height:number;originX:number}[]; shadows:ReturnType<typeof chain>[];
-  scale:{width:number;height:number}; cue:ReturnType<typeof chain>;
+  scale:{width:number;height:number}; cue:ReturnType<typeof chain>; prompt:ReturnType<typeof chain>; orb:ReturnType<typeof chain>; ring:ReturnType<typeof chain>; dpr:number;
   cameras:{main:{midPoint:WorldPoint;zoom:number;setViewport:jest.Mock;setZoom:jest.Mock;centerOn:jest.Mock}};
   project(p:WorldPoint):WorldPoint; unproject(p:WorldPoint):WorldPoint; resize():void;
   visibleLocker():boolean;
@@ -50,7 +50,7 @@ describe('accepted composition and grounded actor presentation',()=>{
   it('reserves the actual HUD height and retains deliberate camera framing through resize',()=>{
     const s=scene(),dock=document.createElement('div');dock.className='level0-runtime__dock';
     dock.getBoundingClientRect=()=>({height:180}) as DOMRect;document.body.append(dock);
-    s.scale={width:1280,height:720};s.cue=chain();
+    s.scale={width:1280,height:720};s.cue=chain();s.prompt=chain();s.orb=chain();s.ring=chain();
     const camera={midPoint:{x:800,y:500},zoom:1,setViewport:jest.fn(),setZoom:jest.fn(),centerOn:jest.fn()};
     camera.setZoom.mockImplementation((zoom:number)=>{camera.zoom=zoom;});s.cameras={main:camera};
     try {
@@ -58,6 +58,27 @@ describe('accepted composition and grounded actor presentation',()=>{
       camera.midPoint={x:920,y:450};camera.zoom=1.3;s.scale={width:1440,height:900};s.resize();
       expect(camera.setViewport).toHaveBeenLastCalledWith(0,0,1440,720);expect(camera.zoom).toBe(1.3);
       expect(camera.centerOn).toHaveBeenLastCalledWith(920,450);
+    } finally {dock.remove();}
+  });
+  it('measures the dock in CSS pixels and keeps labels, cue and orb at CSS size on a DPR 2 canvas (V3)',()=>{
+    const s=scene(),dock=document.createElement('div');dock.className='level0-runtime__dock';
+    dock.getBoundingClientRect=()=>({height:180}) as DOMRect;document.body.append(dock);
+    s.dpr=2;s.scale={width:2560,height:1440};s.cue=chain();s.prompt=chain();s.orb=chain();s.ring=chain();
+    const camera={midPoint:{x:800,y:500},zoom:1,height:0,setViewport:jest.fn(),setZoom:jest.fn(),centerOn:jest.fn()};
+    camera.setViewport.mockImplementation((_x:number,_y:number,_w:number,h:number)=>{camera.height=h;});
+    camera.setZoom.mockImplementation((zoom:number)=>{camera.zoom=zoom;});s.cameras={main:camera};
+    try {
+      s.resize();
+      expect(camera.setViewport).toHaveBeenLastCalledWith(0,0,2560,1080);
+      const zoom=camera.zoom;
+      expect(s.prompt.setScale).toHaveBeenLastCalledWith(2/zoom);
+      expect(s.cue.setScale).toHaveBeenLastCalledWith(2/zoom);
+      // 150 CSS px from the top of the canvas, under the evening timeline.
+      const [x,y]=s.cue.setPosition.mock.lastCall!;
+      expect(x).toBe(1280);expect(540+(y-540)*zoom).toBeCloseTo(300,6);
+      expect(s.cue.setWrapWidth).toHaveBeenLastCalledWith(580);
+      expect(s.orb.setScale).toHaveBeenLastCalledWith((30/128)*(2/zoom));
+      expect(s.ring.setStrokeStyle.mock.lastCall![0]).toBeCloseTo(2/zoom,10);
     } finally {dock.remove();}
   });
   it('uses the registered opaque silhouette and source role instead of fading an entire facade rectangle',()=>{

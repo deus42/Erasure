@@ -61,7 +61,7 @@ export const GAME_BIBLE_DECISION_COVERAGE: GameBibleDecisionCoverage = {
     'GDR-ART-019', 'GDR-ART-020', 'GDR-ART-021', 'GDR-ART-024',
     'GDR-SUP-001',
   ]),
-  ...cover('hud.system-links', ['GDR-UI-007']),
+  ...cover('hud.system-links', ['GDR-UI-007', 'GDR-UI-009']),
   ...cover('world.overview', ['GDR-SET-007']),
   ...cover('equivalence.in-play', ['GDR-AUD-001', 'GDR-AUD-002']),
 };
@@ -108,7 +108,6 @@ export const BLOCK1_PENDING_DECISIONS: Record<string, string> = {
   'GDR-SAFE-002': 'B1-E1',
   'GDR-DLG-004': 'B1-V4',
   'GDR-DLG-005': 'B1-V4',
-  'GDR-UI-009': 'B1-V3',
   'GDR-ART-025': 'B1-C1, B1-C2',
   'GDR-SET-008': 'B1-C0',
   'GDR-SET-009': 'B1-W3, B1-Y2',

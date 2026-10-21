@@ -6,6 +6,7 @@ import type { Level0RunState } from '../../game/level0/runtime/types';
 import type { Level0SceneRuntime } from '../../game/level0/scene/Level0Scene';
 import { HidzuEpisodeScene, type HidzuSceneRuntime } from '../../game/level0/scene/HidzuEpisodeScene';
 import { HIDZU_EPISODE_VERSION, type HidzuEpisodeState } from '../../game/level0/episode/hidzuEpisode';
+import { loadWorldFonts, worldDevicePixelRatio } from '../../game/level0/scene/worldLabels';
 import Level0StreetMomentBanner from './Level0StreetMomentBanner';
 
 export interface Level0GameCanvasProps {
@@ -107,36 +108,10 @@ const Level0GameCanvas = ({
     };
     runtimeRef.current = runtime;
 
-    const width = Math.max(800, container.clientWidth);
-    const height = Math.max(540, container.clientHeight);
-    const scene = new HidzuEpisodeScene(runtime);
-    if (import.meta.env.DEV) {
-      (window as unknown as Record<string, unknown>).__level0Scene = scene;
-    }
-    const game = new Phaser.Game({
-      type: Phaser.AUTO,
-      parent: container,
-      width,
-      height,
-      backgroundColor: '#101215',
-      scene: [scene],
-      render: {
-        antialias: true,
-        pixelArt: false,
-        roundPixels: false,
-        powerPreference: 'high-performance',
-      },
-      scale: {
-        mode: Phaser.Scale.NONE,
-        width,
-        height,
-      },
-    });
-    gameRef.current = game;
-    if (import.meta.env.DEV) {
-      (window as unknown as Record<string, unknown>).__level0Game = game;
-    }
-
+    // Block 1, V3: the game renders at the device pixel ratio and is shown at CSS size,
+    // so text and the orb stay crisp on Retina screens.
+    const dpr = worldDevicePixelRatio();
+    let game: Phaser.Game | null = null;
     let resizeFrame: number | null = null;
     const resize = () => {
       if (resizeFrame !== null) window.cancelAnimationFrame(resizeFrame);
@@ -144,14 +119,50 @@ const Level0GameCanvas = ({
         resizeFrame = null;
         const nextWidth = Math.max(1, container.clientWidth);
         const nextHeight = Math.max(1, container.clientHeight);
-        game.scale.resize(nextWidth, nextHeight);
+        game?.scale.resize(nextWidth * dpr, nextHeight * dpr);
       });
     };
     const observer = typeof ResizeObserver === 'undefined'
       ? null
       : new ResizeObserver(resize);
-    observer?.observe(container);
-    window.addEventListener('resize', resize);
+
+    const start = () => {
+      if (!mounted) return;
+      const width = Math.max(800, container.clientWidth) * dpr;
+      const height = Math.max(540, container.clientHeight) * dpr;
+      const scene = new HidzuEpisodeScene(runtime);
+      if (import.meta.env.DEV) {
+        (window as unknown as Record<string, unknown>).__level0Scene = scene;
+      }
+      game = new Phaser.Game({
+        type: Phaser.AUTO,
+        parent: container,
+        width,
+        height,
+        backgroundColor: '#101215',
+        scene: [scene],
+        render: {
+          antialias: true,
+          pixelArt: false,
+          roundPixels: false,
+          powerPreference: 'high-performance',
+        },
+        scale: {
+          mode: Phaser.Scale.NONE,
+          width,
+          height,
+          zoom: 1 / dpr,
+        },
+      });
+      gameRef.current = game;
+      if (import.meta.env.DEV) {
+        (window as unknown as Record<string, unknown>).__level0Game = game;
+      }
+      observer?.observe(container);
+      window.addEventListener('resize', resize);
+    };
+    // Labels never draw in a fallback face: wait for the HUD fonts first.
+    void loadWorldFonts().then(start);
 
     return () => {
       mounted = false;
@@ -159,7 +170,7 @@ const Level0GameCanvas = ({
       if (resizeFrame !== null) window.cancelAnimationFrame(resizeFrame);
       observer?.disconnect();
       window.removeEventListener('resize', resize);
-      game.destroy(true);
+      game?.destroy(true);
       gameRef.current = null;
       runtimeRef.current = null;
     };

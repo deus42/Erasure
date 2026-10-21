@@ -668,6 +668,7 @@ export const EN_GAME_BIBLE_CHAPTERS: GameBibleChapter[] = [
         'Every overlay owns a composable pause reason; the world resumes only when all owners release.',
         'Reading state — chapter, section, query, drawer — is session-local and never enters the save.',
         'The same overlay rules govern dialogue, terminals, and failure: focus taken, world paused, focus returned.',
+        'In the street, labels share the HUD style and keep their size at any zoom: names on dark glass, the current step’s target in amber with a chevron, action prompts with a key box (“E · Talk”). Civic displays speak the game language with a Japanese line beneath. Places are marked by labels and objects, never by rings on the asphalt.',
         'Both languages present identical structure, rules, and numbers with naturally different prose.',
       ],
       feedbackText: 'The interface is cold and calm: blue carries the base, the system, Paranoia, and every button; amber marks only the current beat, the clock, and the cost of an action; red means danger; cyan belongs to George and the city’s screens. Inside this archive, amber marks your active thread and the reading surface stays monochrome and calm. Current chapter and section are always visible, search reports its result count, and every control is reachable by keyboard in a contained focus loop.',

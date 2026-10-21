@@ -1,4 +1,4 @@
-jest.mock('phaser',()=>({__esModule:true,default:{Scene:class {},Input:{Keyboard:{JustDown:()=>false}},Math:{Clamp:(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n)),Distance:{Between:(x:number,y:number,a:number,b:number)=>Math.hypot(x-a,y-b)}}}}));
+jest.mock('phaser',()=>({__esModule:true,default:{Scene:class {},GameObjects:{Container:class {}},Input:{Keyboard:{JustDown:()=>false}},Math:{Clamp:(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n)),Distance:{Between:(x:number,y:number,a:number,b:number)=>Math.hypot(x-a,y-b)}}}}));
 import { HidzuEpisodeScene, type HidzuSceneRuntime } from '../HidzuEpisodeScene';
 import {createInitialLevel0RunState} from '../../runtime/safehouse';
 import {chooseOperation,createHidzuOperation,syncOperation,setOperationNode,interactOperation,type OperationAnchor} from '../../episode/hidzuOperation';
