@@ -83,7 +83,7 @@ The player creates a grounded expatriate protagonist who is not already a Hidzu 
 ### Complete player flow
 
 1. Select the playable cover; enter the safehouse at 18:30 at Calm (internal Paranoia 0) and network `Clear`.
-2. Meet Lira and learn that passage toward Miami is exchanged for confiscated medkits; consult Naila/Brant in any order or skip them.
+2. Meet Lira and learn that passage toward Miami is exchanged for confiscated medkits; consult Naila/Ban in any order or skip them.
 3. George reads the actual departure state; confirmation creates `OperationAttemptBaseline` and starts the operation.
 4. Travel through Transit Road, Market Ring, and Outer Space. Normal public camera visibility is harmless until an observed rule break; ordinary geometry creates blind spots.
 5. Use Observation for exact discovered coverage, interact explicitly, use the single camera group once, and respond to Needle/last-known pursuit without combat.
@@ -177,7 +177,7 @@ The underlying game promise remains a customizable expatriate cover, a human-sca
 
 Before any run, the start menu shows `Game Design Bible` with an `F1` hint. Opening it creates no run or pause state. During an active run, the paused menu shows the same action; eligible `F1` opens directly from play. The player searches localized title/summary/section/body/keyword content, selects chapters and on-page sections, reads semantic prose/tables/state flows/examples, uses previous/next, and closes to the exact invoking surface. Opening in active play acquires `bible` pause once; opening above the menu composes `menu + bible`; closing releases only `bible` and restores focus. Higher-priority modals and editable inputs keep authority.
 
-The Bible describes the entire normal-control experience without gaps: New Game; cover-select; 18:30 safehouse opening; Lira briefing; optional Naila and Brant preparation; deliberate dusk or curfew timing; direct movement and full-pause observation; camera, civilian, security, terminal, hiding, blending, and Needle decisions; explicit medkit recovery; optional Cold Iron warning/recognition/five-minute copy; Clear/Suspicious/Pursuit escape; explicit Lira handoff; outbound-terminal validation before midnight; safehouse/grounding recovery and research; factual debrief; and `Continue Exploring` or `End Demo`.
+The Bible describes the entire normal-control experience without gaps: New Game; cover-select; 18:30 safehouse opening; Lira briefing; optional Naila and Ban preparation; deliberate dusk or curfew timing; direct movement and full-pause observation; camera, civilian, security, terminal, hiding, blending, and Needle decisions; explicit medkit recovery; optional Cold Iron warning/recognition/five-minute copy; Clear/Suspicious/Pursuit escape; explicit Lira handoff; outbound-terminal validation before midnight; safehouse/grounding recovery and research; factual debrief; and `Continue Exploring` or `End Demo`.
 
 The documents must also define the breakdown, capture, deadline, incompatible-save, and deterministic Restart Attempt paths. Every step names starting state, authoritative transition, player-visible feedback, forbidden shortcut, and human-play evidence.
 
@@ -412,7 +412,7 @@ Safehouse entry and action availability while directly observed, `Suspicious`, o
 
 ### Internal milestones and proof gates
 
-1. **Layout draft:** define three loops, outdoor safehouse, public/service approaches, Lira/Naila/Brant, three terminals, cameras, drone regions, minimum hiding/blending contexts, cache, manifest, and return/validation anchors.
+1. **Layout draft:** define three loops, outdoor safehouse, public/service approaches, Lira/Naila/Ban, three terminals, cameras, drone regions, minimum hiding/blending contexts, cache, manifest, and return/validation anchors.
 2. **Movement proof:** measure the outer loop at two to three minutes using approved tuning or the isolated reversible `OPEN-MOV-002` recommendation; prove click/WASD parity, immediate override, wall/corner/alley sliding, invalid-click feedback, and no path request.
 3. **Interaction proof:** exercise every target type and every available/too-far/blocked/occluded/unavailable result through normal input.
 4. **Pause/focus proof:** open/close every declared pause surface and Observation beside active autonomous state; prove zero clock/simulation leak and no sacrificial click.
@@ -781,20 +781,20 @@ The prior characters were tiny or stiff against monumental buildings and drifted
 
 ### Player promise
 
-The player sees four distinct contemporary protagonist appearances, with one playable and three clearly unavailable, and recognizes the chosen protagonist in the world and all approved identity surfaces. Lira, Naila, Brant, security, and civilian/service roles are readable without permanent labels. Bodies remain grounded, directional, and proportionate at the accepted close normal frame and composed manual overview through dusk and curfew. Portrait/world identity stays coherent, and nobody looks like a fantasy commando or tactical enemy token.
+The player sees four distinct contemporary protagonist appearances, with one playable and three clearly unavailable, and recognizes the chosen protagonist in the world and all approved identity surfaces. Lira, Naila, Ban, security, and civilian/service roles are readable without permanent labels. Bodies remain grounded, directional, and proportionate at the accepted close normal frame and composed manual overview through dusk and curfew. Portrait/world identity stays coherent, and nobody looks like a fantasy commando or tactical enemy token.
 
 ### Starting state
 
 - T5 and T6 now share the representative encounter under `GDR-GOV-010`; neither waits for a separate final art approval before integration. Current publication and committed raster actors are recoverable technical baselines, not automatically accepted presentation. T3 supplies anchors and T7A supplies current cover/condition state.
-- Exactly twelve world actor sets are required: four protagonist presets, Lira, Naila, Brant, two Hidzu Corporation security archetypes, and three civilian archetypes.
+- Exactly twelve world actor sets are required: four protagonist presets, Lira, Naila, Ban, two Hidzu Corporation security archetypes, and three civilian archetypes.
 - The matrix is 64×96 frames, eight directions, four frames, and `idle`/`move`/`interact`; attack is not required.
 - `GDR-ART-014` and `GDR-ART-023` preserve the 64×96 frame/foot-anchor interface and one shared actor scale, derived in the actual city from the approved human/door/sidewalk/street/building relationship. Historical scalar and absolute pixel targets cannot override those proportions. No protagonist-only multiplier, compensating zoom, or arbitrary per-scene scale is allowed.
 - T6 owns reusable security/civilian visual archetypes, not names, biographies, counts, schedules, or authoritative placements. Lira's unresolved identity/relationship is outside T6; her art may communicate only the approved medical-supplies role.
-- George's visible identity is approved by `GDR-GEO-005`: a dark circular orb with cyan concentric core, four axial ticks, central point, and angular/diamond framing, recovered from `GeorgeOrbLogo` at commit `49a4da7`. `OPEN-NAR-009` may still resolve origin, hardware, or channel exposure, but may not alter that visible form. Naila/Brant biography cues, entry-flow ownership, and shipping budgets remain explicit OPEN items. Actor proportion is no longer open; `GDR-ART-014` owns it. `OPEN-PERF-001` has no numeric baseline, so T6 may record measurements but cannot pass shipping-performance acceptance.
+- George's visible identity is approved by `GDR-GEO-005`: a dark circular orb with cyan concentric core, four axial ticks, central point, and angular/diamond framing, recovered from `GeorgeOrbLogo` at commit `49a4da7`. `OPEN-NAR-009` may still resolve origin, hardware, or channel exposure, but may not alter that visible form. Naila/Ban biography cues, entry-flow ownership, and shipping budgets remain explicit OPEN items. Actor proportion is no longer open; `GDR-ART-014` owns it. `OPEN-PERF-001` has no numeric baseline, so T6 may record measurements but cannot pass shipping-performance acceptance.
 
 ### Complete player flow
 
-New Game presents the four authored covers, one playable and three visibly disabled; confirming the playable cover persists its appearance ID. In the safehouse and district, the protagonist's idle, facing, movement, and interactions align with their ground anchor. Lira, Naila, and Brant appear as the same identities used in dialogue/debrief presentation. Civilians visually support delivery activity, queues, waiting, and service roles; security reads as institutional verification staff rather than a combat class. At curfew and during surveillance transitions, actor value and silhouettes remain legible. George appears as the same private cyan-core orb near the protagonist and in his HUD identity; he never becomes a physical party member or human face/bust/body.
+New Game presents the four authored covers, one playable and three visibly disabled; confirming the playable cover persists its appearance ID. In the safehouse and district, the protagonist's idle, facing, movement, and interactions align with their ground anchor. Lira, Naila, and Ban appear as the same identities used in dialogue/debrief presentation. Civilians visually support delivery activity, queues, waiting, and service roles; security reads as institutional verification staff rather than a combat class. At curfew and during surveillance transitions, actor value and silhouettes remain legible. George appears as the same private cyan-core orb near the protagonist and in his HUD identity; he never becomes a physical party member or human face/bust/body.
 
 ### System rules and state transitions
 
@@ -807,7 +807,7 @@ The protagonist appearance transitions once from unselected to one authored pres
 1. Resolve biographies/hardware boundaries needed for visual references without authoring final dialogue.
 2. Reuse the locked blend as the shared proportion reference, then produce the costume, silhouette, palette, portrait, and anchor references tied to the accepted GET-205 world treatment. Derive one shared actor scalar only after the camera/export is fixed.
 3. Create four protagonist sets, then prove cover-select and world persistence with placeholder shell integration.
-4. Create Lira/Naila/Brant; prove world/portrait identity continuity.
+4. Create Lira/Naila/Ban; prove world/portrait identity continuity.
 5. Create two security and three civilian sets; prove role readability in public/curfew contexts.
 6. Preserve the twelve matching `256×256` identity portraits and Takahiro broadcast portrait; replace the rejected George human-bust presentation with a separately registered transparent canonical orb asset derived faithfully from `GeorgeOrbLogo` at `49a4da7`. Preserve its silhouette/geometry while allowing only material, motion, and state-intensity refinement. Validate provenance/hash/bytes and ensure no fallback can resolve to the bust.
 7. Validate every 8×3×4 matrix, direction order, origin, foot-anchor stability within two pixels, frame occupancy, depth, and fallback metadata.
@@ -831,7 +831,7 @@ Production acceptance fails for missing matrices, anchor drift, sliding feet, mi
 - No combinatorial body-part creator beyond four authored presets.
 - No permanent labels, arbitrary per-scene scaling, protagonist-only enlargement, zoom counter-scaling, giant sprites, or art-owned collision/detection.
 - No final dialogue prose, schedules, surveillance mechanics, HUD shell, or mission integration.
-- No invented Lira/Naila/Brant biography or George hardware before its OPEN decision. Hardware uncertainty cannot be used to replace, redesign, or postpone the approved orb form.
+- No invented Lira/Naila/Ban biography or George hardware before its OPEN decision. Hardware uncertainty cannot be used to replace, redesign, or postpone the approved orb form.
 - No George human portrait, holographic head, bust, body, alternate logo, or fallback to the rejected GET-206 presentation.
 
 ### Dependencies and OPEN blockers
@@ -844,7 +844,7 @@ Implements GDR-PC-002, GDR-GEO-001, GDR-GEO-005, GDR-ART-001, GDR-ART-005, GDR-A
 
 ### Human-play acceptance
 
-For the current T6 gate, select every protagonist preset through the neutral appearance seam across fresh runs and verify it in the safehouse world; final Character/dialogue/Restart Attempt/debrief persistence remains deferred to T7A/T9/T10. Meet Lira, Naila, and Brant and distinguish their world/portrait identities without labels. Inspect both reusable security and all three civilian visual archetypes without treating them as authoritative placed/scheduled actors. Inspect all twelve portraits and Takahiro. At 1280×720, 1440×900, and 1920×1080, compare the accepted GET-205 rebake at normal and overview framings across dusk, blue hour, and curfew for pixel-derived foot stability within two pixels, correct facing/state, no roof placement, and readable silhouettes. The `1440×900` normal frame must compare directly with the locked blend, record reference-matched protagonist/body and surrounding proportions excluding shadow/ring/George, show all human roles at one base scale, and preserve the blend's door/sidewalk/street/building relationship through the full zoom sweep. In the same live frames, compare George side by side with the recovered `GeorgeOrbLogo`: the dark circular body, cyan concentric core, four axial ticks, central point, and angular/diamond framing must remain immediately recognizable in both world and HUD forms, with no human face/bust/body. Missing/corrupt assets must produce an observable neutral diagnostic and fail the production gate; fallback never counts as the production matrix or orb. GET-204, rejected GET-205 grade, greybox, wrongly scaled actor captures, or human-bust captures do not satisfy the gate.
+For the current T6 gate, select every protagonist preset through the neutral appearance seam across fresh runs and verify it in the safehouse world; final Character/dialogue/Restart Attempt/debrief persistence remains deferred to T7A/T9/T10. Meet Lira, Naila, and Ban and distinguish their world/portrait identities without labels. Inspect both reusable security and all three civilian visual archetypes without treating them as authoritative placed/scheduled actors. Inspect all twelve portraits and Takahiro. At 1280×720, 1440×900, and 1920×1080, compare the accepted GET-205 rebake at normal and overview framings across dusk, blue hour, and curfew for pixel-derived foot stability within two pixels, correct facing/state, no roof placement, and readable silhouettes. The `1440×900` normal frame must compare directly with the locked blend, record reference-matched protagonist/body and surrounding proportions excluding shadow/ring/George, show all human roles at one base scale, and preserve the blend's door/sidewalk/street/building relationship through the full zoom sweep. In the same live frames, compare George side by side with the recovered `GeorgeOrbLogo`: the dark circular body, cyan concentric core, four axial ticks, central point, and angular/diamond framing must remain immediately recognizable in both world and HUD forms, with no human face/bust/body. Missing/corrupt assets must produce an observable neutral diagnostic and fail the production gate; fallback never counts as the production matrix or orb. GET-204, rejected GET-205 grade, greybox, wrongly scaled actor captures, or human-bust captures do not satisfy the gate.
 
 ### Documentation and validation obligations
 
@@ -1134,7 +1134,7 @@ Canonical detail is in [[90 Dialogue]], [[40 George (AI Companion)]], [[46 Facts
 
 ### Human-play acceptance
 
-- Complete representative Lira, Naila, and Brant conversations with exact lines, preview/result parity, every declared nonterminal fail-forward, history, and practical binary-fact propagation.
+- Complete representative Lira, Naila, and Ban conversations with exact lines, preview/result parity, every declared nonterminal fail-forward, history, and practical binary-fact propagation.
 - Verify each contact changes at least one designated piece of knowledge and never a trust bar; skip both without soft lock.
 - Reach all four Cold Iron states and prove the explicit copy costs five minutes with no check or universal evidence-grade mutation.
 - Ask every available/unavailable George prompt in HUD, Observation, safehouse, and dossier; prove verified-only answers, explicit limit reasons, no semantic silence/personal arc, departure readback, zero world mutation, and one recognizable recovered orb identity across world and HUD states with no human substitute.
@@ -1165,7 +1165,7 @@ The program is successful only when the approved systems become one coherent, no
 
 ### Player promise
 
-From New Game to debrief, the player experiences a 15–20 minute grounded Tokyo escape story: choose a cover, begin as someone Hidzu Corporation does not yet consider a problem, meet Lira, optionally learn from Naila/Brant, choose dusk public behavior or curfew service evasion, recover confiscated medkits, optionally recognize and copy Cold Iron evidence, escape a fair attributable surveillance response, return the supplies, validate passage toward Miami before midnight, recover/research as available, and receive a debrief that names only what happened. Both informed and uninformed runs remain possible, and the ending honestly stops before Miami.
+From New Game to debrief, the player experiences a 15–20 minute grounded Tokyo escape story: choose a cover, begin as someone Hidzu Corporation does not yet consider a problem, meet Lira, optionally learn from Naila/Ban, choose dusk public behavior or curfew service evasion, recover confiscated medkits, optionally recognize and copy Cold Iron evidence, escape a fair attributable surveillance response, return the supplies, validate passage toward Miami before midnight, recover/research as available, and receive a debrief that names only what happened. Both informed and uninformed runs remain possible, and the ending honestly stops before Miami.
 
 ### Starting state
 
@@ -1179,7 +1179,7 @@ From New Game to debrief, the player experiences a 15–20 minute grounded Tokyo
 1. Select the playable cover in under one minute; contextual onboarding teaches confirmation and Character access.
 2. Enter the safehouse; George introduces immediate controls/situation only. Exit and meet Lira within the first three minutes.
 3. Accept the medkit/passage exchange. Lira explains Hidzu Corporation logistics, midnight, and available preparation without forcing errands; the protagonist seeks Miami to investigate their father and Cold Iron rather than flee a pre-existing corporate flag.
-4. Consult Naila and/or Brant in either order or skip both. Facts alter objective precision, dialogue, terminal understanding, blending, evidence recognition, George, and debrief only where authored.
+4. Consult Naila and/or Ban in either order or skip both. Facts alter objective precision, dialogue, terminal understanding, blending, evidence recognition, George, and debrief only where authored.
 5. Hear George read the real departure time, contacts, the Paranoia tier, held abilities, and restoration meaning; confirm `OperationAttemptBaseline`. Choose Transit Road/Market Ring/Outer Space timing and adapt as the four clock moments change the street. At 18:45, the transit shelter/public queue visibly supports ordinary blending within its declared seated and standing capacity; after 21:30, the same place winds down and becomes inactive at curfew.
 6. Read subtle camera warnings, use Observation for exact discovered coverage, remain harmless in ordinary public view, avoid or trigger observed rule breaks, use the single camera group once, and respond to Suspicious/Pursuit/Needle/interception as play produces. The pedestrian verification lane explains its commitment through queue rails, floor arrows, and an eye-height lit panel. Needle remains amber/warm-white while neutrally patrolling and turns crimson only while verifying or pursuing.
 7. Explicitly recover medkits. Advance optional Cold Iron evidence from Naila warning to manifest recognition, then explicitly spend five world minutes to copy it—or leave it at any earlier state without blocking completion.
@@ -1228,7 +1228,7 @@ Breakdown at Paranoia 100 states its staged surrender and factual cause. Deadlin
 
 ### Dependencies and OPEN blockers
 
-Depends on validated committed T3–T9 deliverables. T10A additionally depends on T9A; T10B depends on T10A. Critical acceptance blockers are `OPEN-NAR-001`, `OPEN-NAR-004`, `OPEN-NAR-005`, `OPEN-NAR-007`, `OPEN-NAR-008`, `OPEN-NAR-015`, `OPEN-ABL-001`, `OPEN-ABL-002`, `OPEN-NAR-016`, `OPEN-PAR-001`, `OPEN-TIME-001`, `OPEN-CIV-001`, `OPEN-SEC-001`, and `OPEN-SAFE-001`. High acceptance blockers are `OPEN-NAR-003`, `OPEN-NAR-006`, `OPEN-NAR-010` through `OPEN-NAR-014`, `OPEN-AUD-001`, `OPEN-LOC-001`, `OPEN-ACC-001`, `OPEN-PERF-001`, and `OPEN-ART-005`. `OPEN-NAR-002`, `OPEN-PAR-002`, and `OPEN-LAYOUT-007` are resolved. Recorded recommendations remain explicitly provisional until accepted.
+Depends on validated committed T3–T9 deliverables. T10A additionally depends on T9A; T10B depends on T10A. Critical acceptance blockers are `OPEN-NAR-001`, `OPEN-NAR-007`, `OPEN-NAR-008`, `OPEN-NAR-015`, `OPEN-ABL-001`, `OPEN-ABL-002`, `OPEN-NAR-016`, `OPEN-PAR-001`, `OPEN-TIME-001`, `OPEN-CIV-001`, `OPEN-SEC-001`, and `OPEN-SAFE-001`. High acceptance blockers are `OPEN-NAR-003`, `OPEN-NAR-010`, `OPEN-NAR-012` through `OPEN-NAR-014`, `OPEN-AUD-001`, `OPEN-LOC-001`, `OPEN-ACC-001`, `OPEN-PERF-001`, and `OPEN-ART-005`. `OPEN-NAR-002`, `OPEN-PAR-002`, and `OPEN-LAYOUT-007` are resolved; B1-C0 resolved `OPEN-NAR-004`, `OPEN-NAR-005`, `OPEN-NAR-006` and `OPEN-NAR-011` (`GDR-SET-010` to `GDR-SET-013`). Recorded recommendations remain explicitly provisional until accepted.
 
 ### Canonical decisions/spec sections
 
@@ -1584,7 +1584,7 @@ Every nonterminal gate failure commits once, enters a worse real state/path, and
 
 ### Dependencies and OPEN blockers
 
-Depends on T8A and the completed GET-179 modernization milestone plus delivered T7A/T9 foundations. Blocks T10A. Critical/high blockers include `OPEN-ABL-001`, `OPEN-NAR-004`, `OPEN-NAR-005`, `OPEN-NAR-007`, `OPEN-NAR-008`, `OPEN-NAR-009` through `OPEN-NAR-011`, `OPEN-NAR-014`, `OPEN-NAR-015`, `OPEN-UI-001` through `OPEN-UI-003`, `OPEN-LOC-001`, `OPEN-ACC-001`, and `OPEN-SAFE-001`. `OPEN-NAR-002` and `OPEN-PAR-002` are resolved.
+Depends on T8A and the completed GET-179 modernization milestone plus delivered T7A/T9 foundations. Blocks T10A. Critical/high blockers include `OPEN-ABL-001`, `OPEN-NAR-007`, `OPEN-NAR-008`, `OPEN-NAR-009`, `OPEN-NAR-010`, `OPEN-NAR-014`, `OPEN-NAR-015`, `OPEN-UI-001` through `OPEN-UI-003`, `OPEN-LOC-001`, `OPEN-ACC-001`, and `OPEN-SAFE-001`. `OPEN-NAR-002` and `OPEN-PAR-002` are resolved; B1-C0 resolved `OPEN-NAR-004`, `OPEN-NAR-005` and `OPEN-NAR-011` (`GDR-SET-010` to `GDR-SET-012`).
 
 ### Canonical decisions/spec sections
 

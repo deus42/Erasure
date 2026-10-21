@@ -111,6 +111,11 @@ export const BLOCK1_PENDING_DECISIONS: Record<string, string> = {
   'GDR-ART-025': 'B1-C1, B1-C2',
   'GDR-SET-008': 'B1-C0',
   'GDR-SET-009': 'B1-W3, B1-Y2',
+  'GDR-SET-010': 'B1-V4',
+  'GDR-SET-011': 'B1-V4, B1-V5',
+  'GDR-SET-012': 'B1-V4, B1-V5',
+  'GDR-SET-013': 'B1-V4',
+  'GDR-SET-014': 'B1-C2, B1-W3, B1-Y2',
   'GDR-MOV-006': 'B1-Y1',
   'GDR-ESC-003': 'B1-Y1, B1-V4',
 };

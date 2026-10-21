@@ -29,7 +29,7 @@ The player can:
 ## 3. Starting state and prerequisites
 
 - Lira is the primary Level 0 contact: a Filipina nurse of the unregistered clinic (`GDR-SET-008`).
-- Naila and the courier are the two preparation contacts; at least one is required (`GDR-MIS-011`). Naila is an Indonesian former technical intern who cabled HIDZU cameras and lost her status when the programme ended. The courier is a Japanese insider called Brant until `B1-C0` gives him a Japanese name (`GDR-SET-008`).
+- Naila and the courier are the two preparation contacts; at least one is required (`GDR-MIS-011`). Naila is an Indonesian former technical intern who cabled HIDZU cameras and lost her status when the programme ended. The courier is Ban Kenta, a Japanese insider (`GDR-SET-010`).
 - Contact availability is data (`GDR-TIME-007`): Lira all evening; the courier until 21:30; Naila until 22:00. A contact who leaves walks away in the world; facts learned earlier remain.
 - Each conversation node has a stable ID, speaker, localized line, available choices, conditions, effects, and next-node behavior.
 - `CoverIdentity`, held/lit ability state, `FactLedger`, `WorldClockState`, mission state, and relevant outcome history are available to the resolver.
@@ -78,7 +78,7 @@ Each choice resolves in this order:
 - Every nonterminal failed gate changes the situation through its declared time, Paranoia, access, position, objective-precision, or surveillance effect and communicates that worse-but-real path. Only the final failed capture-escape choice may end the attempt.
 - Optional exposition grants no ability, undeclared fact, credits, inventory, or relationship score.
 - Dialogue pauses time, cameras, drone, NPC schedules, movement, and pursuit.
-- A first conversation with a contact (accepting Lira's offer, consulting Brant or Naila) costs 15 world minutes; it adds +5 Paranoia only if the protagonist is directly observed at that moment (`GDR-MIS-013`, `GDR-PAR-010`). Ability checks at Brant and Naila no longer change this cost and stay as information; Lira's optional question keeps its Read People path. Dialogue is never a Paranoia-recovery source.
+- A first conversation with a contact (accepting Lira's offer, consulting Ban or Naila) costs 15 world minutes; it adds +5 Paranoia only if the protagonist is directly observed at that moment (`GDR-MIS-013`, `GDR-PAR-010`). Ability checks at Ban and Naila no longer change this cost and stay as information; Lira's optional question keeps its Read People path. Dialogue is never a Paranoia-recovery source.
 - Abilities strengthen a route (Steady Voice, Terminal Craft) but never replace a contact's route key (`GDR-MIS-011`).
 - Interception offers two answers (`GDR-DLG-005`). Breaking away costs 10 world minutes and +20 Paranoia (`GDR-PAR-010`); talking costs 5 world minutes, needs Steady Voice, and works once per evening (`GDR-ESC-003`).
 - Characters speak rules as their own habits. Exact numbers appear only on chips and in George's lines after a scene (`GDR-DLG-004`). The gate guard says “Stopping looks like thinking,” not “Remain in the pedestrian lane for three live seconds.”
@@ -148,7 +148,7 @@ Dialogue may not directly move the protagonist, operate a terminal, loop a camer
 |---|---|
 | Lira | Dry, tired, holds the moral line. Receipts and paper cranes. “They took the clinic’s medicine and gave us a receipt. HIDZU calls that compliance.” |
 | Naila | Sees systems, not people. “Their cameras don't look for faces. They look for people who look like they're thinking.” |
-| The courier (Brant until `B1-C0`) | Deliveries and deadlines. “Between nine and ten they let in anything with a slip. After ten they don't let in the rain.” |
+| Ban, the courier | Deliveries and deadlines. “Between nine and ten they let in anything with a slip. After ten they don't let in the rain.” |
 | HIDZU | Polite, calm, frightening. “Have a verified evening.” |
 | George | Precise and honest, a little dry. “I know where the camera looked. I don't know what it inferred.” |
 
@@ -160,7 +160,7 @@ Dialogue may not directly move the protagonist, operate a terminal, loop a camer
 - No hidden RNG, hidden requirements, misleading intent labels, or success copy when the committed state differs.
 - No generic failure that merely changes prose, no dialogue-based Paranoia relief, and no nonterminal wall.
 - No contact can grant an arbitrary stealth/combat buff unrelated to the fact they provided.
-- No mandatory Naila/Brant errand chain; one preparation contact is enough.
+- No mandatory Naila/Ban errand chain; one preparation contact is enough.
 - No character reciting a game rule in mechanical terms; exact numbers stay on chips and in George's lines after a scene. No George line inside another character's scene (`GDR-DLG-004`).
 - No reuse of the 2025 details, and no humor stronger than the stakes (`GDR-DLG-004`).
 - No more than two answers in interception, and no George or dialogue scene inside the terminal/locker object panel (`GDR-DLG-005`).
@@ -168,9 +168,9 @@ Dialogue may not directly move the protagonist, operate a terminal, loop a camer
 
 ## 13. Removed behavior
 
-Removed: Ghost/Wire/Force selection in dialogue, mandatory Naila→Brant chain, skill/background exposition rewards, generic trust points, procedural templates, tone palettes, witness gossip, reputation propagation, free-text George-like input in contact scenes, and tactical-combat dialogue handoff.
+Removed: Ghost/Wire/Force selection in dialogue, mandatory Naila→Ban chain, skill/background exposition rewards, generic trust points, procedural templates, tone palettes, witness gossip, reputation propagation, free-text George-like input in contact scenes, and tactical-combat dialogue handoff.
 
-Superseded: `GDR-MIS-003` (Naila and Brant as optional contacts, with consulting neither still viable) is superseded by `GDR-MIS-011`: at least one contact is required. The 2025 voice details (coyote tin, barking bag, three-skies lenses) are not reused under `GDR-DLG-004`.
+Superseded: `GDR-MIS-003` (Naila and Ban as optional contacts, with consulting neither still viable) is superseded by `GDR-MIS-011`: at least one contact is required. The 2025 voice details (coyote tin, barking bag, three-skies lenses) are not reused under `GDR-DLG-004`.
 
 ## 14. Post-MVP extensions
 

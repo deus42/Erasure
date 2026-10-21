@@ -107,7 +107,7 @@ George visual authoring uses the recovered `GeorgeOrbLogo` geometry from pre-rew
 
 The minimum Level 0 inventory covers: opening controls and Miami purpose; Lira; each contact's acquired facts; unknown versus known camera risk; connected terminal; traced camera work; invalid hiding/blending; first Suspicious; last-known position; Needle dispatch/approach/verification; Pursuit; recovery; manifest present/recognized/copied/missed; one line for first entry into each Uneasy/Shaken/Breaking tier; ability locks; research availability/completion; the stage lines below; exact departure readback; curfew/deadline warnings; medkit return; transit validation; the exact cause of each failure; the demo end-card line; and debrief. Each state needs a no-spam rule and an equivalent English/Ukrainian meaning.
 
-George's lines follow the voice of `GDR-DLG-004`. Wherever the courier appears, lines use `{courier}`: `Brant` in English and `Брант` in Ukrainian, genitive `{courierGen}` `Бранта`, until `B1-C0` renames him (`GDR-SET-008`). The courier's pronoun (`his`, `він`) is also temporary until `B1-C0`.
+George's lines follow the voice of `GDR-DLG-004`. Wherever the courier appears, lines use `{courier}`: `Ban` in English and `Бан` in Ukrainian, genitive `{courierGen}` `Бана` (`GDR-SET-010`). The courier is a man (`his`, `він`).
 
 Stage lines (`GDR-TIME-006`):
 

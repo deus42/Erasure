@@ -25,14 +25,14 @@ These verbs express one grounded relationship with the setting: the protagonist 
 - Political background: Harrow and ESD control the United States and prepare Operation Cold Iron.
 - Personal background: the protagonist is an expatriate with a father missing since the Battle of Miami.
 - Current exposure: none. Hidzu Corporation has no reason to treat the protagonist as a problem at Level 0 start.
-- Cast: the city is Japanese, and the contacts are people the system does not see (`GDR-SET-008`). Lira is a Filipina nurse of the unregistered clinic; Naila is an Indonesian former technical intern who cabled HIDZU cameras and lost her status when the programme ended; the courier is a Japanese insider, called Brant until B1-C0 replaces the name with a Japanese one.
-- Still open in [[14 Specification Review Queue]]: the exact district identity (`OPEN-NAR-013`), the protagonist chronology (`OPEN-NAR-001`), Lira's relationship with the protagonist and how she arranges passage (`OPEN-NAR-004`), and the courier's name, biography, and knowledge provenance (`OPEN-NAR-011`).
+- Cast: the city is Japanese, and the contacts are people the system does not see (`GDR-SET-008`). Lira is a Filipina nurse of the unregistered clinic; Naila is an Indonesian former technical intern who cabled HIDZU cameras and lost her status when the programme ended; the courier is Ban Kenta, a Japanese insider (`GDR-SET-010`).
+- Still open in [[14 Specification Review Queue]]: the exact district identity (`OPEN-NAR-013`), the protagonist chronology (`OPEN-NAR-001`). The B1-C0 cast sheet fixed Lira’s history and passage (`GDR-SET-011`), the beneficiaries (`GDR-SET-012`), the seizure (`GDR-SET-013`) and the courier, Ban (`GDR-SET-010`).
 
 ## 4. Complete happy-path behavior
 
-The opening communicates corporate order before threat: reliable transit language, public safety messaging, identity checkpoints, service routines, and curated civic sentiment. Lira's mission reveals who falls outside that order. Naila exposes the network's technical shape. Brant, the courier, exposes its behavioral routines. The cache manifest then connects Hidzu Corporation's infrastructure to Eisenclave, ESD, and Cold Iron. The player leaves with passage toward Miami and a clearer understanding of the system pursuing them.
+The opening communicates corporate order before threat: reliable transit language, public safety messaging, identity checkpoints, service routines, and curated civic sentiment. Lira's mission reveals who falls outside that order. Naila exposes the network's technical shape. Ban, the courier, exposes its behavioral routines. The cache manifest then connects Hidzu Corporation's infrastructure to Eisenclave, ESD, and Cold Iron. The player leaves with passage toward Miami and a clearer understanding of the system pursuing them.
 
-For example, the dusk route can pass an ordinary delivery queue whose markings, announcement, and verifier behavior all appear reasonable. Brant's fact explains how a legitimate courier acts there. Later, the cache's seizure language reveals that the same compliance grammar denied medicine to an undocumented clinic. If the manifest is recognized, identical logistics language links Hidzu Corporation hardware to Cold Iron. The setting therefore advances through repeated concrete institutions, not detached lore exposition.
+For example, the dusk route can pass an ordinary delivery queue whose markings, announcement, and verifier behavior all appear reasonable. Ban's fact explains how a legitimate courier acts there. Later, the cache's seizure language reveals that the same compliance grammar denied medicine to an undocumented clinic. If the manifest is recognized, identical logistics language links Hidzu Corporation hardware to Cold Iron. The setting therefore advances through repeated concrete institutions, not detached lore exposition.
 
 ## 5. State model and transitions
 
@@ -50,7 +50,7 @@ These are scheduled presentation/content states, not procedural world simulation
 | Hidzu Corporation surveillance network | Faster response and safer streets | Stores concern, last-known position, and identity confirmation | Cameras, network states, verifier drone, security behavior |
 | Hidzu Corporation logistics compliance | Reliable distribution | Seizes goods from invalid identities and routes supplier hardware | Medkit hold, cache locker, shipping manifest |
 | Eisenclave/ESD | American security operations | Integrates Hidzu Corporation capability for Cold Iron | Optional manifest and future-facing dossier consequence |
-| Underground contacts | Mutual aid and practical survival | Supply facts, passage, and human alternatives | Lira and Naila without a HIDZU badge, the courier (Brant until B1-C0), clinic need, outbound route |
+| Underground contacts | Mutual aid and practical survival | Supply facts, passage, and human alternatives | Lira and Naila without a HIDZU badge, the courier Ban, clinic need, outbound route |
 
 ## 6. Rules and tuning values
 
@@ -64,7 +64,7 @@ These are scheduled presentation/content states, not procedural world simulation
 ### Cast (`GDR-SET-008`)
 
 - The city is Japanese: guards, patrol, café, stop, and passers-by are Japanese residents. Signage is Japanese with English.
-- The contacts are people the system does not see. Lira is a Filipina nurse of the unregistered clinic. Naila is an Indonesian former technical intern who cabled HIDZU cameras and lost her status when the programme ended. The courier is a Japanese insider who belongs to the system but helps, and is called Brant until B1-C0 replaces the name with a Japanese one. Internal IDs stay unchanged; only visible names and text change, and saves do not break.
+- The contacts are people the system does not see. Lira is a Filipina nurse of the unregistered clinic. Naila is an Indonesian former technical intern who cabled HIDZU cameras and lost her status when the programme ended. The courier, Ban Kenta, is a Japanese insider who belongs to the system but helps (`GDR-SET-010`). Internal IDs stay unchanged; only visible names and text change, and saves do not break.
 - Wardrobe follows the near-future Tokyo rules of the block-1 plan §8, recorded in [[48 Actors & Portraits]]: layered coats, clear umbrellas, some masks, a HIDZU badge with a cyan strip for recognised residents and none for Lira and Naila, keibiin uniforms for security. The badge makes the theme visible without words.
 
 ### Street staging (`GDR-SET-009`)
@@ -116,7 +116,7 @@ Failure fiction remains proportional to implemented scope. Capture may end in ad
 ## 11. Content-authoring requirements
 
 - Name and culturally review the district.
-- Keep Lira's and Naila's identities as fixed by `GDR-SET-008`. Define Lira's relationship with the protagonist and how she arranges passage (`OPEN-NAR-004`), the courier's Japanese name, biography, and knowledge provenance (B1-C0, `OPEN-NAR-011`), Takahiro, and the medkit beneficiaries.
+- Keep Lira's and Naila's identities as fixed by `GDR-SET-008`. Keep Lira’s history and passage (`GDR-SET-011`), the beneficiaries (`GDR-SET-012`) and the courier, Ban (`GDR-SET-010`), as fixed by B1-C0; define Takahiro.
 - B1-C0 writes the Tokyo cast sheet: names, biographies, wardrobe, poses, and places.
 - Author distinct Hidzu Corporation, Eisenclave, and ESD terminology.
 - Define the manifest contents, midnight deadline fiction, and multi-leg passage. Do not invent a pre-Level-0 flagging event.
@@ -139,7 +139,7 @@ Every environmental text or public message needs speaker/owner, intended audienc
 
 Generic biome city; lawless slums/wasteland opening; mandatory Trace/background lore; Miami-first prologue; supernatural night events; fantasy-Neo styling; generic reputation as world simulation.
 
-Superseded by `GDR-SET-008` (2026-10-18): Naila as a former Hidzu Corporation network contractor (the earlier `OPEN-NAR-010` baseline), and Brant as the courier's name once B1-C0 replaces it.
+Superseded by `GDR-SET-008` (2026-10-18): Naila as a former Hidzu Corporation network contractor (the earlier `OPEN-NAR-010` baseline), and Ban as the courier's name once B1-C0 replaces it.
 
 ## 14. Post-MVP extensions
 

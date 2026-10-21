@@ -215,7 +215,7 @@ Sequence: separately committed v8 authority amendment → red semantic-outcome t
 Ownership:
 
 - four protagonist presets;
-- Lira, Naila, Brant;
+- Lira, Naila, Ban;
 - two Hidzu Corporation security archetypes;
 - three civilian archetypes;
 - twelve matching portraits;
@@ -383,7 +383,7 @@ Exit gate: preview/result math is identical, every nonterminal failure progresse
 
 Ownership:
 
-- final Lira/Naila/Brant dialogue and outcomes;
+- final Lira/Naila/Ban dialogue and outcomes;
 - mission-object placements/interactions and optional manifest content;
 - authored schedules, hiding/blending contexts, camera/drone/security/civilian scenario content;
 - integrated pedestrian verification lane, truthful camera cues, Needle lamp semantics, transit-shelter capacities, and stable civic-display roles;

@@ -89,17 +89,17 @@ Lira is the primary mission contact. She is a Filipina nurse of the unregistered
 
 Lira is not a quest vending machine or generic trust meter. Her briefing establishes the human need, the logistics-site problem, the midnight deadline, and the promised passage. Her debrief responds to what the protagonist actually did.
 
-Her relationship with the protagonist and how she arranges passage remain `OPEN-NAR-004`; the medkit beneficiaries and the confiscation event remain `OPEN-NAR-005` and `OPEN-NAR-006`.
+A year ago she stitched the protagonist’s hand at the clinic and asked nothing; the clinic’s supplier ships through the cargo port and holds one seat on a cargo route toward Miami, and Lira controls it (`GDR-SET-011`). The medkits are for eleven patients on the clinic’s list — insulin, antibiotics and wound care — mostly former technical interns and couriers without a recognised identity (`GDR-SET-012`). Hidzu Corporation seized them automatically when the clinic’s identity was invalidated, with deliberate pressure on her network behind it (`GDR-SET-013`).
 
 ### Naila
 
 Naila is an Indonesian former technical intern who cabled HIDZU cameras and lost her status when the programme ended (`GDR-SET-008`). She has systems knowledge and factual context about Hidzu Corporation’s camera network, connected terminal topology, and shipping information. Her camera map is the only key that reveals the service gap, from 22:00 (`GDR-MIS-011`). She waits at the stop board until 22:00, then walks away (`GDR-TIME-007`). She grants knowledge, not a hacking buff.
 
-### Brant
+### Ban
 
-Brant is the courier's name until B1-C0 replaces it with a Japanese one (`GDR-SET-008`). The courier is a Japanese insider: he belongs to the system and wears its badge, but he helps. He understands service routes, delivery timing, and credible public behavior around the logistics site. His delivery protocol is the only key to the public check, open 21:00–22:00 (`GDR-MIS-011`); he leaves with his last delivery at 21:30 (`GDR-TIME-007`). He grants practical knowledge, not a stealth multiplier.
+The courier is Ban Kenta (伴 健太), shown as Ban (`GDR-SET-010`), a 54-year-old independent service courier. He is a Japanese insider: he belongs to the system and wears its badge, but he helps. He understands service routes, delivery timing, and credible public behavior around the logistics site. His delivery protocol is the only key to the public check, open 21:00–22:00 (`GDR-MIS-011`); he leaves with his last delivery at 21:30 (`GDR-TIME-007`). He grants practical knowledge, not a stealth multiplier.
 
-His Japanese name, biography, and knowledge provenance remain `OPEN-NAR-011`. The pronoun in current lines is also provisional until B1-C0.
+He knows the yard’s routine from years of deliveries, not from any resistance. He helps because he carried the clinic’s shipment on the day it was seized and signed for it (`GDR-SET-010`). Internal IDs keep `brant`.
 
 ### Hidzu Corporation security and civilians
 
@@ -277,7 +277,7 @@ Character idioms (`GDR-DLG-004`; slice bible §8):
 |---|---|
 | Lira | Dry, tired, holds the moral line. Receipts, paper cranes. |
 | Naila | Sees systems, not people: “Their cameras don’t look for faces. They look for people who look like they’re thinking.” |
-| The courier (Brant until B1-C0) | Deliveries and deadlines: “Between nine and ten they let in anything with a slip. After ten they don’t let in the rain.” |
+| Ban, the courier | Deliveries and deadlines: “Between nine and ten they let in anything with a slip. After ten they don’t let in the rain.” |
 | HIDZU | Polite, calm, frightening: “Have a verified evening.” |
 | George | Precise and honest, a little dry: “I know where the camera looked. I don’t know what it inferred.” |
 
@@ -332,9 +332,6 @@ The following are intentionally unresolved and must be answered before final con
 
 - protagonist’s Tokyo chronology;
 - Takahiro Kobayashi’s title;
-- Lira's relationship with the protagonist and how she arranges passage (`OPEN-NAR-004`);
-- the courier's Japanese name, biography, and knowledge provenance (`OPEN-NAR-011`, B1-C0);
-- medkit beneficiaries and confiscation event;
 - logistics-site identity (`OPEN-NAR-015`) and manifest contents;
 - fictional reason for the midnight deadline;
 - George’s hardware/substrate;

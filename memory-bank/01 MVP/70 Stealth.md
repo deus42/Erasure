@@ -147,7 +147,7 @@ Post-MVP may deepen security behavior, add more credible hiding/blending context
 
 1. A player unfamiliar with debug tools identifies a camera, reads its sweep, crosses safely, and explains why they were not detected.
 2. The player deliberately enters `Suspicious`, breaks observation, hides credibly, watches the drone search the last-known area, and returns to `Clear`.
-3. During dusk, the player uses Brant’s information to recognize a blending window, but a second run without Brant can still infer and use it.
+3. During dusk, the player uses Ban’s information to recognize a blending window, but a second run without Ban can still infer and use it.
 4. During curfew, the player loops the connected camera; a weak-OpSec build succeeds but leaves a visible trace.
 5. The player is pursued, changes direction after breaking sight, uses a valid hiding point, and confirms that the network did not track through geometry.
 6. A caught player sees understandable deterministic interception choices and either escapes with declared costs or receives a precise capture failure.

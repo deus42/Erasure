@@ -33,7 +33,7 @@ The player cannot post, reply, message, follow, search, like, share, manipulate 
 1. The player opens the feed from its authored information surface; the world and autonomous simulation pause.
 2. The feed displays a bounded authored set of public posts/notices appropriate to the current approved content state.
 3. Each entry communicates atmosphere or public context without pretending to be neutral evidence or changing a hidden social score.
-4. Transit and civic information may clarify already-authored public context, but cannot replace Lira, Naila, Brant, the dossier, an authored gate path, or explicit terminal use.
+4. Transit and civic information may clarify already-authored public context, but cannot replace Lira, Naila, Ban, the dossier, an authored gate path, or explicit terminal use.
 5. The player closes the feed and returns to the prior focus state without time advancement, world input leakage, or mission mutation.
 
 ## 5. State model and transitions

@@ -16,7 +16,7 @@ The canonical authoring Bible is a package rather than one enormous file. This h
 
 ## Current playable integration — 2026-10-17
 
-Ordinary New Game now begins the full Lira operation inside the requester-accepted HIDZU composition. The player explicitly accepts the medicine-for-passage bargain, may consult Naila and Brant and research at the safehouse, confirms departure, uses public delivery verification or the service bypass, opens the locker under the live patrol, optionally recognizes/copies the manifest, returns medkits to Lira and validates the issued outbound credential. Only the last two completed requirements unlock the factual Tokyo debrief. Returning to the crossing alone never completes the mission.
+Ordinary New Game now begins the full Lira operation inside the requester-accepted HIDZU composition. The player explicitly accepts the medicine-for-passage bargain, may consult Naila and Ban and research at the safehouse, confirms departure, uses public delivery verification or the service bypass, opens the locker under the live patrol, optionally recognizes/copies the manifest, returns medkits to Lira and validates the issued outbound credential. Only the last two completed requirements unlock the factual Tokyo debrief. Returning to the crossing alone never completes the mission.
 
 The accepted block geometry, camera and proportions remain the world authority. The world look changes under `GDR-ART-024` (wet light, colder step B) and the HUD under `GDR-UI-007` and `GDR-UI-008`. Named Lira/Naila contacts replace temporary aliases of the same civilian. Dossier and civic information do not reveal private knowledge or act for the player. The single camera loop has a live interruptible start, a persistent clean/traced outcome and one use per attempt; human security and Needle remain active. Failure and Restart Attempt retain the explicit cost/baseline contract. "Stay in the quarter" and "End demo" remain distinct choices after actual transit validation (`GDR-MIS-012`).
 
@@ -42,7 +42,7 @@ Level 0 should make the player feel five things in sequence:
 
 1. **Personally motivated.** Cover-select gives ownership, then the safehouse opening establishes the father's Cold Iron trail and the need to secure passage toward Miami without pretending the network already considers the protagonist suspicious.
 2. **Oriented, not lectured.** Lira, the city, George, and contextual onboarding explain the immediate problem through play. The player understands the human stakes before the wider conspiracy.
-3. **Prepared through knowledge.** At least one of the two contacts is required, and the choice is the route (`GDR-MIS-011`): the courier's delivery protocol (Brant until B1-C0) opens the public check, Naila's camera map reveals the service gap. Facts clarify a route or open a specific gate path; they are not generic buffs.
+3. **Prepared through knowledge.** At least one of the two contacts is required, and the choice is the route (`GDR-MIS-011`): the courier's delivery protocol opens the public check, Naila's camera map reveals the service gap. Facts clarify a route or open a specific gate path; they are not generic buffs.
 4. **Watched but not pre-condemned.** Ordinary public camera visibility is harmless. Concern begins only when valid visibility is paired with an observed restricted-area breach, protected interaction, medkit removal, failed verification, or detected feed change. Cameras, security, civilians, and Needle communicate only what they can actually perceive.
 5. **Changed by the escape.** Returning the medkits, validating passage, reviewing the factual debrief, and receiving a real progression event turn the prologue into the first persistent campaign chapter.
 
@@ -60,7 +60,7 @@ Cameras, identity systems, human verification, Needle, checkpoints, public scree
 
 ### Dialogue changes practical options
 
-Conversations are RPG play. Lira establishes the bargain, Naila explains technical relationships, and Brant explains delivery behavior and social routine. Exact spoken choices, visible deterministic gates, facts, time, Paranoia, objectives, and later debrief consequences make dialogue operational. There is no generic trust, reputation, persuasion currency, or reward for exhausting exposition.
+Conversations are RPG play. Lira establishes the bargain, Naila explains technical relationships, and Ban explains delivery behavior and social routine. Exact spoken choices, visible deterministic gates, facts, time, Paranoia, objectives, and later debrief consequences make dialogue operational. There is no generic trust, reputation, persuasion currency, or reward for exhausting exposition.
 
 ### Paranoia is consequential and honest
 
@@ -99,7 +99,7 @@ Level 0 is a 15–20 minute outdoor prologue. In one ordinary-control run it mus
 - a customizable protagonist with four grounded appearances and a focused RPG build;
 - a readable safehouse opening and contextual onboarding;
 - Lira's medkit recovery mission and promised outbound passage;
-- preparation through Naila and Brant, with at least one contact required (`GDR-MIS-011`);
+- preparation through Naila and Ban, with at least one contact required (`GDR-MIS-011`);
 - a dusk/public approach and a curfew/service approach through the same reference-native neighborhood;
 - readable cameras, explicit interactions, discrete hiding, social blending, one patrol drone, and last-known-position pursuit;
 - a meaningful optional Hidzu Corporation–Harrow shipping clue that never blocks the humanitarian objective;
@@ -169,7 +169,7 @@ The locked visual language is graphic surveillance noir: readable midtones, stro
 
 The complete mission integrates early. One internally verified representative encounter proves reference-native city composition, actual Neo Tokyo 2 architecture at natural scale, grounded actors, preserved HUD/George, surveillance, sound, and consequence before the final treatment expands across the slice. The approved concept owns relative composition/proportions, not production pixels or geometry. GDR-ART-023 preserves the existing rendering/publication pipeline; GDR-GOV-010 replaces per-stage approval/commit blockers for this Goal.
 
-Normal play is close and street-first, with the protagonist readable in the lower-center lead area. Manual overview shows the complete mission neighborhood without expanding scope. Actors are separate runtime entities: four protagonist appearances, Lira, Naila, Brant, two security roles, and three civilian archetypes. Block 1 re-renders them in Blender with the city's camera and light, dressed for near-future Tokyo; the city is Japanese and the contacts are people the system does not see (`GDR-ART-025`, `GDR-SET-008`). People are never baked into city plates. Their foot anchors may sample authored amber/cyan light regions with subtle eased presentation-only tint; lighting never changes detection or movement.
+Normal play is close and street-first, with the protagonist readable in the lower-center lead area. Manual overview shows the complete mission neighborhood without expanding scope. Actors are separate runtime entities: four protagonist appearances, Lira, Naila, Ban, two security roles, and three civilian archetypes. Block 1 re-renders them in Blender with the city's camera and light, dressed for near-future Tokyo; the city is Japanese and the contacts are people the system does not see (`GDR-ART-025`, `GDR-SET-008`). People are never baked into city plates. Their foot anchors may sample authored amber/cyan light regions with subtle eased presentation-only tint; lighting never changes detection or movement.
 
 Audio is mandatory semantic feedback. City ambience, footsteps, interactions, cameras, network transitions, Needle approach/verification, the 21:00/21:30/22:00/23:30 street changes, objectives, safehouse, failure, and completion have distinct authored cue families. A Transit Road restaurant, Market Ring workshop, and safehouse-side apartment provide three spatial threshold sound leaks. There is no Level 0 voice acting, and no critical meaning may be audio-only.
 
@@ -199,7 +199,7 @@ See [[30 Art Direction (MVP)]], [[31 GET-204 Visual Rebuild Quality Contract]], 
 
 ### Explicit exclusions
 
-Level 0 does not use a fixed Operative, mandatory Trace name, character backgrounds, Ghost/Wire/Force packages, A* movement, threat-aware route planning, tactical/AP combat, AutoBattle, combat cover, EMPs, magic hacking, noise-lure abilities, breaching packages, procedural dialogue, storylets, runtime LLM orchestration, witness gossip, reputation/trust/karma meters, deep inventory, equipment, economy, crafting, weapon modification, controllable vehicles, survival meters, or mandatory Naila/Brant errands.
+Level 0 does not use a fixed Operative, mandatory Trace name, character backgrounds, Ghost/Wire/Force packages, A* movement, threat-aware route planning, tactical/AP combat, AutoBattle, combat cover, EMPs, magic hacking, noise-lure abilities, breaching packages, procedural dialogue, storylets, runtime LLM orchestration, witness gossip, reputation/trust/karma meters, deep inventory, equipment, economy, crafting, weapon modification, controllable vehicles, survival meters, or mandatory Naila/Ban errands.
 
 There is no shallow F1 tutorial page that substitutes for onboarding. Cover-select, contextual prompts, dialogue, George, HUD, dossier, world feedback, and readable failure teach the immediate game. The full in-game Game Design Bible is a separate optional reference and is explicitly part of Level 0's player-facing information architecture.
 

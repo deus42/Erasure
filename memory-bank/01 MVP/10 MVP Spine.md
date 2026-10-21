@@ -33,7 +33,7 @@ Paranoia is an honest internal 0–100 resource presented through a continuous r
 
 ### Dialogue and facts
 
-Dialogue changes knowledge and practical possibilities. Lira, Naila, and Brant author different parts of the operation. Facts have names and provenance; they reveal routes, clarify objectives, open gates, inform George, and alter the debrief. There is no generic trust currency.
+Dialogue changes knowledge and practical possibilities. Lira, Naila, and Ban author different parts of the operation. Facts have names and provenance; they reveal routes, clarify objectives, open gates, inform George, and alter the debrief. There is no generic trust currency.
 
 ### Escape
 
@@ -62,7 +62,7 @@ Skipping optional content creates less information or fewer open gate paths, nev
 1. **Choose a cover.** Pick the playable cover of the protagonist; read its fiction and three abilities; no numbers, no typing.
 2. **Wake exposed.** Begin inside the safehouse boundary at 18:30. George gives only immediate context and controls.
 3. **Meet Lira.** Learn that Hidzu Corporation seized medical supplies, the cache is in a logistics site, passage toward Miami is the payment, and midnight is the deadline.
-4. **Prepare or proceed.** Consult Naila, the courier (Brant until B1-C0), or both; at least one is required (`GDR-MIS-011`). Preparation yields specific facts, not buffs.
+4. **Prepare or proceed.** Consult Naila, the courier Ban, or both; at least one is required (`GDR-MIS-011`). Preparation yields specific facts, not buffs.
 5. **Choose timing through play.** Infiltrate before 22:00 through public delivery activity or wait for curfew and use the service alley.
 6. **Read the network.** Observe known cameras, public behavior, entrances, hiding/blending contexts, and the verifier drone. Use George and the dossier only within known information.
 7. **Recover the medkits.** Explicitly operate the cache-locker terminal and take the mission object; the observed removal is a valid surveillance rule break.
@@ -103,7 +103,7 @@ MVP quality is demonstrated in the actual player-visible build. A fixture can pr
 ## Authored content minimum
 
 - one complete Lira operation and factual debrief;
-- Naila and Brant preparation, with at least one contact required (`GDR-MIS-011`);
+- Naila and Ban preparation, with at least one contact required (`GDR-MIS-011`);
 - dusk/public and curfew/service route contexts in the same reference-native neighborhood;
 - three one-function terminals: one-use camera feed, cache locker, and outbound validation;
 - one optional Cold Iron chain with unknown, Naila-warning, recognized, and copied states;

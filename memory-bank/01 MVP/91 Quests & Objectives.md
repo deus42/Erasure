@@ -35,7 +35,7 @@ The player can:
 
 1. Cover-select transitions to the safehouse opening objective.
 2. Speaking with Lira establishes the primary mission: recover confiscated medkits, return them to her, and validate outbound transit before midnight.
-3. At least one of the two preparation contacts is required (`GDR-MIS-011`). The courier (Brant until B1-C0, `GDR-SET-008`) gives the delivery protocol, the only key to the public check (21:00–22:00, 10 world minutes, in view of the post); Naila gives the camera map, the only key that reveals the service gap (from 22:00). A first conversation with a contact costs 15 world minutes. The courier is available until 21:30 and Naila until 22:00; a contact who leaves walks away in the world, and facts learned earlier remain (`GDR-TIME-007`).
+3. At least one of the two preparation contacts is required (`GDR-MIS-011`). The courier Ban (`GDR-SET-010`) gives the delivery protocol, the only key to the public check (21:00–22:00, 10 world minutes, in view of the post); Naila gives the camera map, the only key that reveals the service gap (from 22:00). A first conversation with a contact costs 15 world minutes. The courier is available until 21:30 and Naila until 22:00; a contact who leaves walks away in the world, and facts learned earlier remain (`GDR-TIME-007`).
 4. Facts from contacts refine route descriptions, terminal knowledge, and objective/minimap precision. Abilities strengthen a route (Steady Voice, Terminal Craft) but never replace a contact (`GDR-MIS-011`).
 5. The player explicitly interacts with the medkit cache; proximity alone cannot complete it.
 6. The optional manifest follows `ColdIronEvidenceState`: Naila provides the warning, the warning or the designated perception ability can recognize it, and a separate explicit five-world-minute action copies it. Missing or leaving it never blocks medkits or completion.
@@ -65,7 +65,7 @@ Facts are append-only and binary within a run. Acquisition stores fact key, prov
 
 ## 6. Rules and tuning values
 
-- The current step is one deterministic function, `currentStep(run, uk)`, with five steps and the exact rows of `docs/specs/block-1/V2-hud.md` (V2b). It returns the step number (1–5), title, hint, and target ids. The dock's current-step lane and the amber world target both read it (`GDR-UI-010`). The rows below read top to bottom; the first match wins. If both contacts are done, the "courier done" row applies before 22:00 and the "Naila done" row from 22:00. `{courier}` is Brant until B1-C0. Hints and exact copy are in V2b.
+- The current step is one deterministic function, `currentStep(run, uk)`, with five steps and the exact rows of `docs/specs/block-1/V2-hud.md` (V2b). It returns the step number (1–5), title, hint, and target ids. The dock's current-step lane and the amber world target both read it (`GDR-UI-010`). The rows below read top to bottom; the first match wins. If both contacts are done, the "courier done" row applies before 22:00 and the "Naila done" row from 22:00. `{courier}` is Ban (`GDR-SET-010`). Hints and exact copy are in V2b.
 
 | Step | Condition | Title (EN) | Title (UK) | Target |
 |---|---|---|---|---|
@@ -160,7 +160,7 @@ Facts are append-only and binary within a run. Acquisition stores fact key, prov
 
 ## 13. Removed behavior
 
-Removed: broad quest-journal lists of every available side quest, Lira→Naila→Brant mandatory chain, procedural contracts, quest trust/currency rewards, automatic cache collection, faction/reputation objectives, generic discovered-object XP, hidden exact markers, route lines, and debug-only progression.
+Removed: broad quest-journal lists of every available side quest, Lira→Naila→Ban mandatory chain, procedural contracts, quest trust/currency rewards, automatic cache collection, faction/reputation objectives, generic discovered-object XP, hidden exact markers, route lines, and debug-only progression.
 
 - Optional preparation where consulting neither contact keeps both routes viable (`GDR-MIS-003`); superseded by `GDR-MIS-011`: at least one contact is required and each contact is the only key to its route.
 - A quest lane showing "one current main beat" chosen as the highest-priority incomplete objective; replaced by the five-step `currentStep` function of `GDR-UI-010`.

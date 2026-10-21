@@ -195,9 +195,9 @@ Stage moments, PA announcements, and George's stage lines detect boundaries by m
 
 ## 11. Content-authoring requirements
 
-- Author schedule states for Lira, Naila, the courier (called Brant until `B1-C0` gives him a Japanese name, `GDR-SET-008`), civilian groups, service activity, security, cameras, Needle availability, hiding/blending contexts, terminals, and public screens at all four boundaries, as data matching the systems timetable of §6. `blend.public_queue` uses the shelter's exact two seated plus one standing capacity and cannot remain active after its declared schedule closes. GET-205 displayed only that fixed transit group plus two seated café patrons (history, counts superseded by `GDR-SET-009`); it exposes explicit absent-population unavailability for `blend.delivery_activity` until GET-208 authors the delivery group.
+- Author schedule states for Lira, Naila, the courier Ban (`GDR-SET-010`), civilian groups, service activity, security, cameras, Needle availability, hiding/blending contexts, terminals, and public screens at all four boundaries, as data matching the systems timetable of §6. `blend.public_queue` uses the shelter's exact two seated plus one standing capacity and cannot remain active after its declared schedule closes. GET-205 displayed only that fixed transit group plus two seated café patrons (history, counts superseded by `GDR-SET-009`); it exposes explicit absent-population unavailability for `blend.delivery_activity` until GET-208 authors the delivery group.
 - Author all four street moments and deadline warnings with equivalent English/Ukrainian semantics.
-- Courier name: until `B1-C0`, every text that names the courier uses one substitution set in one place: `{courier}` — EN "Brant", UK nominative "Брант"; `{courierGen}` — UK genitive "Бранта". The courier's pronouns ("his", "він") are also temporary until `B1-C0`.
+- Courier name: every text that names the courier uses one substitution set in one place: `{courier}` — EN "Ban", UK nominative "Бан"; `{courierGen}` — UK genitive "Бана" (`GDR-SET-010`). The courier is a man ("his", "він").
 - Stage moment banners (`GDR-TIME-006`; F0 §5):
 
 | Boundary | Name EN / UK | Japanese line |

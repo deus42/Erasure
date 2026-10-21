@@ -93,7 +93,7 @@ The player begins inside a clearly readable safehouse boundary at 18:30.
 
 ## 3. Lira briefing
 
-Lira is a Filipina nurse of the unregistered clinic (`GDR-SET-008`); she waits by the crossing lamp, on the sidewalk (`GDR-SET-009`). Her relationship with the protagonist and how she arranges passage remain `OPEN-NAR-004`. She is available all evening (`GDR-TIME-007`).
+Lira is a Filipina nurse of the unregistered clinic (`GDR-SET-008`); she waits by the crossing lamp, on the sidewalk (`GDR-SET-009`). A year ago she stitched the protagonist’s hand at the clinic, and she controls one seat on the clinic supplier’s cargo route toward Miami (`GDR-SET-011`). She is available all evening (`GDR-TIME-007`).
 
 Lira explains:
 
@@ -124,9 +124,9 @@ The contacts are people the system does not see (`GDR-SET-008`).
 - Provides the `Naila warning` state in the Cold Iron evidence chain; that warning guarantees recognition if the player later inspects the manifest.
 - Does not remotely hack devices or grant a generic bonus.
 
-### The courier (Brant until B1-C0)
+### The courier: Ban
 
-- A Japanese insider whose Japanese name replaces Brant in B1-C0 (`GDR-SET-008`); works at the service entrance with a trolley (`GDR-SET-009`). Internal IDs keep `brant`; only visible names change. The courier's name, biography, and knowledge provenance remain `OPEN-NAR-011`.
+- Ban Kenta, shown as Ban: a Japanese insider and independent service courier who carried the clinic’s shipment on the day it was seized (`GDR-SET-010`); works at the service entrance with a trolley (`GDR-SET-009`). Internal IDs keep `brant`; only visible names change.
 - The courier's delivery protocol is the only key to the public check: 21:00–22:00, 10 world minutes, in view of the post (`GDR-MIS-011`).
 - Explains delivery behavior and service timing.
 - Identifies the most credible public delivery window and expected civilian behavior.
@@ -135,7 +135,7 @@ The contacts are people the system does not see (`GDR-SET-008`).
 
 The mission is completable after consulting one or both contacts. With neither there is no way in: the guard does not let the protagonist through, and the service gap is not shown (`GDR-MIS-011`).
 
-The mechanical order is fixed—briefing and preparation precede the immutable `OperationAttemptBaseline`. The requester-approved [[32 GET-205 Reference-Native Layout Contract]] fixes the v6 physical seed for the safehouse, Lira, Naila, Brant, and departure anchors; the player may visit either or both contacts without forced backtracking. Implementation may not move those anchors, except the Block 1 places of `GDR-SET-009` (Lira moves to the sidewalk by the crossing lamp), or create the baseline before preparation is complete.
+The mechanical order is fixed—briefing and preparation precede the immutable `OperationAttemptBaseline`. The requester-approved [[32 GET-205 Reference-Native Layout Contract]] fixes the v6 physical seed for the safehouse, Lira, Naila, Ban, and departure anchors; the player may visit either or both contacts without forced backtracking. Implementation may not move those anchors, except the Block 1 places of `GDR-SET-009` (Lira moves to the sidewalk by the crossing lamp), or create the baseline before preparation is complete.
 
 ## 5. Two primary timings
 
@@ -308,7 +308,7 @@ Every change communicates its source; deltas appear only on cost chips and in Ge
 | Who or what | Evening 18:30–21:00 | Delivery window 21:00–22:00 | Curfew 22:00–23:30 | Last train 23:30–24:00 |
 |---|---|---|---|---|
 | Lira, crossing corner | Yes | Yes | Yes | Yes |
-| Courier (Brant until B1-C0), service entrance | Yes | Until 21:30 | No | No |
+| Courier Ban, service entrance | Yes | Until 21:30 | No | No |
 | Naila, stop board | Yes | Yes | No | No |
 | Café blending | Yes | Yes | Closed | Closed |
 | Stop-queue blending | Yes | Yes | Yes | No |

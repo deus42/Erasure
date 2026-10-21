@@ -108,7 +108,7 @@ interface Level0DialogueAnswer {
 3. Тексты ответов без суффиксов в `hidzuOperationDialogue.ts`; `safety` из речи — в `locked`.
 4. `Level0DialogueWindow` с клавишами 1–9, H, Esc; объектная панель; сцена George.
 5. `HidzuEpisodeInteraction` рисует окно; `Level0GateVerdict` в разговоре не используется.
-6. Живая проверка: Лира, Найла, Брант, охрана у ворот, шкафчик, досье, вступление. EN 1920, UK 1280, DPR 2. Кадры «было/стало».
+6. Живая проверка: Лира, Найла, Бан, охрана у ворот, шкафчик, досье, вступление. EN 1920, UK 1280, DPR 2. Кадры «было/стало».
 
 ### 6. Разрешённые файлы
 
@@ -146,7 +146,7 @@ interface Level0DialogueAnswer {
 1. New Game → вступление в сцене George: орб, циан, без портрета.
 2. Подойти к Лире, E: портрет, имя, реплика DM Sans, ответы 1–3 под цифрами. На «Why can’t the clinic appeal?» — синий чип READ PEOPLE; системных строк в речи нет.
 3. Нажать 2 на клавиатуре — выбирается второй ответ. Esc — уйти.
-4. Найла без защиты: на её ответе справа цена в паранойе синим («+5 Paranoia»). Брант без Negotiate: цена во времени амбером в формате F0 («N min → HH:MM»; числа — по Y1).
+4. Найла без защиты: на её ответе справа цена в паранойе синим («+5 Paranoia»). Бан без Negotiate: цена во времени амбером в формате F0 («N min → HH:MM»; числа — по Y1).
 5. Под наблюдением: ответ с защищённым действием виден серым с причиной.
 6. Шкафчик и досье — объектная панель без портрета и без George.
 7. UK 1280×720: всё помещается над доком.
@@ -172,7 +172,7 @@ interface Level0DialogueAnswer {
 | Лира, повторный визит (до сдачи) | Короткое напоминание, без пересказа брифинга | 2 |
 | Лира, сдача аптечек | Жест, реплика, кредитка | 2 |
 | Найла | Жест, системный взгляд, факт о камерах; ответ «What do I need to know?» с ценой | 2–3 |
-| Брант | Жест, доставки и сроки; протокол и обход | 2–3 |
+| Бан | Жест, доставки и сроки; протокол и обход | 2–3 |
 | Охрана у ворот | До 22:00 и после — по образцу | 2–3 |
 | Перехват | Только два ответа | 2 |
 | Шкафчик, терминал камер, досье, лента | Голос системы: табличка и короткие строки | — |
@@ -193,7 +193,7 @@ interface Level0DialogueAnswer {
 
 ### 6. Сцена Лиры — на приёмку тона
 
-Тон принят Deus 2026-10-21. Привязана к нынешним ответам (`read_stakes`, `accept`, `handoff`, `leave`), новой логики не требует. Реплики 1–2 брифинга сверены с Y1 (пост 21:00–22:00 только с накладной Бранта; нужен хотя бы один контакт) и заменяют строку Лиры из Y1 4.12. Факты брифинга (`fact.lira.medkits_seized`, `public_entrance`, `curfew_service_side`, `midnight_deadline`, `passage_bargain`) по-прежнему выдаёт `accept`. Правило Y1 «хотя бы один контакт» звучит как её привычка. Цифры правил — только на чипах.
+Тон принят Deus 2026-10-21. Привязана к нынешним ответам (`read_stakes`, `accept`, `handoff`, `leave`), новой логики не требует. Реплики 1–2 брифинга сверены с Y1 (пост 21:00–22:00 только с накладной Бана; нужен хотя бы один контакт) и заменяют строку Лиры из Y1 4.12. Факты брифинга (`fact.lira.medkits_seized`, `public_entrance`, `curfew_service_side`, `midnight_deadline`, `passage_bargain`) по-прежнему выдаёт `accept`. Правило Y1 «хотя бы один контакт» звучит как её привычка. Цифры правил — только на чипах.
 
 **Первая встреча**
 
@@ -217,8 +217,8 @@ interface Level0DialogueAnswer {
 
 | | EN | UK |
 | --- | --- | --- |
-| Реплика 1 | “The medkits are in a service locker behind the delivery checkpoint. The gate takes couriers between nine and ten, if they carry Brant’s slip. After ten there’s the service side, if you know where the fence forgets it’s a fence.” | «Аптечки в сервісній шафі за пунктом перевірки доставок. Пост пропускає кур’єрів з дев’ятої до десятої — якщо в них накладна Бранта. Після десятої лишається сервісний бік — якщо знаєш, де паркан забуває, що він паркан.» |
-| Реплика 2 | “Brant knows the slips. Naila knows the cameras. You need one of them. I’m not sending you in blind.” | «Брант знає накладні. Найла знає камери. Тобі потрібен хтось із них. Я не пошлю тебе наосліп.» |
+| Реплика 1 | “The medkits are in a service locker behind the delivery checkpoint. The gate takes couriers between nine and ten, if they carry Ban’s slip. After ten there’s the service side, if you know where the fence forgets it’s a fence.” | «Аптечки в сервісній шафі за пунктом перевірки доставок. Пост пропускає кур’єрів з дев’ятої до десятої — якщо в них накладна Бана. Після десятої лишається сервісний бік — якщо знаєш, де паркан забуває, що він паркан.» |
+| Реплика 2 | “Ban knows the slips. Naila knows the cameras. You need one of them. I’m not sending you in blind.” | «Бан знає накладні. Найла знає камери. Тобі потрібен хтось із них. Я не пошлю тебе наосліп.» |
 | Реплика 3 | “Bring the case to me and you get a seat on the cargo route to Miami. Cargo doesn’t get asked questions. Validate it before midnight, while the route still believes in you.” | «Принеси ящик мені — і матимеш місце на вантажному маршруті до Маямі. Вантаж ніхто не розпитує. Підтверди пропуск до півночі, поки маршрут ще в тебе вірить.» |
 | Исход | Lira nods once, the way people sign forms they intend to keep. | Ліра коротко киває — так підписують папери, які збираються дотримати. |
 
@@ -262,7 +262,7 @@ interface Level0DialogueAnswer {
 | Повторно | “The cameras haven’t changed their minds.” · ответ “Thanks.” | «Камери своєї думки не змінили.» · відповідь «Дякую.» |
 | После 22:00 (Y1) | “Curfew. I’m a person they count now. Go.” | «Комендантська. Тепер мене рахують. Іди.» |
 
-#### Брант
+#### Бан
 
 | | EN | UK |
 | --- | --- | --- |
@@ -284,7 +284,7 @@ interface Level0DialogueAnswer {
 | Жест | *His tablet says HAVE A VERIFIED EVENING. He has read it aloud eleven times tonight.* | *На його планшеті написано «ГАРНОГО ПЕРЕВІРЕНОГО ВЕЧОРА». Сьогодні він прочитав це вголос одинадцять разів.* |
 | До 21:00 | “Pedestrian lane. Don’t stop. Stopping looks like thinking. Deliveries from nine.” · ответ “Moving on.” | «Пішохідна смуга. Не зупиняйтеся. Зупинка схожа на роздуми. Доставки — з дев’ятої.» · відповідь «Іду далі.» |
 | 21:00–22:00 | “Slip.” | «Накладна.» |
-| 1 · `public_entry`, чип BRANT’S SLIP (факт), цена 10 мин; без факта — закрыт: «No delivery slip» | “Held delivery, for collection.” | «Затримана доставка, на видачу.» · без факту: «Немає накладної» |
+| 1 · `public_entry`, чип BAN’S SLIP (факт), цена 10 мин; без факта — закрыт: «No delivery slip» | “Held delivery, for collection.” | «Затримана доставка, на видачу.» · без факту: «Немає накладної» |
 | 2 · `leave` | “Wrong gate.” | «Не той пост.» |
 | Исход прохода | *He reads your slip the way people read the weather. The barrier lifts with a small sigh.* | *Він читає накладну так, як читають прогноз погоди. Шлагбаум піднімається з тихим зітханням.* |
 | После 22:00 | “Processing closed at ten. After ten I’m not a door. I’m a wall.” · ответ “Understood.” | «Прийом закрито о десятій. Після десятої я не двері. Я стіна.» · відповідь «Зрозуміло.» |

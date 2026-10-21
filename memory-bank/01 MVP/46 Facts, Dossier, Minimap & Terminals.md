@@ -59,7 +59,7 @@ Knowledge is practical leverage with an exact source. The general fact ledger re
 - There is no universal rumor/confirmed/leverage grading. `ColdIronEvidenceState` is a dedicated mission chain and does not change `FactLedger` semantics.
 - At least one of the two preparation contacts is required. The courier's delivery protocol is the only key to the public check (21:00–22:00, 10 world minutes, in view of the post); Naila's camera map is the only key that reveals the service gap (from 22:00). Abilities strengthen a route (Steady Voice, Terminal Craft) but never replace a contact. Both routes exist (`GDR-MIS-011`).
 - Contact availability is data (`GDR-TIME-007`): Lira all evening; the courier until 21:30; Naila until 22:00. A contact who leaves walks away in the world; facts learned earlier remain.
-- The courier is Brant until `B1-C0` gives him a Japanese name (`GDR-SET-008`). Internal IDs such as `fact.brant.*` stay; only visible names and text change.
+- The courier is Ban Kenta, shown as Ban (`GDR-SET-010`). Internal IDs such as `fact.brant.*` stay; only visible names and text change.
 - The district minimap is the first dock card (`GDR-UI-008`). Like the May 2026 minimap it draws the district's buildings and pavements, and over them only discovered places and cameras (`GDR-UI-003`)—no hiding contexts, routes, or arrows—in a fixed frame around the playable streets. It never issues movement, reveals the safest route, or exposes unknown surveillance.
 
 | Map element | Treatment |
@@ -84,7 +84,7 @@ Knowledge is practical leverage with an exact source. The general fact ledger re
 
 ## 7. Inputs from other systems
 
-- Authored dialogue supplies Lira, Naila, Brant, interception, George, and debrief fact sources.
+- Authored dialogue supplies Lira, Naila, Ban, interception, George, and debrief fact sources.
 - [[41 Movement, Interaction & Observation]] supplies physical discovery, range, explicit interaction, and the known-state inspection boundary.
 - [[92 Character, Covers, Abilities & Research]] supplies the held abilities and Paranoia tier that gates consult.
 - [[42 Surveillance, Security & Civilian Behavior]] supplies camera/network relationships, connected-loop effects, trace outcome, and context discovery.
@@ -137,8 +137,8 @@ The Level 0 fact ledger must implement these current fact families and only thei
 | `fact.naila.camera_topology` | Naila | Known camera relationships; designated gate effect; the only key to the service gap from 22:00 (`GDR-MIS-011`) |
 | `fact.naila.connected_terminal` | Naila | Exact camera-loop terminal marker |
 | `fact.naila.cold_iron_pattern` | Naila | Advances `ColdIronEvidenceState` to `naila_warning`; guarantees later recognition |
-| `fact.brant.delivery_window` | Brant | Exact public blending window/objective precision |
-| `fact.brant.delivery_protocol` | Brant | Expected blending behavior; the only key to the public gate check, 21:00–22:00 (`GDR-MIS-011`) |
+| `fact.brant.delivery_window` | Ban | Exact public blending window/objective precision |
+| `fact.brant.delivery_protocol` | Ban | Expected blending behavior; the only key to the public gate check, 21:00–22:00 (`GDR-MIS-011`) |
 | `fact.world.camera.<id>` | Physical discovery or Naila | Known device in Observation |
 | `fact.world.hiding.<id>` | Discovery, contact, or authored observation | Known context in Observation |
 | `fact.cache.manifest_present` | Explicit cache inspection | Opens recognition result |
@@ -163,7 +163,7 @@ Civic displays are bilingual: game-language lines plus a Japanese line under the
 | Sector review active | Діє перевірка сектора | 区域確認中 |
 | Follow verification | Дотримуйтеся процедури | 確認手順に従ってください |
 
-Narrative prose must not resolve pending fiction by implication. Lira is a Filipina nurse of the unregistered clinic (`GDR-SET-008`); her relationship with the protagonist and how she arranges passage remain in `OPEN-NAR-004`, and the beneficiary, seizure, and deadline explanations in `OPEN-NAR-005` through `OPEN-NAR-007`. Exact manifest contents remain in `OPEN-NAR-008`. Naila is an Indonesian former technical intern who cabled HIDZU cameras and lost her status when the programme ended (`GDR-SET-008`). The courier is a Japanese insider called Brant until `B1-C0` gives him a Japanese name; his name, biography, and knowledge provenance remain in `OPEN-NAR-011`. Civic displays and PA announcements carry a Japanese line under the game-language line; wider signage copy and cultural review remain in `OPEN-NAR-014`.
+Narrative prose must not resolve pending fiction by implication. Lira is a Filipina nurse of the unregistered clinic (`GDR-SET-008`); her history with the protagonist and her seat on the cargo route are `GDR-SET-011`, the beneficiaries `GDR-SET-012` and the seizure `GDR-SET-013`; the deadline explanation remains in `OPEN-NAR-007`. Exact manifest contents remain in `OPEN-NAR-008`. Naila is an Indonesian former technical intern who cabled HIDZU cameras and lost her status when the programme ended (`GDR-SET-008`). The courier is Ban Kenta, a Japanese insider (`GDR-SET-010`); his name, biography, and knowledge provenance remain in `OPEN-NAR-011`. Civic displays and PA announcements carry a Japanese line under the game-language line; wider signage copy and cultural review remain in `OPEN-NAR-014`.
 
 ## 12. Edge cases and prohibited shortcuts
 
@@ -186,7 +186,7 @@ Narrative prose must not resolve pending fiction by implication. Lira is a Filip
 - Deep inventory/evidence stacks, generic intel currency, automatic pickup, and proximity mission completion.
 - Remote magic hacking, district-wide disable, EMP, automatic door control, and unrelated terminal functions.
 - Full minimap route planning and unknown-device reveal.
-- `GDR-MIS-003`, superseded by `GDR-MIS-011`: Naila and Brant as optional contacts, and completing the mission after consulting neither.
+- `GDR-MIS-003`, superseded by `GDR-MIS-011`: Naila and Ban as optional contacts, and completing the mission after consulting neither.
 - A failure for missed transit validation after the medicine was returned, replaced by the bittersweet ending of `GDR-MIS-012`.
 - Hiding contexts drawn on the dock map, and rings on the asphalt as place markers, replaced by the known-places map (discovered places and cameras, `GDR-UI-003`) and labels/objects (`GDR-UI-008`, `GDR-UI-009`).
 

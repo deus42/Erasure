@@ -79,7 +79,7 @@ These beat ranges are observation aids for tuning; they are not Approved values 
 | `beat.cover_select` | Under 1 min | Paused | Four authored covers; The Neighbor playable; three future covers visibly disabled | Cover identity and starting ability preview, with no numbers | Cover persisted |
 | `beat.safehouse` | 1 min | 18:30, paused in overlays | George opening, safehouse affordances | Inspect or leave | Lira objective understood |
 | `beat.lira` | 1–2 min | Paused | Bargain, medkits, timings, deadline, passage | Dialogue gate only where authored | Mission accepted |
-| `beat.prepare` | 0–4 min | Mixed | Naila, the courier (Brant until B1-C0), wait/rest/research | Consult one or both contacts (15 world minutes per first conversation, `GDR-MIS-011`); choose timing or complete an eligible research option (30 world minutes, `GDR-RPG-011`) | `OperationAttemptBaseline` readback ready |
+| `beat.prepare` | 0–4 min | Mixed | Naila, the courier Ban, wait/rest/research | Consult one or both contacts (15 world minutes per first conversation, `GDR-MIS-011`); choose timing or complete an eligible research option (30 world minutes, `GDR-RPG-011`) | `OperationAttemptBaseline` readback ready |
 | `beat.approach` | 2–3 min | Running | Three-loop city reading, entrances, public/service contexts | Observation and route choice | Site boundary entered |
 | `beat.infiltrate` | 3–4 min | Mixed | Camera, terminal, drone risk, hiding/blending | Declared ability, fact, costed path, or avoidance | Cache reached |
 | `beat.cache` | 1–2 min | Paused in terminal | Medkits, optional manifest | Naila fact, `ability.spot_patterns`, or five-minute study | Mission object secured |
@@ -102,8 +102,8 @@ The demo lasts about 20 minutes: about eleven real minutes of running evening at
 | `fact.naila.camera_topology` | Naila | contact and node | Reveals known camera relationships; the only key to the service gap from 22:00 (`GDR-MIS-011`) | Notes technical preparation |
 | `fact.naila.connected_terminal` | Naila | contact and node | Exact camera-loop terminal marker | Notes technical preparation |
 | `fact.naila.cold_iron_pattern` | Naila | contact and node | Advances `ColdIronEvidenceState` from `unknown` to `naila_warning`; guarantees manifest recognition when inspected | Strong evidence interpretation |
-| `fact.brant.delivery_window` | Brant | contact and node | Exact public blending window/objective precision | Notes social preparation |
-| `fact.brant.delivery_protocol` | The courier (Brant until B1-C0) | contact and node | The only key to the public check, 21:00–22:00 (`GDR-MIS-011`); reveals expected blending behavior | Notes social preparation |
+| `fact.brant.delivery_window` | Ban | contact and node | Exact public blending window/objective precision | Notes social preparation |
+| `fact.brant.delivery_protocol` | The courier Ban | contact and node | The only key to the public check, 21:00–22:00 (`GDR-MIS-011`); reveals expected blending behavior | Notes social preparation |
 | `fact.world.camera.<id>` | Physical discovery or Naila | source, position, time | Device on minimap/observation | Camera awareness summary |
 | `fact.world.hiding.<id>` | Physical discovery, contact, or authored observation | source, position, time | Hiding context on minimap/observation | No generic reward |
 | `fact.cache.manifest_present` | Cache context | explicit inspection | Opens recognition result without grading the general fact | Evidence attempted |
@@ -126,7 +126,7 @@ Provisional ability set (social-forward cover starts with the first three; all `
 |---|---|---|---|---|---|---|
 | `gate.lira_read_stakes` | Lira briefing | `ability.read_people` | None | Listen longer: +5 world minutes | Reveals Lira's immediate personal risk | Mission remains available without private inference |
 | `gate.naila_opsec` | Naila preparation | `ability.trace_discipline` | None | Press her: small declared Paranoia cost | Naila shares trace-risk detail | Core topology fact still available; trace detail withheld |
-| `gate.brant_credibility` | Brant preparation | `ability.negotiate` | None | Buy time with him: +10 world minutes | Exact behavior phrase and window | Broader timing fact only |
+| `gate.brant_credibility` | Ban preparation | `ability.negotiate` | None | Buy time with him: +10 world minutes | Exact behavior phrase and window | Broader timing fact only |
 | `gate.public_blend` | Public check, 21:00–22:00 | `ability.blend_in` | `fact.brant.delivery_protocol` is a prerequisite, not a key (`GDR-MIS-011`) | Wait for a busier window: +10 world minutes | Enter blending context cleanly | Suspicion increases; route remains recoverable |
 | `gate.camera_loop` | Connected terminal, from 22:00, shown only with Naila's camera map (`GDR-TIME-007`) | `ability.terminal_craft` | None | On-foot avoidance remains the declared alternative route | Camera loop begins | Terminal explains the missing ability; avoidance remains |
 | `gate.camera_trace` | Successful loop | `ability.trace_discipline` | `fact.naila.camera_topology` | Accept declared trace risk | No trace | Loop succeeds but traced; network becomes Suspicious |
@@ -183,7 +183,7 @@ Café blending is available until 22:00 (`GDR-TIME-007`); its context ID is not 
 
 Final count and placement remain acceptance decisions under `OPEN-LAYOUT-003` and `OPEN-CIV-001`; their recorded recommendations may be tested in reversible layout/content data.
 
-Block 1 staging (`GDR-SET-009`): a quiet evening with six to eight people in view, each with a place and a job — Lira by the crossing lamp, Naila at the stop board, the courier (Brant until B1-C0) at the service entrance with a trolley, a guard facing the street, a patrol circling the yard (circuit 90 s before 22:00, 60 s after, `GDR-TIME-007`), two or three residents at the café and on the stop bench, and an occasional passer-by on sidewalks only. A café with an awning, tables, and planters sits on the left plaza. Exact schedules and counts per stage remain `OPEN-CIV-001`; security counts beyond the guard and patrol remain `OPEN-SEC-001`.
+Block 1 staging (`GDR-SET-009`): a quiet evening with six to eight people in view, each with a place and a job — Lira by the crossing lamp, Naila at the stop board, the courier Ban at the service entrance with a trolley, a guard facing the street, a patrol circling the yard (circuit 90 s before 22:00, 60 s after, `GDR-TIME-007`), two or three residents at the café and on the stop bench, and an occasional passer-by on sidewalks only. A café with an awning, tables, and planters sits on the left plaza. Exact schedules and counts per stage remain `OPEN-CIV-001`; security counts beyond the guard and patrol remain `OPEN-SEC-001`.
 
 GET-205 v6 replaces random ambient allocation with an authored mission-stage minimum at the reference-native plan slots. `blend.public_queue` owns exactly two seated slots plus one standing slot at the transit shelter; it may resolve as eligible only while those three runtime actors and the authored schedule are active. Two additional seated café patrons occupy declared Transit Road restaurant furniture; they do not create a generic blend zone beyond the café blending of `GDR-TIME-007`. `blend.delivery_activity` remains unavailable with the explicit absent-population reason until GET-208 authors its group. All figures are runtime-owned and absent from environment plates. Under `GDR-SUR-013`, T5 also retains the public restricted-area guard and Needle, removes the static service-entrance guard, and adds no detection/trespass behavior; the closed/open direct gate itself follows [[32 GET-205 Reference-Native Layout Contract]].
 
@@ -207,7 +207,7 @@ Exact prose is authored under T10; infrastructure and state effects are owned by
 | `lira.briefing` | Medkits, Hidzu Corporation site, dusk/curfew, deadline, passage | mission accepted; core facts | Cover- and fact-sensitive optional lines |
 | `lira.return` | Explicit handoff in Lira's debrief scene (`GDR-MIS-012`) | medkits returned; credential issued | Clean, chase, Cold Iron copy (`GDR-MIS-012`) |
 | `naila.preparation` | Camera topology and camera map, terminal, shipping pattern | Naila facts; first conversation 15 world minutes (`GDR-MIS-011`) | Gate outcomes where authored; repeat summary |
-| `brant.preparation` | The courier (Brant until B1-C0): delivery window, protocol, public behavior | Brant facts; first conversation 15 world minutes (`GDR-MIS-011`) | Gate outcomes where authored; repeat summary |
+| `brant.preparation` | The courier Ban: delivery window, protocol, public behavior | Ban facts; first conversation 15 world minutes (`GDR-MIS-011`) | Gate outcomes where authored; repeat summary |
 | `interception.<context>` | Short grounded confrontation | cost, escape, or capture | Only supported gate options |
 | `george.context.<state>` | Authored question and bounded answer | no world mutation | Unknown/insufficient-evidence response |
 | `debrief.level0` | Demo end card: the board confirms the route, one George line, a one-line summary; Miami as a promise only (`GDR-MIS-012`) | Completion | Evidence found/missed and major outcome combinations |
@@ -291,7 +291,7 @@ The approved mission skeleton first defines required places, route purposes, and
 - roads, sidewalks, alleys, crossings, plazas, and service zones;
 - building footprints and entrances;
 - safehouse boundary and actions;
-- Lira, Naila, and Brant anchors: Lira by the crossing lamp, Naila at the stop board, the courier (Brant until B1-C0) at the service entrance (`GDR-SET-009`);
+- Lira, Naila, and Ban anchors: Lira by the crossing lamp, Naila at the stop board, the courier Ban at the service entrance (`GDR-SET-009`);
 - public and service infiltration entrances;
 - three terminal anchors and ownership;
 - camera anchors, orientation, network relationships, and discovery rules;
