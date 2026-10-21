@@ -355,7 +355,7 @@ The run fails when:
 
 Medicine returned but validation missed by midnight is the bittersweet ending, not a failure (`GDR-MIS-012`).
 
-Every failure plays a short authored scene, and George names the exact cause (`GDR-MIS-012`). Midnight failure names the unfinished medkit return and never claims capture. Breakdown stages its surrender and remains simple, factual, and evidence-limited. Capture keeps the evidence-limited Hidzu Corporation incident report and map of `GDR-FAIL-001`, built only from real sightings, detected tampering, Needle verification, and capture evidence, with unseen route gaps disconnected; where it sits after the capture scene is `OPEN-FAIL-002`.
+Every failure plays a short authored scene, and George names the exact cause (`GDR-MIS-012`). Midnight failure names the unfinished medkit return and never claims capture. Breakdown stages its surrender and remains simple, factual, and evidence-limited. Capture keeps the evidence-limited Hidzu Corporation incident report and map of `GDR-FAIL-001`, built only from real sightings, detected tampering, Needle verification, and capture evidence, with unseen route gaps disconnected; it opens after the capture scene as a secondary “What they saw” card on one button (`GDR-FAIL-002`).
 
 Each failure offers **Restart from departure · HH:MM** / **Заново з виходу · HH:MM**, where HH:MM is the saved departure time (`GDR-SAFE-002`), only when a compatible `OperationAttemptBaseline` exists. `restartAttempt` restores the deterministic departure state recorded after George's readback and explicit confirmation; `restart_attempt_confirmation` owns that pause surface. New Game clears all Level 0 state. The Level 0 persistence schema is bumped, and stale development saves using the retired contract are rejected explicitly rather than partially migrated.
 
@@ -410,7 +410,7 @@ Acceptance requires normal-control proof at 1280×720, 1440×900, and 1920×1080
 - both one-use grounding actions, the one difficult-escape relief, one George announcement at each first tier entry, and all four idempotent street-clock boundaries;
 - breakdown, capture, and midnight failure scenes with George's cause line, plus **Restart from departure · HH:MM**;
 - the bittersweet ending, Lira's three debrief variants, and the demo end card (`GDR-MIS-012`);
-- capture reports with disconnected unseen gaps (placement per `OPEN-FAIL-002`) and cause-specific deadline/breakdown endings;
+- capture reports with disconnected unseen gaps (a secondary card after the scene, `GDR-FAIL-002`) and cause-specific deadline/breakdown endings;
 - cover-select with three disabled covers, Character screen, deterministic gates, tier locks, research, dossier, dialogue, debrief, and both languages;
 - preview/result verdict parity, at least two proven solutions per authored gate, and a real fail-forward result for every nonterminal failed gate;
 - the three named routes, three ambient sound locations, and actor tint transitions;
