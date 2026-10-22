@@ -23,7 +23,7 @@ The rules changed on 2026-10-18/19 (Block 1 section of [[12 Game Design Decision
 - no Paranoia for pursuit start, interception, curfew onset or Needle; rest removes 40 (`GDR-PAR-010`, `GDR-TIME-009`);
 - Steady Voice and Spot Patterns lock at Shaken instead of Uneasy (`GDR-PAR-011`);
 - no stage moments, timeline, PA schedule, timetable or bittersweet ending (`GDR-TIME-006`, `GDR-TIME-007`, `GDR-MIS-012`);
-- the cast follows the old presentation (`GDR-ART-025`, `GDR-SET-008`). The HUD, menu, Character screen, world labels, fonts and world light have landed (`GDR-UI-007` to `GDR-UI-010`, `GDR-ART-024`; V3 world labels live-checked 2026-10-20, requester review pending). The dialogue window and voice (B1-V4a/V4b, `GDR-DLG-004`, `GDR-DLG-005`) and the courier's name Ban (`GDR-SET-010`) were live-checked on 2026-10-22; requester review pending.
+- the cast follows the old presentation (`GDR-ART-025`, `GDR-SET-008`). The HUD, menu, Character screen, world labels, fonts and world light have landed (`GDR-UI-007` to `GDR-UI-010`, `GDR-ART-024`; V3 world labels live-checked 2026-10-20, requester review pending). The dialogue window and voice (B1-V4a/V4b, `GDR-DLG-004`, `GDR-DLG-005`) and the courier's name Ban (`GDR-SET-010`) were live-checked on 2026-10-22; requester review pending. The five evening endings (B1-V5 with the E1 ending logic, `GDR-MIS-012`, `GDR-MIS-014`, `GDR-FAIL-002`) play as scenes, live-checked from saves on 2026-10-22; the camera move, the end-of-evening board and hiding world labels remain for the scene side of E1.
 
 ## Full operation integration — 2026-10-17
 

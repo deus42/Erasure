@@ -18,6 +18,7 @@ Intentional local overrides to Vault defaults:
 - For visual/gameplay work, prove the live behavior before running the full automated closeout block.
 - Commit only when the requester explicitly authorizes a commit.
 - Move Linear to `Done` only after the requester verifies the committed build.
+- Speed over unit tests until the slice is done: no new or updated Jest tests and no coverage gate for slice, UI or content work (see Acceptance and validation).
 
 ## Human-to-Deus voice
 
@@ -152,12 +153,10 @@ After visual/behavior acceptance or an explicit finalize/commit instruction, run
 - Relevant asset/content validators, including `yarn sprites:validate` when sprites changed
 - `yarn lint`
 - `yarn build`
-- `yarn test --runInBand`
-- `yarn test --coverage --runInBand`
 
-Total Jest statement and line coverage must remain above 80%. Resolve regressions before committing.
+Unit tests are paused until the slice is done (requester decision, 2026-10-22: «забити на юніт тести … тести похую, аби працювало, потім стабілізувати будемо»). For slice, UI and content work, do not write or update Jest tests, and do not run the suite or chase coverage as a commit gate. Write and run tests only for MAJOR functionality, and only after the requester approves that test work. When an intended change breaks an existing test, leave it for the later stabilization pass and name it in the handoff instead of fixing it.
 
-A commit needs a live New Game playthrough of the changed behavior plus green lint, build, tests and coverage.
+A commit needs a live New Game playthrough of the changed behavior plus green lint and build.
 
 The AI Gamer is an advisory regression check, not a commit gate (requester decision, 2026-10-18). Run it at milestones: a completed `Feature`, or a full-slice candidate. Use:
 
@@ -182,4 +181,4 @@ The Definition of Done is implementation + documentation + accepted live evidenc
 - Commit message: `type(GET-XXX): imperative summary`, where `type` is `feat`, `fix`, `improvement`, `docs`, `refactor`, `test`, or `perf`.
 - The Linear key appears exactly once in parentheses; keep the summary imperative and at most 72 characters.
 - Do not commit secrets or generated playtest reports unless the requester explicitly curates them.
-- Lead the handoff with the result. State live evidence, automated checks, coverage, AI-gamer report, Linear state, MVP readiness impact, and residual risks. Inherit Review, Rating, and Debug formatting from the Vault Agent Operating System.
+- Lead the handoff with the result. State live evidence, lint and build, AI-gamer report, Linear state, MVP readiness impact, and residual risks. Inherit Review, Rating, and Debug formatting from the Vault Agent Operating System.
