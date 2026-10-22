@@ -171,7 +171,7 @@ export const LEVEL0_EVENING_STAGES: ReadonlyArray<Level0EveningStage> = [
 ];
 
 // The courier keeps this name until C0 renames him (F0 §5).
-export const LEVEL0_COURIER_NAME = { en: 'Brant', uk: 'Брант', ukGenitive: 'Бранта' } as const;
+export const LEVEL0_COURIER_NAME = { en: 'Ban', uk: 'Бан', ukGenitive: 'Бана' } as const;
 
 export const resolveLevel0StageCopy = (copy: Level0StageCopy, ukrainian: boolean): string =>
   ukrainian

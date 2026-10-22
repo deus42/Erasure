@@ -39,7 +39,7 @@ const startNormalRun = async () => {
   fireEvent.click(await screen.findByTestId('level0-new-game'));
   fireEvent.click(await screen.findByTestId('level0-cover-select-confirm'));
   await screen.findByTestId('level0-game-canvas');
-  fireEvent.click(await screen.findByRole('button', {name:'Step outside'}));
+  fireEvent.click(await screen.findByRole('button', {name:/Step outside/}));
 };
 
 // Focused system fixtures below isolate shell behaviour; normal-entry tests use the full operation.

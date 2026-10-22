@@ -102,7 +102,7 @@ describe('Level0DockStep and Level0DockProtagonist (V2b)', () => {
     run.hidzuEpisode = createHidzuOperation();
     run.hidzuEpisode.operation!.accepted = true;
     render(<Level0DockStep step={currentStep(run, false)} ukrainian={false} actions={[]} />);
-    expect(screen.getByTestId('level0-step-title')).toHaveTextContent('Find a way in: Brant or Naila');
+    expect(screen.getByTestId('level0-step-title')).toHaveTextContent('Find a way in: Ban or Naila');
     const pips = [...screen.getByTestId('level0-dock-step').querySelectorAll('.level0-dock-step__pips i')];
     expect(pips.map((pip) => pip.className)).toEqual(['is-done', 'is-now', '', '', '']);
     expect(screen.getByTestId('level0-dock-step')).toHaveTextContent('2 / 5');

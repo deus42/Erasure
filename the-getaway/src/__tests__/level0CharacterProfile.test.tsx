@@ -40,7 +40,7 @@ describe('Level0CharacterPanel Profile sheet (V2c)', () => {
       ['Terminal Craft', 'Not held'],
       ['Steady Voice', 'Not held'],
       ['Study Naila’s camera topology', 'Fact required'],
-      ['Rehearse Brant’s delivery protocol', 'Fact required'],
+      ['Rehearse Ban’s delivery protocol', 'Fact required'],
     ]);
     expect([...panel.querySelectorAll('.level0-character__cost')].map((cost) => cost.textContent)).toEqual(['30 min', '30 min']);
 
@@ -61,7 +61,7 @@ describe('Level0CharacterPanel Profile sheet (V2c)', () => {
     expect(screen.queryByTestId('level0-character-dossier')).not.toBeInTheDocument();
     const left = panel.querySelector('.level0-character__col .level0-character__known') as HTMLElement;
     expect([...left.querySelectorAll('li')].map((item) => item.textContent)).toEqual([
-      'Brant identified the screened service bypass · Brant’s delivery protocol',
+      'Ban identified the screened service bypass · Ban’s delivery protocol',
       'Public delivery processing closes at 22:00 · Lira’s briefing',
       'Lira needs the confiscated clinic medkits · Lira’s briefing',
     ]);

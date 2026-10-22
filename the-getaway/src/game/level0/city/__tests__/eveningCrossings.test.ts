@@ -37,11 +37,11 @@ describe('Block 1 evening stages (F0 §4–§6)', () => {
     expect(result.pa?.minute).toBe(at('21:30'));
     expect(result.george?.minute).toBe(at('21:30'));
     expect(resolveLevel0StageCopy(result.george!.text, false))
-      .toBe('Brant just took his last delivery out. If we needed him, that was him leaving.');
+      .toBe('Ban just took his last delivery out. If we needed him, that was him leaving.');
     expect(result.moments[0].chips.map((chip) => resolveLevel0StageCopy(chip.text, false))).toEqual([
       'Gate accepts deliveries until 22:00',
-      "Needs Brant's protocol",
-      'Brant leaves at 21:30',
+      "Needs Ban's protocol",
+      'Ban leaves at 21:30',
     ]);
   });
 
@@ -63,7 +63,7 @@ describe('Block 1 evening stages (F0 §4–§6)', () => {
       'Curfew begins in 10 minutes. Please complete your journey. Thank you for being verifiable.'
     );
     expect(resolveLevel0StageCopy(result.george!.text, true))
-      .toBe('Ні Бранта, ні Найли. Без когось із них сьогодні всередину не потрапимо.');
+      .toBe('Ні Бана, ні Найли. Без когось із них сьогодні всередину не потрапимо.');
     expect(resolveLevel0StageCopy(crossedSince(at('21:49'), at('21:50'), nailaDone).george!.text, false))
       .toBe('Ten minutes to curfew. The café is stacking chairs.');
   });

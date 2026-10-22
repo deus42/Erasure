@@ -20,7 +20,7 @@ const startNeighborRun = async () => {
   expect(await screen.findByTestId('level0-cover-select')).toBeInTheDocument();
   fireEvent.click(screen.getByTestId('level0-cover-select-confirm'));
   await screen.findByTestId('level0-game-canvas');
-  fireEvent.click(await screen.findByRole('button', {name:'Step outside'}));
+  fireEvent.click(await screen.findByRole('button', {name:/Step outside/}));
 };
 
 describe('Level 0 cover and binary-ability identity', () => {
@@ -94,7 +94,7 @@ describe('Level 0 cover and binary-ability identity', () => {
 
     fireEvent.click(screen.getByTestId('level0-cover-select-confirm'));
     await screen.findByTestId('level0-game-canvas');
-    fireEvent.click(await screen.findByRole('button', {name:'Вийти на вулицю'}));
+    fireEvent.click(await screen.findByRole('button', {name:/Вийти на вулицю/}));
     fireEvent.click(screen.getByTestId('level0-character-open'));
 
     const panel = await screen.findByTestId('level0-character-panel');

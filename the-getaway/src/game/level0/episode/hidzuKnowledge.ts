@@ -39,7 +39,7 @@ export function operationKnownMarkers(run:Level0RunState,uk:boolean):KnownMarker
  const markers:KnownMarker[]=[{id:'safehouse',label:uk?'Сховок':'Safehouse',position:OPERATION_ANCHORS.safehouse,exact:true},{id:'lira',label:uk?'Ліра':'Lira',position:OPERATION_ANCHORS.lira,exact:true}];
  if(run.hidzuEpisode?.operation?.accepted){
   const verified=run.hidzuEpisode.operation.route==='public';
-  markers.push({id:'naila',label:uk?'Найла':'Naila',position:OPERATION_ANCHORS.naila,exact:true},{id:'brant',label:uk?'Брант':'Brant',position:OPERATION_ANCHORS.brant,exact:true},{id:'hidzu',label:verified?(uk?'HIDZU · двір доставок':'HIDZU · delivery yard'):'HIDZU',position:verified?{x:1,y:15.5}:{x:1,y:15},exact:verified});
+  markers.push({id:'naila',label:uk?'Найла':'Naila',position:OPERATION_ANCHORS.naila,exact:true},{id:'brant',label:uk?'Бан':'Ban',position:OPERATION_ANCHORS.brant,exact:true},{id:'hidzu',label:verified?(uk?'HIDZU · двір доставок':'HIDZU · delivery yard'):'HIDZU',position:verified?{x:1,y:15.5}:{x:1,y:15},exact:verified});
  }
  for(const [id,entrance] of Object.entries(OPERATION_HIDING_ENTRANCES))if(run.mapKnowledge.discoveredLocationIds.includes(id)){
   // The known screen has usable ground on both sides. Show the current side,
@@ -53,7 +53,7 @@ export function operationKnownMarkers(run:Level0RunState,uk:boolean):KnownMarker
 }
 const TIMELINE:Record<string,Copy>={
  'mission.accepted':{en:'Accepted Lira’s offer',uk:'Прийнято пропозицію Ліри'},'mission.departed':{en:'Operation departure confirmed',uk:'Підтверджено вихід на операцію'},
- 'contact.naila':{en:'Consulted Naila',uk:'Розмова з Найлою'},'contact.brant':{en:'Consulted Brant',uk:'Розмова з Брантом'},
+ 'contact.naila':{en:'Consulted Naila',uk:'Розмова з Найлою'},'contact.brant':{en:'Consulted Ban',uk:'Розмова з Баном'},
  'route.public':{en:'Public delivery access accepted',uk:'Прийнято публічний доступ доставки'},'route.service':{en:'Entered the service side',uk:'Вхід сервісним обходом'},
  'manifest.recognized':{en:'Recognized the Cold Iron shipment',uk:'Розпізнано партію Cold Iron'},'manifest.studied':{en:'Studied the manifest',uk:'Вивчено накладну'},'manifest.copied':{en:'Copied the manifest',uk:'Скопійовано накладну'},
  'medkits.secured':{en:'Recovered the medkits',uk:'Забрано аптечки'},'medkits.returned':{en:'Handed medkits to Lira; credential issued',uk:'Аптечки передано Лірі; пропуск видано'},'transit.validated':{en:'Outbound credential validated',uk:'Підтверджено транзитний пропуск'},
@@ -62,7 +62,7 @@ const TIMELINE:Record<string,Copy>={
 };
 export function operationDossier(run:Level0RunState,uk:boolean):string[]{
  const t=(en:string,ua:string)=>uk?ua:en;
- const lines=[t('OBJECTIVE · ','ЗАВДАННЯ · ')+operationBeat(run,uk),t('PEOPLE · ','ЛЮДИ · ')+(['lira','naila','brant'] as const).map(id=>`${id==='lira'?t('Lira','Ліра'):id==='naila'?t('Naila','Найла'):t('Brant','Брант')}: ${run.contacts[id].consulted?t('consulted','розмовляли'):t('not consulted','не розмовляли')}`).join('; '),t('KNOWN PLACES · ','ВІДОМІ МІСЦЯ · ')+operationKnownMarkers(run,uk).map(marker=>marker.label+(marker.exact?'':t(' (district only)',' (лише район)'))).join(', '),t('FACTS AND SOURCES','ФАКТИ ТА ДЖЕРЕЛА')];
+ const lines=[t('OBJECTIVE · ','ЗАВДАННЯ · ')+operationBeat(run,uk),t('PEOPLE · ','ЛЮДИ · ')+(['lira','naila','brant'] as const).map(id=>`${id==='lira'?t('Lira','Ліра'):id==='naila'?t('Naila','Найла'):t('Ban','Бан')}: ${run.contacts[id].consulted?t('consulted','розмовляли'):t('not consulted','не розмовляли')}`).join('; '),t('KNOWN PLACES · ','ВІДОМІ МІСЦЯ · ')+operationKnownMarkers(run,uk).map(marker=>marker.label+(marker.exact?'':t(' (district only)',' (лише район)'))).join(', '),t('FACTS AND SOURCES','ФАКТИ ТА ДЖЕРЕЛА')];
  for(const known of Object.values(run.facts.known))lines.push(`${describeLevel0Fact(known.factId,uk)} — ${known.acquisitionIds.map(source=>describeLevel0Source(source,uk)).join(', ')}`);
  for(const research of run.rpg.researchEvents)lines.push(t('Used in research: ','Використано в дослідженні: ')+describeLevel0Fact(research.consumedFactId,uk));
  lines.push(t('TIMELINE','ХРОНОЛОГІЯ'));

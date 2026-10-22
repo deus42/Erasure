@@ -1,0 +1,295 @@
+/* Block 1, V4a: the dialogue window — v9 .pd-card in the V1 palette, above the dock. */
+.level0-dialogue-layer {
+  position: absolute;
+  z-index: 55;
+  inset: 0;
+  background: var(--ui-dim);
+}
+
+.level0-dialogue {
+  position: absolute;
+  bottom: calc(var(--hud-u) * 202);
+  left: 50%;
+  display: grid;
+  grid-template-columns: calc(var(--hud-u) * 116) minmax(0, 1fr);
+  gap: calc(var(--hud-u) * 26);
+  width: min(calc(var(--hud-u) * 880), calc(100vw - 32px));
+  /* Between the dock and the top timeline: time and Paranoia stay in view (GDR-UI-008). */
+  max-height: calc(100vh - var(--hud-u) * 334);
+  grid-template-rows: minmax(0, 1fr);
+  box-sizing: border-box;
+  padding: calc(var(--hud-u) * 26) calc(var(--hud-u) * 30);
+  overflow: hidden;
+  border: 1px solid var(--ui-line);
+  border-radius: calc(var(--hud-u) * 18);
+  background: var(--ui-glass);
+  box-shadow: var(--ui-shadow);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  transform: translateX(-50%);
+}
+
+.level0-dialogue[data-kind='object'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.level0-dialogue[data-kind='george'] {
+  border-left: calc(var(--hud-u) * 2) solid var(--ui-george-line);
+}
+
+.level0-dialogue__who {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: calc(var(--hud-u) * 10);
+}
+
+.level0-dialogue__portrait {
+  display: block;
+  width: calc(var(--hud-u) * 116);
+  height: calc(var(--hud-u) * 116);
+  border: 1px solid var(--ui-line);
+  border-radius: calc(var(--hud-u) * 6);
+  background: var(--ui-bg);
+  object-fit: cover;
+}
+
+.level0-dialogue__orb {
+  width: calc(var(--hud-u) * 76);
+  height: calc(var(--hud-u) * 76);
+}
+
+.level0-dialogue__name {
+  color: var(--ui-text);
+  font: 600 max(11px, calc(var(--hud-u) * 15)) / 1 var(--ui-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.level0-dialogue[data-kind='george'] .level0-dialogue__name {
+  color: var(--ui-george);
+}
+
+.level0-dialogue__main {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--hud-u) * 14);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Long data (the dossier, the feed) scrolls inside; the answers stay in view. */
+.level0-dialogue__main > * {
+  flex: none;
+}
+
+.level0-dialogue__plate {
+  color: var(--ui-blue);
+  font: 500 max(11px, calc(var(--hud-u) * 13)) / 1 var(--ui-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.level0-dialogue__history-hint {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: var(--ui-muted);
+  font: 500 max(11px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
+  letter-spacing: 0.08em;
+}
+
+.level0-dialogue__history {
+  display: grid;
+  gap: calc(var(--hud-u) * 5);
+  margin: 0;
+  padding: 0 0 calc(var(--hud-u) * 10);
+  border-bottom: 1px solid var(--ui-line);
+  color: var(--ui-muted);
+  font-size: max(12px, calc(var(--hud-u) * 14));
+  line-height: 1.4;
+  list-style: none;
+}
+
+.level0-dialogue__history b {
+  margin-right: calc(var(--hud-u) * 8);
+  font: 600 max(11px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.level0-dialogue p {
+  margin: 0;
+}
+
+.level0-dialogue__outcome {
+  padding-bottom: calc(var(--hud-u) * 10);
+  border-bottom: 1px solid var(--ui-line);
+  color: var(--ui-text-soft);
+  font-size: max(13px, calc(var(--hud-u) * 15));
+  line-height: 1.4;
+}
+
+.level0-dialogue__gesture {
+  color: var(--ui-muted);
+  font-size: max(13px, calc(var(--hud-u) * 16));
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.level0-dialogue__main > .level0-dialogue__lines {
+  display: grid;
+  flex: 0 1 auto;
+  gap: calc(var(--hud-u) * 10);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.level0-dialogue__say {
+  color: var(--ui-text);
+  font-size: max(16px, calc(var(--hud-u) * 23));
+  line-height: 1.4;
+}
+
+.level0-dialogue__more {
+  color: var(--ui-text);
+  font-size: max(14px, calc(var(--hud-u) * 18));
+  line-height: 1.45;
+}
+
+.level0-dialogue[data-kind='object'] .level0-dialogue__say,
+.level0-dialogue[data-kind='object'] .level0-dialogue__more {
+  font-size: max(14px, calc(var(--hud-u) * 17));
+}
+
+.level0-dialogue__hint {
+  color: var(--ui-muted);
+  font: 500 max(11px, calc(var(--hud-u) * 12)) / 1.4 var(--ui-mono);
+  letter-spacing: 0.04em;
+}
+
+.level0-dialogue__answers {
+  display: grid;
+  gap: calc(var(--hud-u) * 6);
+  margin: calc(var(--hud-u) * 4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Buttons sit inside .level0-runtime, so these selectors outrank its generic button rules. */
+.level0-dialogue .level0-dialogue__answer {
+  display: grid;
+  grid-template-columns: calc(var(--hud-u) * 28) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--hud-u) * 12);
+  width: 100%;
+  min-height: 0;
+  padding: calc(var(--hud-u) * 9) calc(var(--hud-u) * 12);
+  border: 1px solid transparent;
+  border-radius: calc(var(--hud-u) * 6);
+  background: none;
+  color: var(--ui-text);
+  font: 400 max(14px, calc(var(--hud-u) * 17)) / 1.35 var(--ui-font);
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.level0-dialogue .level0-dialogue__answer:hover:not(:disabled),
+.level0-dialogue .level0-dialogue__answer:focus-visible {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--ui-button) 18%, transparent);
+  outline: none;
+}
+
+.level0-dialogue .level0-dialogue__answer:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--ui-blue-line);
+}
+
+.level0-dialogue .level0-dialogue__answer:disabled {
+  color: var(--ui-muted);
+  cursor: default;
+  opacity: 1;
+}
+
+.level0-dialogue__key {
+  display: grid;
+  place-items: center;
+  width: calc(var(--hud-u) * 24);
+  height: calc(var(--hud-u) * 24);
+  min-width: 18px;
+  min-height: 18px;
+  border: 1px solid var(--ui-line);
+  border-radius: calc(var(--hud-u) * 4);
+  color: var(--ui-muted);
+  font: 600 max(11px, calc(var(--hud-u) * 12)) / 1 var(--ui-mono);
+}
+
+.level0-dialogue__text {
+  min-width: 0;
+}
+
+.level0-dialogue__chip {
+  display: inline-flex;
+  align-items: center;
+  margin-right: calc(var(--hud-u) * 10);
+  padding: calc(var(--hud-u) * 4) calc(var(--hud-u) * 7);
+  border: 1px solid var(--ui-line);
+  border-radius: calc(var(--hud-u) * 3);
+  color: var(--ui-muted);
+  font: 600 max(11px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  vertical-align: 0.15em;
+}
+
+.level0-dialogue__chip[data-lit='true'] {
+  border-color: var(--ui-blue-line);
+  color: var(--ui-blue);
+}
+
+.level0-dialogue__cost {
+  display: inline-flex;
+  gap: calc(var(--hud-u) * 10);
+  font: 500 max(11px, calc(var(--hud-u) * 13)) / 1 var(--ui-mono);
+  white-space: nowrap;
+}
+
+.level0-dialogue__cost [data-kind='time'] {
+  color: var(--ui-amber);
+}
+
+.level0-dialogue__cost [data-kind='paranoia'] {
+  color: var(--ui-blue);
+}
+
+.level0-dialogue__cost [data-kind='danger'] {
+  color: var(--ui-danger);
+}
+
+.level0-dialogue__cost [data-kind='locked'] {
+  color: var(--ui-muted);
+  white-space: normal;
+  text-align: right;
+}
+
+.level0-runtime.is-compact .level0-dialogue {
+  grid-template-columns: calc(var(--hud-u) * 72) minmax(0, 1fr);
+  gap: calc(var(--hud-u) * 18);
+}
+
+.level0-runtime.is-compact .level0-dialogue[data-kind='object'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.level0-runtime.is-compact .level0-dialogue__portrait {
+  width: calc(var(--hud-u) * 72);
+  height: calc(var(--hud-u) * 72);
+}
+
+.level0-runtime.is-compact .level0-dialogue__say {
+  font-size: max(15px, calc(var(--hud-u) * 19));
+}

@@ -1240,7 +1240,7 @@ const Level0RuntimeShell = () => {
                 ? (ukrainian ? 'Вже вивчено' : 'Already studied')
                 : option.id === 'research.naila_camera_topology'
                   ? (ukrainian ? 'Спершу поговоріть із Найлою' : 'Talk to Naila first')
-                  : (ukrainian ? 'Спершу поговоріть із Брантом' : 'Talk to Brant first'),
+                  : (ukrainian ? 'Спершу поговоріть із Баном' : 'Talk to Ban first'),
             disabled: state !== 'available' || pendingSafehouseAction !== null,
             onClick: () => requestResearch(option.id),
           };
