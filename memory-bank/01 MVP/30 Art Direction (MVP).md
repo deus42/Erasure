@@ -126,6 +126,7 @@ Blue hour becomes authoritative at `20:00` and curfew at `22:00`. Their complete
 - The accepted block receives the 2026-08-10 wet recipe (`art/blender/get205/manifests/wet-blue-black-v4.json`): wet asphalt and sidewalks from source-rendered Cycles reflections, cool facade grading, cyan only on devices, red only on threats, amber only in windows, entrances, and lamps.
 - The pass recolours existing lights only. Geometry and camera are frozen by fingerprint; no light is added, moved, or turned.
 - Colour target (step B, saturated by requester decision 2026-10-19): at most 55% neutral pixels and a 69–75% cool share of chromatic pixels, measured by the frozen ruler `docs/specs/block-1/tools/palette_balance.py`. Only the requester changes the ruler.
+- The requester accepted the W1 look 19r1 outside that target (2026-10-20): 63.4% neutral, 7.9% warm, 28.4% cool, 78.3% cool share. Street objects of B1-W2 keep each value within 2 points of 19r1 (requester decision 2026-10-22); nobody re-cools the world to reach the original target.
 - Plates ship at 1× (1586×992) for DPR 1 and 2× (3172×1984) for DPR 2.
 - Lit/dim/off windows 15/15/70 is provisional until the requester's visual review.
 - The trees of the 2026-08-10 bake are objects, not light; they belong to block staging (B1-W3), not to this pass (F0 §11).
