@@ -1,20 +1,22 @@
 import {createHidzuOperation,syncOperation,setOperationNode,chooseOperation,operationGate,operationBeat,interactOperation} from '../hidzuOperation';
-import {createInitialLevel0RunState,departLevel0Operation} from '../../runtime/safehouse';
+import {applyClockResult,createInitialLevel0RunState,departLevel0Operation} from '../../runtime/safehouse';
 import {getOperationDialogue} from '../hidzuOperationDialogue';
+import {jumpWorldClockMinutes} from '../../runtime/worldClock';
 import {episodeProgress} from '../hidzuEpisode';
 import type {Level0RunState} from '../../runtime/types';
 const start=()=>chooseOperation(syncOperation(createInitialLevel0RunState('branch-proof','cover.neighbor'),createHidzuOperation()),'begin');
 const choose=(run:Level0RunState,node:Parameters<typeof setOperationNode>[1],id:string)=>chooseOperation(setOperationNode(run,node),id);
 const accepted=()=>choose(start(),'lira','accept');
-const departed=()=>{const run=departLevel0Operation(accepted(),{x:0,y:0}).run;run.hidzuEpisode!.operation!.departed=true;return run;};
+const atMinute=(run:Level0RunState,minute:number)=>applyClockResult(run,jumpWorldClockMinutes(run.worldClock,minute-run.worldClock.currentMinute,run.completion));
+const departed=(prepared=accepted())=>{const run=departLevel0Operation(setOperationNode(prepared,null),{x:0,y:0}).run;run.hidzuEpisode!.operation!.departed=true;return run;};
 describe('authored operation consequences',()=>{
  it('charges the previewed information cost once, while optional refusals leave the mission viable',()=>{
   let run=accepted();run.abilities.heldAbilityIds=[];const initial=run.worldClock.currentMinute;
   run=choose(run,'lira','read_stakes');expect(run.worldClock.currentMinute).toBe(initial+5);
   expect(chooseOperation(run,'read_stakes').worldClock.currentMinute).toBe(initial+5);
-  run=choose(run,'brant','consult');expect(run.worldClock.currentMinute).toBe(initial+15);
+  run=choose(run,'brant','consult');expect(run.worldClock.currentMinute).toBe(initial+20);
   expect(Object.values(run.rpg.gateResolutions).some(v=>v.gateId==='gate.brant_credibility'&&v.path==='costed')).toBe(true);
-  run=choose(run,'brant','consult');expect(run.worldClock.currentMinute).toBe(initial+15);
+  run=choose(run,'brant','consult');expect(run.worldClock.currentMinute).toBe(initial+20);
   const none=departed();expect(operationBeat(none,false)).toContain('Recover');
  });
  it('retains a protected Naila contact and explicit departure confirmation without granting the mission item',()=>{
@@ -24,14 +26,22 @@ describe('authored operation consequences',()=>{
   expect(run.hidzuEpisode?.operation?.departed).toBe(false);expect(run.completion.medkitsReturned).toBe(false);
   const cancelled=chooseOperation(run,'leave');expect(cancelled.hidzuEpisode?.operation?.node).toBeNull();
  });
- it('honors delivery commitment, manual review, curfew closure and interrupted-verification feedback',()=>{
-  let run=departed();const startMinute=run.worldClock.currentMinute;
-  run=choose(run,'gate','public_entry');expect(run.hidzuEpisode?.operation?.network.verificationSeconds).toBe(0);expect(run.hidzuEpisode?.operation?.publicAuthorized).toBe(false);
-  const acceptedEpisode=JSON.parse(JSON.stringify(run.hidzuEpisode!));acceptedEpisode.operation.network.verificationState='accepted';
-  run=syncOperation(run,acceptedEpisode);expect(run.hidzuEpisode?.operation?.publicAuthorized).toBe(true);
-  run.worldClock.curfewActive=true;run=syncOperation(run,run.hidzuEpisode!);expect(run.hidzuEpisode?.operation?.publicAuthorized).toBe(false);
-  expect(choose(run,'gate','public_entry').hidzuEpisode?.operation?.network.verificationState).toBe('accepted');
-  let manual=departed();manual=choose(manual,'gate','manual_review');expect(manual.worldClock.currentMinute).toBe(startMinute+10);expect(manual.hidzuEpisode?.operation?.publicAuthorized).toBe(true);
+ it('requires Brant and the public window, rejects manual review, and retains legacy interruption feedback',()=>{
+  let missing=atMinute(departed(),1270);
+  missing=setOperationNode(missing,'gate');
+  expect(chooseOperation(missing,'public_entry')).toEqual(missing);
+  expect(chooseOperation(missing,'manual_review')).toEqual(missing);
+  expect(getOperationDialogue(missing,false)!.choices.some(c=>c.id==='manual_review')).toBe(false);
+  let run=departed(choose(accepted(),'brant','consult'));
+  const early=setOperationNode(atMinute(run,1259),'gate');
+  expect(chooseOperation(early,'public_entry')).toEqual(early);
+  run=choose(atMinute(run,1270),'gate','public_entry');
+  expect(run.worldClock.currentMinute).toBe(1280);
+  expect(run.hidzuEpisode?.operation?.network.verificationSeconds).toBeNull();
+  expect(run.hidzuEpisode?.operation?.network.verificationState).toBe('accepted');
+  expect(run.hidzuEpisode?.operation?.publicAuthorized).toBe(true);
+  const late=setOperationNode(atMinute(departed(choose(accepted(),'brant','consult')),1320),'gate');
+  expect(chooseOperation(late,'public_entry')).toEqual(late);
   const interrupted=JSON.parse(JSON.stringify(departed().hidzuEpisode!));interrupted.operation.network.verificationState='incomplete';
   expect(syncOperation(departed(),interrupted).hidzuEpisode?.feedback).toBe('operation.incomplete');
  });
@@ -53,7 +63,7 @@ describe('authored operation consequences',()=>{
   run.surveillance.directlyObserved=true;expect(choose(run,'blend','blend').hidzuEpisode?.operation?.network.blending).toBe(false);
  });
  it('shows missing systems as NOT MET, records clean access separately and limits the action to one use',()=>{
-  let run=departed();expect(operationGate(run,'gate.camera_loop',false).status).toBe('not-met');
+  let run=atMinute(departed(choose(accepted(),'naila','consult')),1320);expect(operationGate(run,'gate.camera_loop',false).status).toBe('not-met');
   run.abilities.heldAbilityIds.push('ability.terminal_craft','ability.trace_discipline');
   expect(operationGate(run,'gate.camera_loop',false).status).toBe('met');
   run=choose(run,'camera','loop');expect(run.hidzuEpisode?.operation?.cameraStartClean).toBe(true);expect(run.hidzuEpisode?.operation?.cameraStartingSeconds).toBe(0);
@@ -91,13 +101,14 @@ it('resolves an explicit nearby contact over a closer queue and rejects a distan
 });
 
 it('opens delivery verification beside the visible guard on the public pavement',()=>{
- const run=departed();run.hidzuEpisode!.position={x:-3.6,y:13.3};
+ const run=atMinute(departed(choose(accepted(),'brant','consult')),1270);run.hidzuEpisode!.position={x:-3.6,y:13.3};
  const opened=interactOperation(run);
  expect(opened.hidzuEpisode?.operation?.node).toBe('gate');
  expect(opened.hidzuEpisode?.operation?.publicAuthorized).toBe(false);
  const committed=chooseOperation(opened,'public_entry');
- expect(committed.hidzuEpisode?.operation?.network.verificationSeconds).toBe(0);
- expect(committed.hidzuEpisode?.operation?.publicAuthorized).toBe(false);
+ expect(committed.hidzuEpisode?.operation?.network.verificationSeconds).toBeNull();
+ expect(committed.hidzuEpisode?.operation?.publicAuthorized).toBe(true);
+ expect(committed.worldClock.currentMinute).toBe(1280);
 });
 
 it('publishes a missed interaction so the scene cannot overwrite it with stale blocked feedback',()=>{
@@ -112,12 +123,12 @@ it('keeps George factual about harmless public visibility and the available next
  const run=departed();run.surveillance.directlyObserved=true;
  const dialogue=getOperationDialogue(setOperationNode(run,'george'),false)!;
  expect(dialogue.lines.join(' ')).toContain('Delivery verification remains available');
- expect(dialogue.lines.join(' ')).toContain('Approach the checkpoint');
+ expect(dialogue.lines.join(' ')).toContain('From 21:00 the checkpoint takes deliveries');
  expect(dialogue.lines.join(' ')).not.toContain('Unavailable:');
 });
 
-it('does not report service entry while still on the public frontage',()=>{
- let run=departed();
+it('does not report scheduled Naila service entry while still on the public frontage',()=>{
+ let run=atMinute(departed(choose(accepted(),'naila','consult')),1320);
  run=syncOperation(run,{...run.hidzuEpisode!,position:{x:-3.6,y:13.3}});
  expect(run.mission).toBe('L0_OPERATION_DEPARTED');
  expect(run.hidzuEpisode?.operation?.route).toBe('unentered');

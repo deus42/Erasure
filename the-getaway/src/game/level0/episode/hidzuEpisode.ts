@@ -1,4 +1,4 @@
-import { HIDZU_CAMERA_TERMINAL, observeHidzuNetwork } from './hidzuNetwork';
+import { HIDZU_CAMERA_TERMINAL, observeHidzuNetwork, type HidzuEveningConditions } from './hidzuNetwork';
 import type { WorldPoint } from '../layout/types';
 import { HIDZU_ACCEPTED_GEOMETRY as geometry } from './hidzuAcceptedGeometry';
 
@@ -84,6 +84,9 @@ export const EPISODE_BLOCKERS: EpisodeRect[] = [
   {x:2.66,y:3.89,w:.52,h:5.79}, // Reference frontage screen.
   {x:-5.49,y:-5.03,w:.14,h:3.06}, // Transit rear glazing.
 ];
+// GET-224: collision-only closures; accepted source geometry and sight stay unchanged.
+export const EPISODE_SERVICE_GATE: EpisodeRect = {x:-.32,y:10.4,w:6.5,h:.28};
+export const EPISODE_NORTH_CLOSURE: EpisodeRect = {x:-.32,y:14.92,w:.24,h:6.58};
 const distance = (a: WorldPoint, b: WorldPoint): number => Math.hypot(a.x-b.x,a.y-b.y);
 export const insidePolygon = (p:WorldPoint,polygon:WorldPoint[]):boolean => {
   let inside=false;
@@ -105,10 +108,10 @@ export const episodeGateOccupied = (p:WorldPoint,radius=.22):boolean => {
   const arm=EPISODE_BLOCKERS[0];
   return p.x>arm.x-radius&&p.x<arm.x+arm.w+radius&&p.y>arm.y-radius&&p.y<arm.y+arm.h+radius;
 };
-export const episodeWalkable = (p: WorldPoint, radius=.22, publicAuthorized=false): boolean => {
+export const episodeWalkable = (p: WorldPoint, radius=.22, publicAuthorized=false, serviceGapOpen=false): boolean => {
   const px=geometry.origin.x+(p.x+p.y)*(geometry.axisX.x-geometry.origin.x);
   const py=geometry.origin.y+(p.x-p.y)*(geometry.axisX.y-geometry.origin.y);
-  return px>65&&px<1505&&py>365&&py<900&&!hitsSource(p,radius)&&!EPISODE_BLOCKERS.slice(publicAuthorized ? 1 : 0).some(r=>
+  return px>65&&px<1505&&py>365&&py<900&&!hitsSource(p,radius)&&![...EPISODE_BLOCKERS.slice(publicAuthorized ? 1 : 0), EPISODE_NORTH_CLOSURE, ...(serviceGapOpen?[]:[EPISODE_SERVICE_GATE])].some(r=>
     p.x>r.x-radius&&p.x<r.x+r.w+radius&&p.y>r.y-radius&&p.y<r.y+r.h+radius);
 };
 /** Source footprints along the camera ground ray; sprite alpha decides actual screen overlap. */
@@ -176,21 +179,21 @@ export const episodeSightDistance=(origin:WorldPoint,direction:WorldPoint,range=
   }
   return nearest;
 };
-export const guardSeesPlayer = (player:WorldPoint,guard:WorldPoint,facing:WorldPoint,sneaking=false):boolean => {
-  const d=distance(player,guard);if(d>(sneaking?4.6:6.4))return false;if(d<.01)return true;
+export const guardSeesPlayer = (player:WorldPoint,guard:WorldPoint,facing:WorldPoint):boolean => {
+  const d=distance(player,guard);if(d>6.4)return false;if(d<.01)return true;
   const direction={x:(player.x-guard.x)/d,y:(player.y-guard.y)/d};
   if(direction.x*facing.x+direction.y*facing.y<.55)return false;
   return episodeSightDistance(guard,direction,d)>=d;
 };
 
-export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,seconds:number,sneaking=false):HidzuEpisodeState {
+export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,seconds:number,conditions:HidzuEveningConditions={needleActive:false,serviceGapOpen:false}):HidzuEpisodeState {
   const progress = {...episodeProgress(state)};
   if(state.phase==='captured'||state.phase==='complete'||progress.conversation)return state;
   const dt=Math.min(.05,Math.max(0,seconds));const length=Math.hypot(input.x,input.y);
   const velocity=length>.01?{x:input.x/length,y:input.y/length}:{x:0,y:0};
-  const speed=sneaking?1.6:3.4;let p={...state.position};
-  const nx={x:p.x+velocity.x*speed*dt,y:p.y};if(episodeWalkable(nx,.22,state.operation?.publicAuthorized||episodeGateOccupied(state.position)))p=nx;
-  const ny={x:p.x,y:p.y+velocity.y*speed*dt};if(episodeWalkable(ny,.22,state.operation?.publicAuthorized||episodeGateOccupied(state.position)))p=ny;
+  const speed=3.4;let p={...state.position};
+  const nx={x:p.x+velocity.x*speed*dt,y:p.y};if(episodeWalkable(nx,.22,state.operation?.publicAuthorized||episodeGateOccupied(state.position),conditions.serviceGapOpen))p=nx;
+  const ny={x:p.x,y:p.y+velocity.y*speed*dt};if(episodeWalkable(ny,.22,state.operation?.publicAuthorized||episodeGateOccupied(state.position),conditions.serviceGapOpen))p=ny;
   const elapsed=state.elapsed+dt;
   const security = {...episodeSecurity(state)};
   let guard = episodeGuardPose(state);
@@ -212,8 +215,8 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
       }
     }
   }
-  const humanSees = guardSeesPlayer(p,guard.position,guard.facing,sneaking) ||
-    guardSeesPlayer(p,EPISODE_SECURITY,{x:.4,y:-Math.sqrt(.84)},sneaking);
+  const humanSees = guardSeesPlayer(p,guard.position,guard.facing) ||
+    guardSeesPlayer(p,EPISODE_SECURITY,{x:.4,y:-Math.sqrt(.84)});
   const operation=state.operation ? {...state.operation} : undefined;
   let cameraFeedback:string|null=null;let feedConcern=false;
   if(operation&&operation.cameraStartingSeconds!==null){
@@ -226,7 +229,7 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
       }
     }
   }
-  const observation=operation ? observeHidzuNetwork({network:operation.network,player:p,dt,elapsed,suspicion:state.suspicion,publicAuthorized:operation.publicAuthorized,handling:progress.extractionSeconds!==null,medkits:operation.medkits,cameraLoopActive:operation.cameraUntil>elapsed,humanSees,lastSeen:security.lastSeen,sees:(player,observer,facing)=>guardSeesPlayer(player,observer,facing,sneaking)}) : null;
+  const observation=operation ? observeHidzuNetwork({network:operation.network,player:p,dt,elapsed,suspicion:state.suspicion,publicAuthorized:operation.publicAuthorized,handling:progress.extractionSeconds!==null,medkits:operation.medkits,cameraLoopActive:operation.cameraUntil>elapsed,humanSees,lastSeen:security.lastSeen,sees:(player,observer,facing)=>guardSeesPlayer(player,observer,facing)},conditions) : null;
   if(operation&&observation)operation.network=observation.network;
   const visible=observation?.visible??humanSees;
   const protectedHandling = progress.extractionSeconds !== null || Boolean(state.operation?.medkits);
@@ -349,7 +352,7 @@ export const EPISODE_COPY:Record<string,{en:string;uk:string}>={
   'operation.verifying':{en:'Security: Stay in the pedestrian lane for three seconds. Leaving now creates Suspicious; it does not authorize entry.',uk:'Охорона: Залишайтеся в пішохідній смузі три секунди. Вихід зараз створить підозру, але не дасть доступу.'},
   'operation.incomplete':{en:'George: Verification was left incomplete. Security is suspicious. Break observation and reach cover.',uk:'George: Ви залишили перевірку незавершеною. Охорона підозрює вас. Вийдіть з поля зору й дістаньтеся укриття.'},
   'operation.blending':{en:'George: Hold your place in the queue. Attention only clears while you remain unobserved in this context.',uk:'George: Залишайтеся в черзі. Увага спаде, лише поки ви непомітні в цьому контексті.'},
-  'operation.curfew':{en:'George: Public processing has closed. Use the service route; curfew itself does not raise Paranoia.',uk:'George: Публічний прийом закрито. Скористайтеся сервісним обходом; сама комендантська година не підвищує параною.'},
+  'operation.curfew':{en:'George: Public processing has closed. The service side opens to anyone holding Naila’s camera map.',uk:'George: Публічний прийом закрито. Службовий бік відкритий для того, хто має схему камер Найли.'},
   'operation.interception':{en:'Security intercepted you. Read the available responses and their costs.',uk:'Охорона перехопила вас. Перевірте доступні відповіді та їхню ціну.'},
   'operation.captured':{en:'Identity confirmed. Restart Attempt restores your recorded departure.',uk:'Ідентичність підтверджено. Перезапуск відновить зафіксований вихід.'},
   'operation.intro':{en:'George: Lira is beside the crossing. Hear her offer before heading toward HIDZU.',uk:'George: Ліра біля переходу. Вислухайте її пропозицію перед виходом до HIDZU.'},
@@ -363,7 +366,7 @@ export const EPISODE_COPY:Record<string,{en:string;uk:string}>={
   'operation.withdraw':{en:'George: You have a moment to move. Reach physical cover; security still remembers you.',uk:'George: Є мить, щоб рушити. Дістаньтеся фізичного укриття; охорона ще пам’ятає вас.'},
   'operation.camera':{en:'George: The logistics feed is looping briefly. Other observers are still active.',uk:'George: Канал логістики коротко зациклено. Інші спостерігачі залишаються активними.'},
   'operation.no_interaction':{en:'George: Move close to a contact or terminal, then interact. The current beat names your next objective.',uk:'George: Підійдіть до контакту або термінала й взаємодійте. Поточний етап вказує наступну мету.'},
-  'episode.intro':{en:'George: The medkits are in HIDZU’s service locker. The front gate is controlled. Find a way around; bring the case back here. Click to move · WASD · E interact · Shift walk quietly · O observe.',uk:'George: Аптечки в сервісній шафі HIDZU. Головний вхід під охороною. Знайдіть обхід і поверніть ящик сюди. Клік / WASD — рух · E — дія · Shift — тихий крок · O — огляд.'},
+  'episode.intro':{en:'George: The medkits are in HIDZU’s service locker. The front gate is controlled. Find a way around; bring the case back here. Click to move · WASD · E interact · O observe.',uk:'George: Аптечки в сервісній шафі HIDZU. Головний вхід під охороною. Знайдіть обхід і поверніть ящик сюди. Клік / WASD — рух · E — дія · O — огляд.'},
   'episode.contact':{en:'George: The worker knows this frontage. You can ask about the service route or watch it yourself.',uk:'George: Робітник знає це подвір’я. Можете запитати про сервісний обхід або розвідати його самі.'},
   'episode.gate':{en:'HIDZU security: Authorized staff only. Step away from the barrier. George: The service route on the right stays open.',uk:'Охорона HIDZU: Лише для персоналу. Відійдіть від шлагбаума. George: Сервісний обхід праворуч відкритий.'},
   'episode.seen':{en:'Security has noticed you. Break the sightline behind the service screen or leave the yard.',uk:'Охорона вас помітила. Сховайтеся за сервісною огорожею або залиште подвір’я.'},

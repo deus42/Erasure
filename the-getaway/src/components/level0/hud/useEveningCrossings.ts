@@ -8,6 +8,7 @@ import {
   type Level0StageCopy,
 } from '../../../game/level0/city/streetMoments';
 import type { Level0RunState } from '../../../game/level0/runtime/types';
+import { level0ContactPassed } from '../../../game/level0/episode/eveningTimetable';
 
 export type Level0QueuedStageMoment = Level0EveningCrossing['moments'][number];
 
@@ -47,8 +48,8 @@ const publishPaAnnouncement = (announcement: Level0PaAnnouncement): void => {
 };
 
 export const eveningContextOf = (run: Level0RunState): Level0EveningContext => ({
-  courierPassed: Boolean(run.facts.known['fact.brant.delivery_protocol']),
-  nailaPassed: Boolean(run.facts.known['fact.naila.camera_topology']),
+  courierPassed: level0ContactPassed(run, 'brant'),
+  nailaPassed: level0ContactPassed(run, 'naila'),
   insideSafehouse: run.safehouse.insideBoundary,
 });
 

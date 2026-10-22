@@ -1,3 +1,4 @@
+import { level0Available, level0ContactPassed } from './eveningTimetable';
 import { applyLevel0GroundingAction, applyLevel0DifficultEscapeRelief } from '../city/grounding';
 import { HIDZU_CAMERA_TERMINAL, createHidzuNetwork, isHidzuRestrictedPoint, type HidzuNetwork } from './hidzuNetwork';
 import type { Level0RunState } from '../runtime/types';
@@ -105,6 +106,15 @@ function advance(run:Level0RunState,minutes:number):Level0RunState {return apply
 function stress(run:Level0RunState,amount:number,source:string):Level0RunState {
   return applyLevel0ParanoiaEffect(run,{eventId:`${source}.${run.hidzuEpisode!.operation!.events.length}`,amount,sourceId:source,feedbackId:source}).run;
 }
+function observedContact(run:Level0RunState,contact:'lira'|'brant'|'naila'):Level0RunState {
+  if(!run.surveillance.directlyObserved)return run;
+  return applyLevel0ParanoiaEffect(run,{eventId:`contact.${contact}.observed`,amount:5,
+    sourceId:run.hidzuEpisode!.operation!.network.witnessedSource??'security.human',feedbackId:`contact.${contact}.observed`}).run;
+}
+function networkStress(run:Level0RunState,id:string,amount:number,sourceId:string):Level0RunState {
+  const ordinal=run.rpg.paranoiaEvents.filter(event=>event.eventId.startsWith(`${id}.`)).length+1;
+  return applyLevel0ParanoiaEffect(run,{eventId:`${id}.${ordinal}`,amount,sourceId,feedbackId:id}).run;
+}
 export const canPhysicallyEscape=(run:Level0RunState):boolean=>hasLitAbility(run,'ability.slip_away')||!run.hidzuEpisode?.operation?.events.some(event=>event.id==='interception.escape');
 export function operationGate(run:Level0RunState,id:Level0GateId,allowCosted=true) {
   const requirement=LEVEL0_GATE_CATALOG[id];
@@ -127,7 +137,7 @@ export function chooseOperation(run:Level0RunState,choice:string):Level0RunState
   if(choice==='dossier')return setOperationNode(next,'dossier');
   if(choice==='george')return setOperationNode(next,'george');
   if(node==='intro'&&choice==='begin'){record(next,'intro','George established the Miami and Cold Iron lead');return close();}
-  if(node==='lira'){
+  if(node==='lira'&&level0Available('contact.lira',next.worldClock.currentMinute)){
     if(choice==='read_stakes'&&!next.facts.known['fact.lira.stakes']){
       commitOperationGate(next,'gate.lira_read_stakes');fact(next,'fact.lira.stakes','lira');
       if(!hasLitAbility(next,'ability.read_people'))next=advance(next,5);
@@ -137,7 +147,7 @@ export function chooseOperation(run:Level0RunState,choice:string):Level0RunState
       op.accepted=true;next.mission='L0_PREPARATION';next.contacts.lira.consulted=true;
       for(const id of ['fact.lira.medkits_seized','fact.lira.public_entrance','fact.lira.curfew_service_side','fact.lira.midnight_deadline','fact.lira.passage_bargain'])fact(next,id,'lira');
       for(const id of ['contact.naila','contact.brant','site.hidzu'])if(!next.mapKnowledge.discoveredLocationIds.includes(id))next.mapKnowledge.discoveredLocationIds.push(id);
-      record(next,'mission.accepted','Recover clinic medicine for passage before midnight');ep.feedback='operation.prepare';return close();
+      record(next,'mission.accepted','Recover clinic medicine for passage before midnight');ep.feedback='operation.prepare';next=advance(observedContact(next,'lira'),15);return close();
     }
     if(choice==='handoff'&&op.medkits&&!next.completion.medkitsReturned&&operationClear(next)){
       next.completion.medkitsReturned=true;next.safehouse.transitCredentialState='issued';next.mission='L0_TRANSIT_VALIDATION';
@@ -145,7 +155,7 @@ export function chooseOperation(run:Level0RunState,choice:string):Level0RunState
       record(next,'medkits.returned',op.evidence);ep.feedback='operation.transit';return close();
     }
   }
-  if((node==='naila'||node==='brant')&&choice==='consult'&&op.accepted){
+  if((node==='naila'||node==='brant')&&choice==='consult'&&op.accepted&&level0Available(`contact.${node}`,next.worldClock.currentMinute)){
     if(next.contacts[node].consulted)return close();
     next.contacts[node].consulted=true;
     if(node==='naila'){
@@ -155,9 +165,9 @@ export function chooseOperation(run:Level0RunState,choice:string):Level0RunState
       next.mapKnowledge.discoveredTerminalIds=[...new Set([...next.mapKnowledge.discoveredTerminalIds,'terminal.camera_loop'])];
     }else {fact(next,'fact.brant.delivery_protocol','brant');fact(next,'fact.brant.delivery_window','brant');fact(next,'fact.brant.service_route','brant');ep.contactSpoken=true;ep.progress={...episodeProgress(ep),routeKnown:true,patrolKnown:true};}
     const gateId=node==='naila'?'gate.naila_opsec':'gate.brant_credibility';
-    const costed=operationGate(next,gateId).path==='costed';commitOperationGate(next,gateId);
+    commitOperationGate(next,gateId);
     record(next,`contact.${node}`,'Consulted');ep.feedback=`operation.${node}`;
-    if(costed)next=node==='naila'?stress(next,5,'contact.naila.pressure'):advance(next,10);
+    next=advance(observedContact(next,node),15);
     return setOperationNode(next,node);
   }
   if(node==='safehouse'){
@@ -169,13 +179,12 @@ export function chooseOperation(run:Level0RunState,choice:string):Level0RunState
       record(next,'transit.validated',`Deadline margin ${1440-next.worldClock.currentMinute} minutes`);ep.feedback='operation.complete';return setOperationNode(next,'debrief');
     }
   }
-  if(node==='gate'&&choice==='public_entry'&&op.departed&&!next.worldClock.curfewActive&&next.surveillance.level==='clear'&&
-    (hasLitAbility(next,'ability.blend_in')||Boolean(next.facts.known['fact.brant.delivery_protocol']))){
-    commitOperationGate(next,'gate.public_blend');op.network.verificationSeconds=0;op.network.verificationOrigin={...ep.position};op.network.verificationState='processing';ep.gateChecked=true;record(next,'verification.committed','Remain in the pedestrian lane for three seconds; leaving creates Suspicious');ep.feedback='operation.verifying';return close();
-  }
-  if(node==='gate'&&choice==='manual_review'&&op.departed&&!next.worldClock.curfewActive&&next.surveillance.level==='clear'){
-    next.rpg=commitLevel0GateVerdict(next,{gateId:'gate.public_blend',path:'costed',acceptCostedPath:true,contextIds:['hidzu.full-operation','manual-review']}).run.rpg;
-    op.network.verificationState='manual_review';op.publicAuthorized=true;op.route='public';ep.gateChecked=true;record(next,'route.public','Ten-minute delivery review accepted');next=advance(next,10);return setOperationNode(next,null);
+  if(node==='gate'&&choice==='public_entry'&&op.departed&&level0Available('route.public_check',next.worldClock.currentMinute)&&
+    level0ContactPassed(next,'brant')&&next.surveillance.level==='clear'&&!op.publicAuthorized){
+    op.network.verificationSeconds=null;op.network.verificationOrigin=null;op.network.verificationState='accepted';
+    op.publicAuthorized=true;op.route='public';ep.gateChecked=true;
+    record(next,'route.public','Ten-minute delivery check accepted');ep.feedback='operation.public';
+    next=advance(next,10);return setOperationNode(next,null);
   }
   if(node==='cache'&&op.departed){
     if(choice==='extract'&&!op.medkits&&operationClear(next)){
@@ -202,9 +211,9 @@ export function chooseOperation(run:Level0RunState,choice:string):Level0RunState
   if(node==='blend'&&choice==='blend'&&!next.surveillance.directlyObserved&&!next.worldClock.curfewActive&&hasLitAbility(next,'ability.blend_in')){
     op.network.blending=true;record(next,'context.blend','Waiting credibly in the transit queue');ep.feedback='operation.blending';return close();
   }
-  if(node==='camera'&&choice==='loop'&&op.departed&&op.cameraHistory==='unused'&&hasLitAbility(next,'ability.terminal_craft')&&operationClear(next)){
+  if(node==='camera'&&choice==='loop'&&level0Available('terminal.camera_loop',next.worldClock.currentMinute)&&level0ContactPassed(next,'naila')&&op.departed&&op.cameraHistory==='unused'&&hasLitAbility(next,'ability.terminal_craft')&&operationClear(next)){
     commitOperationGate(next,'gate.camera_loop');commitOperationGate(next,'gate.camera_trace');
-    op.cameraStartClean=hasLitAbility(next,'ability.trace_discipline')||Boolean(next.facts.known['fact.naila.camera_topology']);
+    op.cameraStartClean=true;
     op.cameraStartingSeconds=0;record(next,'camera.started','Three-second live terminal access');ep.feedback='operation.camera_start';return close();
   }
   if(node==='interception'){
@@ -214,8 +223,8 @@ export function chooseOperation(run:Level0RunState,choice:string):Level0RunState
       next.worldClock=acquirePauseOwner(releasePauseOwner(next.worldClock,'dialogue'),'failure');
       op.node=null;op.revision++;ep.feedback='operation.captured';ep.progress={...episodeProgress(ep),conversation:null};return next;
     }
-    if(choice==='talk'&&op.interceptions<=1&&(hasLitAbility(next,'ability.negotiate')||hasLitAbility(next,'ability.steady_voice')||Boolean(next.facts.known['fact.brant.delivery_protocol']))){
-      commitOperationGate(next,hasLitAbility(next,'ability.steady_voice')&&!hasLitAbility(next,'ability.negotiate')?'gate.intercept_composure':'gate.intercept_social');
+    if(choice==='talk'&&hasLitAbility(next,'ability.steady_voice')&&!op.events.some(event=>event.id==='interception.social')){
+      commitOperationGate(next,'gate.intercept_composure');
       record(next,'interception.social','Five-minute manual review; ordered to withdraw');next=advance(next,5);
     }else if(choice==='evade'&&hasLitAbility(next,'ability.slip_away')){
       commitOperationGate(next,'gate.intercept_evasion');record(next,'interception.evasion','Five-minute supported evasion');next=advance(next,5);
@@ -224,7 +233,7 @@ export function chooseOperation(run:Level0RunState,choice:string):Level0RunState
     }else return run;
     if(next.mission==='L0_FAILED')return next;
     const live=next.hidzuEpisode!;live.phase=live.operation!.medkits?'return':'infiltrate';live.suspicion=65;
-    live.operation!.publicAuthorized=false;live.operation!.network.escapeGrace=8;live.feedback='operation.withdraw';
+    live.operation!.network.escapeGrace=8;live.feedback='operation.withdraw';
     // A real escape window, not a teleport or an attention reset.
     live.security={mode:'return',patrolSeconds:18,facing:{x:-1,y:0},lastSeen:{...live.position},searchRemaining:8,recoverySeconds:0};
     return setOperationNode(next,null);
@@ -251,18 +260,22 @@ export function syncOperation(run:Level0RunState,episode:HidzuEpisodeState):Leve
   if(next.mission==='L0_FAILED')return next;
   if(op.cameraHistory!=='unused'&&previous?.operation?.cameraHistory==='unused')record(next,'camera.loop',op.cameraHistory);
   if((op.medkits&&!previous?.operation?.medkits)||(ep.phase==='return'&&!op.medkits)){op.medkits=true;next.mission='L0_MEDKITS_SECURED';record(next,'medkits.secured','Case removed from locker');ep.feedback='operation.return';}
-  if(op.network.verificationState==='accepted'&&previous?.operation?.network.verificationState!=='accepted'){op.publicAuthorized=true;op.route='public';record(next,'route.public','Delivery cover verified');ep.feedback='operation.public';}
   if(op.network.verificationState==='incomplete'&&previous?.operation?.network.verificationState!=='incomplete'){record(next,'verification.incomplete','Left committed verification lane');ep.feedback='operation.incomplete';}
-  if(op.network.needleVerified&&!previous?.operation?.network.needleVerified)record(next,'needle.verified','Confirmed local mobile verification');
+  if(op.network.needleVerified&&!previous?.operation?.network.needleVerified){
+    record(next,'needle.verified','Confirmed local mobile verification');next=networkStress(next,'needle.verified',5,'needle');
+  }
+  if(next.surveillance.level==='pursuit'&&run.surveillance.level!=='pursuit')next=networkStress(next,'pursuit.start',10,op.network.witnessedSource??'security.human');
   if(op.medkits&&ep.progress?.directlyObserved&&(!previous?.operation?.medkits||op.network.sightings.length>(previous?.operation?.network.sightings.length??0))&&!op.events.some(event=>event.id==='cache.witnessed'))record(next,'cache.witnessed','Protected shipment observed outside its locker');
   if(next.worldClock.curfewActive)op.network.blending=false;
-  if(next.worldClock.curfewActive&&op.publicAuthorized){op.publicAuthorized=false;record(next,'public.closed','Curfew closed public processing');ep.feedback='operation.curfew';}
+  if(op.publicAuthorized&&previous&&isHidzuRestrictedPoint(previous.position)&&!isHidzuRestrictedPoint(ep.position)){op.publicAuthorized=false;record(next,'public.closed','Delivery access ended on leaving the restricted zone');}
   if(op.departed&&!op.medkits&&isHidzuRestrictedPoint(ep.position))next.mission='L0_INFILTRATION';
-  if(isHidzuRestrictedPoint(ep.position)&&op.route==='unentered'){op.route='service';record(next,'route.service',next.worldClock.curfewActive?'curfew':'dusk');}
+  if(isHidzuRestrictedPoint(ep.position)&&op.route==='unentered'&&level0Available('route.service_gap',next.worldClock.currentMinute)&&level0ContactPassed(next,'naila')){op.route='service';record(next,'route.service',next.worldClock.curfewActive?'curfew':'dusk');}
   if(ep.suspicion>65)op.peakNetwork='pursuit';else if(ep.suspicion>0&&op.peakNetwork==='clear')op.peakNetwork='suspicious';
   op.peakParanoia=Math.max(op.peakParanoia,next.paranoia);
   if(ep.phase==='captured'&&previous?.phase!=='captured'){
-    op.interceptions++;ep.feedback='operation.interception';record(next,'interception','Security reached the protagonist');return setOperationNode(next,'interception');
+    op.interceptions++;ep.feedback='operation.interception';record(next,'interception','Security reached the protagonist');
+    next=networkStress(next,'interception.start',10,'security.human');op.peakParanoia=Math.max(op.peakParanoia,next.paranoia);
+    return next.mission==='L0_FAILED'?next:setOperationNode(next,'interception');
   }
   if((ep.progress?.recoveries??0)>(previous?.progress?.recoveries??0)){
     record(next,op.network.blending?'recovery.blend':'recovery.hide','Returned to Clear in a valid physical or social context');

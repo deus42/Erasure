@@ -72,7 +72,7 @@ it('teaches the current transaction rather than sending preparation or delivery 
  expect(operationNextAction(run,false)).toContain('review departure');
  expect(operationNextAction(run,true)).toContain('підтвердьте вихід');
  run.hidzuEpisode!.operation!.departed=true;
- expect(operationNextAction(run,false)).toContain('delivery verification');
+ expect(operationNextAction(run,false)).toContain('From 21:00 the checkpoint takes deliveries: press E there with Ban’s protocol.');
  run.hidzuEpisode!.operation!.publicAuthorized=true;
  expect(operationNextAction(run,false)).toContain('Cross the open barrier');
  expect(operationNextAction(run,true)).toContain('Перетніть відкритий шлагбаум');

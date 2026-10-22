@@ -1386,8 +1386,8 @@ const Level0RuntimeShell = () => {
                       : `Wait until ${formatWorldTime(run.worldClock.currentMinute + 30)}?`
                     : pendingResearchOptionId
                       ? ukrainian
-                        ? `${localizeLevel0Copy(LEVEL0_RESEARCH_COPY[pendingResearchOptionId].label, true)}? Це витратить факт і ${pendingResearch?.worldMinuteCost ?? 0} хвилин.`
-                        : `${localizeLevel0Copy(LEVEL0_RESEARCH_COPY[pendingResearchOptionId].label, false)}? This consumes its fact and ${pendingResearch?.worldMinuteCost ?? 0} minutes.`
+                        ? `${localizeLevel0Copy(LEVEL0_RESEARCH_COPY[pendingResearchOptionId].label, true)}? Дослідження коштує ${pendingResearch?.worldMinuteCost ?? 0} хвилин; факт залишається відомим.`
+                        : `${localizeLevel0Copy(LEVEL0_RESEARCH_COPY[pendingResearchOptionId].label, false)}? Research costs ${pendingResearch?.worldMinuteCost ?? 0} minutes; the fact stays known.`
                       : ''}
             </h2>
             {pendingTimeCost > 0 ? (

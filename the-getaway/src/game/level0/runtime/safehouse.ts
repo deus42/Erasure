@@ -1,4 +1,5 @@
 import { resumeHidzuEpisode } from '../episode/hidzuEpisode';
+import { applyEveningClockRules } from '../episode/eveningTimetable';
 import { LEVEL0_LAYOUT_CONTRACT } from '../../../content/levels/level0/layoutContract';
 import { validateLevel0CoverSelection } from '../rpg/creation';
 import { deriveLevel0ParanoiaTier } from '../rpg/gates';
@@ -192,14 +193,15 @@ export const applyClockResult = (
 ): Level0RunState => {
   const deadlineEvent = clockResult.events.find((event) => event.kind === 'deadline-failure');
   const deadlineFailure = deadlineEvent?.kind === 'deadline-failure';
+  const advanced = applyEveningClockRules({ ...run, worldClock: clockResult.state }, run.worldClock.currentMinute);
   return {
-    ...run,
+    ...advanced,
     worldClock: deadlineFailure
       ? acquirePauseOwner(clockResult.state, 'failure')
-      : clockResult.state,
-    mission: deadlineFailure ? 'L0_FAILED' : run.mission,
-    failureCause: deadlineFailure ? 'failure.deadline' : run.failureCause,
-    failureSourceId: deadlineFailure ? 'clock.deadline' : run.failureSourceId,
+      : advanced.worldClock,
+    mission: deadlineFailure ? 'L0_FAILED' : advanced.mission,
+    failureCause: deadlineFailure ? 'failure.deadline' : advanced.failureCause,
+    failureSourceId: deadlineFailure ? 'clock.deadline' : advanced.failureSourceId,
     failureMissingRequirements: deadlineFailure
       ? [...deadlineEvent.missing]
       : run.failureMissingRequirements,
@@ -239,7 +241,7 @@ export const applySafehouseRest = (run: Level0RunState): SafehouseEffectResult =
   if (recovered.mission !== 'L0_FAILED' && recovered.paranoia > 0) {
     recovered = applyLevel0ParanoiaEffect(recovered, {
       eventId: `safehouse.rest.paranoia.${recovered.worldClock.currentMinute}`,
-      amount: -40,
+      amount: -15,
       sourceId: 'safehouse.rest',
       feedbackId: 'paranoia.safehouse_rest',
     }).run;
@@ -280,7 +282,6 @@ export const applySafehouseResearch = (
     run.completion
   );
   const facts = { ...run.facts.known };
-  delete facts[research.consumedFactId];
   const advanced = applyClockResult({
     ...run,
     facts: { known: facts },

@@ -57,10 +57,10 @@ describe('Level 0 safehouse and operation-attempt foundation', () => {
     const rested = applySafehouseRest(stressed);
     expect(rested.applied).toBe(true);
     expect(rested.run.worldClock.currentMinute).toBe(19 * 60);
-    expect(rested.run.paranoia).toBe(20);
+    expect(rested.run.paranoia).toBe(45);
     expect(rested.run.rpg.paranoiaEvents[rested.run.rpg.paranoiaEvents.length - 1]).toMatchObject({
       sourceId: 'safehouse.rest',
-      amount: -40,
+      amount: -15,
     });
   });
 
@@ -73,8 +73,8 @@ describe('Level 0 safehouse and operation-attempt foundation', () => {
 
     const first = applySafehouseResearch(run, 'research.naila_camera_topology');
     expect(first.applied).toBe(true);
-    expect(first.run.worldClock.currentMinute).toBe(18 * 60 + 50);
-    expect(first.run.facts.known).not.toHaveProperty('fact.naila.camera_topology');
+    expect(first.run.worldClock.currentMinute).toBe(19 * 60);
+    expect(first.run.facts.known).toHaveProperty(['fact.naila.camera_topology']);
     expect(first.run.abilities.heldAbilityIds).toContain('ability.terminal_craft');
     expect(first.run.abilities.researchState['research.naila_camera_topology']).toBe('consumed');
 

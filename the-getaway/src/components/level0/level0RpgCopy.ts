@@ -168,6 +168,7 @@ const FACT_COPY: Record<string, Level0LocalizedCopy> = {
 };
 
 const SOURCE_COPY: Record<string, Level0LocalizedCopy> = {
+  'clock.curfew': { en: 'Curfew began while you were outside', uk: 'Комендантська почалася, коли ви були надворі' },
   'dialogue.lira':{en:'Lira’s briefing',uk:'Розмова з Лірою'},
   'dialogue.naila':{en:'Naila’s explanation',uk:'Пояснення Найли'},
   'dialogue.brant':{en:'Brant’s delivery protocol',uk:'Протокол доставок Бранта'},
@@ -256,8 +257,8 @@ export const describeLevel0GateReason = (
   if (verdict.reasonId === 'gate.met.costed' && verdict.costedPathId) {
     const costs:Record<string,Level0LocalizedCopy>={
       'cost.listen_longer_5m':{en:'Listen longer: five world minutes.',uk:'Вислухати докладніше: п’ять ігрових хвилин.'},
-      'cost.press_naila_paranoia':{en:'Exposed contact: +5 Paranoia.',uk:'Незахищений контакт: +5 параної.'},
-      'cost.buy_time_10m':{en:'Establish credibility: ten world minutes.',uk:'Підтвердити легенду: десять ігрових хвилин.'},
+      'cost.press_naila_paranoia':{en:'First conversation: 15 minutes. +5 Paranoia only under direct observation.',uk:'Перша розмова: 15 хвилин. +5 параної лише під прямим спостереженням.'},
+      'cost.buy_time_10m':{en:'First conversation: 15 minutes. +5 Paranoia only under direct observation.',uk:'Перша розмова: 15 хвилин. +5 параної лише під прямим спостереженням.'},
       'cost.wait_busy_window_10m':{en:'Manual delivery review: ten world minutes.',uk:'Ручна перевірка доставки: десять ігрових хвилин.'},
       'cost.accept_trace_risk':{en:'The loop works but leaves a persistent trace and Suspicious.',uk:'Цикл працює, але залишає постійний слід і створює підозру.'},
       'cost.study_manifest_5m':{en:'Study the manifest: five world minutes. Copying is separate.',uk:'Вивчити накладну: п’ять ігрових хвилин. Копіювання окреме.'},

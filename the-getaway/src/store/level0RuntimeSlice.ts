@@ -1,5 +1,6 @@
 import { chooseOperation, interactOperation, syncOperation, createHidzuOperation, setOperationNode, type OperationNode, type OperationAnchor } from '../game/level0/episode/hidzuOperation';
 import { HIDZU_EXPOSURE_PARANOIA_PER_SECOND } from '../game/level0/episode/hidzuNetwork';
+import { applyEveningClockRules } from '../game/level0/episode/eveningTimetable';
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { HidzuEpisodeState } from '../game/level0/episode/hidzuEpisode';
 import { LEVEL0_LAYOUT_CONTRACT } from '../content/levels/level0/layoutContract';
@@ -98,19 +99,27 @@ const level0RuntimeSlice = createSlice({
       if (state.run) state.run = interactOperation(state.run, action.payload);
     },
     chooseHidzuOperation: (state, action: PayloadAction<string>) => {
-      if (state.run) { state.run = chooseOperation(state.run, action.payload); state.feedbackId = state.run.hidzuEpisode?.feedback ?? null; state.feedbackParanoiaEventIds=[]; }
+      if (state.run) {
+        const priorEvents=state.run.rpg.paranoiaEvents.length;
+        state.run = chooseOperation(state.run, action.payload);
+        state.feedbackId = state.run.hidzuEpisode?.feedback ?? null;
+        state.feedbackParanoiaEventIds=state.run.rpg.paranoiaEvents.slice(priorEvents).map(event=>event.eventId);
+      }
     },
     setHidzuEpisodeState: (state, action: PayloadAction<HidzuEpisodeState>) => {
       if (!state.run) return;
       const episode = action.payload;
       if (episode.operation) {
+        const priorEvents=state.run.rpg.paranoiaEvents.length;
         const priorExposure=state.run.hidzuEpisode?.operation?.network.exposureSeconds??0;
         state.run = syncOperation(state.run, episode);
         const samples=Math.floor(episode.operation.network.exposureSeconds)-Math.floor(priorExposure);
         if(samples>0){
           const pressure=applyLevel0ParanoiaEffect(state.run,{eventId:`surveillance.exposure.v2.${Math.floor(episode.operation.network.exposureSeconds)}`,amount:samples*HIDZU_EXPOSURE_PARANOIA_PER_SECOND,sourceId:episode.operation.network.witnessedSource??'security.human',feedbackId:'paranoia.surveillance'});
-          state.run=pressure.run;state.feedbackParanoiaEventIds=pressure.event?[pressure.event.eventId]:[];
+          state.run=pressure.run;
         }
+        const eventIds=state.run.rpg.paranoiaEvents.slice(priorEvents).map(event=>event.eventId);
+        if(eventIds.length)state.feedbackParanoiaEventIds=eventIds;
         state.feedbackId = state.run.hidzuEpisode?.feedback ?? null;
         return;
       }
@@ -174,12 +183,17 @@ const level0RuntimeSlice = createSlice({
       if (!state.run || state.run.hidzuEpisode?.phase === 'complete' || state.run.hidzuEpisode?.phase === 'captured' || state.run.mission === 'L0_FAILED' || state.run.mission === 'L0_COMPLETE') {
         return;
       }
+      const previousMinute=state.run.worldClock.currentMinute;
+      const priorEvents=state.run.rpg.paranoiaEvents.length;
       const result = advanceWorldClock(state.run.worldClock, {
         realMilliseconds: action.payload.realDeltaMilliseconds,
         activeExploration: true,
         completion: state.run.completion,
       });
       state.run.worldClock = result.state;
+      state.run=applyEveningClockRules(state.run,previousMinute);
+      const eventIds=state.run.rpg.paranoiaEvents.slice(priorEvents).map(event=>event.eventId);
+      if(eventIds.length)state.feedbackParanoiaEventIds=eventIds;
       state.clockEventIds = result.events.map((event) => event.id);
       state.run = applyClockFailure(state.run, result.events);
     },
@@ -194,12 +208,17 @@ const level0RuntimeSlice = createSlice({
     // Development only: the dev clock (`game/level0/dev/level0DevClock.ts`) is the sole caller.
     level0DevClockJumped: (state, action: PayloadAction<{ minutes: number }>) => {
       if (!state.run) return;
+      const previousMinute=state.run.worldClock.currentMinute;
+      const priorEvents=state.run.rpg.paranoiaEvents.length;
       const result = jumpWorldClockMinutes(
         state.run.worldClock,
         action.payload.minutes,
         state.run.completion
       );
       state.run.worldClock = result.state;
+      state.run=applyEveningClockRules(state.run,previousMinute);
+      const eventIds=state.run.rpg.paranoiaEvents.slice(priorEvents).map(event=>event.eventId);
+      if(eventIds.length)state.feedbackParanoiaEventIds=eventIds;
       state.clockEventIds = result.events.map((event) => event.id);
       state.run = applyClockFailure(state.run, result.events);
     },

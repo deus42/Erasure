@@ -60,13 +60,13 @@ describe('GET-216 cover identity contract', () => {
       status: 'locked',
       reasonId: 'ability.locked.uneasy',
     });
-    expect(contract.resolveLevel0AbilityState?.('ability.steady_voice', 40)).toEqual({
+    expect(contract.resolveLevel0AbilityState?.('ability.steady_voice', 39)).toEqual({
       status: 'lit',
       reasonId: 'ability.lit',
     });
-    expect(contract.resolveLevel0AbilityState?.('ability.steady_voice', 70)).toEqual({
+    expect(contract.resolveLevel0AbilityState?.('ability.steady_voice', 40)).toEqual({
       status: 'locked',
-      reasonId: 'ability.locked.shaken',
+      reasonId: 'ability.locked.uneasy',
     });
     expect(contract.resolveLevel0AbilityState?.('ability.terminal_craft', 99)).toEqual({
       status: 'lit',
@@ -141,7 +141,7 @@ describe('GET-216 cover identity contract', () => {
     });
   });
 
-  it('consumes one declared fact and grants one ability once per research option', () => {
+  it('uses one declared fact without forgetting it and grants one ability once per research option', () => {
     const contract = research as unknown as {
       LEVEL0_RESEARCH_CATALOG?: Record<string, unknown>;
       applyLevel0Research?: (input: {
@@ -155,7 +155,7 @@ describe('GET-216 cover identity contract', () => {
 
     expect(option).toMatchObject({
       requiredFactId: 'fact.naila.camera_topology',
-      worldMinuteCost: 20,
+      worldMinuteCost: 30,
       grantedAbilityId: 'ability.terminal_craft',
     });
     expect(contract.applyLevel0Research?.({
@@ -184,8 +184,8 @@ describe('GET-216 cover identity contract', () => {
       applied: true,
       consumedFactId: 'fact.naila.camera_topology',
       grantedAbilityId: 'ability.terminal_craft',
-      worldMinuteCost: 20,
-      knownFactIds: [],
+      worldMinuteCost: 30,
+      knownFactIds: ['fact.naila.camera_topology'],
       heldAbilityIds: ['ability.read_people', 'ability.terminal_craft'],
       researchState: {
         'research.naila_camera_topology': 'consumed',

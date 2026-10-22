@@ -1,8 +1,8 @@
 import {createHidzuNetwork,observeHidzuNetwork} from '../hidzuNetwork';
-import type {HidzuNetwork} from '../hidzuNetwork';
+import type {HidzuNetwork,HidzuEveningConditions} from '../hidzuNetwork';
 
 const input=(network=createHidzuNetwork())=>({network,player:{x:1,y:17},dt:.05,elapsed:0,suspicion:0,publicAuthorized:false,handling:false,medkits:false,cameraLoopActive:false,humanSees:false,lastSeen:null as {x:number;y:number}|null,sees:()=>false});
-function frames(source:ReturnType<typeof input>,count:number){let result=observeHidzuNetwork(source);for(let i=1;i<count;i++)result=observeHidzuNetwork({...source,network:result.network,suspicion:result.suspicion,elapsed:i*.05});return result;}
+function frames(source:ReturnType<typeof input>,count:number,conditions?:HidzuEveningConditions){let result=observeHidzuNetwork(source,conditions);for(let i=1;i<count;i++)result=observeHidzuNetwork({...source,network:result.network,suspicion:result.suspicion,elapsed:i*.05},conditions);return result;}
 
 describe('attributable HIDZU network',()=>{
  it('does not criminalize ordinary public visibility or authorized delivery access',()=>{
@@ -37,7 +37,7 @@ describe('attributable HIDZU network',()=>{
  it('makes medkit removal reportable even under a valid cover',()=>{
   for(const extra of [{medkits:true},{handling:true}])expect(frames({...input(),publicAuthorized:true,humanSees:true,...extra},41).suspicion).toBe(35);
  });
- it('finishes the pedestrian commitment after three seconds and makes early departure Suspicious only',()=>{
+ it('resumes a legacy in-flight pedestrian commitment after three seconds and makes early departure Suspicious only',()=>{
   const network:HidzuNetwork={...createHidzuNetwork(),verificationSeconds:0,verificationOrigin:{x:0,y:9},verificationState:'processing'};
   const completed=frames({...input(network),player:{x:0,y:9}},61);
   expect(completed.network.verificationState).toBe('accepted');expect(completed.suspicion).toBe(0);
@@ -45,10 +45,10 @@ describe('attributable HIDZU network',()=>{
   expect(left.network.verificationState).toBe('incomplete');expect(left.suspicion).toBe(35);
  });
  it('dispatches Needle to last observed evidence without acquiring the hidden player',()=>{
-  let result=frames({...input(),suspicion:35,lastSeen:{x:1,y:15}},45);
+  let result=frames({...input(),suspicion:35,lastSeen:{x:1,y:15}},45,{needleActive:true,serviceGapOpen:false});
   expect(result.network.needleMode).toBe('search');expect(result.network.needleVerified).toBe(false);
   const position=result.network.needlePosition;
-  result=frames({...input(result.network),player:{x:-10,y:-5},suspicion:35,lastSeen:{x:1,y:15}},50);
+  result=frames({...input(result.network),player:{x:-10,y:-5},suspicion:35,lastSeen:{x:1,y:15}},50,{needleActive:true,serviceGapOpen:false});
   expect(Math.hypot(result.network.needlePosition.x-1,result.network.needlePosition.y-15)).toBeLessThan(Math.hypot(position.x-1,position.y-15));
   expect(result.network.needleVerified).toBe(false);expect(result.network.sightings).toHaveLength(0);
  });

@@ -1,6 +1,7 @@
 import { resolveLevel0StageCopy, type Level0StageCopy } from '../city/streetMoments';
 import { LEVEL0_CURFEW_MINUTE, LEVEL0_STREET_WIND_DOWN_SECOND_MINUTE } from '../runtime/worldClock';
 import type { Level0RunState } from '../runtime/types';
+import { level0ContactPassed } from './eveningTimetable';
 
 /** Ids of the places the current step points at (V3 marks them in amber). */
 export type Level0StepTargetId = 'lira' | 'brant' | 'naila' | 'safehouse' | 'gate' | 'hidzu';
@@ -57,6 +58,12 @@ const ROWS = {
     hint: { en: "Use {courier}'s delivery protocol at the gate.", uk: 'Скористайтеся протоколом доставки {courierGen} на посту.' },
     targets: ['gate'],
   },
+  recoverCase: {
+    number: 3,
+    title: { en: 'Recover the medkit case', uk: 'Заберіть кейс з аптечками' },
+    hint: { en: 'Delivery access is valid until you leave the restricted zone', uk: 'Допуск діє до виходу із закритої зони' },
+    targets: ['hidzu'],
+  },
   serviceSide: {
     number: 3,
     title: { en: 'Get in through the service side', uk: 'Пройдіть зі службового боку' },
@@ -99,8 +106,8 @@ const ROWS = {
 const selectRow = (run: Level0RunState): StepRow => {
   const op = run.hidzuEpisode?.operation;
   const minute = run.worldClock.currentMinute;
-  const courier = Boolean(run.facts.known['fact.brant.delivery_protocol']);
-  const naila = Boolean(run.facts.known['fact.naila.camera_topology']);
+  const courier = level0ContactPassed(run, 'brant');
+  const naila = level0ContactPassed(run, 'naila');
   const curfew = minute >= LEVEL0_CURFEW_MINUTE;
 
   if (!op?.accepted) return ROWS.meetLira;
@@ -110,6 +117,7 @@ const selectRow = (run: Level0RunState): StepRow => {
   }
   if (!op.departed) return ROWS.depart;
   if (!op.medkits) {
+    if (op.publicAuthorized) return ROWS.recoverCase;
     if (courier && !curfew) return ROWS.gateCheck;
     if (naila && curfew) return ROWS.serviceSide;
     return naila ? ROWS.waitForCurfew : ROWS.gateClosed;

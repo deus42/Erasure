@@ -27,11 +27,12 @@ export const GAME_BIBLE_SHARED_RULES = {
   abilities: 9,
   startingAbilities: 3,
   researchOptions: 2,
+  researchMinutes: 30,
   appearances: 4,
   verifierDrones: 1,
   manifestCopyMinutes: 5,
   persistentHudLanes: 4,
   hudHeight: '16–18%',
   safehouseStepMinutes: 30,
-  restParanoiaReduction: 40,
+  restParanoiaReduction: 15,
 } as const;

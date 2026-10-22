@@ -42,7 +42,7 @@ describe('Level0CharacterPanel Profile sheet (V2c)', () => {
       ['Study Naila’s camera topology', 'Fact required'],
       ['Rehearse Brant’s delivery protocol', 'Fact required'],
     ]);
-    expect([...panel.querySelectorAll('.level0-character__cost')].map((cost) => cost.textContent)).toEqual(['20 min', '15 min']);
+    expect([...panel.querySelectorAll('.level0-character__cost')].map((cost) => cost.textContent)).toEqual(['30 min', '30 min']);
 
     fireEvent.click(screen.getByTestId('level0-character-dossier'));
     expect(onDossier).toHaveBeenCalledTimes(1);

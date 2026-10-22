@@ -34,7 +34,7 @@ export function HidzuEpisodeInteraction({ episode, ukrainian, run }: { episode: 
     return () => { window.removeEventListener('keydown', trap); previous?.focus(); };
   }, [node]);
   if (!dialogue) return null;
-  const gates:Partial<Record<string,Level0GateId[]>>={lira:['gate.lira_read_stakes'],naila:['gate.naila_opsec'],brant:['gate.brant_credibility'],gate:['gate.public_blend'],manifest:['gate.manifest_recognition'],camera:['gate.camera_loop','gate.camera_trace'],interception:['gate.intercept_social','gate.intercept_composure','gate.intercept_evasion']};
+  const gates:Partial<Record<string,Level0GateId[]>>={lira:['gate.lira_read_stakes'],naila:['gate.naila_opsec'],brant:['gate.brant_credibility'],gate:[],manifest:['gate.manifest_recognition'],camera:['gate.camera_loop','gate.camera_trace'],interception:['gate.intercept_composure','gate.intercept_evasion']};
   const markers=run&&node==='dossier'?operationKnownMarkers(run,ukrainian):[];
   return <section ref={panel} className="level0-runtime__confirmation hidzu-interaction" role="dialog" aria-modal="true" aria-labelledby="hidzu-dialogue-title" data-testid="hidzu-interaction">
     <div>

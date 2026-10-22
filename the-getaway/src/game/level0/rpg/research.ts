@@ -7,7 +7,7 @@ import type {
 export interface Level0ResearchOption {
   id: Level0ResearchOptionId;
   requiredFactId: string;
-  worldMinuteCost: 15 | 20;
+  worldMinuteCost: 30;
   grantedAbilityId: Level0AbilityId;
 }
 
@@ -15,13 +15,13 @@ export const LEVEL0_RESEARCH_CATALOG: Record<Level0ResearchOptionId, Level0Resea
   'research.naila_camera_topology': {
     id: 'research.naila_camera_topology',
     requiredFactId: 'fact.naila.camera_topology',
-    worldMinuteCost: 20,
+    worldMinuteCost: 30,
     grantedAbilityId: 'ability.terminal_craft',
   },
   'research.brant_delivery_protocol': {
     id: 'research.brant_delivery_protocol',
     requiredFactId: 'fact.brant.delivery_protocol',
-    worldMinuteCost: 15,
+    worldMinuteCost: 30,
     grantedAbilityId: 'ability.steady_voice',
   },
 };
@@ -78,7 +78,7 @@ export const applyLevel0Research = ({
     consumedFactId: option.requiredFactId,
     grantedAbilityId: option.grantedAbilityId,
     worldMinuteCost: option.worldMinuteCost,
-    knownFactIds: knownFactIds.filter((factId) => factId !== option.requiredFactId),
+    knownFactIds: [...knownFactIds],
     heldAbilityIds: [...heldAbilityIds, option.grantedAbilityId],
     researchState: { ...researchState, [option.id]: 'consumed' },
   };

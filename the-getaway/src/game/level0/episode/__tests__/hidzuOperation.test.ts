@@ -10,6 +10,8 @@ import type {Level0RunState} from '../../runtime/types';
 const start=()=>chooseOperation(syncOperation(createInitialLevel0RunState('operation-test','cover.neighbor'),createHidzuOperation()),'begin');
 const choose=(run:Level0RunState,node:Parameters<typeof setOperationNode>[1],id:string)=>chooseOperation(setOperationNode(run,node),id);
 const accept=()=>choose(start(),'lira','accept');
+const researchBrant=()=>applySafehouseResearch(setOperationNode(choose(accept(),'brant','consult'),null),'research.brant_delivery_protocol').run;
+const atMinute=(run:Level0RunState,minute:number)=>applyClockResult(run,jumpWorldClockMinutes(run.worldClock,minute-run.worldClock.currentMinute,run.completion));
 const depart=(run=accept())=>{
  const prepared=setOperationNode(run,null);
  const result=departLevel0Operation(prepared,prepared.player.position);
@@ -95,8 +97,8 @@ describe('full Tokyo operation lifecycle',()=>{
   expect(run.hidzuEpisode?.operation?.events.some(e=>e.id==='cache.witnessed')).toBe(true);
   expect(run.completion).toEqual({medkitsReturned:false,transitValidated:false});
  });
- it('keeps a six-second observed commitment consequential but recoverable through a supported review',()=>{
-  let run=depart().run;run.hidzuEpisode!.position={...EPISODE_CACHE};run.player.position={...EPISODE_CACHE};
+ it('keeps a six-second observed commitment recoverable through researched Steady Voice',()=>{
+  let run=depart(researchBrant()).run;run.hidzuEpisode!.position={...EPISODE_CACHE};run.player.position={...EPISODE_CACHE};
   run.hidzuEpisode!.operation!.publicAuthorized=true;
   run=choose(run,'cache','extract');
   run.hidzuEpisode={...run.hidzuEpisode!,elapsed:25.5,guardPosition:{x:.8,y:19},security:{mode:'patrol',patrolSeconds:25.5,facing:{x:-1,y:0},lastSeen:null,searchRemaining:0,recoverySeconds:0}};
@@ -110,6 +112,9 @@ describe('full Tokyo operation lifecycle',()=>{
   expect(resolved.mission).not.toBe('L0_FAILED');
   expect(resolved.hidzuEpisode!.operation!.medkits).toBe(true);
   expect(resolved.hidzuEpisode!.operation!.network.escapeGrace).toBe(8);
+  expect(resolved.hidzuEpisode!.operation!.publicAuthorized).toBe(true);
+  const exited=syncOperation(resolved,{...resolved.hidzuEpisode!,position:{x:-1,y:12}});
+  expect(exited.hidzuEpisode!.operation!.publicAuthorized).toBe(false);
  });
  it('does not describe an earlier sighting as witnessed case removal',()=>{
   const run=depart().run,ep=JSON.parse(JSON.stringify(run.hidzuEpisode!));
@@ -147,8 +152,9 @@ describe('full Tokyo operation lifecycle',()=>{
   expect(getOperationDialogue(run,true)?.choices.map(x=>x.id)).toEqual(getOperationDialogue(run,false)?.choices.map(x=>x.id));
   expect(interactOperation(setOperationNode(run,null)).hidzuEpisode?.operation?.node).toBe('safehouse');
  });
- it('runs camera access in live time, permits interruption, and preserves once-only traced history',()=>{
+ it('runs a scheduled clean camera loop, permits interruption, and preserves once-only history',()=>{
   let run=depart(applySafehouseResearch(setOperationNode(choose(accept(),'naila','consult'),null),'research.naila_camera_topology').run).run;
+  run=atMinute(run,1320);
   run.hidzuEpisode!.position={...OPERATION_ANCHORS.camera};run.player.position={...OPERATION_ANCHORS.camera};
   run=choose(run,'camera','loop');expect(run.hidzuEpisode!.operation!.cameraHistory).toBe('unused');
   let ep=run.hidzuEpisode!;
@@ -158,8 +164,8 @@ describe('full Tokyo operation lifecycle',()=>{
   run=choose(run,'camera','loop');ep=run.hidzuEpisode!;
   for(let i=0;i<60;i++)ep=stepHidzuEpisode(ep,{x:0,y:0},.05);
   run=syncOperation(run,ep);
-  expect(ep.operation!.cameraHistory).toBe('traced');expect(ep.operation!.cameraUntil).toBeCloseTo(ep.elapsed+12);
-  expect(ep.suspicion).toBeGreaterThan(0);expect(ep.operation!.network.sightings.slice(-1)[0]?.source).toBe('camera.feed_change');
+  expect(ep.operation!.cameraHistory).toBe('clean');expect(ep.operation!.cameraUntil).toBeCloseTo(ep.elapsed+12);
+  expect(ep.suspicion).toBe(0);expect(ep.operation!.network.sightings.some(s=>s.source==='camera.feed_change')).toBe(false);
   const until=ep.operation!.cameraUntil;run=choose(run,'camera','loop');expect(run.hidzuEpisode!.operation!.cameraUntil).toBe(until);
   writeLevel0Autosave(localStorage,run);expect(decodeLevel0Autosave(localStorage.getItem(LEVEL0_AUTOSAVE_KEY)).status).toBe('compatible');
  });
@@ -167,7 +173,7 @@ describe('full Tokyo operation lifecycle',()=>{
   const {run:initial,baseline}=depart();
   let run=syncOperation(initial,{...initial.hidzuEpisode!,phase:'captured',suspicion:80});
   expect(chooseOperation(run,'leave')).toBe(run);
-  run=chooseOperation(run,'escape');expect(run.mission).not.toBe('L0_FAILED');expect(run.paranoia).toBe(20);
+  run=chooseOperation(run,'escape');expect(run.mission).not.toBe('L0_FAILED');expect(run.paranoia).toBe(40);
   expect(run.hidzuEpisode!.operation!.network.escapeGrace).toBe(8);
   run=syncOperation(run,{...run.hidzuEpisode!,phase:'captured'});
   expect(getOperationDialogue(run,false)!.choices.slice(-1)[0]!.label).toContain('capture');
@@ -176,11 +182,25 @@ describe('full Tokyo operation lifecycle',()=>{
   writeLevel0Autosave(localStorage,run);expect(decodeLevel0Autosave(localStorage.getItem(LEVEL0_AUTOSAVE_KEY)).status).toBe('compatible');
   const restored=restartLevel0Attempt(baseline!);expect(restored.paranoia).toBe(0);expect(restored.hidzuEpisode!.operation!.interceptions).toBe(0);
  });
- it('allows successful social resolution only with a lit ability or recorded protocol',()=>{
-  let run=depart().run;run=syncOperation(run,{...run.hidzuEpisode!,phase:'captured',suspicion:80});
+ it('requires lit Steady Voice for social resolution and permits it only once',()=>{
+  let unsupported=depart(choose(accept(),'brant','consult')).run;
+  unsupported=syncOperation(unsupported,{...unsupported.hidzuEpisode!,phase:'captured',suspicion:80});
+  expect(unsupported.abilities.heldAbilityIds).toContain('ability.negotiate');
+  expect(unsupported.facts.known['fact.brant.delivery_protocol']).toBeDefined();
+  expect(getOperationDialogue(unsupported,false)!.choices.find(c=>c.id==='talk')!.disabled).toBe(true);
+  expect(chooseOperation(unsupported,'talk')).toEqual(unsupported);
+  let run=depart(researchBrant()).run;
+  run=syncOperation(run,{...run.hidzuEpisode!,phase:'captured',suspicion:80});
   const before=run.worldClock.currentMinute;run=chooseOperation(run,'talk');
   expect(run.worldClock.currentMinute).toBe(before+5);expect(run.surveillance.level).toBe('pursuit');
   expect(run.hidzuEpisode!.suspicion).toBe(65);expect(Object.values(run.rpg.gateResolutions).slice(-1)[0]?.status).toBe('met');
+  run=setOperationNode(run,'interception');
+  expect(getOperationDialogue(run,false)!.choices.find(c=>c.id==='talk')!.disabled).toBe(true);
+  expect(chooseOperation(run,'talk')).toEqual(run);
+  const locked=depart(researchBrant()).run;locked.paranoia=40;
+  const intercepted=setOperationNode(locked,'interception');
+  expect(getOperationDialogue(intercepted,false)!.choices.find(c=>c.id==='talk')!.disabled).toBe(true);
+  expect(chooseOperation(intercepted,'talk')).toEqual(intercepted);
  });
  it('aborts an extraction through the normal interaction without granting medicine',()=>{
   let run=choose(depart().run,'cache','extract');run=interactOperation(run);
@@ -190,17 +210,25 @@ describe('full Tokyo operation lifecycle',()=>{
 
 });
 
-it('preserves a curfew-closing gate occupant on Continue and lets them leave without restoring access',()=>{
- let run=depart().run;
- run.hidzuEpisode!.position={x:-.2,y:12};run.player.position={x:-.2,y:12};
- run.hidzuEpisode!.operation!.publicAuthorized=true;
- run.hidzuEpisode!.security={mode:'patrol',patrolSeconds:18,facing:{x:-1,y:0},lastSeen:{x:-.2,y:12},searchRemaining:0,recoverySeconds:0};
- run=applyClockResult(run,jumpWorldClockMinutes(run.worldClock,210,run.completion));
- run=syncOperation(run,run.hidzuEpisode!);
- expect(run.hidzuEpisode?.operation?.publicAuthorized).toBe(false);
+it('preserves a 21:55 delivery check through curfew and Continue until the player exits',()=>{
+ let run=depart(choose(accept(),'brant','consult')).run;
+ run=syncOperation(run,{...run.hidzuEpisode!,position:{x:-3.6,y:13.3}});
+ run=atMinute(run,1315);
+ run=choose(run,'gate','public_entry');
+ expect(run.worldClock.currentMinute).toBe(1325);
+ expect(run.hidzuEpisode?.operation?.publicAuthorized).toBe(true);
  writeLevel0Autosave(localStorage,run);
- expect(decodeLevel0Autosave(localStorage.getItem(LEVEL0_AUTOSAVE_KEY)).status).toBe('compatible');
- let ep=run.hidzuEpisode!;
- for(let i=0;i<8;i++)ep=stepHidzuEpisode(ep,{x:1,y:0},.05);
- expect(ep.position.x).toBeGreaterThan(.2);expect(ep.operation?.publicAuthorized).toBe(false);
+ const saved=decodeLevel0Autosave(localStorage.getItem(LEVEL0_AUTOSAVE_KEY));
+ expect(saved.status).toBe('compatible');if(saved.status!=='compatible')return;
+ run=saved.envelope.payload;
+ expect(run.hidzuEpisode?.operation?.publicAuthorized).toBe(true);
+ run=syncOperation(run,{...run.hidzuEpisode!,position:{x:1,y:12}});
+ expect(run.hidzuEpisode?.operation?.publicAuthorized).toBe(true);
+ run=syncOperation(run,{...run.hidzuEpisode!,position:{x:-1,y:12}});
+ expect(run.hidzuEpisode?.operation?.publicAuthorized).toBe(false);
+ expect(choose(run,'gate','public_entry').hidzuEpisode?.operation?.publicAuthorized).toBe(false);
+ writeLevel0Autosave(localStorage,run);
+ const exited=decodeLevel0Autosave(localStorage.getItem(LEVEL0_AUTOSAVE_KEY));
+ expect(exited.status).toBe('compatible');
+ if(exited.status==='compatible')expect(exited.envelope.payload.hidzuEpisode?.operation?.publicAuthorized).toBe(false);
 });

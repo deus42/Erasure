@@ -270,7 +270,7 @@ const isAbilities = (value: unknown, identity: unknown, facts: unknown, rpg: unk
     const state = value.researchState[optionId];
     const factKnown = option.requiredFactId in facts.known;
     const completed = eventByOption.has(optionId);
-    if (state === 'consumed' ? !completed || factKnown : completed) return false;
+    if (state === 'consumed' ? !completed : completed) return false;
     if (state === 'available' && !factKnown) return false;
     if (state === 'unavailable' && factKnown) return false;
   }

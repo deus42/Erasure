@@ -32,6 +32,7 @@ export const createHidzuNetwork=():HidzuNetwork=>({
   concern:0,confirmation:0,exposureSeconds:0,witnessedSource:null,discoveredCameraIds:[],
   needlePosition:{x:-1,y:19},needleMode:'patrol',needleTimer:0,needleVerified:false,escapeGrace:0,sightings:[],
 });
+export interface HidzuEveningConditions { needleActive:boolean; serviceGapOpen:boolean }
 interface NetworkInput {
   network:HidzuNetwork;player:WorldPoint;dt:number;elapsed:number;suspicion:number;
   publicAuthorized:boolean;handling:boolean;medkits:boolean;cameraLoopActive:boolean;
@@ -42,7 +43,7 @@ export interface NetworkObservation { network:HidzuNetwork;visible:boolean;breac
 const distance=(a:WorldPoint,b:WorldPoint)=>Math.hypot(a.x-b.x,a.y-b.y);
 const direction=(a:WorldPoint,b:WorldPoint):WorldPoint=>{const d=distance(a,b);return d>.001?{x:(b.x-a.x)/d,y:(b.y-a.y)/d}:{x:0,y:-1};};
 /** OPEN-SUR-001..004 trial. Detection, discovery and display consume these exact observers. */
-export function observeHidzuNetwork(input:NetworkInput):NetworkObservation {
+export function observeHidzuNetwork(input:NetworkInput,{needleActive}:HidzuEveningConditions={needleActive:false,serviceGapOpen:false}):NetworkObservation {
   const n:HidzuNetwork={...input.network,discoveredCameraIds:[...input.network.discoveredCameraIds],sightings:[...input.network.sightings]};
   const {player,dt}=input;
   n.escapeGrace=Math.max(0,n.escapeGrace-dt);
@@ -52,7 +53,9 @@ export function observeHidzuNetwork(input:NetworkInput):NetworkObservation {
   }
   const camera=!input.cameraLoopActive?logisticsCameraPoses(input.elapsed).find(c=>input.sees(player,c.position,c.facing)):undefined;
   let target:WorldPoint;
-  if(input.suspicion===0){
+  if(!needleActive){
+    n.needleMode='patrol';n.needleTimer=0;target=n.needlePosition;
+  }else if(input.suspicion===0){
     n.needleMode='patrol';n.needleTimer=0;
     target={x:-1+Math.sin(input.elapsed*.15)*1.2,y:17+Math.cos(input.elapsed*.15)*2};
   }else{
@@ -61,13 +64,13 @@ export function observeHidzuNetwork(input:NetworkInput):NetworkObservation {
     if(n.needleMode==='dispatch'&&n.needleTimer>=2){n.needleMode='search';n.needleTimer=0;}
     target=input.lastSeen??n.needlePosition;
   }
-  if(n.needleMode!=='dispatch'){
+  if(needleActive&&n.needleMode!=='dispatch'){
     const d=distance(n.needlePosition,target),amount=Math.min(d,dt*1.2),f=direction(n.needlePosition,target);
     n.needlePosition={x:n.needlePosition.x+f.x*amount,y:n.needlePosition.y+f.y*amount};
   }
-  const needleSees=input.suspicion>0&&n.needleMode!=='dispatch'&&distance(player,n.needlePosition)<4&&input.sees(player,n.needlePosition,direction(n.needlePosition,input.lastSeen??target));
+  const needleSees=needleActive&&input.suspicion>0&&n.needleMode!=='dispatch'&&distance(player,n.needlePosition)<4&&input.sees(player,n.needlePosition,direction(n.needlePosition,input.lastSeen??target));
   if(needleSees){
-    if(n.needleMode!=='verify'){n.needleMode='verify';n.needleTimer=0;}
+    if(n.needleMode!=='verify'){n.needleMode='verify';n.needleTimer=0;n.needleVerified=false;}
     else if(n.needleTimer>=2)n.needleVerified=true;
   }else if(n.needleMode==='verify'){n.needleMode='search';n.needleTimer=0;}
   const visible=input.humanSees||Boolean(camera)||needleSees;
@@ -88,7 +91,7 @@ export function observeHidzuNetwork(input:NetworkInput):NetworkObservation {
     const previous=n.sightings[n.sightings.length-1];
     if(!previous||input.elapsed-previous.elapsed>=1)n.sightings.push({position:{...player},elapsed:input.elapsed,source});
   }else n.confirmation=0;
-  if(needleSees&&n.needleTimer>=2)suspicion=80;
+  if(needleSees&&n.needleTimer>=2){suspicion=80;n.witnessedSource='needle';}
   if(suspicion===0&&!breach){n.concern=0;n.witnessedSource=null;}
   return {network:n,visible,breach,suspicion};
 }

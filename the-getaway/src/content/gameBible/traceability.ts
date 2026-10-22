@@ -14,29 +14,29 @@ export const GAME_BIBLE_DECISION_COVERAGE: GameBibleDecisionCoverage = {
   ...cover('character.overview', ['GDR-PC-006']),
   ...cover('boundaries.see-also', ['GDR-CAMP-001']),
   ...cover('journey.in-play', [
-    'GDR-MIS-001', 'GDR-MIS-002', 'GDR-MIS-003', 'GDR-MIS-004', 'GDR-MIS-005',
-    'GDR-MIS-006', 'GDR-MIS-007', 'GDR-MIS-008', 'GDR-MIS-009', 'GDR-MIS-010',
+    'GDR-MIS-001', 'GDR-MIS-002', 'GDR-MIS-004', 'GDR-MIS-005',
+    'GDR-MIS-006', 'GDR-MIS-007', 'GDR-MIS-008', 'GDR-MIS-009', 'GDR-MIS-010', 'GDR-MIS-011', 'GDR-MIS-013',
   ]),
   ...cover('character.in-play', [
-    'GDR-RPG-004', 'GDR-RPG-007', 'GDR-RPG-008', 'GDR-RPG-009', 'GDR-RPG-010',
+    'GDR-RPG-004', 'GDR-RPG-007', 'GDR-RPG-008', 'GDR-RPG-009', 'GDR-RPG-010', 'GDR-RPG-011', 'GDR-RPG-012',
   ]),
   ...cover('condition.in-play', [
-    'GDR-HLT-004', 'GDR-PAR-001', 'GDR-PAR-003', 'GDR-PAR-004',
-    'GDR-PAR-005', 'GDR-PAR-006', 'GDR-PAR-007', 'GDR-PAR-008',
+    'GDR-HLT-004', 'GDR-PAR-001', 'GDR-PAR-003',
+    'GDR-PAR-005', 'GDR-PAR-006', 'GDR-PAR-007', 'GDR-PAR-008', 'GDR-PAR-010',
   ]),
   ...cover('condition.recovery', ['GDR-FAIL-001', 'GDR-PAR-009']),
   ...cover('time.in-play', [
-    'GDR-TIME-001', 'GDR-TIME-002', 'GDR-TIME-003', 'GDR-TIME-004',
+    'GDR-TIME-001', 'GDR-TIME-002', 'GDR-TIME-004', 'GDR-TIME-005', 'GDR-TIME-008', 'GDR-TIME-009',
   ]),
   ...cover('time.recovery', ['GDR-SAFE-001']),
   ...cover('time.overview', ['GDR-SAFE-003']),
   ...cover('movement.in-play', [
-    'GDR-MOV-001', 'GDR-MOV-002', 'GDR-INT-001', 'GDR-INT-002', 'GDR-OBS-001', 'GDR-OBS-002',
+    'GDR-MOV-001', 'GDR-MOV-002', 'GDR-MOV-006', 'GDR-INT-001', 'GDR-INT-002', 'GDR-OBS-001', 'GDR-OBS-002',
     'GDR-SUP-006',
   ]),
   ...cover('surveillance.in-play', [
     'GDR-SUR-001', 'GDR-SUR-002', 'GDR-SUR-003', 'GDR-SUR-004', 'GDR-SUR-005',
-    'GDR-SUR-006', 'GDR-SUR-007', 'GDR-SUR-008',
+    'GDR-SUR-006', 'GDR-SUR-007', 'GDR-SUR-008', 'GDR-SUR-014',
   ]),
   ...cover('surveillance.system-links', [
     'GDR-SUR-009', 'GDR-SUR-010', 'GDR-SUR-011', 'GDR-SUR-012', 'GDR-SUR-013',
@@ -92,18 +92,9 @@ export const NON_PLAYER_FACING_DECISIONS: Record<string, string> = {
  * listed here with that package.
  */
 export const BLOCK1_PENDING_DECISIONS: Record<string, string> = {
-  'GDR-TIME-005': 'B1-Y1',
   'GDR-TIME-006': 'B1-V2a, B1-A1',
-  'GDR-TIME-007': 'B1-Y1, B1-Y2',
-  'GDR-TIME-008': 'B1-Y1',
-  'GDR-TIME-009': 'B1-Y1',
-  'GDR-PAR-010': 'B1-Y1',
-  'GDR-PAR-011': 'B1-V2a, B1-A1, B1-Y1, B1-Y2',
-  'GDR-RPG-011': 'B1-Y1',
-  'GDR-RPG-012': 'B1-Y1',
-  'GDR-MIS-013': 'B1-Y1',
-  'GDR-SUR-014': 'B1-Y1',
-  'GDR-MIS-011': 'B1-Y1',
+  'GDR-TIME-007': 'B1-Y2',
+  'GDR-PAR-011': 'B1-A1, B1-Y2',
   'GDR-MIS-012': 'B1-E1, B1-V5',
   'GDR-MIS-014': 'B1-E1, B1-V5',
   'GDR-FAIL-002': 'B1-V5, B1-E1',
@@ -120,8 +111,7 @@ export const BLOCK1_PENDING_DECISIONS: Record<string, string> = {
   'GDR-SET-012': 'B1-V4, B1-V5',
   'GDR-SET-013': 'B1-V4',
   'GDR-SET-014': 'B1-C2, B1-W3, B1-Y2',
-  'GDR-MOV-006': 'B1-Y1',
-  'GDR-ESC-003': 'B1-Y1, B1-V4',
+  'GDR-ESC-003': 'B1-V4',
 };
 
 /**
@@ -129,10 +119,7 @@ export const BLOCK1_PENDING_DECISIONS: Record<string, string> = {
  * until the replacing package lands and moves its coverage to the new decision.
  */
 export const BLOCK1_SUPERSEDED_STILL_PLAYED: Record<string, string> = {
-  'GDR-MIS-003': 'GDR-MIS-011',
   'GDR-MIS-010': 'GDR-MIS-012',
-  'GDR-PAR-004': 'GDR-PAR-010',
-  'GDR-TIME-003': 'GDR-TIME-009',
   'GDR-SAFE-001': 'GDR-SAFE-002',
   'GDR-CIV-003': 'GDR-SET-009',
   'GDR-ART-005': 'GDR-ART-025',

@@ -72,7 +72,7 @@ describe('GET-216 Level 0 v3 runtime', () => {
     expect(run.worldClock.pauseOwners).toContain('failure');
   });
 
-  it('researches once by consuming the exact fact and world minutes', () => {
+  it('researches once for thirty minutes while retaining the exact fact', () => {
     const initial = createInitialLevel0RunState('research-v3', 'cover.neighbor');
     const run = {
       ...initial,
@@ -96,8 +96,8 @@ describe('GET-216 Level 0 v3 runtime', () => {
 
     const first = applySafehouseResearch(run, 'research.naila_camera_topology');
     expect(first).toMatchObject({ applied: true, clockEventIds: [] });
-    expect(first.run.worldClock.currentMinute).toBe(run.worldClock.currentMinute + 20);
-    expect(first.run.facts.known).not.toHaveProperty('fact.naila.camera_topology');
+    expect(first.run.worldClock.currentMinute).toBe(run.worldClock.currentMinute + 30);
+    expect(first.run.facts.known['fact.naila.camera_topology']).toEqual(run.facts.known['fact.naila.camera_topology']);
     expect(first.run.abilities.heldAbilityIds).toContain('ability.terminal_craft');
     expect(first.run.abilities.researchState['research.naila_camera_topology']).toBe('consumed');
     expect(first.run.rpg.researchEvents).toHaveLength(1);

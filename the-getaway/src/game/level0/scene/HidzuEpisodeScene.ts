@@ -1,3 +1,4 @@
+import { level0Available, level0ContactPassed } from '../episode/eveningTimetable';
 import { operationKnownMarkers } from '../episode/hidzuKnowledge';
 import { currentStep, type Level0StepTargetId } from '../episode/currentStep';
 import { resolveLabelOverlaps, WorldCue, WorldLabel, WORLD_LABEL_COLOR } from './worldLabels';
@@ -139,7 +140,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)this.tweens.add({targets:this.orbFloat,v:1,duration:GEORGE_ORB_FLOAT_MS/2,ease:'Sine.easeInOut',yoyo:true,repeat:-1});
     this.prompt=new WorldLabel(this,'prompt',this.dpr).setDepth(4000).setVisible(false);
     this.cue=new WorldCue(this,this.dpr).setScrollFactor(0,0,true).setDepth(5000).setVisible(false);
-    this.controls=this.input.keyboard!.addKeys('W,A,S,D,E,O,SHIFT,UP,LEFT,DOWN,RIGHT') as Record<string,Phaser.Input.Keyboard.Key>;
+    this.controls=this.input.keyboard!.addKeys('W,A,S,D,E,O,UP,LEFT,DOWN,RIGHT') as Record<string,Phaser.Input.Keyboard.Key>;
     this.input.keyboard!.on('keydown-E',(event:KeyboardEvent)=>{if(!event.repeat)this.interaction();});
     this.input.keyboard!.addCapture(['W','A','S','D','E','O','UP','LEFT','DOWN','RIGHT']);
     this.input.on('pointerdown',(pointer:Phaser.Input.Pointer)=>{
@@ -148,7 +149,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       if(this.model.phase==='captured'||this.model.phase==='complete')return;
       const hit=pointer.positionToCamera(this.cameras.main) as Phaser.Math.Vector2;
       const p=this.unproject(hit);
-      if(episodeWalkable(p,.22,this.model.operation?.publicAuthorized)){this.destination=p;this.destinationStopRadius=.2;}
+      if(episodeWalkable(p,.22,this.model.operation?.publicAuthorized,this.eveningConditions().serviceGapOpen)){this.destination=p;this.destinationStopRadius=.2;}
       else this.blockedMovement();
       this.startAudio();
     });
@@ -271,7 +272,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     }
     const previous=this.model.position;
     const previousGuard=episodeGuardPose(this.model).position;
-    this.model=stepHidzuEpisode(this.model,input,delta/1000,this.controls.SHIFT.isDown);
+    this.model=stepHidzuEpisode(this.model,input,delta/1000,this.eveningConditions());
     this.patrolMoving=Math.hypot(previousGuard.x-this.model.guardPosition.x,previousGuard.y-this.model.guardPosition.y)>.001;
     const moved=Math.hypot(previous.x-this.model.position.x,previous.y-this.model.position.y)>.001;
     if(this.destination&&!moved&&Math.hypot(input.x,input.y)>.2){
@@ -361,7 +362,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
         const angle=Math.atan2(watcher.facing.y,watcher.facing.x),points=[this.project(watcher.position)];
         for(let a=-.98;a<=.99;a+=.08){
           const direction={x:Math.cos(angle+a),y:Math.sin(angle+a)};
-          const range=this.controls.SHIFT.isDown?4.6:6.4;
+          const range=6.4;
           const r=episodeSightDistance(watcher.position,direction,range);
           points.push(this.project({x:watcher.position.x+direction.x*r,y:watcher.position.y+direction.y*r}));
         }
@@ -426,12 +427,14 @@ export class HidzuEpisodeScene extends Phaser.Scene {
         this.devices.fillStyle(active?color:0x5594a1,.9).fillCircle(p.x+5,p.y-61,2);
         this.devices.fillStyle(active?color:0x5594a1,.06).fillEllipse(p.x,p.y,22,5);
       }
-      const needle=this.project(operation.network.needlePosition);
-      const active=operation.network.needleMode==='verify'||this.model.suspicion>65;
-      this.devices.fillStyle(0x03080a,.25).fillEllipse(needle.x,needle.y,23,6);
-      this.devices.fillStyle(0x202831,1).fillEllipse(needle.x,needle.y-43,28,12);
-      this.devices.lineStyle(2,0x748087,.9).strokeEllipse(needle.x,needle.y-43,30,14);
-      this.devices.fillStyle(active?0xc95852:0xd5b477,.95).fillCircle(needle.x,needle.y-43,3);
+      if(this.eveningConditions().needleActive){
+        const needle=this.project(operation.network.needlePosition);
+        const active=operation.network.needleMode==='verify'||this.model.suspicion>65;
+        this.devices.fillStyle(0x03080a,.25).fillEllipse(needle.x,needle.y,23,6);
+        this.devices.fillStyle(0x202831,1).fillEllipse(needle.x,needle.y-43,28,12);
+        this.devices.lineStyle(2,0x748087,.9).strokeEllipse(needle.x,needle.y-43,30,14);
+        this.devices.fillStyle(active?0xc95852:0xd5b477,.95).fillCircle(needle.x,needle.y-43,3);
+      }
     }
     // Alpha comes from the actual registered source silhouette, not a broad facade rectangle.
     const sources=episodeOccludingSources(this.model.position);
@@ -448,6 +451,13 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     if(!this.audio){this.audio=new AudioContext();}
     if(this.audio.state==='suspended')void this.audio.resume();
   }
+  private eveningConditions(){
+    const run=this.runtime.getRun();
+    return {
+      needleActive:Boolean(run&&level0Available('needle.active',run.worldClock.currentMinute)),
+      serviceGapOpen:Boolean(run&&level0Available('route.service_gap',run.worldClock.currentMinute)&&level0ContactPassed(run,'naila')),
+    };
+  }
   private updateNeedleAudio():void{
     const network=this.model.operation?.network;
     if(!this.audio||!network)return;
@@ -456,7 +466,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       tone.type='triangle';gain.gain.value=0;tone.connect(gain);gain.connect(pan);pan.connect(this.audio.destination);tone.start();this.needleHum={tone,gain,pan};
     }
     const now=this.audio.currentTime,d=Math.hypot(network.needlePosition.x-this.model.position.x,network.needlePosition.y-this.model.position.y);
-    const level=this.runtime.isMovementPaused()?0:.006*Math.max(0,1-d/9);
+    const level=this.runtime.isMovementPaused()||!this.eveningConditions().needleActive?0:.006*Math.max(0,1-d/9);
     this.needleHum.gain.gain.setTargetAtTime(level,now,.15);
     this.needleHum.tone.frequency.setTargetAtTime(network.needleMode==='verify'?220:network.needleMode==='dispatch'?165:110,now,.12);
     this.needleHum.pan.pan.setTargetAtTime(Math.max(-1,Math.min(1,(network.needlePosition.x-this.model.position.x)/8)),now,.15);
