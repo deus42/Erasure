@@ -183,17 +183,6 @@
   font-size: 11px;
 }
 
-.level0-runtime__failure {
-  position: absolute;
-  z-index: 60;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: start;
-  padding: 10vw;
-  background: color-mix(in srgb, var(--ui-bg) 90%, transparent);
-}
-
 .level0-runtime__confirmation {
   position: absolute;
   z-index: 55;
@@ -227,22 +216,6 @@
   font-size: 26px;
   font-weight: 400;
   line-height: 1.25;
-}
-
-.level0-runtime__failure p {
-  color: var(--ui-danger);
-  font-size: 12px;
-  letter-spacing: 0.22em;
-}
-
-.level0-runtime__failure h2 {
-  max-width: 700px;
-  margin: 4px 0 24px;
-  color: var(--ui-text);
-  font-family: var(--ui-font);
-  font-size: clamp(30px, 4vw, 52px);
-  font-weight: 400;
-  line-height: 1.12;
 }
 
 .level0-runtime__storage {

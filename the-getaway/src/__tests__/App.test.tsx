@@ -303,7 +303,7 @@ describe('canonical Level 0 runtime entry', () => {
       store.dispatch(advanceLevel0Clock({ realDeltaMilliseconds: 11 * 60 * 1_000 }));
     });
 
-    expect(await screen.findByTestId('level0-failure')).toBeInTheDocument();
+    expect(await screen.findByTestId('level0-ending')).toHaveAttribute('data-ending', 'midnight');
     expect(screen.getByTestId('level0-clock')).toHaveTextContent('24:00');
     expect(store.getState().level0Runtime.run?.worldClock.pauseOwners).toContain('failure');
   });
@@ -315,7 +315,7 @@ describe('canonical Level 0 runtime entry', () => {
       store.dispatch(advanceLevel0Clock({ realDeltaMilliseconds: 11 * 60 * 1_000 }));
     });
 
-    expect(await screen.findByTestId('level0-failure')).toBeInTheDocument();
+    expect(await screen.findByTestId('level0-ending')).toBeInTheDocument();
     expect(screen.getByTestId('level0-runtime-background')).toHaveAttribute('inert');
     expect(screen.getByTestId('level0-observation')).toBeDisabled();
     expect(screen.getByTestId('safehouse-wait')).toBeDisabled();

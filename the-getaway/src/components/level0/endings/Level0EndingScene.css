@@ -1,0 +1,264 @@
+/* Block 1, V5: the evening's end as a scene — a strip, one line, George, two buttons. */
+.level0-ending-layer {
+  position: absolute;
+  z-index: 56;
+  inset: 0;
+  background: var(--ui-dim);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+}
+
+/* The strip of a big moment (V2a), smaller, under the top timeline. */
+.level0-ending__strip {
+  position: absolute;
+  top: calc(var(--hud-u) * 132);
+  right: 0;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: calc(var(--hud-u) * 10) calc(var(--hud-u) * 22);
+  padding: calc(var(--hud-u) * 18) calc(var(--hud-u) * 32);
+  border-top: 1px solid var(--ui-line);
+  border-bottom: 1px solid var(--ui-line);
+  background: var(--ui-band);
+  text-align: center;
+}
+
+.level0-ending__time {
+  font: 500 calc(var(--hud-u) * 30) / 1 var(--ui-mono);
+  letter-spacing: 0.02em;
+}
+
+.level0-ending__title {
+  color: var(--ui-text);
+  font: 600 calc(var(--hud-u) * 26) / 1.2 var(--ui-font);
+}
+
+.level0-ending__strip[data-tone='danger'] .level0-ending__title {
+  color: var(--ui-danger);
+}
+
+.level0-ending__japanese {
+  color: var(--ui-muted);
+  font: 400 max(11px, calc(var(--hud-u) * 15)) / 1.3 var(--ui-jp);
+  letter-spacing: 0.1em;
+}
+
+/* The card sits where the dialogue window sits: centred, above the dock. */
+.level0-ending {
+  position: absolute;
+  bottom: calc(var(--hud-u) * 202);
+  left: 50%;
+  display: grid;
+  gap: calc(var(--hud-u) * 18);
+  width: min(calc(var(--hud-u) * 880), calc(100vw - 32px));
+  max-height: calc(100vh - var(--hud-u) * 420);
+  box-sizing: border-box;
+  padding: calc(var(--hud-u) * 26) calc(var(--hud-u) * 30);
+  overflow-y: auto;
+  border: 1px solid var(--ui-line);
+  border-radius: calc(var(--hud-u) * 18);
+  background: var(--ui-glass);
+  box-shadow: var(--ui-shadow);
+  transform: translateX(-50%);
+}
+
+.level0-ending p {
+  margin: 0;
+}
+
+.level0-ending__person {
+  display: grid;
+  grid-template-columns: calc(var(--hud-u) * 116) minmax(0, 1fr);
+  gap: calc(var(--hud-u) * 26);
+}
+
+.level0-ending__who {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: calc(var(--hud-u) * 10);
+}
+
+.level0-ending__portrait {
+  display: block;
+  width: calc(var(--hud-u) * 116);
+  height: calc(var(--hud-u) * 116);
+  border: 1px solid var(--ui-line);
+  border-radius: calc(var(--hud-u) * 6);
+  background: var(--ui-bg);
+  object-fit: cover;
+}
+
+.level0-ending__name {
+  font: 600 max(11px, calc(var(--hud-u) * 15)) / 1.2 var(--ui-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.level0-ending__speech {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--hud-u) * 12);
+}
+
+.level0-ending__gesture {
+  color: var(--ui-muted);
+  font-size: max(13px, calc(var(--hud-u) * 16));
+  font-style: italic;
+  line-height: 1.45;
+}
+
+.level0-ending__say {
+  font-size: max(16px, calc(var(--hud-u) * 23));
+  line-height: 1.4;
+}
+
+.level0-ending__narrator {
+  justify-self: center;
+  max-width: calc(var(--hud-u) * 760);
+  color: var(--ui-text-soft);
+  font-size: max(15px, calc(var(--hud-u) * 20));
+  font-style: italic;
+  line-height: 1.45;
+  text-align: center;
+}
+
+/* George's own lane: orb, cyan name, a thin cyan line on the left. */
+.level0-ending__george {
+  display: grid;
+  grid-template-columns: calc(var(--hud-u) * 46) minmax(0, 1fr);
+  gap: calc(var(--hud-u) * 14);
+  align-items: start;
+  padding-left: calc(var(--hud-u) * 14);
+  border-left: calc(var(--hud-u) * 2) solid var(--ui-george-line);
+}
+
+.level0-ending__orb {
+  width: calc(var(--hud-u) * 46);
+  height: calc(var(--hud-u) * 46);
+}
+
+.level0-ending__george-name {
+  display: block;
+  margin-bottom: calc(var(--hud-u) * 4);
+  color: var(--ui-george);
+  font: 600 max(11px, calc(var(--hud-u) * 13)) / 1 var(--ui-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.level0-ending__george p {
+  font-size: max(14px, calc(var(--hud-u) * 17));
+  line-height: 1.45;
+}
+
+.level0-ending__summary {
+  color: var(--ui-muted);
+  font: 500 max(11px, calc(var(--hud-u) * 14)) / 1.4 var(--ui-mono);
+  letter-spacing: 0.02em;
+}
+
+.level0-ending__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--hud-u) * 10);
+  align-items: center;
+}
+
+/* Pills of V2c; these selectors outrank the runtime's generic button rules. */
+.level0-ending .level0-ending__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--hud-u) * 10);
+  min-height: calc(var(--hud-u) * 44);
+  padding: calc(var(--hud-u) * 10) calc(var(--hud-u) * 20);
+  border: 1px solid var(--ui-line);
+  border-radius: 999px;
+  background: var(--ui-glass);
+  color: var(--ui-text);
+  font: 600 max(13px, calc(var(--hud-u) * 15)) / 1 var(--ui-font);
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.level0-ending .level0-ending__btn.is-primary {
+  border-color: transparent;
+  background: var(--ui-button);
+}
+
+.level0-ending .level0-ending__btn.is-quiet {
+  margin-left: auto;
+  border-color: transparent;
+  background: transparent;
+  color: var(--ui-muted);
+}
+
+.level0-ending .level0-ending__btn:hover,
+.level0-ending .level0-ending__btn:focus-visible {
+  outline: 1px solid var(--ui-blue);
+  outline-offset: 2px;
+}
+
+.level0-ending__key {
+  display: inline-grid;
+  place-items: center;
+  width: calc(var(--hud-u) * 22);
+  height: calc(var(--hud-u) * 22);
+  border: 1px solid var(--ui-line);
+  border-radius: calc(var(--hud-u) * 4);
+  color: var(--ui-muted);
+  font: 600 max(11px, calc(var(--hud-u) * 12)) / 1 var(--ui-mono);
+}
+
+/* "What they saw": the custody record on its own card over the scene (GDR-FAIL-002). */
+.level0-ending__report-dim {
+  position: absolute;
+  inset: 0;
+  background: var(--ui-dim);
+}
+
+.level0-ending__report {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  gap: calc(var(--hud-u) * 12);
+  width: min(calc(var(--hud-u) * 520), calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: calc(var(--hud-u) * 24) calc(var(--hud-u) * 26);
+  border: 1px solid var(--ui-line);
+  border-radius: calc(var(--hud-u) * 14);
+  background: color-mix(in srgb, var(--ui-bg) 96%, transparent);
+  box-shadow: var(--ui-shadow);
+  color: var(--ui-text-soft);
+  font-size: max(12px, calc(var(--hud-u) * 14));
+  line-height: 1.45;
+  transform: translate(-50%, -50%);
+}
+
+.level0-ending__report-title {
+  color: var(--ui-text);
+  font: 600 max(11px, calc(var(--hud-u) * 13)) / 1 var(--ui-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.level0-ending__report svg {
+  width: 100%;
+  height: auto;
+  color: var(--ui-blue);
+}
+
+.level0-ending__report p {
+  margin: 0;
+}
+
+.level0-ending__report-hint {
+  justify-self: end;
+  color: var(--ui-muted);
+  font: 500 max(11px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
+}

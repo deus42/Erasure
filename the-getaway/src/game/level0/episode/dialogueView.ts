@@ -19,6 +19,7 @@ import { LEVEL0_EVENING_TIMETABLE, level0Available, level0ContactPassed } from '
 import { operationDossier, operationFeed, operationNextAction } from './hidzuKnowledge';
 import { canPhysicallyEscape, hasLitAbility, operationBeat, operationTier } from './hidzuOperation';
 import { getOperationDialogue } from './hidzuOperationDialogue';
+import { level0DebriefVariant } from './endings';
 
 export type Level0DialogueKind = 'person' | 'object' | 'george';
 
@@ -166,7 +167,7 @@ export function buildLevel0DialogueView(run: Level0RunState, uk: boolean, lastAn
         check: abilityCheck(run, 'ability.read_people', uk),
         ...(readLit ? {} : { cost: { minutes: 5 } }),
       }];
-      const afterLines = [say('lira.after.say'), ...(op.evidence === 'manifest_copied' ? [say('lira.after.coldiron')] : [])];
+      const afterLines = [say('lira.after.say'), say(`lira.debrief.${level0DebriefVariant(run)}`)];
       if (run.completion.medkitsReturned) {
         return { ...base, lines: afterLines, answers: [leave('lira.answer.onway')] };
       }

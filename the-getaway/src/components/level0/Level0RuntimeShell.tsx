@@ -1,4 +1,5 @@
-import { HidzuIncidentReport } from './HidzuIncidentReport';
+import Level0EndingScene from './endings/Level0EndingScene';
+import { level0EndingOf } from '../../game/level0/episode/endings';
 import { OPERATION_CHOICE, setOperationNode } from '../../game/level0/episode/hidzuOperation';
 import { openHidzuOperation, initializeHidzuOperation, interactHidzuOperation, chooseHidzuOperation } from '../../store/level0RuntimeSlice';
 import { HidzuEpisodeInteraction } from './HidzuEpisodeInteraction';
@@ -117,7 +118,6 @@ import {
   LEVEL0_RESEARCH_COPY,
   describeLevel0Cover,
   describeLevel0ParanoiaEvent,
-  describeLevel0Source,
   localizeLevel0Copy,
   type Level0LocalizedCopy,
 } from './level0RpgCopy';
@@ -305,36 +305,6 @@ const GENERIC_FEEDBACK_COPY: Level0LocalizedCopy = {
 
 // Safehouse steps cost 30 world minutes (GDR-TIME-009); labels use the F0 cost format.
 const SAFEHOUSE_STEP_MINUTES = 30;
-
-const failureTitle = (run: Level0RunState, ukrainian: boolean): string => {
-  if (run.failureCause === 'failure.breakdown') {
-    return ukrainian
-      ? 'Тиск нагляду став нестерпним. Ви здалися до завершення втечі.'
-      : 'Surveillance pressure became unmanageable. You surrendered before the escape was complete.';
-  }
-  if (run.failureCause === 'failure.capture') {
-    return ukrainian
-      ? 'Hidzu підтвердила вашу особу та затримала вас.'
-      : 'Hidzu confirmed your identity and captured you.';
-  }
-  if (run.failureCause === 'failure.save_incompatible') {
-    return ukrainian
-      ? 'Цю спробу створено за несумісними правилами. Почніть нову гру.'
-      : 'This attempt was created under incompatible rules. Start a new game.';
-  }
-  if (run.failureMissingRequirements.length === 1) {
-    return run.failureMissingRequirements[0] === 'medkits-returned'
-      ? ukrainian
-        ? 'Опівніч настала до повернення медичних засобів.'
-        : 'Midnight arrived before the medkits were returned.'
-      : ukrainian
-        ? 'Опівніч настала до підтвердження виїзного транзиту.'
-        : 'Midnight arrived before outbound transit was validated.';
-  }
-  return ukrainian
-    ? 'Опівніч настала до повернення медичних засобів і підтвердження транзиту.'
-    : 'Midnight arrived before the medkits were returned and transit was validated.';
-};
 
 const pendingPauseOwner = (pending: PendingSafehouseAction): PauseOwner =>
   pending.kind === 'research' ? 'research' : 'safehouse_action';
@@ -1167,7 +1137,26 @@ const Level0RuntimeShell = () => {
     );
   }
 
-  const failed = run.mission === 'L0_FAILED';
+  // Block 1, V5/E1: the evening's end is a scene; success replaces Lira's debrief sheet.
+  const ending = level0EndingOf(run);
+  const endingDeparture = ending && ending.id !== 'success' && entryState.hasAttemptBaseline
+    ? readMenuSaves(entryState).departureMinute
+    : null;
+  const sendOperationChoice = (id: string) => window.dispatchEvent(new CustomEvent(OPERATION_CHOICE, { detail: id }));
+  const endingProps = {
+    run,
+    ukrainian,
+    departureTime: endingDeparture === null ? null : formatWorldTime(endingDeparture),
+    onRestart: restartOperationAttempt,
+    onNewGame: startNewGame,
+    onMenu: openMenu,
+    // End demo goes to the main menu; Continue there reopens the quarter after validation (GDR-MIS-014).
+    onEndDemo: () => {
+      if (ending?.id === 'success') sendOperationChoice('explore');
+      openMenu();
+    },
+    onStay: () => sendOperationChoice('explore'),
+  };
   const backgroundControlsLocked =
     bibleOpen || characterOpen || pendingSafehouseAction !== null || terminalMission ||
     Boolean(run.hidzuEpisode?.progress?.conversation) || activeMoment !== null;
@@ -1353,7 +1342,11 @@ const Level0RuntimeShell = () => {
           timeActions={safehouseTimeActions}
           choices={safehouseChoices}
         />
-      ) : run.hidzuEpisode?.progress?.conversation ? <HidzuEpisodeInteraction episode={run.hidzuEpisode} ukrainian={ukrainian} run={run} /> : null}
+      ) : run.hidzuEpisode?.progress?.conversation ? (
+        ending?.id === 'success'
+          ? <Level0EndingScene ending={ending} {...endingProps} />
+          : <HidzuEpisodeInteraction episode={run.hidzuEpisode} ukrainian={ukrainian} run={run} />
+      ) : null}
 
       {pendingSafehouseAction ? (
         <section
@@ -1427,35 +1420,7 @@ const Level0RuntimeShell = () => {
         />
       ) : null}
 
-      {failed ? (
-        <section
-          className="level0-runtime__failure"
-          data-testid="level0-failure"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="level0-failure-title"
-        >
-          <p>{ukrainian ? 'ОПЕРАЦІЮ ПРОВАЛЕНО' : 'OPERATION FAILED'}</p>
-          <h2 id="level0-failure-title">{failureTitle(run, ukrainian)}</h2>
-          {run.failureCause === 'failure.capture' && run.hidzuEpisode ? <HidzuIncidentReport episode={run.hidzuEpisode} ukrainian={ukrainian} /> : null}
-          {run.failureSourceId ? (
-            <small>
-              {ukrainian ? 'Джерело' : 'Source'}: {describeLevel0Source(run.failureSourceId, ukrainian)}
-            </small>
-          ) : null}
-          <button
-            type="button"
-            data-testid="level0-restart-attempt"
-            onClick={restartOperationAttempt}
-            disabled={!entryState.hasAttemptBaseline}
-          >
-            {ukrainian ? 'Перезапустити спробу' : 'Restart Attempt'}
-          </button>
-          <button type="button" onClick={openMenu}>
-            {ukrainian ? 'Повернутися до меню' : 'Return to menu'}
-          </button>
-        </section>
-      ) : null}
+      {ending && ending.id !== 'success' ? <Level0EndingScene ending={ending} {...endingProps} /> : null}
 
       {bibleOpen ? (
         <Level0GameBible

@@ -92,9 +92,18 @@ export const LEVEL0_DIALOGUE_COPY = {
     '“Here’s your credential. Validate it at your terminal before midnight. After that the route forgets you were ever cargo.”',
     '«Ось твій пропуск. Підтверди його у своєму терміналі до півночі. Після цього маршрут забуде, що ти взагалі був вантажем.»'
   ),
-  'lira.after.coldiron': line(
-    '“Cold Iron? Keep that copy somewhere without a password.”',
-    '«Cold Iron? Тримай ту копію там, де немає паролів.»'
+  // Lira's second line at the handoff, by how the evening went (V5 §4, GDR-MIS-014).
+  'lira.debrief.clean': line(
+    '“All of them. And nobody saw you. That’s the nicest thing I can say about anyone tonight.”',
+    '«Усі. І тебе ніхто не бачив. Це найкраще, що я сьогодні можу про когось сказати.»'
+  ),
+  'lira.debrief.chase': line(
+    '“You brought them back. You also brought half of HIDZU’s attention. Don’t bring it here twice.”',
+    '«Ти їх приніс. А ще приніс половину уваги HIDZU. Не приводь її сюди вдруге.»'
+  ),
+  'lira.debrief.coldiron': line(
+    '“Medicine is why I sent you. This might be why they wanted us quiet. Keep it somewhere that isn’t you.”',
+    '«Я послала тебе по ліки. А це, можливо, причина, чому вони хотіли нашого мовчання. Тримай це десь, але не при собі.»'
   ),
 
   // Naila.
@@ -305,6 +314,77 @@ export const LEVEL0_DIALOGUE_COPY = {
   'hint.fact.known': line('you know this', 'ви це знаєте'),
   'hint.fact.missing': line('you don’t know this yet', 'ви цього ще не знаєте'),
   'cost.capture': line('Capture', 'Затримання'),
+
+  // Endings of the evening (V5 §4): strips, narrator, people, George, buttons, summary.
+  'ending.midnight.title': line('Reconciliation complete', 'Звірку завершено'),
+  'ending.midnight.narrator': line(
+    'The board at the stop changes its mind about tonight. The last bus doesn’t wait for anyone.',
+    'Табло на зупинці передумало щодо цього вечора. Останній автобус нікого не чекає.'
+  ),
+  'ending.midnight.george.locker': line(
+    '“Midnight came before the medkits left the locker. The route closed on schedule. Schedules are the one thing here that never lie.”',
+    '«Північ настала раніше, ніж аптечки покинули шафу. Маршрут закрився за розкладом. Розклад — єдине, що тут ніколи не бреше.»'
+  ),
+  'ending.midnight.george.hands': line(
+    '“Midnight came with the medkits still in your hands. Lira never got them, and the route closed.”',
+    '«Північ настала, а аптечки були ще у ваших руках. Ліра їх так і не отримала, і маршрут закрився.»'
+  ),
+  'ending.capture.title': line('Verified', 'Перевірено'),
+  'ending.capture.gesture': line(
+    'She reads your name off her screen, politely, as if it were good news.',
+    'Вона ввічливо читає ваше ім’я з екрана, ніби це добра новина.'
+  ),
+  'ending.capture.say': line('“Thank you for being verifiable.”', '«Дякуємо, що вас можна перевірити.»'),
+  'ending.capture.george.second': line(
+    '“She remembered your face from the first time. A second breakaway had nowhere to go.”',
+    '«Вона запам’ятала ваше обличчя з першого разу. Другому ривку не було куди вести.»'
+  ),
+  'ending.capture.george.other': line(
+    '“Security closed in before you found cover. That is what ended it.”',
+    '«Охорона підійшла раніше, ніж ви знайшли укриття. Саме це все й закінчило.»'
+  ),
+  'ending.capture.report': line('What they saw', 'Що вони бачили'),
+  'ending.breakdown.title': line('Breakdown', 'Зрив'),
+  'ending.breakdown.narrator': line(
+    'You sit down on the bench at the stop and wait to be found. It is the first time all evening you have stopped.',
+    'Ви сідаєте на лаву зупинки й чекаєте, поки вас знайдуть. Уперше за весь вечір ви зупинилися.'
+  ),
+  'ending.breakdown.george': line(
+    '“Paranoia reached its limit. You stopped running before anyone stopped you. Find cover sooner next time, or rest at the safehouse before it climbs.”',
+    '«Параноя досягла межі. Ви зупинилися раніше, ніж вас зупинили. Наступного разу шукайте укриття раніше або відпочиньте у сховку, поки вона не виросла.»'
+  ),
+  'ending.bittersweet.title': line('Route closed', 'Маршрут закрито'),
+  'ending.bittersweet.gesture': line(
+    'She is holding your unvalidated credential the way people hold a receipt for something that already broke.',
+    'Вона тримає твій непідтверджений пропуск так, як тримають чек за річ, що вже зламалася.'
+  ),
+  'ending.bittersweet.say': line(
+    '“The medicine made it. You didn’t. Around here that counts as a good night.”',
+    '«Ліки дійшли. Ти — ні. Тут це вважається добрим вечором.»'
+  ),
+  'ending.bittersweet.george': line(
+    '“The medkits reached the clinic. The credential wasn’t validated before midnight, so the route forgot you.”',
+    '«Аптечки дісталися клініки. Пропуск не підтвердили до півночі, тож маршрут вас забув.»'
+  ),
+  'ending.success.title': line('The medicine is at the clinic. You are on the route.', 'Ліки в клініці. Ви — на маршруті.'),
+  'ending.success.george': line(
+    '“The route believes in you until six. I’d leave before it changes its mind.”',
+    '«Маршрут вірить у вас до шостої. Я б поїхав раніше, ніж він передумає.»'
+  ),
+  'ending.button.restart': line('Restart from departure', 'Заново з виходу'),
+  'ending.button.newgame': line('New game', 'Нова гра'),
+  'ending.button.menu': line('Menu', 'Меню'),
+  'ending.button.end': line('End demo', 'Завершити демо'),
+  'ending.button.stay': line('Stay in the quarter', 'Лишитися в кварталі'),
+  'summary.spare': line('min to spare', 'хв у запасі'),
+  'summary.public': line('public delivery', 'публічна доставка'),
+  'summary.service': line('service side', 'службовий бік'),
+  'summary.peak': line('peak', 'пік'),
+  'summary.interception.one': line('interception', 'перехоплення'),
+  'summary.interception.many': line('interceptions', 'перехоплення'),
+  'summary.interception.genitive': line('interceptions', 'перехоплень'),
+  'summary.coldiron.copy': line('Cold Iron copy', 'копія Cold Iron'),
+  'summary.coldiron.seen': line('Cold Iron seen', 'Cold Iron побачено'),
 
   // Object panels and summaries that show data (V4a).
   'dossier.answer.feed': line('Read the civic feed.', 'Читати міську стрічку.'),
