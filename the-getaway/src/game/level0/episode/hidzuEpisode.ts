@@ -1,3 +1,4 @@
+import { LEVEL0_DIALOGUE_COPY } from '../../../content/levels/level0/dialogueCopy';
 import { HIDZU_CAMERA_TERMINAL, observeHidzuNetwork, type HidzuEveningConditions } from './hidzuNetwork';
 import type { WorldPoint } from '../layout/types';
 import { HIDZU_ACCEPTED_GEOMETRY as geometry } from './hidzuAcceptedGeometry';
@@ -345,6 +346,10 @@ export function chooseHidzuEpisode(state:HidzuEpisodeState,choice:EpisodeChoice)
 }
 
 export const EPISODE_COPY:Record<string,{en:string;uk:string}>={
+  'operation.escape': {
+    en: `George: ${LEVEL0_DIALOGUE_COPY['interception.escape.george'].en}`,
+    uk: `George: ${LEVEL0_DIALOGUE_COPY['interception.escape.george'].uk}`,
+  },
   'operation.cache_approach':{en:'George: Move up to the locker latch. Click Service locker to approach it; the entrance remains watched.',uk:'George: Підійдіть до засувки шафи. Натисніть «Сервісна шафа», щоб підійти; вхід залишається під наглядом.'},
   'operation.needle_dispatch':{en:'George: Needle is approaching the last reported position. Break its sightline; it does not know an unseen route.',uk:'George: Needle наближається до останнього зафіксованого місця. Розірвіть видимість; непомітного маршруту він не знає.'},
   'operation.needle_verify':{en:'George: Needle is verifying you. Two seconds of direct observation confirms Pursuit. Get behind solid cover.',uk:'George: Needle перевіряє вас. Дві секунди прямої видимості підтвердять переслідування. Сховайтеся за фізичним укриттям.'},

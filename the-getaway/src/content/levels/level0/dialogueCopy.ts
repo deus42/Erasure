@@ -294,6 +294,7 @@ export const LEVEL0_DIALOGUE_COPY = {
   'locked.pursuit': line('Lose the pursuit first', 'Спершу відірвіться від погоні'),
   'locked.noslip': line('No delivery slip', 'Немає накладної'),
   'locked.once': line('Only works once', 'Двічі не спрацює'),
+  'locked.asked': line('Already asked', 'Уже питали'),
   'locked.nomap': line('Needs Naila’s camera map', 'Потрібна схема Найли'),
   'locked.after22': line('After 22:00', 'Після 22:00'),
   'locked.queueclosed': line('Queue closed', 'Черга розійшлася'),

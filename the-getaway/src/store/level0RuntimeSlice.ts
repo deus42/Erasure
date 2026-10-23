@@ -1,4 +1,5 @@
-import { chooseOperation, interactOperation, syncOperation, createHidzuOperation, setOperationNode, type OperationNode, type OperationAnchor } from '../game/level0/episode/hidzuOperation';
+import { interactOperation, syncOperation, createHidzuOperation, setOperationNode, type OperationNode, type OperationAnchor } from '../game/level0/episode/hidzuOperation';
+import { chooseLevel0DialogueOption } from '../game/level0/episode/dialogueGraphActions';
 import { HIDZU_EXPOSURE_PARANOIA_PER_SECOND } from '../game/level0/episode/hidzuNetwork';
 import { applyEveningClockRules } from '../game/level0/episode/eveningTimetable';
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
@@ -101,9 +102,12 @@ const level0RuntimeSlice = createSlice({
     chooseHidzuOperation: (state, action: PayloadAction<string>) => {
       if (state.run) {
         const priorEvents=state.run.rpg.paranoiaEvents.length;
-        state.run = chooseOperation(state.run, action.payload);
+        state.run = chooseLevel0DialogueOption(state.run, action.payload);
         state.feedbackId = state.run.hidzuEpisode?.feedback ?? null;
-        state.feedbackParanoiaEventIds=state.run.rpg.paranoiaEvents.slice(priorEvents).map(event=>event.eventId);
+        // The escape instruction is the required dock response; the Paranoia
+        // events remain in the run and the top meter still reflects their cost.
+        state.feedbackParanoiaEventIds = state.feedbackId === 'operation.escape' ? []
+          : state.run.rpg.paranoiaEvents.slice(priorEvents).map(event=>event.eventId);
       }
     },
     setHidzuEpisodeState: (state, action: PayloadAction<HidzuEpisodeState>) => {
@@ -119,8 +123,15 @@ const level0RuntimeSlice = createSlice({
           state.run=pressure.run;
         }
         const eventIds=state.run.rpg.paranoiaEvents.slice(priorEvents).map(event=>event.eventId);
-        if(eventIds.length)state.feedbackParanoiaEventIds=eventIds;
-        state.feedbackId = state.run.hidzuEpisode?.feedback ?? null;
+        // Keep the instruction readable during the existing breakaway window.
+        // No new timer: movement, observation and Paranoia continue normally.
+        const showingEscape = state.feedbackId === 'operation.escape'
+          && episode.operation.network.escapeGrace > 0
+          && state.run.mission !== 'L0_FAILED';
+        if (!showingEscape) {
+          if(eventIds.length)state.feedbackParanoiaEventIds=eventIds;
+          state.feedbackId = state.run.hidzuEpisode?.feedback ?? null;
+        }
         return;
       }
       if (state.run.hidzuEpisode?.phase === 'captured' && episode.elapsed === 0) {
