@@ -1,8 +1,9 @@
 import { level0Available, level0ContactPassed } from '../episode/eveningTimetable';
-import { operationKnownMarkers } from '../episode/hidzuKnowledge';
+import { operationKnownMarkers, operationTime } from '../episode/hidzuKnowledge';
+import { level0EndingOf, type Level0Ending } from '../episode/endings';
 import { currentStep, type Level0StepTargetId } from '../episode/currentStep';
 import { resolveLabelOverlaps, WorldCue, WorldLabel, WORLD_LABEL_COLOR } from './worldLabels';
-import { civicDisplayLines } from './civicDisplayCopy';
+import { civicDisplayLines, CIVIC_STATUS_COPY } from './civicDisplayCopy';
 import { ensureGeorgeOrbTexture, georgeOrbScale, GEORGE_ORB_FLOAT_MS, GEORGE_ORB_FLOAT_PX } from './georgeOrbTexture';
 import { LOGISTICS_CAMERAS, logisticsCameraPoses, isHidzuRestrictedPoint } from '../episode/hidzuNetwork';
 import { Level0ThresholdAmbience } from '../audio/thresholdAmbience';
@@ -68,6 +69,9 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   private checkpointMs=0;
   private fitZoom=1;
   private viewportInitialized=false;
+  private endingId:Level0Ending['id']|null=null;
+  private endingCameraReturn:WorldPoint|null=null;
+  private endingCameraTarget:WorldPoint|null=null;
   private lastFeedback='';
   private lastFootstep=0;
   private blockedCueUntil=0;
@@ -144,6 +148,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     this.input.keyboard!.on('keydown-E',(event:KeyboardEvent)=>{if(!event.repeat)this.interaction();});
     this.input.keyboard!.addCapture(['W','A','S','D','E','O','UP','LEFT','DOWN','RIGHT']);
     this.input.on('pointerdown',(pointer:Phaser.Input.Pointer)=>{
+      if(this.endingId)return;
       if(this.runtime.isObservationActive()){this.drag={x:pointer.x,y:pointer.y};return;}
       if(this.runtime.isMovementPaused())return;
       if(this.model.phase==='captured'||this.model.phase==='complete')return;
@@ -161,6 +166,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     });
     this.input.on('pointerup',()=>{this.drag=null;});
     this.input.on('wheel',(_p:unknown,_o:unknown,_dx:number,dy:number)=>{
+      if(this.endingId)return;
       this.cameras.main.setZoom(Phaser.Math.Clamp(this.cameras.main.zoom*(dy>0?.92:1.08),this.fitZoom,this.fitZoom*1.7));
       this.applyUiScale();
     });
@@ -235,6 +241,43 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     }else this.cameras.main.centerOn(this.manifest.width*.5,this.manifest.height*.5);
     this.viewportInitialized=true;
     this.applyUiScale();
+    if(this.endingCameraTarget)this.moveEndingCamera(this.endingCameraTarget,true);
+  }
+  /** Keep the accepted plate and zoom; a scene pan must never expose its edges. */
+  private moveEndingCamera(point:WorldPoint,instant:boolean):void{
+    const camera=this.cameras.main;
+    const clamp=(value:number,half:number,extent:number):number=>half*2>=extent?extent/2:Phaser.Math.Clamp(value,half,extent-half);
+    const x=clamp(point.x,camera.width/(2*camera.zoom),this.manifest.width);
+    const y=clamp(point.y,camera.height/(2*camera.zoom),this.manifest.height);
+    if(instant){camera.panEffect.reset();camera.centerOn(x,y);}
+    else camera.pan(x,y,800,'Sine.easeInOut',true);
+  }
+  private presentEndingCamera(ending:Level0Ending|null):void{
+    if(this.endingId===(ending?.id??null))return;
+    const camera=this.cameras.main;
+    if(!ending){
+      this.endingId=null;this.endingCameraTarget=null;
+      if(this.endingCameraReturn)this.moveEndingCamera(this.endingCameraReturn,true);
+      this.endingCameraReturn=null;
+      return;
+    }
+    if(!this.endingId)this.endingCameraReturn={...camera.midPoint};
+    this.endingId=ending.id;this.destination=null;this.drag=null;
+    Object.values(this.controls).forEach(key=>key.reset());
+    let target:WorldPoint;
+    if(ending.id==='midnight'||ending.id==='success')target=this.civicDisplayBottoms[0];
+    else if(ending.id==='capture'){
+      const episode=this.runtime.getRun()?.hidzuEpisode??this.model;
+      target=this.project(episodeGuardPose(episode).position);
+      target={x:target.x,y:target.y-37};
+    }else if(ending.id==='bittersweet'){
+      target=this.project(OPERATION_ANCHORS.lira);target={x:target.x,y:target.y-36};
+    }else{
+      // Accepted compose.py: bench (-4.7,-3.65,.5), turned 90° around (-4.7,-3.5).
+      target=this.project({x:-4.55,y:-3.5});target={x:target.x,y:target.y-.5*80/1.8};
+    }
+    this.endingCameraTarget=target;
+    this.moveEndingCamera(target,Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches));
   }
   /** Labels, prompt, displays, cue and orb keep their CSS size; called on resize and on each wheel step. */
   private applyUiScale():void{
@@ -317,6 +360,9 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     this.shadows[index]?.setPosition(ground.x,feetY-1).setDepth(depth-.1);
   }
   private present(moving:boolean):void{
+    const currentRun=this.runtime.getRun();
+    const ending=currentRun?level0EndingOf(currentRun):null;
+    this.presentEndingCamera(ending);
     this.pose(this.hero,this.model.position,this.model.facing,0,moving,0);
     const guard=episodeGuardPose(this.model);
     this.pose(this.patrol,guard.position,guard.facing,8,this.patrolMoving,1);
@@ -351,11 +397,11 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     if(progress.extractionSeconds!==null)label=(uk?'Засувка: ':'Latch: ')+Math.ceil(EPISODE_EXTRACTION_SECONDS-progress.extractionSeconds)+(uk?' с · E — скасувати':'s · E — cancel');
     if(this.model.operation?.cameraStartingSeconds!=null)label=(uk?'Доступ: ':'Access: ')+Math.ceil(3-this.model.operation.cameraStartingSeconds)+(uk?' с · E — скасувати':'s · E — cancel');
     if(progress.conversation)label='';
-    this.prompt.setLabel(label).placeAt(p.x,p.y-this.manifest.humanHeightPx-8).setVisible(Boolean(label));
+    this.prompt.setLabel(label).placeAt(p.x,p.y-this.manifest.humanHeightPx-8).setVisible(!ending&&Boolean(label));
     const blockedCue=this.model.feedback==='episode.movement_blocked'&&this.model.elapsed<this.blockedCueUntil;
     const showCue=blockedCue||['episode.intro','episode.contact','episode.gate','episode.cache','episode.captured','episode.complete','episode.seen','episode.searching','episode.recovering','episode.cover_needed','episode.hidden'].includes(this.model.feedback);
     this.cue.setMessage(showCue?(EPISODE_COPY[this.model.feedback]?.[uk?'uk':'en']??''):'');
-    this.cue.setVisible(!(this.model.operation&&this.model.phase==='captured')&&!progress.conversation&&showCue&&!this.runtime.isObservationActive()&&(blockedCue||this.model.elapsed<8||this.model.phase==='captured'||this.model.phase==='complete'||Boolean(label)));
+    this.cue.setVisible(!ending&&!(this.model.operation&&this.model.phase==='captured')&&!progress.conversation&&showCue&&!this.runtime.isObservationActive()&&(blockedCue||this.model.elapsed<8||this.model.phase==='captured'||this.model.phase==='complete'||Boolean(label)));
     this.vision.clear();
     if(this.runtime.isObservationActive()||this.model.suspicion>0){
       for(const watcher of [guard,{position:EPISODE_SECURITY,facing:{x:.4,y:-Math.sqrt(.84)}},...(this.model.operation?logisticsCameraPoses(this.model.elapsed).filter(camera=>(this.model.operation!.network.discoveredCameraIds.includes(camera.id)||Boolean(this.runtime.getRun()?.contacts.naila.consulted))&&this.model.operation!.cameraUntil<=this.model.elapsed):[])]){
@@ -371,9 +417,8 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       }
     }
     this.knownLabels.forEach(label=>label.setVisible(false));
-    const currentRun=this.runtime.getRun();
     let targets:readonly string[]=[];
-    if(currentRun?.hidzuEpisode?.operation){
+    if(!ending&&currentRun?.hidzuEpisode?.operation){
       const op=currentRun.hidzuEpisode.operation;
       // Keep the current known contact or guard-identified entrance legible.
       // The locker is never revealed by a district marker.
@@ -405,11 +450,24 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     this.devices.clear();
     const operation=this.model.operation;
     const displayAnchors=[{x:-3.1,y:-4.2},{x:-1.4,y:11.8},OPERATION_ANCHORS.camera];
-    this.civicDisplays.forEach((display,index)=>display.setVisible(Boolean(operation)&&(this.runtime.isObservationActive()||near(displayAnchors[index],3.5))));
+    this.civicDisplays.forEach((display,index)=>display.setVisible(Boolean(operation)&&(ending
+      ?index===0&&(ending.id==='midnight'||ending.id==='success')
+      :this.runtime.isObservationActive()||near(displayAnchors[index],3.5))));
     if(operation){
       const run=this.runtime.getRun()!;
       // Bilingual displays: game-language lines with a Japanese status line (GDR-UI-009).
-      this.civicDisplays.forEach((display,index)=>display.setLabel(civicDisplayLines(index,run,uk)).placeAt(this.civicDisplayBottoms[index].x,this.civicDisplayBottoms[index].y));
+      this.civicDisplays.forEach((display,index)=>{
+        const lines=civicDisplayLines(index,run,uk);
+        if(index===0){
+          const status=run.completion.transitValidated?CIVIC_STATUS_COPY.cargo_route_verified
+            :run.worldClock.currentMinute>=1440?CIVIC_STATUS_COPY.reconciliation_complete:null;
+          if(status){
+            lines[1]=status[uk?'uk':'en']+(run.completion.transitValidated?` · ${operationTime(operation.completedMinute??run.worldClock.currentMinute)}`:'');
+            lines[2]=status.ja;
+          }
+        }
+        display.setLabel(lines).placeAt(this.civicDisplayBottoms[index].x,this.civicDisplayBottoms[index].y);
+      });
       // Constant-size labels can meet at overview zoom. Priority: prompt, step targets, contacts, displays, other places.
       const rank=(id:string)=>targets.includes(id)?1:id==='lira'||id==='naila'||id==='brant'?2:4;
       const labelOrder=[...this.knownLabels.entries()].filter(([,label])=>label.visible).map(([id,label])=>({label,rank:rank(id)}));
