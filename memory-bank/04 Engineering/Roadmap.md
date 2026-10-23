@@ -22,8 +22,9 @@ The requester's slice interview fixed the block, the interface, the voice, the c
 
 1. D0 — carry the decisions into the canonical documents; one documentation commit with requester authorization.
 2. In parallel: Claude — V1 tokens and fonts → V2a HUD top → V2b dock → V2c menu and Character screen, and V3 world labels; Astra — W1 wet light.
-3. Then: C0 Tokyo cast sheet → C1 portrait concepts → C2 character sprites; V4 dialogue; W2 cubes → W3 staging; Y1 systems and balance → Y2 street life; A1 audio; E1 and V5 endings.
-4. I1 — a full 20-minute New Game against the balance targets and frame contracts; requester playtest.
+3. Delivery checkpoint 2026-10-23: C0, V1–V3, W1, Y1, V4a/V4b and V5/E1 are committed; this does not close their requester-verification gates. Current evidence: `docs/specs/block-1/README.md` and `progress/GET-217.md`.
+4. Continue in the last approved order: W2 final review/acceptance → W3 with open/closed café → Y2 steps 0–3; Y2 steps 4–5 follow W3/C2. Y2 step 0 first presents a marked overview of exits/patrol. V4c stays prepared until shared-file handover; C1 faces and C2 approval remain open. A1 audio is last (requester decision 2026-10-22).
+5. I1 — a full 15–20 minute first-human New Game against the balance targets and frame contracts; requester playtest. Earlier pre-Y1 mission proofs do not accept the complete current Block 1.
 
 Every package ends with a live New Game demonstration to the requester.
 

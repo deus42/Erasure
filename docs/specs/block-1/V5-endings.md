@@ -2,6 +2,8 @@
 
 Статус: утверждена Deus 2026-10-21 (раздел 10, вопросы 1–4; `GDR-FAIL-002`, `GDR-MIS-014`). Дата: 2026-10-21.
 
+**Доставка — 2026-10-23, GET-229 / GET-230.** V5 и логика E1 в main: `c199277a`, `d36722a3`. Камера 800 мс (мгновенно при reduced motion), табло с временем подтверждения и скрытие меток в main: `54018af5`; кандидат принят Deus 2026-10-23. Записаны пять EN/UK повторов финалов из обозначенных сохранений, Stay/End demo/Continue, а также свежий обычный New Game до полуночи; это не три полных успешных маршрута. Lint/build прошли на принятом кандидате. Оба тикета In Review до проверки закоммиченной сборки Deus. Известный отдельный дефект shell: открытый сейфхаус остаётся под финалом полуночи. См. `progress/GET-230.md`.
+
 V5 (экраны и тексты) и логику E1 (выбор финала, варианты, сводка, замена узла `debrief`) делает Claude; переход камеры и табло в сцене делает Астра — решение Deus 2026-10-22. Принимает Deus.
 
 Авторитет, по убыванию:
@@ -10,7 +12,7 @@ V5 (экраны и тексты) и логику E1 (выбор финала, �
 - реестр: `GDR-MIS-012` (финалы), `GDR-FAIL-001` (отчёт об инциденте), `GDR-PAR-009` (срыв), `GDR-DLG-004` и `GDR-DLG-005` (голос и окно), `GDR-SET-011…013` (Лира, пациенты, изъятие);
 - V2a (стиль большого момента: время, название, японская строка), V4 (окно разговора, сцена George).
 
-Сейчас провал — панель «OPERATION FAILED» с длинным заголовком («Midnight arrived before the medkits were returned and transit was validated.»), строкой «Source: Midnight deadline» и кнопками «Restart Attempt» / «Return to menu»; мировая метка просвечивает сквозь текст; George молчит. Успех — узел `debrief` с листом статистики («Needle verification: confirmed. Hiding recoveries: 1»), кнопки «Continue Exploring» / «End Demo». Кадры «было»: `output/v5/before/` (полночь, EN 1920 и UK 1280).
+До реализации V5/E1 провал показывала панель «OPERATION FAILED» с длинным заголовком («Midnight arrived before the medkits were returned and transit was validated.»), строкой «Source: Midnight deadline» и кнопками «Restart Attempt» / «Return to menu»; мировая метка просвечивает сквозь текст; George молчит. Успех — узел `debrief` с листом статистики («Needle verification: confirmed. Hiding recoveries: 1»), кнопки «Continue Exploring» / «End Demo». Кадры «было»: `output/v5/before/` (полночь, EN 1920 и UK 1280).
 
 ## 1. Цель
 
@@ -176,4 +178,4 @@ V5 (экраны и тексты) и логику E1 (выбор финала, �
 4. «Лишитися в кварталі» возвращает в живой квартал; «Завершити демо» — в меню.
 5. EN 1920 и UK 1280, DPR 2; кадры «было/стало» для полуночи и для каждого нового экрана.
 
-Проверки: `yarn lint`, `yarn build`, `yarn test --runInBand`, `yarn test --coverage --runInBand` (больше 80%).
+Проверки для slice/UI/content после решения Deus 2026-10-22: живой New Game по изменённому поведению, релевантные валидаторы, `yarn lint` и `yarn build`. Не писать и не обновлять Jest; не запускать suite/coverage как gate. Тесты major functionality — только после одобрения Deus. AI Gamer — advisory на завершённом Feature или полном слайсе. Исторические результаты тестов сохраняют дату и сборку; это не требование повторить их.

@@ -1,43 +1,44 @@
-# Linear: Block 1 tickets to create
+# Linear: Block 1 current copy map
 
-For Astra, who has the Linear integration. Claude's session has no Linear tools.
+Сверка 2026-10-23. D0 `bd4791a5` и регистрация ключей `cc2308b4` уже доставлены; повторно создавать тикеты не нужно. Текущая матрица фактов — README, журнал сверки — `progress/GET-217.md`. Обновлять существующие тикеты через Linear MCP, полным текстом из источника; затем читать описание и статус обратно. Сохранять поля/связи вне текущей сверки. Только автоматическая нормализация Markdown и issue links может отличаться.
 
-Do this only after the D0 documentation commit exists.
-
-## Create
-
-Project: MVP. Parent: GET-139. State: Todo.
-
-| Alias | Title | Label | Description = full copy of |
+| Alias | Key | Current state | Complete description source |
 | --- | --- | --- | --- |
-| B1 | Block 1: HIDZU block to demo quality | Improvement | `docs/specs/block-1/README.md`, then `F0-core-time-and-paranoia.md` |
-| B1-V1 | Tokens, fonts and a colder interface | Improvement | Section 7 of `docs/superpowers/plans/2026-10-18-block-1-implementation-plan.md` |
-| B1-V2a | HUD top: evening timeline, Paranoia panel, stage moments, PA | Feature | `V2-hud.md`: «Общие правила» and «V2a» |
-| B1-V2b | HUD dock and current step | Improvement | `V2-hud.md`: «Общие правила» and «V2b» |
-| B1-V2c | Main menu and Character screen | Improvement | `V2-hud.md`: «Общие правила» and «V2c» |
-| B1-V3 | World labels and a crisp canvas | Improvement | `V3-world-labels.md` |
-| B1-W1 | Wet light on the accepted block | Improvement | `W1-wet-light.md` |
+| B1 | GET-217 | In Progress | Full README, then full F0, separated by a horizontal rule |
+| B1-V1 | GET-218 | In Review | Implementation plan §7, up to (excluding) §8 |
+| B1-V2a | GET-219 | In Review | V2 «Общие правила», then full V2a |
+| B1-V2b | GET-220 | In Review | V2 «Общие правила», then full V2b |
+| B1-V2c | GET-221 | In Review | V2 «Общие правила», then full V2c |
+| B1-V3 | GET-222 | In Review | Full V3 |
+| B1-W1 | GET-223 | In Review | Full W1 |
+| B1-Y1 | GET-224 | In Review | Full Y1 |
+| B1-V4 | GET-225 | In Progress | Full V4 (V4a/V4b committed; V4c unwired) |
+| B1-C1 | GET-226 | Todo | C1 wrapper below, then full C0 |
+| B1-W2 | GET-227 | In Progress | Full W2 (unpublished preview) |
+| B1-W3 | GET-228 | Todo | Full W3 |
+| B1-V5 | GET-229 | In Review | Full V5/endings, with its ownership split |
+| B1-E1 | GET-230 | In Review | Full V5/endings, with its ownership split |
 
-B1-V1 to B1-W1 are children of B1. Blocking relations: B1-V1 blocks B1-V2a; B1-V2a blocks B1-V2b; B1-V2b blocks B1-V2c and B1-V3.
+V2 common rules include the accepted 2026-10-19 dock/Paranoia/safehouse amendment. For V2a/b, stop at the next `## V2…` heading; V2c extends to EOF. Preserve recorded historical/cancelled sections as labelled in the source. All per-package sources are in this directory; V1 source is `docs/superpowers/plans/2026-10-18-block-1-implementation-plan.md`.
 
-Copy the full text. A link is not a substitute (AGENTS.md). Read each description back and compare it with the source; only Linear's own Markdown normalisation may differ.
+Y2 is approved/spec-only, C2 is draft and A1 is deferred last/spec absent. None has a registered key; this synchronization does not create any. C0 is an approved design deliverable under the parent, not a separate unstarted runtime ticket. I1 whole-slice acceptance remains open. No Done: acceptance of a shown candidate does not prove requester verification of a committed build.
 
-## Comment on existing tickets
+## C1 description wrapper
 
-- GET-205: "Block 1 (2026-10-19): world light moves to B1-W1 under `GDR-ART-024`; block staging to B1-W3. Geometry and camera of the accepted 2026-10-16 composition stay frozen."
-- GET-206: "Block 1 (2026-10-19): `GDR-ART-025` supersedes `GDR-ART-005`; the cast is redesigned for Tokyo under `GDR-SET-008` (B1-C0 to B1-C2)."
+Copy the following wrapper verbatim, then `C0-cast.md` in full:
 
-## Re-copy existing descriptions
+<!-- C1-COPY-START -->
+# B1-C1 — Portrait concepts for the eight approved people
 
-D0 added a "Block 1 override" paragraph under the heading of these ticket sections in `memory-bank/01 MVP/15 Linear Implementation Program.md`. Re-copy each full section into its Linear description and read it back:
+Scope from Deus's approved handoff (2026-10-21): 2–3 portrait concepts each for Lira, Naila, Ban, gate guard, patrol officer, office worker, elderly woman, salaryman. Astra prepares the concepts; Deus chooses the faces. Follow C0 §1–2 wardrobe/badge rules. Do not replace live portraits or produce C2 sprites in this package. Ask Claude about missing values; do not invent them.
 
-GET-139, GET-201 (T1), GET-203 (T3), GET-204 (T4), GET-206 (T6), GET-209 (T9), GET-210 (T10), GET-216 (T7A), GET-179 (H1), GET-213 (T9A), GET-214 (T10A).
+Canonical portrait rule from `memory-bank/01 MVP/48 Actors & Portraits.md` §9:
 
-## After creating
+* Named-actor portrait presentation, where required by authored dialogue or debrief, uses the same stable identity and graphic-noir treatment as the world actor. Each identity portrait is a `256×256` PNG with one identity, no text, face/shoulders inside the central 80% safe area, registered provenance/hash/byte metrics, and a neutral diagnostic fallback.
 
-Write each exact key into:
+Source: approved C0 commit `43457c7a`. Full cast specification follows.
+<!-- C1-COPY-END -->
 
-- the alias table of `memory-bank/01 MVP/12 Game Design Decision Register.md`;
-- the «Block 1 work packages» table of `memory-bank/01 MVP/15 Linear Implementation Program.md`.
+## Historical D0 handoff — already performed
 
-Commit that as `docs(GET-139): record Block 1 Linear keys`. Report the keys to Deus.
+The original D0 handoff created GET-217–GET-223 and re-copied GET-139, GET-201, GET-203, GET-204, GET-206, GET-209, GET-210, GET-216, GET-179, GET-213 and GET-214 from `15 Linear Implementation Program.md`; GET-205/GET-206 received scope comments. Later C0 handoff and GET-224–GET-230 registration/readbacks are recorded in that program. These are historical records, not instructions to create duplicates, repeat comments or commit this audit.

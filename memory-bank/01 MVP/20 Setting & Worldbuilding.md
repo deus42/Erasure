@@ -162,4 +162,4 @@ Tokyo may later gain additional districts, interiors, and consequences, but Leve
 
 `T1` (`GET-201`) owns canonical lore alignment; `T3` (`GET-203`) owns the district contract; `T5` (`GET-205`) owns Hidzu Corporation environmental identity; `T10` (`GET-210`) and `T10A` (`GET-214`) own authored Level 0 setting delivery.
 
-Block 1 (keys pending): `B1-C0` owns the Tokyo cast sheet and the courier's Japanese name (`GDR-SET-008`); `B1-C1` and `B1-C2` carry the cast into portraits and actors; `B1-W3` owns block staging and `B1-Y2` street life by stage (`GDR-SET-009`); `B1-V3` owns bilingual civic displays (`GDR-UI-009`).
+Block 1 ownership (delivery checkpoint: `docs/specs/block-1/README.md`, 2026-10-23): `B1-C0` (approved cast spec under GET-217) owns the Tokyo cast sheet and the courier's Japanese name (`GDR-SET-008`); `B1-C1` (GET-226) and `B1-C2` (draft, no registered key) carry the cast into portraits and actors; `B1-W3` (GET-228) owns block staging and `B1-Y2` (approved spec only, no registered key) street life by stage (`GDR-SET-009`); `B1-V3` (GET-222) owns bilingual civic displays (`GDR-UI-009`).

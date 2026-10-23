@@ -151,4 +151,4 @@ There is no voice acting in Level 0.
 
 `T10` (`GET-210`) owns the base authored Level 0 audio system, source/licensing, integration, localization/subtitle completion, and end-to-end acceptance. `T10A` (`GET-214`) owns the four clock moments and three spatial sound locations; `T8A` (`GET-212`) owns Needle events. `T3` (`GET-203`), `T7` (`GET-207`), and `T9` (`GET-209`) supply authoritative runtime events; `T5` (`GET-205`) and `T6` (`GET-206`) supply world/actor presentation that audio must reinforce.
 
-Block 1 (keys pending): `B1-A1` owns the chime, tick, and heartbeat (`GDR-TIME-006`, `GDR-PAR-011`); `B1-V2a` owns the stage moment, PA strip, and minute-crossing boundary detection that trigger them; `B1-Y1` owns the Paranoia values that drive the heartbeat tier.
+Block 1 ownership (delivery checkpoint: `docs/specs/block-1/README.md`, 2026-10-23): `B1-A1` (deferred last, no registered key) owns the chime, tick, and heartbeat (`GDR-TIME-006`, `GDR-PAR-011`); `B1-V2a` (GET-219) owns the stage moment, PA strip, and minute-crossing boundary detection that trigger them; `B1-Y1` (GET-224) owns the Paranoia values that drive the heartbeat tier.

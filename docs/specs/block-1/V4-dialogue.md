@@ -2,6 +2,8 @@
 
 Статус: утверждена Deus 2026-10-21 (вопросы 1–3 раздела 10 V4a). Дата: 2026-10-21.
 
+**Доставка — 2026-10-23, GET-225.** V4a/V4b в main: документы `f78891f5`, реализация `7e70475c`; окно, голос EN/UK и имя Ban проверялись вживую, проверка закоммиченной сборки Deus остаётся открыта. V4c подготовлен отдельно в `dialogueGraph.ts` и `dialogueGraphActions.ts`, production caller отсутствует. Передача общих файлов, подключение, строка George после успешного escape и живое доказательство ещё впереди. GET-225 остаётся In Progress; подробности в `progress/GET-225.md`.
+
 Авторитет, по убыванию:
 
 - решения Deus: `docs/slice-bible.md`, разделы 2, 3, 8; `reports/the-getaway-dialogue-analysis-2026-10-18.md`, разделы 8–9 (принцип плотности);
@@ -161,7 +163,7 @@ interface Level0DialogueAnswer {
 7. UK 1280×720: всё помещается над доком.
 8. Кадры «было/стало» для каждого пункта.
 
-Проверки: `yarn lint`, `yarn build`, `yarn test --runInBand`, `yarn test --coverage --runInBand` (больше 80%).
+Проверки для slice/UI/content после решения Deus 2026-10-22: живой New Game по изменённому поведению, релевантные валидаторы, `yarn lint` и `yarn build`. Не писать и не обновлять Jest; не запускать suite/coverage как gate. Тесты major functionality — только после одобрения Deus. AI Gamer — advisory на завершённом Feature или полном слайсе. Исторические результаты тестов сохраняют дату и сборку; это не требование повторить их.
 
 ## V4b. Голос
 

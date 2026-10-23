@@ -146,4 +146,4 @@ The player moves through a continuous, human-scale district by reading streets, 
 
 `T3` (`GET-203`) owns outdoor runtime movement, interaction, Observation, layout integration, time, and persistence primitives. `T8` (`GET-208`) and `T8A` (`GET-212`) own surveillance geometry and context eligibility consumed here; `T9` (`GET-209`) owns inspection/HUD/focus presentation; `T10` (`GET-210`) owns authored mission interactions and end-to-end acceptance.
 
-Block 1 (keys pending): `B1-Y1` removes the quiet step under `GDR-MOV-006`; `B1-V3` owns world labels, the "E · Talk" contact prompt, and the removal of asphalt rings under `GDR-UI-009`; `B1-C2` owns walking driven by real displacement (`GDR-ART-025`).
+Block 1 ownership (delivery checkpoint: `docs/specs/block-1/README.md`, 2026-10-23): `B1-Y1` (GET-224) removes the quiet step under `GDR-MOV-006`; `B1-V3` (GET-222) owns world labels, the "E · Talk" contact prompt, and the removal of asphalt rings under `GDR-UI-009`; `B1-C2` (draft, no registered key) owns walking driven by real displacement (`GDR-ART-025`).
