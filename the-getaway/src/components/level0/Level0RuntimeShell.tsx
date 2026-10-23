@@ -1204,7 +1204,9 @@ const Level0RuntimeShell = () => {
         }),
       ]
     : [];
-  const safehouseOpen = run.hidzuEpisode?.operation?.node === 'safehouse';
+  // A failed or bittersweet ending covers the evening: a safehouse sheet or a talk open at midnight closes under it (V5).
+  const endingOpen = ending !== null && ending.id !== 'success';
+  const safehouseOpen = !endingOpen && run.hidzuEpisode?.operation?.node === 'safehouse';
   const safehouseTimeActions: Level0SafehouseAction[] = safehouseOpen
     ? [
         ...safehouseActions
@@ -1342,7 +1344,7 @@ const Level0RuntimeShell = () => {
           timeActions={safehouseTimeActions}
           choices={safehouseChoices}
         />
-      ) : run.hidzuEpisode?.progress?.conversation ? (
+      ) : run.hidzuEpisode?.progress?.conversation && !endingOpen ? (
         ending?.id === 'success'
           ? <Level0EndingScene ending={ending} {...endingProps} />
           : <HidzuEpisodeInteraction episode={run.hidzuEpisode} ukrainian={ukrainian} run={run} />
