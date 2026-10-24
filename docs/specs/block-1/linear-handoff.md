@@ -18,6 +18,7 @@
 | B1-W3 | GET-228 | Todo | Full W3 |
 | B1-V5 | GET-229 | In Review | Full V5/endings, with its ownership split |
 | B1-E1 | GET-230 | In Review | Full V5/endings, with its ownership split |
+| B1-W4 | GET-231 | Todo → In Progress after docs gate | Full W4-h3-world-graphics.md; W1/W2 baseline, W3 parked 2026-10-24; reference attached |
 
 V2 common rules include the accepted 2026-10-19 dock/Paranoia/safehouse amendment. For V2a/b, stop at the next `## V2…` heading; V2c extends to EOF. Preserve recorded historical/cancelled sections as labelled in the source. All per-package sources are in this directory; V1 source is `docs/superpowers/plans/2026-10-18-block-1-implementation-plan.md`.
 

@@ -1,0 +1,10 @@
+{
+  "date": "2026-10-23",
+  "tool": "built-in image_gen",
+  "scope": "Single concept frame; no runtime changes",
+  "input": "/Users/deus/Projects/The Getaway/art/references/b1-v10/h3-cold-portrait-v7/H3A-street-balanced.png",
+  "source": "/Users/deus/.codex/generated_images/01a166ee-9d58-7f50-9d3c-de5e8f36090f/exec-4b49b279-98e7-4449-a019-9f534fe0cfa4.png",
+  "output": "H3-balanced.png",
+  "prompt": "H3-balanced.prompt.txt",
+  "status": "Current visual review candidate"
+}

@@ -19,6 +19,12 @@ This atlas preserves medical/systems-contact identity cues from recoverable hist
 
 World annotations keep each named contact silhouette visible. Transit information sits above the shelter, and name/interaction labels do not overlap; actor scale, placement and HUD treatment are unchanged.
 
+## H3 world-graphics follow-up target — 2026-10-23
+
+`GDR-ART-028` / B1-W4 (GET-231) records the request to bring the gameplay world's graphics toward `art/references/b1-v10/h3-balanced-v8/H3-balanced.png` (SHA-256 `302b89e5a485bba0ba2caf44cd9317ed4f50a61f9a1106e506780b817aee237b`). This is a requested future visual target, not a delivered or accepted runtime candidate. Its authority covers world render quality, balanced cool/local-warm materials, readable midtones, restrained wet reflections, coherent in-world people and physical surveillance cues. All menus, HUDs, portrait panels, labels and AR/companion graphics shown in the frame are excluded.
+
+The package specification is `docs/specs/block-1/W4-h3-world-graphics.md`. It builds on delivered W1/W2 work; W3 is parked and is not a prerequisite (Deus, 2026-10-24). It preserves accepted geography, camera, human scale, cast identities and source provenance, and requires ordinary New Game visual proof. It does not reopen those packages or alter their recorded acceptance evidence; W4 owns any later reference-led appearance changes. New cast models/animation remain C2's responsibility. Deus prioritized this implementation on 2026-10-24 after parking W3. No W4 production build is yet accepted.
+
 ## 1. Player fantasy and purpose
 
 Level 0 should feel like a real Tokyo district whose ordinary public life has been reorganized around corporate identity control. The visual fantasy is not neon spectacle or fantasy noir; it is the unease of being a recognizable human body in a beautiful, legible, comprehensively watched city.
