@@ -1,0 +1,2243 @@
+{
+  "schemaVersion": 1,
+  "ticket": "GET-228",
+  "stage": "source-assembly",
+  "status": "parked-source-only",
+  "owner": "Astra",
+  "reviewer": "Claude",
+  "acceptanceOwner": "Deus",
+  "authority": {
+    "spec": "docs/specs/block-1/W3-placement.md",
+    "specCommit": "c508509e",
+    "semanticLinearParity": "verified 2026-10-24 before subsequent collaborator decision-12 edits; re-copy current spec on resumption",
+    "predecessors": {
+      "Y1": "e52a1437",
+      "W2": "f20a5df9"
+    },
+    "step1Authorized": true,
+    "deusDecision": {
+      "date": "2026-10-23",
+      "quote": "Так, погоджую всі три уточнення",
+      "scope": [
+        "F1 independent four end-post native Awning_A frame, Life door occlusion, shutters before existing vitrine",
+        "F2 authored 2.8 m pole with native Lamp_A",
+        "F3 shrine interaction (-11,2.7), prop by wall"
+      ],
+      "reviewedPlan": "art/blender/get205/.generated/hidzu-props-w3/resume-review.html"
+    }
+  },
+  "preserve": [
+    "accepted buildings, camera and scale",
+    "footprints and pavement polygons until explicit exception",
+    "W1 light and W2 props",
+    "HUD and render/export pipeline",
+    "Y1 behavior and patrol"
+  ],
+  "reference": {
+    "file": "art/references/get205/kitbash-reference2-blend-concept-v1.png",
+    "authority": "cafe/greenery location and density only; not source geometry",
+    "liveBefore": "art/blender/get205/.generated/hidzu-props-w2/production-closeout/overview.png",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "dpr": 2,
+    "state": "New Game Neighbor 18:30, Observation"
+  },
+  "plan": "art/blender/get205/.generated/hidzu-props-w3/resume-review.html",
+  "measurements": "art/blender/get205/.generated/hidzu-props-w3/geometry-audit.json",
+  "openConstraints": [
+    "Source assembly and tree crown/prop bounds require render proof",
+    "Live route widths, Lira/safehouse priority, Ban observation cost and open/closed cafe layers remain unproven"
+  ],
+  "liveProofTargets": [
+    "same five paired W2 views, 1920x1080 DPR2",
+    "Lira pavement-only approach and conversation",
+    "Ban service-side conversation without gate or patrol obstruction",
+    "coffee and shrine interaction matched to object",
+    "open/closed cafe 200 percent pair, same silhouette/depth",
+    "protected sightlines clear and open-state palette within 2 points of W1"
+  ],
+  "checks": {
+    "geometryPoints": "read-only sample, not live proof",
+    "gameEdits": false,
+    "modellingStarted": true,
+    "lint": "passed 2026-10-24; /tmp/get228-park-lint.log",
+    "build": "passed 2026-10-24; /tmp/get228-park-build.log",
+    "jest": "not applicable; paused by Deus",
+    "liveSmoke": "Ordinary New Game > Neighbor > Begin at dusk > Step outside on 5174; output/get228-park/new-game.png. Delivered W1/W2 baseline only, not W3 acceptance."
+  },
+  "review": {
+    "date": "2026-10-24",
+    "report": "output/w3-source-review.md",
+    "correctionReport": "output/w3-correction-plan-review.md",
+    "verdict": "bin/menu source correction passes; whole W3 remains unfinished and parked",
+    "pendingDeus": [],
+    "rejectedCandidate": "Ban (4,9.4) adds patrol observation; not implemented",
+    "closedDiagnostic": "closed-diagnostic-01/diagnostic.json",
+    "finalSourceReview": "output/w3-ban-placement-review.md"
+  },
+  "commits": [],
+  "proposedDeviations": [
+    {
+      "id": "F1",
+      "change": "native Awning_A on an authored freestanding four-end-post frame along Life east frontage",
+      "wallRange": {
+        "x": [
+          -8.445,
+          -8.149
+        ],
+        "y": [
+          -6.691,
+          -1.616
+        ]
+      },
+      "awningMeters": [
+        5.147,
+        1.706
+      ],
+      "fit": "source bounds and schematic only; final source assembly/sightline render pending",
+      "tableCenters": [
+        [
+          -7.62,
+          -5.8
+        ],
+        [
+          -7.62,
+          -3.9
+        ]
+      ],
+      "requiredClearPassageMeters": 1.2,
+      "supersededProposal": "awning mounted on Life east wall; height fails; not implemented",
+      "rearX": -7.98,
+      "frontX": -6.274495,
+      "yRange": [
+        -6.69,
+        -1.542875
+      ],
+      "rearTopZ": 3.51,
+      "frontLowZ": 2.248232,
+      "postRadiusMeters": 0.04,
+      "frontClearanceAbovePavementApproxMeters": 2.1,
+      "acceptedW2Effect": "Canopy occludes Life door from normal overview; explicitly accepted by Deus 2026-10-23",
+      "closedStateProposal": "authored shutters before existing annex glazing; existing window light off; same canopy and furniture"
+    },
+    {
+      "id": "F2",
+      "change": "authored lamp pole with native Lamp_A head",
+      "xy": [
+        -3.35,
+        3.8
+      ],
+      "proposedPoleHeightMeters": 2.8,
+      "lightColor": [
+        1,
+        0.7,
+        0.43
+      ]
+    },
+    {
+      "id": "F3",
+      "change": "allow OPERATION_ANCHORS.shrine to follow shrine onto pavement",
+      "from": [
+        -11,
+        1.5
+      ],
+      "to": [
+        -11,
+        2.7
+      ],
+      "propXY": [
+        -11,
+        3.48
+      ],
+      "reason": "object stays beside wall outside narrow pavement; interaction moves onto pavement"
+    }
+  ],
+  "revisedProposalPoints": {
+    "treeA": [
+      -6.8,
+      -8.55
+    ],
+    "vending": [
+      -6.6,
+      -0.6
+    ],
+    "note": "proposal only; point audit is not live route proof"
+  },
+  "treeCandidate": {
+    "id": "tree_small_02",
+    "url": "https://polyhaven.com/a/tree_small_02",
+    "licence": "CC0",
+    "licenceURL": "https://polyhaven.com/license",
+    "checkedAt": "2026-10-23",
+    "heightMetersFromAssetPage": 4.6,
+    "status": "downloaded 1k LOD0 at native scale; SHA-256 recorded for blend and all textures",
+    "provenance": {
+      "asset": "tree_small_02",
+      "sourceURL": "https://polyhaven.com/a/tree_small_02",
+      "files": [
+        {
+          "file": "tree_small_02_1k.blend",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/blend/1k/tree_small_02/tree_small_02_1k.blend",
+          "downloadDate": "2026-10-23",
+          "licence": "CC0",
+          "licenceURL": "https://polyhaven.com/license",
+          "sha256": "af3fef6da3eb97057d9d4d3c4281c5944696b8d518715deddd8500482d30b1bd",
+          "bytes": 63805841
+        },
+        {
+          "file": "textures/tree_small_02_branch_diff_1k.png",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/tree_small_02/tree_small_02_branch_diff_1k.png",
+          "downloadDate": "2026-10-23",
+          "licence": "CC0",
+          "licenceURL": "https://polyhaven.com/license",
+          "sha256": "a93ce54213c4a98cd01cb5c5f7ab46b77defcd66e1dd082e6912f6e60632e630",
+          "bytes": 1277270
+        },
+        {
+          "file": "textures/tree_small_02_branch_nor_gl_1k.png",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/tree_small_02/tree_small_02_branch_nor_gl_1k.png",
+          "downloadDate": "2026-10-23",
+          "licence": "CC0",
+          "licenceURL": "https://polyhaven.com/license",
+          "sha256": "0338a1400391893fdf6c6cbd1c22a573d6ab2300ad771d4916184bf206e1a671",
+          "bytes": 5754879
+        },
+        {
+          "file": "textures/tree_small_02_branch_rough_1k.png",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/tree_small_02/tree_small_02_branch_rough_1k.png",
+          "downloadDate": "2026-10-23",
+          "licence": "CC0",
+          "licenceURL": "https://polyhaven.com/license",
+          "sha256": "f285a54d141f30e39c7741e84a813c5cbccd9e9ee397af687176213f77d3e9a5",
+          "bytes": 421614
+        },
+        {
+          "file": "textures/tree_small_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/tree_small_02/tree_small_02_diff_1k.jpg",
+          "downloadDate": "2026-10-23",
+          "licence": "CC0",
+          "licenceURL": "https://polyhaven.com/license",
+          "sha256": "4e0093f407b3a1120a36de49a48ebe5a465a9a9b77e361c7a3e66866e115e404",
+          "bytes": 863246
+        },
+        {
+          "file": "textures/tree_small_02_leaves_alpha_1k.png",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/tree_small_02/tree_small_02_leaves_alpha_1k.png",
+          "downloadDate": "2026-10-23",
+          "licence": "CC0",
+          "licenceURL": "https://polyhaven.com/license",
+          "sha256": "4f143e2dda8a6a572f427ac378b92255d21761e4611de0d26e21816c01aa533b",
+          "bytes": 264711
+        },
+        {
+          "file": "textures/tree_small_02_leaves_diff_1k.png",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/tree_small_02/tree_small_02_leaves_diff_1k.png",
+          "downloadDate": "2026-10-23",
+          "licence": "CC0",
+          "licenceURL": "https://polyhaven.com/license",
+          "sha256": "d3fc48522c76aa1f91076c6b86f302669822ebe4e2acabd67d42c4d57eaa5ba0",
+          "bytes": 2338424
+        },
+        {
+          "file": "textures/tree_small_02_leaves_nor_gl_1k.png",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/tree_small_02/tree_small_02_leaves_nor_gl_1k.png",
+          "downloadDate": "2026-10-23",
+          "licence": "CC0",
+          "licenceURL": "https://polyhaven.com/license",
+          "sha256": "fa4ad390f2e68b745db8f568cad64c3272696c5e01312ae564795e37724d79b8",
+          "bytes": 4903387
+        },
+        {
+          "file": "textures/tree_small_02_leaves_rough_1k.png",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/1k/tree_small_02/tree_small_02_leaves_rough_1k.png",
+          "downloadDate": "2026-10-23",
+          "licence": "CC0",
+          "licenceURL": "https://polyhaven.com/license",
+          "sha256": "f005213467e38bcb355b00c9a6eb9896b8d810ee885d5c7fa308d9f3326ef602",
+          "bytes": 1043665
+        },
+        {
+          "file": "textures/tree_small_02_nor_gl_1k.exr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/1k/tree_small_02/tree_small_02_nor_gl_1k.exr",
+          "downloadDate": "2026-10-23",
+          "licence": "CC0",
+          "licenceURL": "https://polyhaven.com/license",
+          "sha256": "cf999e30663267b55b6fab43ca97c1e96176bdc67268e6c25854d53f15267d64",
+          "bytes": 2462999
+        },
+        {
+          "file": "textures/tree_small_02_rough_1k.exr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/exr/1k/tree_small_02/tree_small_02_rough_1k.exr",
+          "downloadDate": "2026-10-23",
+          "licence": "CC0",
+          "licenceURL": "https://polyhaven.com/license",
+          "sha256": "1ed5ad24397c065beb2b2d3521470730f24e957cbd5fb323ad3f9b6d267b4585",
+          "bytes": 978557
+        }
+      ]
+    }
+  },
+  "passes": [
+    {
+      "pass": "cafe-01",
+      "sourceSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "6be87c9a2b7c45c1a5e915b83707610ddd614bd92764d33fe7f944c51be5af07",
+      "result": {
+        "awning": "pack:Awning_A",
+        "nativeScale": 1,
+        "frame": "four end posts",
+        "tableCenters": [
+          [
+            -7.62,
+            -5.8
+          ],
+          [
+            -7.62,
+            -3.9
+          ]
+        ],
+        "tables": 2,
+        "chairs": 4,
+        "planters": 2,
+        "menuBoard": "selection pending; no invented geometry"
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-props-w3/cafe-01/frame.png",
+        "imageSha256": "cba4c4a2bf7b1416f9ff9860a58b6c745108d576f8d5783e9b0022737941c261",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 17.575,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-props-w3/cafe-01/frame.png",
+          "neutralPct": 63.8,
+          "warmPct": 8.2,
+          "coolPct": 27.7,
+          "coolShare": 77.2,
+          "fullBrightnessPct": 0.22195216206321441
+        }
+      },
+      "deltaPoints": {
+        "neutralPct": 0.4,
+        "warmPct": 0.3,
+        "coolPct": -0.7,
+        "coolShare": -1.1
+      },
+      "palettePassed": true,
+      "fingerprintMatches": true
+    },
+    {
+      "pass": "street-01",
+      "sourceSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "26dcf28f0b7f9273c0014892c29faa6c57e8c8e6b9ef38fdc3c00467dc29cab4",
+      "result": {
+        "cafe": {
+          "awning": "pack:Awning_A",
+          "nativeScale": 1,
+          "frame": "four end posts",
+          "tableCenters": [
+            [
+              -7.62,
+              -5.8
+            ],
+            [
+              -7.62,
+              -3.9
+            ]
+          ],
+          "tables": 2,
+          "chairs": 4,
+          "planters": 2,
+          "menuBoard": "selection pending; no invented geometry"
+        },
+        "trees": [
+          {
+            "root": [
+              -6.8,
+              -8.55
+            ],
+            "nativeScale": 1,
+            "rotationDegrees": 90.0,
+            "bounds": [
+              [
+                -8.18262767791748,
+                -9.858994483947754,
+                0.1400001496076584
+              ],
+              [
+                -3.8901495933532715,
+                -6.942293167114258,
+                4.696741104125977
+              ]
+            ],
+            "source": "https://polyhaven.com/a/tree_small_02",
+            "licence": "CC0"
+          },
+          {
+            "root": [
+              -3.3,
+              -7.6
+            ],
+            "nativeScale": 1,
+            "rotationDegrees": 0.0,
+            "bounds": [
+              [
+                -4.6089935302734375,
+                -10.50985050201416,
+                0.1400001496076584
+              ],
+              [
+                -1.692293405532837,
+                -6.217372894287109,
+                4.696741104125977
+              ]
+            ],
+            "source": "https://polyhaven.com/a/tree_small_02",
+            "licence": "CC0"
+          }
+        ],
+        "street": {
+          "lampPoleMeters": 2.8,
+          "lampWatts": 12,
+          "lampColor": [
+            1,
+            0.7,
+            0.43
+          ],
+          "vending": "Vending_D",
+          "bins": 2,
+          "shrine": [
+            -11,
+            3.48
+          ],
+          "trolley": [
+            1.9,
+            9.45
+          ]
+        }
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-props-w3/street-01/frame.png",
+        "imageSha256": "d2ca525c7c1b48a2f6ff39cb1ffc12671defaee8a6ccb6699a3f5673a106396e",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 22.722,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-props-w3/street-01/frame.png",
+          "neutralPct": 64.4,
+          "warmPct": 7.9,
+          "coolPct": 26.7,
+          "coolShare": 77.2,
+          "fullBrightnessPct": 0.22163436114387994
+        }
+      },
+      "deltaPoints": {
+        "neutralPct": 1.0,
+        "warmPct": 0.0,
+        "coolPct": -1.7,
+        "coolShare": -1.1
+      },
+      "palettePassed": true,
+      "fingerprintMatches": true
+    },
+    {
+      "pass": "street-02-tree-B",
+      "sourceSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "5beb9cc02fbafd50bd59fc1afdc5352b3121710518d07fbfae4c261951710676",
+      "result": {
+        "cafe": {
+          "awning": "pack:Awning_A",
+          "nativeScale": 1,
+          "frame": "four end posts",
+          "tableCenters": [
+            [
+              -7.62,
+              -5.8
+            ],
+            [
+              -7.62,
+              -3.9
+            ]
+          ],
+          "tables": 2,
+          "chairs": 4,
+          "planters": 2,
+          "menuBoard": "selection pending; no invented geometry"
+        },
+        "trees": [
+          {
+            "root": [
+              -6.8,
+              -8.55
+            ],
+            "nativeScale": 1,
+            "rotationDegrees": 90.0,
+            "bounds": [
+              [
+                -8.18262767791748,
+                -9.858994483947754,
+                0.1400001496076584
+              ],
+              [
+                -3.8901495933532715,
+                -6.942293167114258,
+                4.696741104125977
+              ]
+            ],
+            "source": "https://polyhaven.com/a/tree_small_02",
+            "licence": "CC0"
+          },
+          {
+            "root": [
+              -3.3,
+              -9.6
+            ],
+            "nativeScale": 1,
+            "rotationDegrees": 0.0,
+            "bounds": [
+              [
+                -4.6089935302734375,
+                -12.50985050201416,
+                0.1400001496076584
+              ],
+              [
+                -1.692293405532837,
+                -8.217373847961426,
+                4.696741104125977
+              ]
+            ],
+            "source": "https://polyhaven.com/a/tree_small_02",
+            "licence": "CC0"
+          }
+        ],
+        "street": {
+          "lampPoleMeters": 2.8,
+          "lampWatts": 12,
+          "lampColor": [
+            1,
+            0.7,
+            0.43
+          ],
+          "vending": "Vending_D",
+          "bins": 2,
+          "shrine": [
+            -11,
+            3.48
+          ],
+          "trolley": [
+            1.9,
+            9.45
+          ]
+        }
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-props-w3/street-02-tree-B/frame.png",
+        "imageSha256": "e4ff0696c2e8618a3a4a5e0724ab04b86d5fda7e557cc741f877c3fdcd71a08d",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 41.919,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-props-w3/street-02-tree-B/frame.png",
+          "neutralPct": 64.2,
+          "warmPct": 8.0,
+          "coolPct": 26.9,
+          "coolShare": 77.2,
+          "fullBrightnessPct": 0.22163436114387994
+        }
+      },
+      "deltaPoints": {
+        "neutralPct": 0.8,
+        "warmPct": 0.1,
+        "coolPct": -1.5,
+        "coolShare": -1.1
+      },
+      "palettePassed": true,
+      "fingerprintMatches": true
+    },
+    {
+      "pass": "street-03-bin",
+      "sourceSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "586c4dbc0990f70d4e0ba315a69a8f8127388732ba625f43999af75e4449e949",
+      "result": {
+        "cafe": {
+          "awning": "pack:Awning_A",
+          "nativeScale": 1,
+          "frame": "four end posts",
+          "tableCenters": [
+            [
+              -7.62,
+              -5.8
+            ],
+            [
+              -7.62,
+              -3.9
+            ]
+          ],
+          "tables": 2,
+          "chairs": 4,
+          "planters": 2,
+          "menuBoard": "selection pending; no invented geometry"
+        },
+        "trees": [
+          {
+            "root": [
+              -6.8,
+              -8.55
+            ],
+            "nativeScale": 1,
+            "rotationDegrees": 90.0,
+            "bounds": [
+              [
+                -8.18262767791748,
+                -9.858994483947754,
+                0.1400001496076584
+              ],
+              [
+                -3.8901495933532715,
+                -6.942293167114258,
+                4.696741104125977
+              ]
+            ],
+            "source": "https://polyhaven.com/a/tree_small_02",
+            "licence": "CC0"
+          },
+          {
+            "root": [
+              -3.3,
+              -9.6
+            ],
+            "nativeScale": 1,
+            "rotationDegrees": 0.0,
+            "bounds": [
+              [
+                -4.6089935302734375,
+                -12.50985050201416,
+                0.1400001496076584
+              ],
+              [
+                -1.692293405532837,
+                -8.217373847961426,
+                4.696741104125977
+              ]
+            ],
+            "source": "https://polyhaven.com/a/tree_small_02",
+            "licence": "CC0"
+          }
+        ],
+        "street": {
+          "lampPoleMeters": 2.8,
+          "lampWatts": 12,
+          "lampColor": [
+            1,
+            0.7,
+            0.43
+          ],
+          "vending": "Vending_D",
+          "bins": 2,
+          "shrine": [
+            -11,
+            3.48
+          ],
+          "trolley": [
+            1.9,
+            9.45
+          ]
+        }
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-props-w3/street-03-bin/frame.png",
+        "imageSha256": "83147c8702ef063ebb19d24beb423f65ebfa6382390bbf7e93c90128471e906d",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 28.144,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-props-w3/street-03-bin/frame.png",
+          "neutralPct": 64.1,
+          "warmPct": 8.0,
+          "coolPct": 26.9,
+          "coolShare": 77.0,
+          "fullBrightnessPct": 0.22163436114387994
+        }
+      },
+      "deltaPoints": {
+        "neutralPct": 0.7,
+        "warmPct": 0.1,
+        "coolPct": -1.5,
+        "coolShare": -1.3
+      },
+      "palettePassed": true,
+      "fingerprintMatches": true
+    },
+    {
+      "pass": "street-04-menu",
+      "sourceSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "30f9c61568f420124e5c48d11893a6705cfd6423a00a3be995bfbe1e8bfddabc",
+      "result": {
+        "cafe": {
+          "awning": "pack:Awning_A",
+          "nativeScale": 1,
+          "frame": "four end posts",
+          "tableCenters": [
+            [
+              -7.62,
+              -5.8
+            ],
+            [
+              -7.62,
+              -3.9
+            ]
+          ],
+          "tables": 2,
+          "chairs": 4,
+          "planters": 2,
+          "menuBoard": {
+            "source": "authored:build_cafe_menu_board",
+            "center": [
+              -7.15,
+              -2.1
+            ],
+            "widthMeters": 0.55,
+            "heightMeters": 1.0,
+            "bounds": [
+              [
+                -7.423580646514893,
+                -2.375,
+                0.15320900082588196
+              ],
+              [
+                -6.8764190673828125,
+                -1.8249999284744263,
+                1.139143466949463
+              ]
+            ],
+            "shelterClearanceMeters": 1.385
+          }
+        },
+        "trees": [
+          {
+            "root": [
+              -6.8,
+              -8.55
+            ],
+            "nativeScale": 1,
+            "rotationDegrees": 90.0,
+            "bounds": [
+              [
+                -8.18262767791748,
+                -9.858994483947754,
+                0.1400001496076584
+              ],
+              [
+                -3.8901495933532715,
+                -6.942293167114258,
+                4.696741104125977
+              ]
+            ],
+            "source": "https://polyhaven.com/a/tree_small_02",
+            "licence": "CC0"
+          },
+          {
+            "root": [
+              -3.3,
+              -9.6
+            ],
+            "nativeScale": 1,
+            "rotationDegrees": 0.0,
+            "bounds": [
+              [
+                -4.6089935302734375,
+                -12.50985050201416,
+                0.1400001496076584
+              ],
+              [
+                -1.692293405532837,
+                -8.217373847961426,
+                4.696741104125977
+              ]
+            ],
+            "source": "https://polyhaven.com/a/tree_small_02",
+            "licence": "CC0"
+          }
+        ],
+        "street": {
+          "lampPoleMeters": 2.8,
+          "lampWatts": 12,
+          "lampColor": [
+            1,
+            0.7,
+            0.43
+          ],
+          "vending": "Vending_D",
+          "bins": 2,
+          "shrine": [
+            -11,
+            3.48
+          ],
+          "trolley": [
+            1.9,
+            9.45
+          ]
+        }
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-props-w3/street-04-menu/frame.png",
+        "imageSha256": "b1db1a2757b35d054599326ff3129c8c595341b282bd48e022162347b35aab98",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 27.364,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-props-w3/street-04-menu/frame.png",
+          "neutralPct": 64.1,
+          "warmPct": 8.0,
+          "coolPct": 26.9,
+          "coolShare": 77.0,
+          "fullBrightnessPct": 0.221570800960013
+        }
+      },
+      "deltaPoints": {
+        "neutralPct": 0.7,
+        "warmPct": 0.1,
+        "coolPct": -1.5,
+        "coolShare": -1.3
+      },
+      "palettePassed": true,
+      "fingerprintMatches": true
+    },
+    {
+      "pass": "street-05-menu-placement",
+      "sourceSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "9f7362e4856388cc0fa31b55063e6e0cccfac34d0ca4bf73a79f31e5ebd37a8c",
+      "result": {
+        "cafe": {
+          "awning": "pack:Awning_A",
+          "nativeScale": 1,
+          "frame": "four end posts",
+          "tableCenters": [
+            [
+              -7.62,
+              -5.8
+            ],
+            [
+              -7.62,
+              -3.9
+            ]
+          ],
+          "tables": 2,
+          "chairs": 4,
+          "planters": 2,
+          "menuBoard": {
+            "source": "authored:build_cafe_menu_board",
+            "center": [
+              -7.8,
+              -0.5
+            ],
+            "widthMeters": 0.55,
+            "heightMeters": 1.0,
+            "bounds": [
+              [
+                -8.073580741882324,
+                -0.7749999761581421,
+                0.15320900082588196
+              ],
+              [
+                -7.526419162750244,
+                -0.22500000894069672,
+                1.139143466949463
+              ]
+            ],
+            "shelterClearanceMeters": 2.035
+          }
+        },
+        "trees": [
+          {
+            "root": [
+              -6.8,
+              -8.55
+            ],
+            "nativeScale": 1,
+            "rotationDegrees": 90.0,
+            "bounds": [
+              [
+                -8.18262767791748,
+                -9.858994483947754,
+                0.1400001496076584
+              ],
+              [
+                -3.8901495933532715,
+                -6.942293167114258,
+                4.696741104125977
+              ]
+            ],
+            "source": "https://polyhaven.com/a/tree_small_02",
+            "licence": "CC0"
+          },
+          {
+            "root": [
+              -3.3,
+              -9.6
+            ],
+            "nativeScale": 1,
+            "rotationDegrees": 0.0,
+            "bounds": [
+              [
+                -4.6089935302734375,
+                -12.50985050201416,
+                0.1400001496076584
+              ],
+              [
+                -1.692293405532837,
+                -8.217373847961426,
+                4.696741104125977
+              ]
+            ],
+            "source": "https://polyhaven.com/a/tree_small_02",
+            "licence": "CC0"
+          }
+        ],
+        "street": {
+          "lampPoleMeters": 2.8,
+          "lampWatts": 12,
+          "lampColor": [
+            1,
+            0.7,
+            0.43
+          ],
+          "vending": "Vending_D",
+          "bins": 2,
+          "shrine": [
+            -11,
+            3.48
+          ],
+          "trolley": [
+            1.9,
+            9.45
+          ]
+        }
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-props-w3/street-05-menu-placement/frame.png",
+        "imageSha256": "e7b38731a95c178472a6383d5f2e32135d8523b5acc61e7d4297338ee2872008",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 29.306,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-props-w3/street-05-menu-placement/frame.png",
+          "neutralPct": 64.1,
+          "warmPct": 8.0,
+          "coolPct": 26.9,
+          "coolShare": 77.0,
+          "fullBrightnessPct": 0.22169792132774682
+        }
+      },
+      "deltaPoints": {
+        "neutralPct": 0.7,
+        "warmPct": 0.1,
+        "coolPct": -1.5,
+        "coolShare": -1.3
+      },
+      "palettePassed": true,
+      "fingerprintMatches": true
+    }
+  ],
+  "objects": [
+    {
+      "name": "W3 cafe canopy Awning_A_Props",
+      "source": "pack:Awning_A_Props",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe canopy Awning_A_MetalBlack",
+      "source": "pack:Awning_A_MetalBlack",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe frame upright",
+      "source": "authored:build_cafe_frame",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe frame upright.001",
+      "source": "authored:build_cafe_frame",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe frame beam",
+      "source": "authored:build_cafe_frame",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe frame upright.002",
+      "source": "authored:build_cafe_frame",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe frame upright.003",
+      "source": "authored:build_cafe_frame",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe frame beam.001",
+      "source": "authored:build_cafe_frame",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe frame end",
+      "source": "authored:build_cafe_frame",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe frame end.001",
+      "source": "authored:build_cafe_frame",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe table 0 slat 0",
+      "source": "authored:build_cafe_tables",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe table 0 slat 1",
+      "source": "authored:build_cafe_tables",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe table 0 slat 2",
+      "source": "authored:build_cafe_tables",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe table 0 slat 3",
+      "source": "authored:build_cafe_tables",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe table 0 slat 4",
+      "source": "authored:build_cafe_tables",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe table 0 pedestal",
+      "source": "authored:build_cafe_tables",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe table 0 foot",
+      "source": "authored:build_cafe_tables",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe table 0 foot.001",
+      "source": "authored:build_cafe_tables",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 -1 seat 0",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 -1 seat 1",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 -1 seat 2",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 -1 seat 3",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 -1 leg",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 -1 leg.001",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 -1 back",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 -1 leg.002",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 -1 leg.003",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 -1 back.001",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 -1 back slat",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 -1 back slat.001",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 1 seat 0",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 1 seat 1",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 1 seat 2",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 1 seat 3",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 1 leg",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 1 leg.001",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 1 back",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 1 leg.002",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 1 leg.003",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 1 back.001",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 1 back slat",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 0 1 back slat.001",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe table 1 slat 0",
+      "source": "authored:build_cafe_tables",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe table 1 slat 1",
+      "source": "authored:build_cafe_tables",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe table 1 slat 2",
+      "source": "authored:build_cafe_tables",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe table 1 slat 3",
+      "source": "authored:build_cafe_tables",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe table 1 slat 4",
+      "source": "authored:build_cafe_tables",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe table 1 pedestal",
+      "source": "authored:build_cafe_tables",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe table 1 foot",
+      "source": "authored:build_cafe_tables",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe table 1 foot.001",
+      "source": "authored:build_cafe_tables",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 -1 seat 0",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 -1 seat 1",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 -1 seat 2",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 -1 seat 3",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 -1 leg",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 -1 leg.001",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 -1 back",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 -1 leg.002",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 -1 leg.003",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 -1 back.001",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 -1 back slat",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 -1 back slat.001",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 1 seat 0",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 1 seat 1",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 1 seat 2",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 1 seat 3",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 1 leg",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 1 leg.001",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 1 back",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 1 leg.002",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 1 leg.003",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 1 back.001",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 1 back slat",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe chair 1 1 back slat.001",
+      "source": "authored:build_cafe_chairs",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe planter 0 Threshold planter W2 shell 0",
+      "source": "accepted:W2/authored:build_planters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe planter 0 Threshold planter W2 soil 0",
+      "source": "accepted:W2/authored:build_planters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe planter 0 Threshold planter W2 full shrub 0",
+      "source": "accepted:W2/authored:build_full_shrub",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe planter 0 Threshold planter W2 shrub stem 0-0",
+      "source": "accepted:W2/authored:build_full_shrub",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe planter 0 Threshold planter W2 shrub stem 0-1",
+      "source": "accepted:W2/authored:build_full_shrub",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe planter 0 Threshold planter W2 shrub stem 0-2",
+      "source": "accepted:W2/authored:build_full_shrub",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe planter 0 Threshold planter W2 shrub stem 0-3",
+      "source": "accepted:W2/authored:build_full_shrub",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe planter 0 Threshold planter W2 shrub stem 0-4",
+      "source": "accepted:W2/authored:build_full_shrub",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe planter 0 Threshold planter W2 shrub stem 0-5",
+      "source": "accepted:W2/authored:build_full_shrub",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe planter 0 Threshold planter W2 shrub stem 0-6",
+      "source": "accepted:W2/authored:build_full_shrub",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe planter 1 Threshold planter W2 shell 0",
+      "source": "accepted:W2/authored:build_planters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe planter 1 Threshold planter W2 soil 0",
+      "source": "accepted:W2/authored:build_planters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe planter 1 Threshold planter W2 full shrub 0",
+      "source": "accepted:W2/authored:build_full_shrub",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe planter 1 Threshold planter W2 shrub stem 0-0",
+      "source": "accepted:W2/authored:build_full_shrub",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe planter 1 Threshold planter W2 shrub stem 0-1",
+      "source": "accepted:W2/authored:build_full_shrub",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe planter 1 Threshold planter W2 shrub stem 0-2",
+      "source": "accepted:W2/authored:build_full_shrub",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe planter 1 Threshold planter W2 shrub stem 0-3",
+      "source": "accepted:W2/authored:build_full_shrub",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe planter 1 Threshold planter W2 shrub stem 0-4",
+      "source": "accepted:W2/authored:build_full_shrub",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe planter 1 Threshold planter W2 shrub stem 0-5",
+      "source": "accepted:W2/authored:build_full_shrub",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe planter 1 Threshold planter W2 shrub stem 0-6",
+      "source": "accepted:W2/authored:build_full_shrub",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe shutter cassette",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.001",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.002",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.003",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.004",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.005",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.006",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.007",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.008",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.009",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.010",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.011",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe shutter cassette.001",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.012",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.013",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.014",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.015",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.016",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.017",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.018",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.019",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.020",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.021",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.022",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 cafe closed shutter.023",
+      "source": "authored:build_cafe_shutters",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 menu leg",
+      "source": "authored:build_cafe_menu_board",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 menu leg.001",
+      "source": "authored:build_cafe_menu_board",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 menu crosspiece",
+      "source": "authored:build_cafe_menu_board",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 menu crosspiece.001",
+      "source": "authored:build_cafe_menu_board",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 menu chalkboard",
+      "source": "authored:build_cafe_menu_board",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 menu leg.002",
+      "source": "authored:build_cafe_menu_board",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 menu leg.003",
+      "source": "authored:build_cafe_menu_board",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 menu crosspiece.002",
+      "source": "authored:build_cafe_menu_board",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 menu crosspiece.003",
+      "source": "authored:build_cafe_menu_board",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 menu chalkboard.001",
+      "source": "authored:build_cafe_menu_board",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 menu heading",
+      "source": "authored:build_cafe_menu_board",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 menu chalk line",
+      "source": "authored:build_cafe_menu_board",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 menu chalk line.001",
+      "source": "authored:build_cafe_menu_board",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 menu chalk line.002",
+      "source": "authored:build_cafe_menu_board",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 menu chalk line.003",
+      "source": "authored:build_cafe_menu_board",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 menu top hinge",
+      "source": "authored:build_cafe_menu_board",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 menu stay",
+      "source": "authored:build_cafe_menu_board",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 menu stay.001",
+      "source": "authored:build_cafe_menu_board",
+      "layer": "cafe"
+    },
+    {
+      "name": "W3 tree 0 tree_small_02_LOD0",
+      "source": "external:Poly Haven/tree_small_02/tree_small_02_LOD0",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate bar",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate bar.001",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate bar.002",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate bar.003",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate bar.004",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate bar.005",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate bar.006",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate bar.007",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate bar.008",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate bar.009",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate bar.010",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate bar.011",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate bar.012",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate bar.013",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate bar.014",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate bar.015",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate bar.016",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate bar.017",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate bar.018",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate bar.019",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate bar.020",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate bar.021",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate rim",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate rim.001",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate rim.002",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 0 grate rim.003",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-0"
+    },
+    {
+      "name": "W3 tree 1 tree_small_02_LOD0",
+      "source": "external:Poly Haven/tree_small_02/tree_small_02_LOD0",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate bar",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate bar.001",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate bar.002",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate bar.003",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate bar.004",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate bar.005",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate bar.006",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate bar.007",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate bar.008",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate bar.009",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate bar.010",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate bar.011",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate bar.012",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate bar.013",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate bar.014",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate bar.015",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate bar.016",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate bar.017",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate bar.018",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate bar.019",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate bar.020",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate bar.021",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate rim",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate rim.001",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate rim.002",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 tree 1 grate rim.003",
+      "source": "authored:build_tree_grates",
+      "layer": "tree-1"
+    },
+    {
+      "name": "W3 lamp pole",
+      "source": "authored:build_lamp_pole",
+      "layer": "lamp"
+    },
+    {
+      "name": "W3 lamp base",
+      "source": "authored:build_lamp_pole",
+      "layer": "lamp"
+    },
+    {
+      "name": "W3 crossing lamp Lamp_A_Metal",
+      "source": "pack:Lamp_A_Metal",
+      "layer": "lamp"
+    },
+    {
+      "name": "W3 crossing lamp Lamp_A_Light",
+      "source": "pack:Lamp_A_Light",
+      "layer": "lamp"
+    },
+    {
+      "name": "W3 crossing practical",
+      "source": "authored:build_lamp_pole",
+      "layer": "lamp"
+    },
+    {
+      "name": "W3 bin 0 RubbishBin_Props",
+      "source": "pack:RubbishBin_Props",
+      "layer": "bin-0"
+    },
+    {
+      "name": "W3 bin 1 RubbishBin_Props",
+      "source": "pack:RubbishBin_Props",
+      "layer": "bin-1"
+    },
+    {
+      "name": "W3 coffee machine Vending_D_Props",
+      "source": "pack:Vending_D_Props",
+      "layer": "vending"
+    },
+    {
+      "name": "W3 coffee machine Vending_D_Metal",
+      "source": "pack:Vending_D_Metal",
+      "layer": "vending"
+    },
+    {
+      "name": "W3 shrine stone foot",
+      "source": "authored:build_hokora",
+      "layer": "shrine"
+    },
+    {
+      "name": "W3 shrine floor",
+      "source": "authored:build_hokora",
+      "layer": "shrine"
+    },
+    {
+      "name": "W3 shrine back",
+      "source": "authored:build_hokora",
+      "layer": "shrine"
+    },
+    {
+      "name": "W3 shrine side",
+      "source": "authored:build_hokora",
+      "layer": "shrine"
+    },
+    {
+      "name": "W3 shrine front post",
+      "source": "authored:build_hokora",
+      "layer": "shrine"
+    },
+    {
+      "name": "W3 shrine side.001",
+      "source": "authored:build_hokora",
+      "layer": "shrine"
+    },
+    {
+      "name": "W3 shrine front post.001",
+      "source": "authored:build_hokora",
+      "layer": "shrine"
+    },
+    {
+      "name": "W3 shrine pitched roof",
+      "source": "authored:build_hokora",
+      "layer": "shrine"
+    },
+    {
+      "name": "W3 shrine altar",
+      "source": "authored:build_hokora",
+      "layer": "shrine"
+    },
+    {
+      "name": "W3 shrine lantern Lantern_A_Props",
+      "source": "pack:Lantern_A_Props",
+      "layer": "shrine"
+    },
+    {
+      "name": "W3 shrine lantern Lantern_A_MetalBlack",
+      "source": "pack:Lantern_A_MetalBlack",
+      "layer": "shrine"
+    },
+    {
+      "name": "W3 shrine lantern Lantern_A_Light",
+      "source": "pack:Lantern_A_Light",
+      "layer": "shrine"
+    },
+    {
+      "name": "W3 shrine lantern Lantern_A_ConcreteSmooth",
+      "source": "pack:Lantern_A_ConcreteSmooth",
+      "layer": "shrine"
+    },
+    {
+      "name": "W3 shrine lantern Lantern_A_Ads",
+      "source": "pack:Lantern_A_Ads",
+      "layer": "shrine"
+    },
+    {
+      "name": "W3 trolley deck",
+      "source": "authored:build_courier_trolley",
+      "layer": "trolley"
+    },
+    {
+      "name": "W3 trolley wheel",
+      "source": "authored:build_courier_trolley",
+      "layer": "trolley"
+    },
+    {
+      "name": "W3 trolley wheel.001",
+      "source": "authored:build_courier_trolley",
+      "layer": "trolley"
+    },
+    {
+      "name": "W3 trolley handle",
+      "source": "authored:build_courier_trolley",
+      "layer": "trolley"
+    },
+    {
+      "name": "W3 trolley wheel.002",
+      "source": "authored:build_courier_trolley",
+      "layer": "trolley"
+    },
+    {
+      "name": "W3 trolley wheel.003",
+      "source": "authored:build_courier_trolley",
+      "layer": "trolley"
+    },
+    {
+      "name": "W3 trolley handle.001",
+      "source": "authored:build_courier_trolley",
+      "layer": "trolley"
+    },
+    {
+      "name": "W3 trolley handle grip",
+      "source": "authored:build_courier_trolley",
+      "layer": "trolley"
+    },
+    {
+      "name": "W3 courier carton 0",
+      "source": "authored:build_courier_trolley",
+      "layer": "trolley"
+    },
+    {
+      "name": "W3 courier tape 0",
+      "source": "authored:build_courier_trolley",
+      "layer": "trolley"
+    },
+    {
+      "name": "W3 FRAGILE carton print",
+      "source": "authored:build_courier_trolley",
+      "layer": "trolley"
+    },
+    {
+      "name": "W3 courier carton 1",
+      "source": "authored:build_courier_trolley",
+      "layer": "trolley"
+    },
+    {
+      "name": "W3 courier tape 1",
+      "source": "authored:build_courier_trolley",
+      "layer": "trolley"
+    },
+    {
+      "name": "W3 FRAGILE carton print.001",
+      "source": "authored:build_courier_trolley",
+      "layer": "trolley"
+    }
+  ],
+  "stop": {
+    "rule": "W3 section 9 protected stop visibility",
+    "pass": "street-01",
+    "finding": "Tree B crown obscures timetable and part of stop bench in accepted camera",
+    "proposal": {
+      "from": [
+        -3.3,
+        -7.6
+      ],
+      "to": [
+        -3.3,
+        -9.6
+      ],
+      "modelScaleUnchanged": true,
+      "pointAndGrateOnPavement": true,
+      "buildingFootprintHits": []
+    },
+    "approval": {
+      "approvedBy": "Deus",
+      "date": "2026-10-24",
+      "quote": "Так, пересунь і перевір",
+      "scope": "Tree B only: (-3.3,-7.6) to (-3.3,-9.6); same native model and scale, new render required"
+    },
+    "comparison": "art/blender/get205/.generated/hidzu-props-w3/source-review.html"
+  },
+  "treeBCorrection": {
+    "approvedBy": "Deus",
+    "date": "2026-10-24",
+    "from": [
+      -3.3,
+      -7.6
+    ],
+    "to": [
+      -3.3,
+      -9.6
+    ],
+    "pass": "street-02-tree-B",
+    "sourceVisualReview": "Timetable display and full bench visible; source camera unchanged. Final runtime occlusion still unverified.",
+    "comparison": "tree-correction-review.html",
+    "reviewer": "Claude confirmed timetable and bench clear in output/w3-source-review.md"
+  },
+  "approvedCorrections": [
+    {
+      "date": "2026-10-24",
+      "by": "Deus",
+      "bin": {
+        "from": [
+          -3.7,
+          5.6
+        ],
+        "to": [
+          -5.6,
+          3.6
+        ],
+        "nativeScale": 1,
+        "quote": "Так, перенеси й перевір"
+      },
+      "menu": {
+        "source": "authored:build_cafe_menu_board",
+        "widthMeters": 0.55,
+        "heightMeters": 1.0,
+        "quote": "Так, дошка з Blender"
+      },
+      "evidence": "correction-plan-review.html; same-frame before/annotated proposal"
+    }
+  ],
+  "binAndMenuCorrection": {
+    "date": "2026-10-24",
+    "approvedBy": "Deus",
+    "pass": "street-05-menu-placement",
+    "bin": {
+      "position": [
+        -5.6,
+        3.6
+      ],
+      "nativeScale": 1,
+      "sourceVisualReview": "Safehouse door fully clear; bin remains on pavement."
+    },
+    "menu": {
+      "source": "authored:build_cafe_menu_board",
+      "position": [
+        -7.8,
+        -0.5
+      ],
+      "widthMeters": 0.55,
+      "heightMeters": 1.0,
+      "shelterClearanceMeters": 2.035,
+      "sourceVisualReview": "Front face readable at cafe north end; lower feet naturally occluded by shelter roof. Same approved dimensions."
+    },
+    "rejectedInitialMenuPass": "street-04-menu: shelter roof hid board at (-7.15,-2.1)",
+    "comparison": "bin-menu-review.html",
+    "runtimePublished": false,
+    "claudeReview": "passed source-only; output/w3-ban-placement-review.md"
+  },
+  "additionalDiagnostics": [
+    {
+      "pass": "closed-diagnostic-02",
+      "source": "street-05-menu-placement",
+      "seconds": 23.434,
+      "samples": 48,
+      "metrics": {
+        "neutralPct": 64.1,
+        "warmPct": 8.0,
+        "coolPct": 26.9,
+        "coolShare": 77.1
+      },
+      "onlyChange": "24 new shutter slats visible",
+      "cameraMaterialsLightsUnchanged": true,
+      "visualReview": "Bin leaves safehouse door clear; menu face stays visible. Full closed source only, not exported layers or live acceptance."
+    }
+  ],
+  "checkpoint": {
+    "date": "2026-10-24",
+    "requestedBy": "Deus",
+    "directive": "паркуй цей тікет, коміть і переходь до основного",
+    "published": false,
+    "acceptedLive": false,
+    "nextActiveTicket": "GET-231",
+    "lastSourcePass": "street-05-menu-placement",
+    "retainedGeneratedRoot": "art/blender/get205/.generated/hidzu-props-w3/",
+    "remaining": [
+      "Correct crossing lamp source fit and oversized shrine lantern",
+      "Resolve merged tree crowns and cafe table visibility",
+      "Implement the separately recorded final Ban/trolley placement only on W3 resumption",
+      "Export open/closed cafe layers and prove unchanged depth/silhouette",
+      "Integrate approved anchors/blockers and verify five live before/after views and routes"
+    ],
+    "resumeRule": "Resume only on an explicit W3 request; re-read current spec and accepted decisions before rendering or publishing."
+  }
+}
