@@ -8,10 +8,10 @@ Shared execution, safety and evidence policy lives in the Vault Agent Operating 
 
 Deus owns this block; the lead keeps it current.
 
-- **Active milestone: Clean slate — speed up development** (Deus 2026-11-22: «спочатку давай спростимо максимально і вичистимо старі артефакти системи і тд, все що нам заважатиме, воно залишиться в історії … хочеться зробити максимально чисто … ціль спочатку пришвидшити розробку, а потім перейти до слайсу»). Plan: [docs/milestones/clean-slate.md](docs/milestones/clean-slate.md).
+- **Done: Clean slate — speed up development** (closed 2026-11-22, see the note) (Deus 2026-11-22: «спочатку давай спростимо максимально і вичистимо старі артефакти системи і тд, все що нам заважатиме, воно залишиться в історії … хочеться зробити максимально чисто … ціль спочатку пришвидшити розробку, а потім перейти до слайсу»). Plan: [docs/milestones/clean-slate.md](docs/milestones/clean-slate.md).
 - **Demo 0.1 is frozen as the baseline at `6778466f`.** Deus plays it when he is ready. The `demo-0.1` tag goes on that commit after his answer.
 - **Milestone (baseline): Demo 0.1 — the playable HIDZU evening.** From New Game to every ending, in the current look, with nothing broken. Checklist: [docs/milestones/demo-0.1.md](docs/milestones/demo-0.1.md). Approved by Deus 2026-11-22 («Yes, approve»: this process, and Demo 0.1 with Claude as lead).
-- **Next milestone, approved: Untagged slice** (Deus 2026-11-22: «Так, слайс Untagged»; visual & gameplay direction per Antigravity's brief approved 2026-11-22). Starts after Clean slate; targets the August street look-and-feel, light HUD (`output/hud-redesign-2026-10-31/`), and core Untagged mechanics. Plan: [docs/milestones/untagged-slice.md](docs/milestones/untagged-slice.md).
+- **Active milestone: Untagged slice** (Deus 2026-11-22: «Так, слайс Untagged»; visual & gameplay direction per Antigravity's brief approved 2026-11-22). Started 2026-11-22; first step is the visual base (Path A or B) with Antigravity's checkpoint, then Deus decides. Targets the August street look-and-feel, light HUD (`output/hud-redesign-2026-10-31/`), and core Untagged mechanics. Plan: [docs/milestones/untagged-slice.md](docs/milestones/untagged-slice.md).
 - **Combined multi-agent team & strict role routing** (Deus 2026-11-22: «оновимо інструкції згідно з цим, щоб будь який агент/чат Кодекс/Клод/Антігравіті підхоплювали саме тільки свою частину, іншу делегували правильному агенту/харнесу — гру треба збирати зусиллями комбінованими усіх агентів, та дуже виваженого процесу»):
   - **Claude (Opus)** — Milestone lead, coordinator, EN/UK narrative & dialogue craft, fine UI/CSS polish, detail reviews, review gates & commits (when §1 allows).
   - **Antigravity (Gemini 4 Neon)** — Creative & technical director: game design & core-loop evaluation, art direction & visual-reference audits, architecture cuts, unsticking stalled milestones, and direct prototyping when Deus assigns it.
@@ -20,7 +20,7 @@ Deus owns this block; the lead keeps it current.
 - **Working title: Untagged** (未登録), replacing The Getaway (Deus 2026-11-22: «так, бери Untagged і переписуй задум»). New premise in Deus's words: «Людина якої не існує. Проти системи. Пройти квест, зламати режим … я не хочу бігти кудись або збігати. Треба міняти.»
   - The hero was in the registry once and someone erased the record (Deus 2026-11-22: «Круче якщо стерли»).
   - The concept lives in `docs/concept/untagged.md`. Demo 0.1 keeps the old story as baseline `6778466f`.
-- **Frozen during Clean slate** (preserve `6778466f` behaviour until Clean slate closes):
+- **Frozen during Clean slate (closed)** — kept for the record; the Untagged slice unfreezes the items below:
   - block geometry, collisions and camera;
   - the current HUD: dock, timeline, dialogue window, ending scenes;
   - cast identities;
@@ -37,7 +37,7 @@ Deus owns this block; the lead keeps it current.
   - further H3/Blender Cycles tuning.
 - **Review host: `https://untagged.exmachina`** (Deus 2026-11-22: «зроби домен untagged.exmachina і завжди публікуй туди мені для перевірки»). Every build or review page shown to Deus is published there first, and the link goes to him. Publish with `scripts/publish-review.py [YYYY-MM-DD]` from the repo root; setup, rollback and checks are in `docs/ops/review-host.md`. `/version.json` shows which commit is live.
 - **Permissions:**
-  - commit: during Clean slate, the lead commits each verified pass without asking (Deus 2026-11-22: «Так, коміть сам»); otherwise ask Deus each time;
+  - commit: during Clean slate, the lead committed each verified pass without asking (Deus 2026-11-22: «Так, коміть сам»); for the Untagged slice, ask Deus each time unless he grants it again;
   - push: never without Deus;
   - Linear `Done`: only after Deus verifies the committed build.
 

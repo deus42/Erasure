@@ -134,4 +134,12 @@ A legal check of the title and of the art sources comes before any public releas
 
 ## Progress log
 
-Not started.
+### 2026-11-22
+
+Started after Clean slate closed.
+
+Finding for step 1: the August plate `production-district-close-nopeople-matte-v2.png` is not a loose concept.
+- Commit `897f2889` (2026-08-05) added it with the GET-204 full-district Blender rebuild script.
+- It was the GET-204 game's runtime plate, `public/environment/level0/get204-city-v2/close-nopeople-matte-v2.png`, and is now in `art/archive/public-environment-2026-11-22/level0/get204-city-v2/`.
+- The walk geometry and anchors that served it live in git history before `e6f283b2`.
+- So Path A has a known source (KitBash3D rebuild plus matte treatment) and earlier runtime geometry to start from. Whether the matte step used 2D or AI treatment is still to record before release.
