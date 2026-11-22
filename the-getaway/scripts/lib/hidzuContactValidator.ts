@@ -11,7 +11,7 @@ export async function validateHidzuContacts(appRoot:string):Promise<string[]> {
     const castPath=path.join(appRoot,'public',HIDZU_EPISODE_ACTOR_MANIFEST.path);
     const cast=decodeRgbaPng(await fs.readFile(castPath));
     if(cast.width!==1024||cast.height!==1536)errors.push('HIDZU accepted cast: expected 24 registered 256px frames');
-    for(const [folder,expected] of [['hidzu-cast',['atlas.png','portrait.png','source.json']],['hidzu-contacts',['atlas.png','source.json']]] as const){
+    for(const [folder,expected] of [['hidzu-cast',['atlas.png','portrait.png']],['hidzu-contacts',['atlas.png','source.json']]] as const){
       const actual=await fs.readdir(path.join(appRoot,'public','characters',folder));
       if(actual.sort().join(',')!==[...expected].sort().join(','))errors.push(`HIDZU ${folder}: unexpected asset inventory`);
     }
