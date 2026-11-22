@@ -93,9 +93,14 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   };
   constructor(runtime:HidzuSceneRuntime){super('HidzuEpisodeScene');this.runtime=runtime;}
   preload():void{
+    const plateFolder = window.devicePixelRatio >= 1.5 ? '2x' : '1x';
+    const plateRoot = `/environment/hidzu-wet/${plateFolder}`;
     this.load.json('episode:manifest','/environment/hidzu-wet/manifest.json');
-    this.load.image('episode:world','/environment/hidzu-wet/1x/world.png');
-    for(const id of LAYERS)this.load.image(`episode:${id}`,`/environment/hidzu-wet/1x/${id}.png`);
+    this.load.image('episode:world', `${plateRoot}/world.png`);
+    for (const id of LAYERS) {
+      this.load.image(`episode:${id}`, `${plateRoot}/${id}.png`);
+      if (plateFolder === '2x') this.load.image(`episode:mask:${id}`, `/environment/hidzu-wet/1x/${id}.png`);
+    }
     const actors=HIDZU_EPISODE_ACTOR_MANIFEST;
     this.load.spritesheet(actors.textureKey,actors.path,{frameWidth:actors.frameWidth,frameHeight:actors.frameHeight});
     this.load.image(HIDZU_CONTACT_ACTOR_MANIFEST.textureKey,HIDZU_CONTACT_ACTOR_MANIFEST.path);
@@ -114,7 +119,11 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       // Read registered alpha once. Per-frame canvas readbacks stall the render loop.
       const surface=document.createElement('canvas');surface.width=this.manifest.width;surface.height=this.manifest.height;
       const ctx=surface.getContext('2d',{willReadFrequently:true})!;
-      ctx.drawImage(image.texture.getSourceImage() as HTMLImageElement,0,0,this.manifest.width,this.manifest.height);
+      // Use the original 1x alpha at both densities, including antialiased edges.
+      const maskKey = `episode:mask:${layer.id}`;
+      const maskTexture = textureScale === 1 ? image.texture : this.textures.get(maskKey);
+      ctx.drawImage(maskTexture.getSourceImage() as HTMLImageElement,0,0,this.manifest.width,this.manifest.height);
+      if (textureScale !== 1) this.textures.remove(maskKey);
       const rgba=ctx.getImageData(0,0,surface.width,surface.height).data;
       const alpha=new Uint8Array(surface.width*surface.height);
       for(let i=0;i<alpha.length;i++)alpha[i]=rgba[i*4+3];
