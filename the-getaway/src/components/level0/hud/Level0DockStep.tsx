@@ -1,23 +1,12 @@
 import type { Level0CurrentStep } from '../../../game/level0/episode/currentStep';
 import './Level0DockStep.css';
 
-export interface Level0DockStepAction {
-  key: string;
-  testId: string;
-  label: string;
-  disabled: boolean;
-  title?: string;
-  onClick: () => void;
-}
-
 export interface Level0DockStepProps {
   step: Level0CurrentStep;
   ukrainian: boolean;
-  /** Extra buttons under the step; the safehouse actions live inside the safehouse. */
-  actions?: readonly Level0DockStepAction[];
 }
 
-const Level0DockStep = ({ step, ukrainian, actions = [] }: Level0DockStepProps) => (
+const Level0DockStep = ({ step, ukrainian }: Level0DockStepProps) => (
   <section className="level0-dock-lane level0-dock-step" data-testid="level0-dock-step" data-step={step.number}>
     <div className="level0-dock-lane__head">
       <span className="level0-dock-lane__cap">{ukrainian ? 'Поточний крок' : 'Current step'}</span>
@@ -36,23 +25,6 @@ const Level0DockStep = ({ step, ukrainian, actions = [] }: Level0DockStepProps) 
         <div className="level0-dock-step__title" data-testid="level0-step-title">{step.title}</div>
         {step.hint ? <div className="level0-dock-step__hint">{step.hint}</div> : null}
       </div>
-      {actions.length > 0 ? (
-        <div className="level0-dock-lane__row level0-dock-step__actions">
-          {actions.map((action) => (
-            <button
-              type="button"
-              key={action.key}
-              className="level0-dock-btn"
-              data-testid={action.testId}
-              disabled={action.disabled}
-              title={action.title}
-              onClick={action.onClick}
-            >
-              {action.label}
-            </button>
-          ))}
-        </div>
-      ) : null}
     </div>
   </section>
 );

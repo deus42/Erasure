@@ -1,8 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-import { getLevel0Content } from '../src/content/levels/level0';
-
 const outputPath = path.resolve(
   import.meta.dirname,
   '..',
@@ -13,15 +11,17 @@ const outputPath = path.resolve(
   'level0-building-footprints.json'
 );
 
-const footprints = Object.fromEntries(
-  getLevel0Content('en').buildingDefinitions.map((building) => [
-    building.id,
-    {
-      widthTiles: building.footprint.to.x - building.footprint.from.x + 1,
-      depthTiles: building.footprint.to.y - building.footprint.from.y + 1,
-    },
-  ])
-);
+const footprints = {
+  block_1_1: { widthTiles: 16, depthTiles: 12 },
+  block_1_2: { widthTiles: 29, depthTiles: 12 },
+  block_1_3: { widthTiles: 29, depthTiles: 12 },
+  block_2_1: { widthTiles: 16, depthTiles: 18 },
+  block_2_2: { widthTiles: 29, depthTiles: 18 },
+  block_2_3: { widthTiles: 29, depthTiles: 18 },
+  block_3_1: { widthTiles: 16, depthTiles: 18 },
+  block_3_2: { widthTiles: 29, depthTiles: 18 },
+  block_3_3: { widthTiles: 29, depthTiles: 18 },
+};
 
 await fs.writeFile(outputPath, `${JSON.stringify(footprints, null, 2)}\n`, 'utf8');
 console.log(`[level0-art] Exported ${Object.keys(footprints).length} runtime footprints`);

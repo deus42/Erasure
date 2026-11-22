@@ -1,9 +1,7 @@
 import type { OperationAnchor } from '../../game/level0/episode/hidzuOperation';
 import { useEffect, useRef, useState } from 'react';
 import Phaser from 'phaser';
-import type { WorldPoint } from '../../game/level0/layout/types';
 import type { Level0RunState } from '../../game/level0/runtime/types';
-import type { Level0SceneRuntime } from '../../game/level0/scene/Level0Scene';
 import { HidzuEpisodeScene, type HidzuSceneRuntime } from '../../game/level0/scene/HidzuEpisodeScene';
 import { HIDZU_EPISODE_VERSION, type HidzuEpisodeState } from '../../game/level0/episode/hidzuEpisode';
 import { loadWorldFonts, worldDevicePixelRatio } from '../../game/level0/scene/worldLabels';
@@ -16,12 +14,9 @@ export interface Level0GameCanvasProps {
   observationActive: boolean;
   georgePresentationVisible: boolean;
   onSceneReady(ready: boolean): void;
-  onPlayerCheckpoint(position: WorldPoint, facing: WorldPoint): void;
-  onFeedback(feedbackId: string): void;
-  onInteraction(anchorId?: string): void;
   onObservationToggle(): void;
+  onOperationInteraction(anchor?: OperationAnchor): void;
   onEpisodeCheckpoint(episode: HidzuEpisodeState): void;
-  onOperationInteraction(anchor?:OperationAnchor): void;
 }
 
 const Level0GameCanvas = ({
@@ -31,16 +26,12 @@ const Level0GameCanvas = ({
   observationActive,
   georgePresentationVisible,
   onSceneReady,
-  onPlayerCheckpoint,
-  onFeedback,
-  onInteraction,
   onObservationToggle,
-  onEpisodeCheckpoint,
   onOperationInteraction,
+  onEpisodeCheckpoint,
 }: Level0GameCanvasProps) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
-  const runtimeRef = useRef<Level0SceneRuntime | null>(null);
   const [sceneReady, setSceneReady] = useState(false);
   const [sceneFailure, setSceneFailure] = useState<string | null>(null);
 
@@ -51,12 +42,9 @@ const Level0GameCanvas = ({
     observationActive,
     georgePresentationVisible,
     onSceneReady,
-    onPlayerCheckpoint,
-    onFeedback,
-    onInteraction,
     onObservationToggle,
-    onEpisodeCheckpoint,
     onOperationInteraction,
+    onEpisodeCheckpoint,
   });
   latestRef.current = {
     run,
@@ -65,12 +53,9 @@ const Level0GameCanvas = ({
     observationActive,
     georgePresentationVisible,
     onSceneReady,
-    onPlayerCheckpoint,
-    onFeedback,
-    onInteraction,
     onObservationToggle,
-    onEpisodeCheckpoint,
     onOperationInteraction,
+    onEpisodeCheckpoint,
   };
 
   useEffect(() => {
@@ -100,13 +85,8 @@ const Level0GameCanvas = ({
       isMovementPaused: () => latestRef.current.movementPaused,
       isObservationActive: () => latestRef.current.observationActive,
       isGeorgePresentationVisible: () => latestRef.current.georgePresentationVisible,
-      onPlayerCheckpoint: (position, facing) =>
-        latestRef.current.onPlayerCheckpoint(position, facing),
-      onFeedback: (feedbackId) => latestRef.current.onFeedback(feedbackId),
-      onInteraction: (anchorId) => latestRef.current.onInteraction(anchorId),
       onObservationToggle: () => latestRef.current.onObservationToggle(),
     };
-    runtimeRef.current = runtime;
 
     // Block 1, V3: the game renders at the device pixel ratio and is shown at CSS size,
     // so text and the orb stay crisp on Retina screens.
@@ -172,7 +152,6 @@ const Level0GameCanvas = ({
       window.removeEventListener('resize', resize);
       game?.destroy(true);
       gameRef.current = null;
-      runtimeRef.current = null;
     };
   }, []);
 

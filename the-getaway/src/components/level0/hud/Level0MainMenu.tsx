@@ -10,8 +10,6 @@ export interface Level0MainMenuSave {
 
 export interface Level0MainMenuProps {
   ukrainian: boolean;
-  /** The Bible is open over the menu. */
-  covered: boolean;
   /** Continue is hidden when there is nothing to continue. */
   save: Level0MainMenuSave | null;
   /** Departure time of the saved attempt (GDR-SAFE-002); null hides Restart. */
@@ -21,14 +19,12 @@ export interface Level0MainMenuProps {
   onNewGame: () => void;
   onContinue: () => void;
   onRestart: () => void;
-  onBible: () => void;
   onToggleLanguage: () => void;
 }
 
 // Block 1, V2c: the May menu card in the v9 look. No world behind it: the game is not mounted yet.
 const Level0MainMenu = ({
   ukrainian,
-  covered,
   save,
   departureTime,
   retiredSave,
@@ -36,14 +32,11 @@ const Level0MainMenu = ({
   onNewGame,
   onContinue,
   onRestart,
-  onBible,
   onToggleLanguage,
 }: Level0MainMenuProps) => (
   <main
     className="level0-entry level0-menu"
     data-testid="level0-start-menu"
-    inert={covered ? true : undefined}
-    aria-hidden={covered ? true : undefined}
   >
     <section className="level0-menu__card" aria-labelledby="level0-menu-title">
       <GeorgeOrb className="level0-menu__orb" />
@@ -88,10 +81,6 @@ const Level0MainMenu = ({
             <span className="level0-menu__key">{departureTime}</span>
           </button>
         ) : null}
-        <button type="button" className="level0-menu__btn" data-testid="level0-bible-open" onClick={onBible}>
-          <span>{ukrainian ? 'Біблія ігрового дизайну' : 'Game Design Bible'}</span>{' '}
-          <span className="level0-menu__key">F1</span>
-        </button>
         <button
           type="button"
           className="level0-menu__btn"

@@ -1,7 +1,6 @@
 import { OPERATION_NODES, OPERATION_ANCHORS, operationNear } from '../episode/hidzuOperation';
 import { LEVEL0_LAYOUT_CONTRACT } from '../../../content/levels/level0/layoutContract';
 import { HIDZU_EPISODE_VERSION, EPISODE_EXTRACTION_SECONDS, EPISODE_SEARCH_SECONDS, EPISODE_PURSUIT_RECOVERY_SECONDS, EPISODE_PATROL_CYCLE_SECONDS, episodeWalkable, type HidzuEpisodeState } from '../episode/hidzuEpisode';
-import { isPointWalkableWithClearance } from '../layout/validator';
 import type { WorldPoint } from '../layout/types';
 import { LEVEL0_COVER_CATALOG, isLevel0CoverId } from '../rpg/creation';
 import {
@@ -30,11 +29,6 @@ import type {
 export const LEVEL0_AUTOSAVE_KEY = 'the-getaway-level0-autosave-v3';
 export const LEVEL0_ATTEMPT_BASELINE_KEY = 'the-getaway-level0-attempt-baseline-v3';
 
-const RETIRED_LEVEL0_KEYS = [
-  'the-getaway-level0-autosave-v1',
-  'the-getaway-level0-retry-v1',
-] as const;
-
 export interface Level0PersistenceEnvelope<T> {
   kind: 'autosave' | 'operation-attempt-baseline';
   schemaVersion: 3;
@@ -54,7 +48,6 @@ export type DepartureTransactionResult =
 
 const PAUSE_OWNERS: PauseOwner[] = [
   'menu',
-  'bible',
   'settings',
   'cover_select',
   'character',
@@ -171,9 +164,6 @@ const isUniqueStringArray = (value: unknown, allowEmpty = true): value is string
 const isWorldPoint = (value: unknown): value is WorldPoint =>
   isRecord(value) && hasExactKeys(value, ['x', 'y']) &&
   isFiniteNumber(value.x) && isFiniteNumber(value.y);
-
-const isWalkableWorldPoint = (value: unknown): value is WorldPoint =>
-  isWorldPoint(value) && isPointWalkableWithClearance(LEVEL0_LAYOUT_CONTRACT, value);
 
 const isNormalizedFacing = (value: unknown): boolean => {
   if (!isWorldPoint(value)) return false;
@@ -468,17 +458,13 @@ const isSafehouse = (value: unknown): boolean =>
   ['not-issued', 'issued', 'validated'].includes(String(value.transitCredentialState)) &&
   typeof value.debriefAvailable === 'boolean' && isUniqueStringArray(value.usedActionIds);
 
-const isSurveillance = (value: unknown, episode = false): boolean =>
+const isSurveillance = (value: unknown): boolean =>
   isRecord(value) && hasAllowedKeys(value, ['level', 'directlyObserved'], [
     'sourceDeviceId', 'lastKnownPosition',
   ]) && ['clear', 'suspicious', 'pursuit'].includes(String(value.level)) &&
   typeof value.directlyObserved === 'boolean' &&
   (value.sourceDeviceId === undefined || isNonEmptyString(value.sourceDeviceId)) &&
-  (value.lastKnownPosition === undefined || (episode ? isWorldPoint(value.lastKnownPosition) && episodeWalkable(value.lastKnownPosition,.22,true) : isWalkableWorldPoint(value.lastKnownPosition)));
-
-const isPlayer = (value: unknown): boolean =>
-  isRecord(value) && hasExactKeys(value, ['position', 'facing']) &&
-  isWalkableWorldPoint(value.position) && isNormalizedFacing(value.facing);
+  (value.lastKnownPosition === undefined || (isWorldPoint(value.lastKnownPosition) && episodeWalkable(value.lastKnownPosition,.22,true,true)));
 
 const isRuntimeGeneration = (value: unknown, sessionId: string): boolean =>
   isRecord(value) && hasExactKeys(value, ['generationVersion', 'seed', 'authoredVariantIds']) &&
@@ -515,8 +501,8 @@ const hasSharedFields = (value: unknown): boolean => {
     !MISSION_STATES.has(value.mission) || !isObjectives(value.objectives) ||
     !isFacts(value.facts) || !isMapKnowledge(value.mapKnowledge) || !isContacts(value.contacts) ||
     !isSafehouse(value.safehouse) || !isAttemptRecovery(value.recovery) ||
-    !isSurveillance(value.surveillance, episodePlayer) ||
-    (!isPlayer(value.player) && !episodePlayer) || !isRuntimeGeneration(value.runtimeGeneration, value.sessionId) ||
+    !isSurveillance(value.surveillance) ||
+    !episodePlayer || !isRuntimeGeneration(value.runtimeGeneration, value.sessionId) ||
     !isCompletion(value.completion)) return false;
   const currentWorldMinute = Number((value.worldClock as Record<string, unknown>).currentMinute);
   const baselineCreated = Boolean(
@@ -535,16 +521,16 @@ const deadlineRequirements = (completion: Level0RunState['completion']): Level0D
 
 const isEpisodeProgress = (value: unknown): boolean =>
   isRecord(value) && hasExactKeys(value, ['historyRecorded','conversation','extractionSeconds','routeKnown','patrolKnown','directlyObserved','wasDetected','recoveries','interruptions','attempt']) &&
-  (value.conversation === null || ['operation','worker','route','patrol','gate','gate_policy','cache','exit','debrief'].includes(String(value.conversation))) &&
+  (value.conversation === null || value.conversation === 'operation') &&
   (value.extractionSeconds === null || (isFiniteNumber(value.extractionSeconds) && value.extractionSeconds >= 0 && value.extractionSeconds < EPISODE_EXTRACTION_SECONDS)) &&
   ['historyRecorded','routeKnown','patrolKnown','directlyObserved','wasDetected'].every(key => typeof value[key] === 'boolean') &&
   ['recoveries','interruptions','attempt'].every(key => isFiniteNumber(value[key]) && Number.isInteger(value[key]) && value[key] >= (key === 'attempt' ? 1 : 0));
 
-const isEpisodeSecurity = (value: unknown, publicAuthorized=false): boolean =>
+const isEpisodeSecurity = (value: unknown): boolean =>
   isRecord(value) && hasExactKeys(value, ['mode','patrolSeconds','facing','lastSeen','searchRemaining','recoverySeconds']) &&
   ['patrol','investigate','return'].includes(String(value.mode)) &&
   isFiniteNumber(value.patrolSeconds) && value.patrolSeconds >= 0 && value.patrolSeconds < EPISODE_PATROL_CYCLE_SECONDS &&
-  isNormalizedFacing(value.facing) && (value.lastSeen === null || (isWorldPoint(value.lastSeen) && episodeWalkable(value.lastSeen,.22,publicAuthorized))) &&
+  isNormalizedFacing(value.facing) && (value.lastSeen === null || (isWorldPoint(value.lastSeen) && episodeWalkable(value.lastSeen,.22,true,true))) &&
   (value.mode !== 'investigate' || value.lastSeen !== null) &&
   isFiniteNumber(value.searchRemaining) && value.searchRemaining >= 0 && value.searchRemaining <= EPISODE_SEARCH_SECONDS &&
   isFiniteNumber(value.recoverySeconds) && value.recoverySeconds >= 0 && value.recoverySeconds < EPISODE_PURSUIT_RECOVERY_SECONDS;
@@ -575,21 +561,21 @@ const isHidzuOperation = (value: unknown): boolean =>
 
 const isHidzuEpisode = (value: unknown): value is HidzuEpisodeState =>
   isRecord(value) && value.version === HIDZU_EPISODE_VERSION &&
-  hasExactKeys(value, ['version','phase','position','facing','suspicion','elapsed','contactSpoken','gateChecked','feedback','guardPosition', ...(value.progress !== undefined ? ['progress'] : []), ...(value.security !== undefined ? ['security'] : []), ...(value.operation !== undefined ? ['operation'] : [])]) &&
-  (value.operation === undefined || isHidzuOperation(value.operation)) &&
-  (value.progress === undefined || isEpisodeProgress(value.progress)) &&
-  (value.security === undefined || (isEpisodeSecurity(value.security,Boolean(value.operation)) && isWorldPoint(value.guardPosition) && episodeWalkable(value.guardPosition) && value.guardPosition.y >= 10.7)) &&
+  hasExactKeys(value, ['version','phase','position','facing','suspicion','elapsed','contactSpoken','gateChecked','feedback','guardPosition', 'progress','security','operation']) &&
+  isHidzuOperation(value.operation) &&
+  isEpisodeProgress(value.progress) &&
+  (isEpisodeSecurity(value.security) && isWorldPoint(value.guardPosition) && episodeWalkable(value.guardPosition) && value.guardPosition.y >= 10.7) &&
   ['approach','infiltrate','return','complete','captured'].includes(String(value.phase)) &&
-  isWorldPoint(value.position) && episodeWalkable(value.position,.22,Boolean(value.operation)) && isNormalizedFacing(value.facing) &&
+  isWorldPoint(value.position) && episodeWalkable(value.position,.22,true,true) && isNormalizedFacing(value.facing) &&
   isFiniteNumber(value.suspicion) && value.suspicion >= 0 && value.suspicion <= 100 &&
   isFiniteNumber(value.elapsed) && value.elapsed >= 0 &&
   typeof value.contactSpoken === 'boolean' && typeof value.gateChecked === 'boolean' &&
   isNonEmptyString(value.feedback) && isWorldPoint(value.guardPosition);
 
 const isLevel0RunState = (value: unknown): value is Level0RunState => {
-  const keys = isRecord(value) && value.hidzuEpisode !== undefined ? [...RUN_KEYS, 'hidzuEpisode'] : RUN_KEYS;
+  const keys = [...RUN_KEYS, 'hidzuEpisode'];
   if (!isRecord(value) || !hasExactKeys(value, keys) ||
-    (value.hidzuEpisode !== undefined && !isHidzuEpisode(value.hidzuEpisode)) || !hasSharedFields(value) ||
+    !hasSharedFields(value) ||
     !isUniqueStringArray(value.failureMissingRequirements)) return false;
   const failed = value.mission === 'L0_FAILED';
   const failureCause = value.failureCause;
@@ -616,18 +602,12 @@ const isLevel0RunState = (value: unknown): value is Level0RunState => {
 };
 
 const isOperationAttemptBaseline = (value: unknown): value is OperationAttemptBaseline => {
-  if (!isRecord(value) || !hasExactKeys(value, value.hidzuEpisode ? [...BASELINE_KEYS,'hidzuEpisode'] : BASELINE_KEYS) || !hasSharedFields(value) ||
+  if (!isRecord(value) || !hasExactKeys(value, [...BASELINE_KEYS,'hidzuEpisode']) || !hasSharedFields(value) ||
     value.mission !== 'L0_OPERATION_DEPARTED' ||
     !isFiniteNumber(value.createdAtWorldMinute) ||
     value.createdAtWorldMinute !== (value.worldClock as Record<string, unknown>).currentMinute ||
     (value.safehouse as Record<string, unknown>).operationAttemptBaselineCreated !== true) return false;
-  if (value.hidzuEpisode) return isHidzuEpisode(value.hidzuEpisode) && value.hidzuEpisode.operation?.departed === true && operationNear(value.hidzuEpisode.position, OPERATION_ANCHORS.safehouse, 2);
-  const anchor = LEVEL0_LAYOUT_CONTRACT.anchors.find((candidate) => candidate.id === 'safehouse.departure');
-  const position = (value.player as Level0RunState['player']).position;
-  return Boolean(anchor) && Math.hypot(
-    position.x - anchor!.position.x,
-    position.y - anchor!.position.y
-  ) <= 0.0001;
+  return isHidzuEpisode(value.hidzuEpisode) && value.hidzuEpisode.operation?.departed === true && operationNear(value.hidzuEpisode.position, OPERATION_ANCHORS.safehouse, 2);
 };
 
 const normalizeBaseline = (baseline: OperationAttemptBaseline): OperationAttemptBaseline => ({
@@ -639,7 +619,7 @@ const normalizeBaseline = (baseline: OperationAttemptBaseline): OperationAttempt
 });
 
 const projectBaselineFromRun = (run: Level0RunState): OperationAttemptBaseline => ({
-  ...(run.hidzuEpisode ? {hidzuEpisode:run.hidzuEpisode} : {}),
+  hidzuEpisode: run.hidzuEpisode,
   schemaVersion: run.schemaVersion,
   contentVersions: run.contentVersions,
   sessionId: run.sessionId,
@@ -798,5 +778,4 @@ export const readLevel0Autosave = (storage: Storage): DecodeResult<Level0RunStat
 export const clearLevel0Persistence = (storage: Storage): void => {
   storage.removeItem(LEVEL0_AUTOSAVE_KEY);
   storage.removeItem(LEVEL0_ATTEMPT_BASELINE_KEY);
-  RETIRED_LEVEL0_KEYS.forEach((key) => storage.removeItem(key));
 };

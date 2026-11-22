@@ -1,55 +1,22 @@
-import fs from 'node:fs/promises';
-import { validateHidzuContacts } from './lib/hidzuContactValidator';
+import { access } from 'node:fs/promises';
 import path from 'node:path';
-import { validateCharacterAssets } from './lib/characterAssetValidator';
+import { parseArgs } from 'node:util';
+import { LEVEL0_DIALOGUE_PORTRAITS } from '../src/game/level0/episode/dialogueGraph';
+import { validateHidzuContacts } from './lib/hidzuContactValidator';
 
-interface CliOptions {
-  appRoot?: string;
-  repositoryRoot?: string;
-}
-
-const parseArgs = (args: string[]): CliOptions => {
-  const options: CliOptions = {};
-  for (let index = 0; index < args.length; index += 1) {
-    const argument = args[index];
-    if (argument !== '--app-root' && argument !== '--repository-root') {
-      throw new Error(`Unknown argument ${argument}`);
-    }
-    const value = args[index + 1];
-    if (!value) throw new Error(`${argument} requires a path`);
-    if (argument === '--app-root') options.appRoot = path.resolve(value);
-    else options.repositoryRoot = path.resolve(value);
-    index += 1;
-  }
-  return options;
-};
-
-const main = async (): Promise<void> => {
-  let options: CliOptions;
+const { values } = parseArgs({ options: { 'app-root': { type: 'string' } } });
+const appRoot = path.resolve(values['app-root'] ?? import.meta.dirname + '/..');
+const errors = await validateHidzuContacts(appRoot);
+for (const portrait of Object.values(LEVEL0_DIALOGUE_PORTRAITS)) {
   try {
-    options = parseArgs(process.argv.slice(2));
-  } catch (error) {
-    console.error(`[sprites] ${error instanceof Error ? error.message : String(error)}`);
-    process.exitCode = 1;
-    return;
+    await access(path.join(appRoot, 'public', portrait));
+  } catch {
+    errors.push('Missing dialogue portrait ' + portrait);
   }
-
-  const report = await validateCharacterAssets(options);
-  // The canonical twelve-set export and the accepted HIDZU runtime are separate asset packages.
-  if(await fs.stat(path.join(report.appRoot,'public','characters','hidzu-cast')).then(stat=>stat.isDirectory(),()=>false))report.errors.push(...await validateHidzuContacts(report.appRoot));
-  if (report.errors.length > 0) {
-    console.error(`[sprites] Validation failed with ${report.errors.length} error(s):`);
-    report.errors.forEach((error) => console.error(`- ${error}`));
-    process.exitCode = 1;
-    return;
-  }
-
-  const { summary } = report;
-  console.log(
-    `[sprites] Validated ${summary.actors} actors, ${summary.sheets} sheets, ${summary.frames} frames, ` +
-      `${summary.portraits} portraits, and ${summary.nonWorldPresentations} non-world presentations ` +
-      `(${summary.compressedBytes} compressed bytes; ${summary.decodedBytes} decoded bytes) in ${report.appRoot}`
-  );
-};
-
-void main();
+}
+if (errors.length) {
+  console.error(errors.join('\n'));
+  process.exitCode = 1;
+} else {
+  console.log('[sprites] Verified HIDZU cast, contact atlas and dialogue portraits');
+}

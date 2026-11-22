@@ -6,19 +6,7 @@ import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { HidzuEpisodeState } from '../game/level0/episode/hidzuEpisode';
 import { LEVEL0_LAYOUT_CONTRACT } from '../content/levels/level0/layoutContract';
 import type { WorldPoint } from '../game/level0/layout/types';
-import {
-  commitLevel0GateVerdict,
-  type CommitLevel0GateInput,
-} from '../game/level0/rpg/gates';
-import {
-  applyLevel0ParanoiaEffect,
-  type Level0ParanoiaEffectInput,
-} from '../game/level0/rpg/paranoia';
-import {
-  applyLevel0DifficultEscapeRelief,
-  applyLevel0GroundingAction,
-  type GroundingActionId,
-} from '../game/level0/city/grounding';
+import { applyLevel0ParanoiaEffect } from '../game/level0/rpg/paranoia';
 import {
   applySafehouseResearch,
   applySafehouseRest,
@@ -45,7 +33,7 @@ import type { Level0StageMomentId } from '../game/level0/city/streetMoments';
 import type { WorldClockEvent } from '../game/level0/runtime/worldClock';
 
 export interface Level0RuntimeState {
-  status: 'idle' | 'active' | 'incompatible';
+  status: 'idle' | 'active';
   run: Level0RunState | null;
   feedbackId: string | null;
   feedbackParanoiaEventIds: string[];
@@ -113,40 +101,24 @@ const level0RuntimeSlice = createSlice({
     setHidzuEpisodeState: (state, action: PayloadAction<HidzuEpisodeState>) => {
       if (!state.run) return;
       const episode = action.payload;
-      if (episode.operation) {
-        const priorEvents=state.run.rpg.paranoiaEvents.length;
-        const priorExposure=state.run.hidzuEpisode?.operation?.network.exposureSeconds??0;
-        state.run = syncOperation(state.run, episode);
-        const samples=Math.floor(episode.operation.network.exposureSeconds)-Math.floor(priorExposure);
-        if(samples>0){
-          const pressure=applyLevel0ParanoiaEffect(state.run,{eventId:`surveillance.exposure.v2.${Math.floor(episode.operation.network.exposureSeconds)}`,amount:samples*HIDZU_EXPOSURE_PARANOIA_PER_SECOND,sourceId:episode.operation.network.witnessedSource??'security.human',feedbackId:'paranoia.surveillance'});
-          state.run=pressure.run;
-        }
-        const eventIds=state.run.rpg.paranoiaEvents.slice(priorEvents).map(event=>event.eventId);
-        // Keep the instruction readable during the existing breakaway window.
-        // No new timer: movement, observation and Paranoia continue normally.
-        const showingEscape = state.feedbackId === 'operation.escape'
-          && episode.operation.network.escapeGrace > 0
-          && state.run.mission !== 'L0_FAILED';
-        if (!showingEscape) {
-          if(eventIds.length)state.feedbackParanoiaEventIds=eventIds;
-          state.feedbackId = state.run.hidzuEpisode?.feedback ?? null;
-        }
-        return;
+      const priorEvents=state.run.rpg.paranoiaEvents.length;
+      const priorExposure=state.run.hidzuEpisode?.operation?.network.exposureSeconds??0;
+      state.run = syncOperation(state.run, episode);
+      const samples=Math.floor(episode.operation.network.exposureSeconds)-Math.floor(priorExposure);
+      if(samples>0){
+        const pressure=applyLevel0ParanoiaEffect(state.run,{eventId:`surveillance.exposure.v2.${Math.floor(episode.operation.network.exposureSeconds)}`,amount:samples*HIDZU_EXPOSURE_PARANOIA_PER_SECOND,sourceId:episode.operation.network.witnessedSource??'security.human',feedbackId:'paranoia.surveillance'});
+        state.run=pressure.run;
       }
-      if (state.run.hidzuEpisode?.phase === 'captured' && episode.elapsed === 0) {
-        state.run.worldClock = createInitialLevel0RunState(state.run.sessionId, state.run.identity.coverId).worldClock;
+      const eventIds=state.run.rpg.paranoiaEvents.slice(priorEvents).map(event=>event.eventId);
+      // Keep the instruction readable during the existing breakaway window.
+      // No new timer: movement, observation and Paranoia continue normally.
+      const showingEscape = state.feedbackId === 'operation.escape'
+        && episode.operation.network.escapeGrace > 0
+        && state.run.mission !== 'L0_FAILED';
+      if (!showingEscape) {
+        if(eventIds.length)state.feedbackParanoiaEventIds=eventIds;
+        state.feedbackId = state.run.hidzuEpisode?.feedback ?? null;
       }
-      state.run.hidzuEpisode = episode;
-      state.run.worldClock = episode.progress?.conversation
-        ? acquirePauseOwner(state.run.worldClock, 'dialogue')
-        : releasePauseOwner(state.run.worldClock, 'dialogue');
-      state.run.player = { position: { ...episode.position }, facing: { ...episode.facing } };
-      state.run.safehouse.insideBoundary = false;
-      state.run.surveillance = { level: episode.suspicion > 65 ? 'pursuit' : episode.suspicion > 0 ? 'suspicious' : 'clear', directlyObserved: episode.progress?.directlyObserved ?? false };
-      state.run.mission = episode.phase === 'return' ? 'L0_MEDKITS_SECURED' : episode.phase === 'complete' ? 'L0_DEBRIEF' : 'L0_INFILTRATION';
-      state.feedbackId = episode.feedback;
-      state.feedbackParanoiaEventIds = [];
     },
     initializeLevel0Run: (
       _state,
@@ -170,14 +142,6 @@ const level0RuntimeSlice = createSlice({
       clockEventIds: [],
       sceneRevision: 1,
     }),
-    markLevel0SaveIncompatible: (state) => {
-      state.status = 'incompatible';
-      state.run = null;
-      state.feedbackId = 'save.incompatible';
-      state.feedbackParanoiaEventIds = [];
-      state.clockEventIds = [];
-      state.sceneRevision += 1;
-    },
     clearLevel0Run: () => initialLevel0RuntimeState,
     acquireLevel0Pause: (state, action: PayloadAction<PauseOwner>) => {
       if (!state.run) return;
@@ -282,57 +246,6 @@ const level0RuntimeSlice = createSlice({
         ? 'research.applied'
         : result.blockedReasonId ?? 'research.blocked';
     },
-    commitLevel0Gate: (state, action: PayloadAction<CommitLevel0GateInput>) => {
-      if (!state.run) return;
-      const result = commitLevel0GateVerdict(state.run, action.payload);
-      state.run = result.run;
-      state.feedbackParanoiaEventIds = [];
-      state.feedbackId = result.verdict
-        ? result.verdict.reasonId
-        : result.blockedReasonId ?? 'gate.blocked';
-    },
-    applyLevel0Paranoia: (state, action: PayloadAction<Level0ParanoiaEffectInput>) => {
-      if (!state.run) return;
-      const result = applyLevel0ParanoiaEffect(state.run, action.payload);
-      state.run = result.run;
-      state.feedbackParanoiaEventIds = result.applied && result.event
-        ? [result.event.eventId]
-        : [];
-      state.feedbackId = result.applied
-        ? result.event?.feedbackId ?? null
-        : result.event?.feedbackId ?? 'paranoia.effect.not_applied';
-      if (result.run.mission === 'L0_FAILED') state.sceneRevision += 1;
-    },
-    applyLevel0Grounding: (state, action: PayloadAction<GroundingActionId>) => {
-      if (!state.run) return;
-      const eventCount = state.run.rpg.paranoiaEvents.length;
-      const result = applyLevel0GroundingAction(state.run, action.payload);
-      state.run = result.run;
-      state.clockEventIds = result.clockEventIds;
-      state.feedbackParanoiaEventIds = result.applied
-        ? result.run.rpg.paranoiaEvents.slice(eventCount).map((event) => event.eventId)
-        : [];
-      state.feedbackId = result.applied
-        ? state.feedbackParanoiaEventIds.length > 0
-          ? null
-          : 'grounding.applied'
-        : result.blockedReasonId ?? 'grounding.blocked';
-      if (result.run.mission === 'L0_FAILED') state.sceneRevision += 1;
-    },
-    applyLevel0EscapeRelief: (state) => {
-      if (!state.run) return;
-      const eventCount = state.run.rpg.paranoiaEvents.length;
-      const result = applyLevel0DifficultEscapeRelief(state.run);
-      state.run = result.run;
-      state.feedbackParanoiaEventIds = result.applied
-        ? result.run.rpg.paranoiaEvents.slice(eventCount).map((event) => event.eventId)
-        : [];
-      state.feedbackId = result.applied
-        ? state.feedbackParanoiaEventIds.length > 0
-          ? null
-          : 'relief.applied'
-        : result.blockedReasonId ?? 'relief.blocked';
-    },
     commitLevel0Departure: (state, action: PayloadAction<Level0RunState>) => {
       state.run = action.payload;
       state.feedbackId = 'safehouse.departure.complete';
@@ -356,19 +269,14 @@ export const {
   setHidzuEpisodeState,
   acquireLevel0Pause,
   advanceLevel0Clock,
-  applyLevel0EscapeRelief,
-  applyLevel0Grounding,
-  applyLevel0Paranoia,
   applyLevel0SafehouseAction,
   clearLevel0Run,
   commitLevel0Departure,
-  commitLevel0Gate,
   hydrateLevel0Run,
   initializeLevel0Run,
   level0DevClockJumped,
   level0StageMomentClosed,
   level0StageMomentOpened,
-  markLevel0SaveIncompatible,
   releaseLevel0Pause,
   researchLevel0Ability,
   restartAttempt,

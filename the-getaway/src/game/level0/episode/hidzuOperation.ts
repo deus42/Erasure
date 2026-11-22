@@ -1,3 +1,4 @@
+import { createNextState } from '@reduxjs/toolkit';
 import { level0Available, level0ContactPassed } from './eveningTimetable';
 import { applyLevel0GroundingAction, applyLevel0DifficultEscapeRelief } from '../city/grounding';
 import { HIDZU_CAMERA_TERMINAL, createHidzuNetwork, isHidzuRestrictedPoint, type HidzuNetwork } from './hidzuNetwork';
@@ -8,11 +9,11 @@ import { synchronizeLevel0ResearchState } from '../rpg/research';
 import { applyClockResult } from '../runtime/safehouse';
 import { acquirePauseOwner, releasePauseOwner, jumpWorldClockMinutes } from '../runtime/worldClock';
 import { applyLevel0ParanoiaEffect } from '../rpg/paranoia';
-import { createHidzuEpisode, episodeProgress, episodeSightDistance, EPISODE_CONTACT, EPISODE_CACHE, EPISODE_SECURITY, EPISODE_SPAWN, type HidzuEpisodeState } from './hidzuEpisode';
+import { createHidzuEpisode, episodeSightDistance, EPISODE_CONTACT, EPISODE_CACHE, EPISODE_SECURITY, EPISODE_SPAWN, type HidzuEpisodeState } from './hidzuEpisode';
 import type { WorldPoint } from '../layout/types';
 
 export const OPERATION_CHOICE = 'hidzu-operation:choice';
-export const OPERATION_NODES = ['intro','lira','naila','brant','safehouse','departure','gate','cache','manifest','camera','interception','debrief','dossier','social','george','grounding','coffee','shrine','blend'] as const;
+export const OPERATION_NODES = ['intro','lira','naila','brant','safehouse','departure','gate','cache','manifest','camera','interception','debrief','dossier','social','george','coffee','shrine','blend'] as const;
 export type OperationNode = typeof OPERATION_NODES[number];
 export type ColdIronState = 'unknown' | 'naila_warning' | 'manifest_recognized' | 'manifest_copied';
 export interface OperationEvent { id: string; minute: number; detail: string }
@@ -53,14 +54,13 @@ export const operationInteractionRadius = (id:string):number => id==='gate'?3.1:
 export const operationNear = (position:WorldPoint, target:WorldPoint, radius=1.7):boolean => Math.hypot(position.x-target.x,position.y-target.y)<radius;
 export const hasLitAbility = (run:Level0RunState,id:Level0AbilityId):boolean => run.abilities.heldAbilityIds.includes(id)&&resolveLevel0AbilityState(id,run.paranoia).status==='lit';
 export const operationClear = (run:Level0RunState):boolean => run.surveillance.level==='clear'&&!run.surveillance.directlyObserved;
-export const createHidzuOperation = ():HidzuEpisodeState => ({...createHidzuEpisode(), feedback:'operation.intro', operation:{
+export const createHidzuOperation = (): HidzuEpisodeState => createHidzuEpisode({
   network:createHidzuNetwork(),version:1,revision:0,node:'intro',accepted:false,departed:false,publicAuthorized:false,medkits:false,
   evidence:'unknown',cameraHistory:'unused',cameraUntil:0,cameraStartingSeconds:null,cameraStartClean:false,route:'unentered',peakNetwork:'clear',peakParanoia:0,interceptions:0,completedMinute:null,events:[],
-},progress:{...episodeProgress(createHidzuEpisode()),conversation:'operation'}});
-const clone = (run:Level0RunState):Level0RunState => JSON.parse(JSON.stringify(run)) as Level0RunState;
+});
 const record = (run:Level0RunState,id:string,detail:string):void => {
   const op=run.hidzuEpisode!.operation!;
-  op.events.push({id,minute:run.worldClock.currentMinute,detail});
+  op.events = [...op.events, { id, minute: run.worldClock.currentMinute, detail }];
 };
 const fact = (run:Level0RunState,id:string,contact:'lira'|'naila'|'brant'|'manifest'|'transit'):void => {
   if(!run.facts.known[id]) run.facts.known[id]={factId:id,acquisitionIds:[contact==='manifest'?'terminal.cache_manifest':contact==='transit'?'terminal.outbound_transit':`dialogue.${contact}`]};
@@ -81,9 +81,16 @@ function refreshOperationObjectives(run:Level0RunState):void {
   run.objectives=objectives;
 }
 export function setOperationNode(run:Level0RunState,node:OperationNode|null):Level0RunState {
-  const next=clone(run),ep=next.hidzuEpisode!;
-  ep.operation!.node=node;ep.operation!.revision++;
-  ep.progress={...episodeProgress(ep),conversation:node?'operation':null};
+  const episode = run.hidzuEpisode!;
+  const operation = episode.operation!;
+  const next: Level0RunState = {
+    ...run,
+    hidzuEpisode: {
+      ...episode,
+      operation: { ...operation, node, revision: operation.revision + 1 },
+      progress: { ...episode.progress, conversation: node ? 'operation' : null },
+    },
+  };
   refreshOperationObjectives(next);
   next.worldClock=node?acquirePauseOwner(next.worldClock,'dialogue'):releasePauseOwner(next.worldClock,'dialogue');
   return next;
@@ -91,10 +98,14 @@ export function setOperationNode(run:Level0RunState,node:OperationNode|null):Lev
 export function interactOperation(run:Level0RunState,requested?:OperationAnchor):Level0RunState {
   const ep=run.hidzuEpisode, op=ep?.operation;
   if(!ep||!op||op.node||run.mission==='L0_FAILED')return run;
-  if(episodeProgress(ep).extractionSeconds!==null||op.cameraStartingSeconds!==null){
-    const next=clone(run),live=next.hidzuEpisode!;
-    live.progress={...episodeProgress(live),extractionSeconds:null,interruptions:episodeProgress(live).interruptions+1};
-    live.operation!.cameraStartingSeconds=null;live.operation!.revision++;live.feedback='episode.interrupted';return next;
+  if(ep.progress.extractionSeconds!==null||op.cameraStartingSeconds!==null){
+    const progress = ep.progress;
+    return { ...run, hidzuEpisode: {
+      ...ep,
+      progress: { ...progress, extractionSeconds: null, interruptions: progress.interruptions + 1 },
+      operation: { ...op, cameraStartingSeconds: null, revision: op.revision + 1 },
+      feedback: 'episode.interrupted',
+    } };
   }
   const p=ep.position;
   const target=Object.entries(OPERATION_ANCHORS).filter(([id,a])=>(!requested||id===requested)&&operationNear(p,a,operationInteractionRadius(id))).sort((a,b)=>Math.hypot(p.x-a[1].x,p.y-a[1].y)-Math.hypot(p.x-b[1].x,p.y-b[1].y))[0]?.[0];
@@ -129,7 +140,14 @@ function commitOperationGate(run:Level0RunState,id:Level0GateId):void {
 export function chooseOperation(run:Level0RunState,choice:string):Level0RunState {
   const previous=run.hidzuEpisode?.operation;
   if(!previous||!previous.node||run.mission==='L0_FAILED')return run;
-  let next=clone(run);
+  return createNextState(run, draft => {
+    const result = applyOperationChoice(draft, choice);
+    if (result !== draft) Object.assign(draft, result);
+  });
+}
+
+function applyOperationChoice(run: Level0RunState, choice: string): Level0RunState {
+  let next = run;
   const ep=next.hidzuEpisode!,op=ep.operation!,node=op.node;
   const close=():Level0RunState=>setOperationNode(next,null);
   if(choice==='leave')return node==='interception'?run:close();
@@ -163,7 +181,7 @@ export function chooseOperation(run:Level0RunState,choice:string):Level0RunState
       if(op.evidence==='unknown')op.evidence='naila_warning';
       next.mapKnowledge.discoveredCameraIds=['camera.group.logistics'];
       next.mapKnowledge.discoveredTerminalIds=[...new Set([...next.mapKnowledge.discoveredTerminalIds,'terminal.camera_loop'])];
-    }else {fact(next,'fact.brant.delivery_protocol','brant');fact(next,'fact.brant.delivery_window','brant');fact(next,'fact.brant.service_route','brant');ep.contactSpoken=true;ep.progress={...episodeProgress(ep),routeKnown:true,patrolKnown:true};}
+    }else {fact(next,'fact.brant.delivery_protocol','brant');fact(next,'fact.brant.delivery_window','brant');fact(next,'fact.brant.service_route','brant');ep.contactSpoken=true;ep.progress={...ep.progress,routeKnown:true,patrolKnown:true};}
     const gateId=node==='naila'?'gate.naila_opsec':'gate.brant_credibility';
     commitOperationGate(next,gateId);
     record(next,`contact.${node}`,'Consulted');ep.feedback=`operation.${node}`;
@@ -188,7 +206,7 @@ export function chooseOperation(run:Level0RunState,choice:string):Level0RunState
   }
   if(node==='cache'&&op.departed){
     if(choice==='extract'&&!op.medkits&&operationClear(next)){
-      ep.phase='infiltrate';ep.feedback='episode.extracting';ep.progress={...episodeProgress(ep),extractionSeconds:0};record(next,'cache.started','Explicit six-second extraction');return close();
+      ep.phase='infiltrate';ep.feedback='episode.extracting';ep.progress={...ep.progress,extractionSeconds:0};record(next,'cache.started','Explicit six-second extraction');return close();
     }
     if(choice==='manifest'){fact(next,'fact.cache.manifest_present','manifest');return setOperationNode(next,'manifest');}
   }
@@ -221,7 +239,7 @@ export function chooseOperation(run:Level0RunState,choice:string):Level0RunState
       record(next,'interception.captured','Repeated unsupported breakaway; HIDZU identity custody');
       next.mission='L0_FAILED';next.failureCause='failure.capture';next.failureSourceId='interception.failed_breakaway';
       next.worldClock=acquirePauseOwner(releasePauseOwner(next.worldClock,'dialogue'),'failure');
-      op.node=null;op.revision++;ep.feedback='operation.captured';ep.progress={...episodeProgress(ep),conversation:null};return next;
+      op.node=null;op.revision++;ep.feedback='operation.captured';ep.progress={...ep.progress,conversation:null};return next;
     }
     if(choice==='talk'&&hasLitAbility(next,'ability.steady_voice')&&!op.events.some(event=>event.id==='interception.social')){
       commitOperationGate(next,'gate.intercept_composure');
@@ -246,18 +264,41 @@ export function chooseOperation(run:Level0RunState,choice:string):Level0RunState
 }
 /** Join the physical scene to authoritative mission state; never turn a crossing into delivery. */
 export function syncOperation(run:Level0RunState,episode:HidzuEpisodeState):Level0RunState {
-  let next=clone(run);const previous=next.hidzuEpisode,ep=JSON.parse(JSON.stringify(episode)) as HidzuEpisodeState;
-  const beforeOperation=JSON.stringify(ep.operation);
-  next.hidzuEpisode=ep;next.player={position:{...ep.position},facing:{...ep.facing}};
-  next.safehouse.insideBoundary=operationNear(ep.position,OPERATION_ANCHORS.safehouse,2);
-  next.surveillance={level:ep.suspicion>65?'pursuit':ep.suspicion>0?'suspicious':'clear',directlyObserved:episodeProgress(ep).directlyObserved,lastKnownPosition:ep.security?.lastSeen??undefined};
-  const op=ep.operation!;
-  if(op.accepted)for(const [id,point] of Object.entries(OPERATION_HIDING_ENTRANCES)){
-    const d=Math.hypot(point.x-ep.position.x,point.y-ep.position.y);
-    if(d<6&&episodeSightDistance(ep.position,{x:(point.x-ep.position.x)/(d||1),y:(point.y-ep.position.y)/(d||1)},d)>=d-.01&&!next.mapKnowledge.discoveredLocationIds.includes(id))next.mapKnowledge.discoveredLocationIds.push(id);
+  const previous = run.hidzuEpisode;
+  const incoming = episode.operation!;
+  const op = { ...incoming };
+  const ep = { ...episode, operation: op };
+  let next: Level0RunState = {
+    ...run,
+    hidzuEpisode: ep,
+    player: { position: ep.position, facing: ep.facing },
+    safehouse: { ...run.safehouse, insideBoundary: operationNear(ep.position, OPERATION_ANCHORS.safehouse, 2) },
+    surveillance: {
+      level: ep.suspicion > 65 ? 'pursuit' : ep.suspicion > 0 ? 'suspicious' : 'clear',
+      directlyObserved: ep.progress.directlyObserved,
+      lastKnownPosition: ep.security?.lastSeen ?? undefined,
+    },
+  };
+  if (op.accepted) {
+    for (const [id, point] of Object.entries(OPERATION_HIDING_ENTRANCES)) {
+      if (next.mapKnowledge.discoveredLocationIds.includes(id)) continue;
+      const dx = point.x - ep.position.x;
+      const dy = point.y - ep.position.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance < 6 && episodeSightDistance(ep.position, {
+        x: dx / (distance || 1), y: dy / (distance || 1),
+      }, distance) >= distance - .01) {
+        next.mapKnowledge = {
+          ...next.mapKnowledge,
+          discoveredLocationIds: [...next.mapKnowledge.discoveredLocationIds, id],
+        };
+      }
+    }
   }
-  refreshOperationObjectives(next);
-  if(next.mission==='L0_FAILED')return next;
+  if (next.mission === 'L0_FAILED') {
+    refreshOperationObjectives(next);
+    return next;
+  }
   if(op.cameraHistory!=='unused'&&previous?.operation?.cameraHistory==='unused')record(next,'camera.loop',op.cameraHistory);
   if((op.medkits&&!previous?.operation?.medkits)||(ep.phase==='return'&&!op.medkits)){op.medkits=true;next.mission='L0_MEDKITS_SECURED';record(next,'medkits.secured','Case removed from locker');ep.feedback='operation.return';}
   if(op.network.verificationState==='incomplete'&&previous?.operation?.network.verificationState!=='incomplete'){record(next,'verification.incomplete','Left committed verification lane');ep.feedback='operation.incomplete';}
@@ -266,7 +307,9 @@ export function syncOperation(run:Level0RunState,episode:HidzuEpisodeState):Leve
   }
   if(next.surveillance.level==='pursuit'&&run.surveillance.level!=='pursuit')next=networkStress(next,'pursuit.start',10,op.network.witnessedSource??'security.human');
   if(op.medkits&&ep.progress?.directlyObserved&&(!previous?.operation?.medkits||op.network.sightings.length>(previous?.operation?.network.sightings.length??0))&&!op.events.some(event=>event.id==='cache.witnessed'))record(next,'cache.witnessed','Protected shipment observed outside its locker');
-  if(next.worldClock.curfewActive)op.network.blending=false;
+  if (next.worldClock.curfewActive && op.network.blending) {
+    op.network = { ...op.network, blending: false };
+  }
   if(op.publicAuthorized&&previous&&isHidzuRestrictedPoint(previous.position)&&!isHidzuRestrictedPoint(ep.position)){op.publicAuthorized=false;record(next,'public.closed','Delivery access ended on leaving the restricted zone');}
   if(op.departed&&!op.medkits&&isHidzuRestrictedPoint(ep.position))next.mission='L0_INFILTRATION';
   if(isHidzuRestrictedPoint(ep.position)&&op.route==='unentered'&&level0Available('route.service_gap',next.worldClock.currentMinute)&&level0ContactPassed(next,'naila')){op.route='service';record(next,'route.service',next.worldClock.curfewActive?'curfew':'dusk');}
@@ -275,14 +318,22 @@ export function syncOperation(run:Level0RunState,episode:HidzuEpisodeState):Leve
   if(ep.phase==='captured'&&previous?.phase!=='captured'){
     op.interceptions++;ep.feedback='operation.interception';record(next,'interception','Security reached the protagonist');
     next=networkStress(next,'interception.start',10,'security.human');op.peakParanoia=Math.max(op.peakParanoia,next.paranoia);
-    return next.mission==='L0_FAILED'?next:setOperationNode(next,'interception');
+    if (next.mission === 'L0_FAILED') {
+      refreshOperationObjectives(next);
+      return next;
+    }
+    return setOperationNode(next,'interception');
   }
   if((ep.progress?.recoveries??0)>(previous?.progress?.recoveries??0)){
     record(next,op.network.blending?'recovery.blend':'recovery.hide','Returned to Clear in a valid physical or social context');
     if(op.peakNetwork==='pursuit')next=applyLevel0DifficultEscapeRelief(next).run;
   }
   refreshOperationObjectives(next);
-  if(JSON.stringify(op)!==beforeOperation)op.revision++;
+  // The scene adopts authoritative changes by revision. Nested updates above
+  // replace events or network, so checking their references is sufficient.
+  if ((Object.keys(op) as (keyof HidzuOperation)[]).some(key => op[key] !== incoming[key])) {
+    op.revision++;
+  }
   next.worldClock=ep.progress?.conversation?acquirePauseOwner(next.worldClock,'dialogue'):releasePauseOwner(next.worldClock,'dialogue');
   return next;
 }

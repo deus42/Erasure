@@ -9,14 +9,14 @@ import { LOGISTICS_CAMERAS, logisticsCameraPoses, isHidzuRestrictedPoint } from 
 import { Level0ThresholdAmbience } from '../audio/thresholdAmbience';
 import { streetStageAt } from '../city/streetMoments';
 import { primeLevel0AudioCues } from '../../feedback/audioCues';
-import { OPERATION_ANCHORS, operationNear, operationInteractionRadius, type OperationAnchor } from '../episode/hidzuOperation';
+import { createHidzuOperation, OPERATION_ANCHORS, operationNear, operationInteractionRadius, type OperationAnchor } from '../episode/hidzuOperation';
 import Phaser from 'phaser';
 import type { WorldPoint } from '../layout/types';
-import type { Level0SceneRuntime } from './Level0Scene';
+import type { Level0RunState } from '../runtime/types';
 import {
-  createHidzuEpisode, stepHidzuEpisode, interactHidzuEpisode, episodeGuardPose, episodeSightDistance, episodeWalkable, episodeGateOccupied,
-  EPISODE_CONTACT, EPISODE_CACHE, EPISODE_EXIT, EPISODE_GATE, EPISODE_SECURITY, EPISODE_TRANSIT, EPISODE_COPY, episodeGroundHeight, episodeOccludingSources,
-  type HidzuEpisodeState, HIDZU_EPISODE_INTERACT, HIDZU_EPISODE_CHOICE, chooseHidzuEpisode, episodeProgress, EPISODE_EXTRACTION_SECONDS, type EpisodeChoice,
+  stepHidzuEpisode, episodeGuardPose, episodeSightDistance, episodeWalkable, episodeGateOccupied,
+  EPISODE_CONTACT, EPISODE_CACHE, EPISODE_SECURITY, EPISODE_TRANSIT, EPISODE_COPY, episodeGroundHeight, episodeOccludingSources,
+  type HidzuEpisodeState, EPISODE_EXTRACTION_SECONDS,
 } from '../episode/hidzuEpisode';
 import { HIDZU_CONTACT_ACTOR_MANIFEST, HIDZU_EPISODE_ACTOR_MANIFEST } from '../../../content/characters/spriteManifest';
 
@@ -29,7 +29,15 @@ interface EpisodeManifest {
 const LAYERS=['corner','life','east','foreground','shelter','wall','barrier','locker'];
 const FOOT={x:.5,y:237/256};
 const LAYER_SOURCES:Record<string,string[]>={corner:['corner','corner-wing'],life:['life-front','life-return'],east:['east-front','east-street-return'],foreground:['foreground-center','foreground-left','foreground-west','southeast-edge'],wall:['wall']};
-export interface HidzuSceneRuntime extends Level0SceneRuntime {
+export interface HidzuSceneRuntime {
+  getRun(): Level0RunState | null;
+  getLocale(): 'en' | 'uk';
+  onSceneReady(ready: boolean): void;
+  onSceneFailure(message: string): void;
+  isMovementPaused(): boolean;
+  isObservationActive(): boolean;
+  isGeorgePresentationVisible(): boolean;
+  onObservationToggle(): void;
   onEpisodeCheckpoint(episode:HidzuEpisodeState):void;
   onOperationInteraction(anchor?:OperationAnchor):void;
 }
@@ -37,7 +45,7 @@ export interface HidzuSceneRuntime extends Level0SceneRuntime {
 /** Blender registered plates and source layers, with live actors and simulation. */
 export class HidzuEpisodeScene extends Phaser.Scene {
   private runtime:HidzuSceneRuntime;
-  private model=createHidzuEpisode();
+  private model=createHidzuOperation();
   private manifest!:EpisodeManifest;
   private contactFrames:ContactFrame[]=[];
   private hero!:Phaser.GameObjects.Sprite;
@@ -81,15 +89,9 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   private interaction=()=>{
     if(this.runtime.isMovementPaused())return;
     if(this.model.operation){
-      if(this.visibleLocker()&&operationNear(this.model.position,EPISODE_CACHE,1.4)&&!operationNear(this.model.position,EPISODE_CACHE,operationInteractionRadius('cache'))&&episodeProgress(this.model).extractionSeconds===null){this.approachContact('cache');return;}
+      if(this.visibleLocker()&&operationNear(this.model.position,EPISODE_CACHE,1.4)&&!operationNear(this.model.position,EPISODE_CACHE,operationInteractionRadius('cache'))&&this.model.progress.extractionSeconds===null){this.approachContact('cache');return;}
       this.publish();this.runtime.onOperationInteraction();this.model=this.runtime.getRun()!.hidzuEpisode!;this.destination=null;this.chime();return;
     }
-    this.model=interactHidzuEpisode(this.model);this.destination=null;this.publish();this.chime();
-  };
-  private choice=(event:Event)=>{
-    const id=(event as CustomEvent<EpisodeChoice>).detail;
-    this.model=chooseHidzuEpisode(this.model,id);this.destination=null;
-    Object.values(this.controls).forEach(key=>key.reset());this.publish();this.chime();
   };
   constructor(runtime:HidzuSceneRuntime){super('HidzuEpisodeScene');this.runtime=runtime;}
   preload():void{
@@ -110,7 +112,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   create():void{
     this.manifest=this.cache.json.get('episode:manifest') as EpisodeManifest;
     if(!this.manifest||!this.textures.exists('episode:world'))return;
-    this.model=this.runtime.getRun()?.hidzuEpisode ?? createHidzuEpisode();
+    this.model=this.runtime.getRun()?.hidzuEpisode ?? createHidzuOperation();
     const textureScale=(this.textures.get('episode:world').getSourceImage() as HTMLImageElement).width/this.manifest.width;
     this.add.image(0,0,'episode:world').setOrigin(0).setScale(1/textureScale).setDepth(-10000);
     for(const layer of this.manifest.layers){
@@ -179,12 +181,8 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       this.cameras.main.setZoom(Phaser.Math.Clamp(this.cameras.main.zoom*(dy>0?.92:1.08),this.fitZoom,this.fitZoom*1.7));
       this.applyUiScale();
     });
-    window.addEventListener(HIDZU_EPISODE_INTERACT,this.interaction);
-    window.addEventListener(HIDZU_EPISODE_CHOICE,this.choice);
     this.scale.on('resize',this.resize,this);this.resize();
     this.events.once('shutdown',()=>{
-      window.removeEventListener(HIDZU_EPISODE_INTERACT,this.interaction);
-      window.removeEventListener(HIDZU_EPISODE_CHOICE,this.choice);
       this.scale.off('resize',this.resize,this);this.alphaMasks.clear();this.ambience.dispose();void this.audio?.close();
     });
     this.runtime.onSceneReady(true);this.publish();this.present(false);
@@ -382,17 +380,10 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     if(this.model.operation)this.pose(this.lira,OPERATION_ANCHORS.lira,{x:1,y:-1},16,false,6);
     const p=this.project(this.model.position);this.ring.setPosition(p.x,this.hero.y).setDepth(this.hero.depth-.05);
     this.orb.setPosition(p.x+15,p.y-this.manifest.humanHeightPx*.75-GEORGE_ORB_FLOAT_PX*this.orbFloat.v*this.dpr/this.cameras.main.zoom).setVisible(this.runtime.isGeorgePresentationVisible());
-    const near=(point:WorldPoint,range:number)=>Math.hypot(point.x-this.model.position.x,point.y-this.model.position.y)<range;
     const uk=this.runtime.getLocale()==='uk';let label='';
-    if(!this.model.operation){
-    if(near(EPISODE_CONTACT,2.4))label=uk?'E · Запитати про обхід':'E · Ask about the service route';
-    else if(near(EPISODE_GATE,2.4))label=uk?'E · Поговорити з охороною':'E · Speak to security';
-    else if(near(EPISODE_CACHE,1.4)&&this.model.phase!=='return')label=uk?'E · Відкрити шафу':'E · Open service locker';
-    else if(this.model.phase==='return'&&near(EPISODE_EXIT,1.8))label=uk?'E · Повернути вантаж':'E · Return the case';
-    }
     if(this.model.suspicion>0&&this.model.phase!=='captured')label=(this.model.security?.mode==='investigate' && !this.model.progress?.directlyObserved ? (uk?'Перевіряє останнє місце · ':'Checking last sighting · ') : (uk?'Увага охорони: ':'Guard attention: '))+Math.ceil(this.model.suspicion)+'%';
     if(this.model.phase==='captured')label=uk?'E · Повторити':'E · Retry encounter';
-    const progress=episodeProgress(this.model);
+    const progress=this.model.progress;
     if(progress.extractionSeconds!==null)label=(uk?'Засувка: ':'Latch: ')+Math.ceil(EPISODE_EXTRACTION_SECONDS-progress.extractionSeconds)+(uk?' с · E — скасувати':'s · E — cancel')+(this.model.suspicion>0?` · ${Math.ceil(this.model.suspicion)}%`:'');
     if(this.model.phase==='complete')label=uk?'E · Підсумок':'E · Review outcome';
     if(this.model.operation){
@@ -408,7 +399,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     if(progress.conversation)label='';
     this.prompt.setLabel(label).placeAt(p.x,p.y-this.manifest.humanHeightPx-8).setVisible(!ending&&Boolean(label));
     const blockedCue=this.model.feedback==='episode.movement_blocked'&&this.model.elapsed<this.blockedCueUntil;
-    const showCue=blockedCue||['episode.intro','episode.contact','episode.gate','episode.cache','episode.captured','episode.complete','episode.seen','episode.searching','episode.recovering','episode.cover_needed','episode.hidden'].includes(this.model.feedback);
+    const showCue=blockedCue||['episode.cache','episode.seen','episode.searching','episode.recovering','episode.cover_needed','episode.hidden'].includes(this.model.feedback);
     this.cue.setMessage(showCue?(EPISODE_COPY[this.model.feedback]?.[uk?'uk':'en']??''):'');
     this.cue.setVisible(!ending&&!(this.model.operation&&this.model.phase==='captured')&&!progress.conversation&&showCue&&!this.runtime.isObservationActive()&&(blockedCue||this.model.elapsed<8||this.model.phase==='captured'||this.model.phase==='complete'||Boolean(label)));
     this.vision.clear();
@@ -433,7 +424,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       // The locker is never revealed by a district marker.
       const focusId=!op.accepted?'lira':!op.departed?'safehouse':op.medkits&&!currentRun.completion.medkitsReturned?'lira':currentRun.completion.medkitsReturned&&!currentRun.completion.transitValidated?'safehouse':!op.medkits&&op.publicAuthorized&&!isHidzuRestrictedPoint(this.model.position)?'hidzu':null;
       // The safehouse stays labelled from accepting the job until transit is validated: places have no rings now.
-      const markers=operationKnownMarkers(currentRun,uk).filter(marker=>this.runtime.isObservationActive()||marker.id===focusId||(marker.id==='safehouse'&&op.accepted&&!currentRun.completion.transitValidated)||((marker.id==='lira'||marker.id==='naila'||marker.id==='brant')&&near(marker.position,3.5))||(currentRun.surveillance.level!=='clear'&&marker.id==='hide.service_recess'));
+      const markers=operationKnownMarkers(currentRun,uk).filter(marker=>this.runtime.isObservationActive()||marker.id===focusId||(marker.id==='safehouse'&&op.accepted&&!currentRun.completion.transitValidated)||((marker.id==='lira'||marker.id==='naila'||marker.id==='brant')&&operationNear(this.model.position,marker.position,3.5))||(currentRun.surveillance.level!=='clear'&&marker.id==='hide.service_recess'));
       // The current step's targets are amber with a chevron (V2b currentStep).
       targets=currentStep(currentRun,uk).targets as Level0StepTargetId[];
       // A nearby physical locker can be identified from the yard. This does not
@@ -461,7 +452,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     const displayAnchors=[{x:-3.1,y:-4.2},{x:-1.4,y:11.8},OPERATION_ANCHORS.camera];
     this.civicDisplays.forEach((display,index)=>display.setVisible(Boolean(operation)&&(ending
       ?index===0&&(ending.id==='midnight'||ending.id==='success')
-      :this.runtime.isObservationActive()||near(displayAnchors[index],3.5))));
+      :this.runtime.isObservationActive()||operationNear(this.model.position,displayAnchors[index],3.5))));
     if(operation){
       const run=this.runtime.getRun()!;
       // Bilingual displays: game-language lines with a Japanese status line (GDR-UI-009).

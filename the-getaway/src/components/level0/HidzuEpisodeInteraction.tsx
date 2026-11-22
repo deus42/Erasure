@@ -2,8 +2,6 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { operationKnownMarkers } from '../../game/level0/episode/hidzuKnowledge';
 import { OPERATION_CHOICE } from '../../game/level0/episode/hidzuOperation';
 import type { Level0RunState } from '../../game/level0/runtime/types';
-import { HIDZU_EPISODE_CHOICE, type EpisodeChoice, type HidzuEpisodeState } from '../../game/level0/episode/hidzuEpisode';
-import { getEpisodeDialogue } from '../../game/level0/episode/hidzuEpisodeDialogue';
 import {
   buildLevel0DialogueView,
   type Level0DialogueAnswer,
@@ -12,23 +10,6 @@ import {
 import Level0DialogueWindow from './dialogue/Level0DialogueWindow';
 import './HidzuEpisodeInteraction.css';
 
-function chooseEpisode(choice: EpisodeChoice): void {
-  window.dispatchEvent(new CustomEvent(HIDZU_EPISODE_CHOICE, { detail: choice }));
-}
-
-/** The pre-operation episode keeps its own short scenes; draw them in the same window. */
-const episodeView = (episode: HidzuEpisodeState, ukrainian: boolean): Level0DialogueView | null => {
-  const dialogue = getEpisodeDialogue(episode, ukrainian);
-  if (!dialogue) return null;
-  return {
-    kind: 'object',
-    speakerId: episode.progress?.conversation ?? 'episode',
-    name: dialogue.speaker,
-    lines: [dialogue.title, ...dialogue.lines],
-    answers: dialogue.choices.map((choice) => ({ id: choice.id, text: choice.label })),
-  };
-};
-
 interface PendingReply {
   answer: Level0DialogueAnswer;
   node: string | null;
@@ -36,17 +17,15 @@ interface PendingReply {
 
 // Block 1, V4a/V4b (GDR-DLG-004, GDR-DLG-005): the open conversation drawn as
 // a conversation. Effects stay in the operation; this only shows and sends choices.
-export function HidzuEpisodeInteraction({ episode, ukrainian, run }: { episode: HidzuEpisodeState; ukrainian: boolean; run?: Level0RunState }): React.JSX.Element | null {
-  const node = episode.operation?.node ?? episode.progress?.conversation ?? null;
+export function HidzuEpisodeInteraction({ ukrainian, run }: { ukrainian: boolean; run: Level0RunState }): React.JSX.Element | null {
+  const node = run.hidzuEpisode?.operation?.node ?? null;
   const [lastAnswer, setLastAnswer] = useState<{ id: string; node: string | null } | null>(null);
   const [pending, setPending] = useState<PendingReply | null>(null);
-  const operation = Boolean(run && episode.operation);
 
   const send = useCallback((id: string) => {
     setLastAnswer({ id, node });
-    if (operation) window.dispatchEvent(new CustomEvent(OPERATION_CHOICE, { detail: id }));
-    else chooseEpisode(id as EpisodeChoice);
-  }, [node, operation]);
+    window.dispatchEvent(new CustomEvent(OPERATION_CHOICE, { detail: id }));
+  }, [node]);
 
   // A reply belongs to the node it was opened on.
   const reply = pending && pending.node === node ? pending : null;
@@ -68,12 +47,9 @@ export function HidzuEpisodeInteraction({ episode, ukrainian, run }: { episode: 
     return () => window.removeEventListener('keydown', onEscape, true);
   }, [reply, send]);
 
-  const base = useMemo(() => {
-    if (run && episode.operation) {
-      return buildLevel0DialogueView(run, ukrainian, lastAnswer && lastAnswer.node === node ? lastAnswer.id : undefined);
-    }
-    return episodeView(episode, ukrainian);
-  }, [episode, lastAnswer, node, run, ukrainian]);
+  const base = useMemo(() => buildLevel0DialogueView(run, ukrainian,
+    lastAnswer && lastAnswer.node === node ? lastAnswer.id : undefined),
+  [lastAnswer, node, run, ukrainian]);
 
   if (!base) return null;
   const view: Level0DialogueView = reply?.answer.reply

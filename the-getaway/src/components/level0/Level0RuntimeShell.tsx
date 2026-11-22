@@ -4,7 +4,7 @@ import { OPERATION_CHOICE, setOperationNode } from '../../game/level0/episode/hi
 import { openHidzuOperation, initializeHidzuOperation, interactHidzuOperation, chooseHidzuOperation } from '../../store/level0RuntimeSlice';
 import { HidzuEpisodeInteraction } from './HidzuEpisodeInteraction';
 import { currentStep, describeLevel0ActionCost } from '../../game/level0/episode/currentStep';
-import { EPISODE_COPY, HIDZU_EPISODE_INTERACT, HIDZU_EPISODE_CHOICE } from '../../game/level0/episode/hidzuEpisode';
+import { EPISODE_COPY } from '../../game/level0/episode/hidzuEpisode';
 import { setHidzuEpisodeState } from '../../store/level0RuntimeSlice';
 import {
   useCallback,
@@ -15,42 +15,15 @@ import {
   useState,
 } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import type { GameBibleUiState } from '../../content/gameBible/types';
 import { LEVEL0_ACTIVE_LAYOUT_CONTRACT } from '../../content/levels/level0/layoutContract';
 import { resolveGet204CityStartPosition } from '../../game/level0/art/get204City';
-import { resolveLevel0Interaction } from '../../game/level0/interaction/interactionResolver';
 import { deriveLevel0ParanoiaTier } from '../../game/level0/rpg/gates';
 import { LEVEL0_RESEARCH_CATALOG } from '../../game/level0/rpg/research';
 import type {
   Level0CoverId,
   Level0ResearchOptionId,
 } from '../../game/level0/rpg/types';
-import {
-  installLevel0PlaytestObserver,
-  resolveLevel0GateRunMarker,
-} from '../../game/level0/playtest/level0PlaytestObserverV2';
-import {
-  GET204_GATE_BLOCK_IDS,
-  GET204_GATE_ROUTE_CHECKPOINTS,
-  appendVisitedGet204GateBlock,
-  resolveGet204GateBlockId,
-  resolveNextGet204GateWaypoint,
-  type Get204GateBlockId,
-} from '../../game/level0/playtest/level0GateCoverage';
-import {
-  LEVEL0_AGENT_MOVE_EVENT,
-  LEVEL0_AGENT_MOVE_RESULT_EVENT,
-  type Level0AgentMoveResultDetail,
-} from '../../game/level0/playtest/events';
-import {
-  LEVEL0_ACTOR_INTERACTION_PRESENTATION_EVENT,
-  type Level0ActorInteractionPresentationDetail,
-} from '../../game/level0/scene/level0ActorPresentation';
 import { shouldAdvanceLevel0Clock } from '../../game/level0/runtime/clockEligibility';
-import {
-  getKnownLevel0AnchorIds,
-  getWorldOwnedLevel0AnchorIds,
-} from '../../game/level0/runtime/mapKnowledge';
 import {
   LEVEL0_ATTEMPT_BASELINE_KEY,
   LEVEL0_AUTOSAVE_KEY,
@@ -64,29 +37,20 @@ import {
   departLevel0Operation,
   evaluateSafehouseAction,
 } from '../../game/level0/runtime/safehouse';
-import {
-  getGroundingActionByAnchor,
-  LEVEL0_GROUNDING_ACTIONS,
-  resolveGroundingVerdict,
-  type GroundingActionId,
-} from '../../game/level0/city/grounding';
-import { localizeLevel0CityCopy } from '../../game/level0/city/routeNames';
 import { getGeorgeThresholdLine } from '../../game/level0/city/georgeThresholdLines';
 import type {
   Level0RunState,
   PauseOwner,
 } from '../../game/level0/runtime/types';
 import type { AppDispatch, RootState } from '../../store';
-import { PERSISTED_STATE_KEY, resetGame, store } from '../../store';
+import { store } from '../../store';
 import {
   acquireLevel0Pause,
   advanceLevel0Clock,
-  applyLevel0Grounding,
   applyLevel0SafehouseAction as applyLevel0SafehouseActionState,
   commitLevel0Departure,
   hydrateLevel0Run,
   initializeLevel0Run,
-  initialLevel0RuntimeState,
   level0StageMomentClosed,
   level0StageMomentOpened,
   releaseLevel0Pause,
@@ -96,19 +60,17 @@ import {
   syncLevel0PlayerCheckpoint,
 } from '../../store/level0RuntimeSlice';
 import { setLocale } from '../../store/settingsSlice';
-import { playLevel0FeedbackCue } from '../../game/feedback/audioCues';
 import Level0CharacterPanel from './Level0CharacterPanel';
 import Level0CoverSelect from './Level0CoverSelect';
-import Level0GameBible from './Level0GameBible';
 import Level0GameCanvas from './Level0GameCanvas';
 import Level0Dock from './hud/Level0Dock';
 import Level0DockGeorge from './hud/Level0DockGeorge';
 import Level0DockMap from './hud/Level0DockMap';
 import Level0DockProtagonist from './hud/Level0DockProtagonist';
-import Level0DockStep, { type Level0DockStepAction } from './hud/Level0DockStep';
+import Level0DockStep from './hud/Level0DockStep';
 import Level0MainMenu, { type Level0MainMenuSave } from './hud/Level0MainMenu';
 import Level0SafehouseScreen, { type Level0SafehouseAction } from './hud/Level0SafehouseScreen';
-import { getOperationDialogue } from '../../game/level0/episode/hidzuOperationDialogue';
+import { getSafehouseChoices } from '../../game/level0/episode/hidzuOperationDialogue';
 import Level0ParanoiaVignette from './hud/Level0ParanoiaVignette';
 import Level0StageMoment from './hud/Level0StageMoment';
 import Level0TimeBar from './hud/Level0TimeBar';
@@ -130,9 +92,8 @@ interface Level0EntryState {
 }
 
 type PendingSafehouseAction =
-  | { kind: 'wait' | 'rest' | 'depart' }
-  | { kind: 'research'; optionId: Level0ResearchOptionId }
-  | { kind: 'grounding'; actionId: GroundingActionId };
+  | { kind: 'wait' | 'rest' }
+  | { kind: 'research'; optionId: Level0ResearchOptionId };
 
 const getStorage = (): Storage | null =>
   typeof window === 'undefined' ? null : window.localStorage;
@@ -147,10 +108,9 @@ const readEntryState = (): Level0EntryState => {
     };
   }
   const autosave = readLevel0Autosave(storage);
-  const retiredPrototype = storage.getItem(PERSISTED_STATE_KEY) !== null;
   return {
     compatibleAutosave: autosave.status === 'compatible',
-    incompatibleSave: autosave.status === 'incompatible' || retiredPrototype,
+    incompatibleSave: autosave.status === 'incompatible',
     hasAttemptBaseline: readLevel0OperationAttemptBaseline(storage).status === 'compatible',
   };
 };
@@ -309,13 +269,10 @@ const SAFEHOUSE_STEP_MINUTES = 30;
 const pendingPauseOwner = (pending: PendingSafehouseAction): PauseOwner =>
   pending.kind === 'research' ? 'research' : 'safehouse_action';
 
-const pendingGroundingAction = (pending: PendingSafehouseAction | null) =>
-  pending?.kind === 'grounding' ? LEVEL0_GROUNDING_ACTIONS[pending.actionId] : null;
-
 const Level0RuntimeShell = () => {
   const dispatch = useDispatch<AppDispatch>();
   const runtime = useSelector(
-    (state: RootState) => state.level0Runtime ?? initialLevel0RuntimeState
+    (state: RootState) => state.level0Runtime
   );
   const locale = useSelector((state: RootState) => state.settings.locale);
   const [entryState, setEntryState] = useState(readEntryState);
@@ -328,35 +285,12 @@ const Level0RuntimeShell = () => {
   const [sceneReady, setSceneReady] = useState(false);
   const [coverSelectOpen, setCoverSelectOpen] = useState(false);
   const [characterOpen, setCharacterOpen] = useState(false);
-  const [bibleOpen, setBibleOpen] = useState(false);
   const [compactHud, setCompactHud] = useState(isCompactHud);
   const [pendingSafehouseAction, setPendingSafehouseAction] = useState<PendingSafehouseAction | null>(null);
-  const [gateBlockCoverage, setGateBlockCoverage] = useState<{
-    sessionId: string | null;
-    visited: readonly Get204GateBlockId[];
-  }>({ sessionId: null, visited: [] });
-  const [gateCollisionRoute, setGateCollisionRoute] = useState<{
-    sessionId: string | null;
-    completed: number;
-    pendingIndex: number | null;
-    error: string | null;
-  }>({ sessionId: null, completed: 0, pendingIndex: null, error: null });
   const newGameTriggerRef = useRef<HTMLButtonElement>(null);
   const coverSelectWasOpenRef = useRef(false);
   const characterTriggerRef = useRef<HTMLButtonElement>(null);
   const characterWasOpenRef = useRef(false);
-  const bibleInvokerRef = useRef<HTMLElement | null>(null);
-  const biblePauseAcquiredRef = useRef(false);
-  const bibleUiStateRef = useRef<GameBibleUiState>({
-    open: false,
-    chapterId: null,
-    sectionId: null,
-    query: '',
-    drawerOpen: false,
-    resultCount: 0,
-    visibleResults: [],
-  });
-
   const run = runtime.run;
   const runSessionId = run?.sessionId ?? null;
   const hasRun = run !== null;
@@ -364,145 +298,6 @@ const Level0RuntimeShell = () => {
   const terminalMission = run?.mission === 'L0_FAILED' || run?.mission === 'L0_COMPLETE';
   const movementPaused = (run?.worldClock.pauseOwners.length ?? 0) > 0 || terminalMission;
   const ukrainian = locale === 'uk';
-  const gateRunMarker = typeof window === 'undefined'
-    ? null
-    : resolveLevel0GateRunMarker(window.location.search, process.env.NODE_ENV);
-  const get204GateRunMarker = gateRunMarker?.startsWith('GET-204.') ? gateRunMarker : null;
-  const gateCurrentBlockId = get204GateRunMarker && run
-    ? resolveGet204GateBlockId(run.player.position)
-    : null;
-  const visibleGateBlockCoverage = gateCurrentBlockId
-    ? appendVisitedGet204GateBlock(
-        gateBlockCoverage.sessionId === runSessionId ? gateBlockCoverage.visited : [],
-        run!.player.position
-      )
-    : [];
-  const gateWaypoint = run
-    ? resolveNextGet204GateWaypoint(visibleGateBlockCoverage, run.player.position)
-    : null;
-  const visibleGateRouteCompleted = gateCollisionRoute.sessionId === runSessionId
-    ? gateCollisionRoute.completed
-    : 0;
-  const visibleGateRoutePending = gateCollisionRoute.sessionId === runSessionId
-    ? gateCollisionRoute.pendingIndex
-    : null;
-  const gateRouteCheckpoint = GET204_GATE_ROUTE_CHECKPOINTS[visibleGateRouteCompleted] ?? null;
-  const gateCollisionRouteComplete =
-    visibleGateRouteCompleted === GET204_GATE_ROUTE_CHECKPOINTS.length;
-
-  const requestGateRouteCheckpoint = () => {
-    if (
-      !get204GateRunMarker || !runSessionId || !gateRouteCheckpoint ||
-      visibleGateRoutePending !== null || !sceneReady || menuOpen || movementPaused
-    ) return;
-    const pendingIndex = visibleGateRouteCompleted;
-    const requestId = `gate-route-${get204GateRunMarker}-${runSessionId}-${pendingIndex}`;
-    setGateCollisionRoute({
-      sessionId: runSessionId,
-      completed: visibleGateRouteCompleted,
-      pendingIndex,
-      error: null,
-    });
-    const acknowledgementTimeout = window.setTimeout(() => {
-      window.removeEventListener(LEVEL0_AGENT_MOVE_RESULT_EVENT, handleResult);
-      setGateCollisionRoute((current) => current.sessionId === runSessionId &&
-        current.pendingIndex === pendingIndex
-        ? { ...current, pendingIndex: null, error: 'SCENE DID NOT ACKNOWLEDGE CHECKPOINT' }
-        : current);
-    }, 1_000);
-    const handleResult = (event: Event) => {
-      const detail = (event as CustomEvent<Level0AgentMoveResultDetail>).detail;
-      if (detail?.requestId !== requestId) return;
-      window.clearTimeout(acknowledgementTimeout);
-      window.removeEventListener(LEVEL0_AGENT_MOVE_RESULT_EVENT, handleResult);
-      if (detail.accepted) return;
-      setGateCollisionRoute((current) => current.sessionId === runSessionId &&
-        current.pendingIndex === pendingIndex
-        ? { ...current, pendingIndex: null, error: `CHECKPOINT REJECTED: ${detail.reason}` }
-        : current);
-    };
-    window.addEventListener(LEVEL0_AGENT_MOVE_RESULT_EVENT, handleResult);
-    window.dispatchEvent(new CustomEvent(LEVEL0_AGENT_MOVE_EVENT, {
-      detail: { requestId, ...gateRouteCheckpoint.position },
-    }));
-  };
-
-  const gateRunMarkerElement = gateRunMarker ? (
-    <aside className="level0-gate-run-marker" data-testid="level0-gate-run-marker">
-      <strong>AI GAMER / {gateRunMarker}</strong>
-      {get204GateRunMarker && gateCurrentBlockId ? (
-        <>
-          <span data-testid="level0-gate-block-coverage">
-            CURRENT BLOCK {gateCurrentBlockId} / BLOCK COVERAGE {visibleGateBlockCoverage.length}/
-            {GET204_GATE_BLOCK_IDS.length}: {visibleGateBlockCoverage.join(', ')}
-          </span>
-          {gateWaypoint ? (
-            <span data-testid="level0-gate-next-block">
-              NEXT BLOCK {gateWaypoint.blockId} / MOVE {gateWaypoint.direction} via the central cross street
-            </span>
-          ) : (
-            <span data-testid="level0-gate-next-block">ALL FOUR BLOCKS VISITED</span>
-          )}
-          <span data-testid="level0-gate-collision-route">
-            COLLISION ROUTE {visibleGateRouteCompleted}/{GET204_GATE_ROUTE_CHECKPOINTS.length}
-            {gateCollisionRouteComplete
-              ? ' / CITY COLLISION ROUTE COMPLETE'
-              : ` / NEXT COLLISION CHECKPOINT ${gateRouteCheckpoint?.label ?? 'unavailable'}`}
-          </span>
-          {!gateCollisionRouteComplete && gateRouteCheckpoint ? (
-            <button
-              type="button"
-              className="level0-gate-run-marker__route"
-              disabled={
-                visibleGateRoutePending !== null || !sceneReady || menuOpen || movementPaused
-              }
-              onClick={requestGateRouteCheckpoint}
-            >
-              {visibleGateRoutePending === visibleGateRouteCompleted
-                ? `MOVING TO ${gateRouteCheckpoint.label}`
-                : `MOVE TO ${gateRouteCheckpoint.label}`}
-            </button>
-          ) : null}
-          {gateCollisionRoute.sessionId === runSessionId && gateCollisionRoute.error ? (
-            <span data-testid="level0-gate-route-error">{gateCollisionRoute.error}</span>
-          ) : null}
-        </>
-      ) : null}
-    </aside>
-  ) : null;
-
-  useEffect(() => {
-    if (!get204GateRunMarker || !runSessionId || !run) return;
-    setGateBlockCoverage((current) => {
-      const visited = current.sessionId === runSessionId ? current.visited : [];
-      const next = appendVisitedGet204GateBlock(visited, run.player.position);
-      return current.sessionId === runSessionId && next === visited
-        ? current
-        : { sessionId: runSessionId, visited: next };
-    });
-  }, [get204GateRunMarker, run, runSessionId]);
-
-  useEffect(() => {
-    if (!get204GateRunMarker || !runSessionId || !run) return;
-    setGateCollisionRoute((current) => {
-      if (current.sessionId !== runSessionId) {
-        return { sessionId: runSessionId, completed: 0, pendingIndex: null, error: null };
-      }
-      if (current.pendingIndex === null) return current;
-      const target = GET204_GATE_ROUTE_CHECKPOINTS[current.pendingIndex]?.position;
-      if (!target || Math.hypot(
-        run.player.position.x - target.x,
-        run.player.position.y - target.y
-      ) > 0.25) return current;
-      return {
-        sessionId: runSessionId,
-        completed: current.pendingIndex + 1,
-        pendingIndex: null,
-        error: null,
-      };
-    });
-  }, [get204GateRunMarker, run, runSessionId]);
-
   const persistCurrentRun = useCallback(() => {
     const storage = getStorage();
     const currentRun = store.getState().level0Runtime.run;
@@ -517,9 +312,7 @@ const Level0RuntimeShell = () => {
     const storage = getStorage();
     if (storage) {
       clearLevel0Persistence(storage);
-      storage.removeItem(PERSISTED_STATE_KEY);
     }
-    dispatch(resetGame());
     dispatch(initializeLevel0Run({ sessionId: makeSessionId(), coverId }));
     const initializedRun = store.getState().level0Runtime.run;
     if (initializedRun) {
@@ -596,7 +389,6 @@ const Level0RuntimeShell = () => {
       menuOpen ||
       coverSelectOpen ||
       characterOpen ||
-      bibleOpen ||
       pendingSafehouseAction ||
       terminalMission
     ) return;
@@ -605,7 +397,6 @@ const Level0RuntimeShell = () => {
       : acquireLevel0Pause('observation'));
     dispatch(setLevel0Feedback(observationActive ? 'observation.closed' : 'observation.opened'));
   }, [
-    bibleOpen,
     characterOpen,
     coverSelectOpen,
     dispatch,
@@ -626,15 +417,19 @@ const Level0RuntimeShell = () => {
       dispatch(setLevel0Feedback('safehouse.departure.persistence_unavailable'));
       return;
     }
-    const prepared = currentRun.hidzuEpisode?.operation ? setOperationNode(currentRun, null) : currentRun;
-    const departure = departLevel0Operation(prepared, currentRun.hidzuEpisode?.operation ? currentRun.player.position : departureAnchor.position);
+    if (!currentRun.hidzuEpisode?.operation) return;
+    const prepared = setOperationNode(currentRun, null);
+    const departure = departLevel0Operation(prepared, currentRun.player.position);
     if (!departure.created || !departure.baseline) {
       dispatch(setLevel0Feedback('safehouse.departure.blocked'));
       return;
     }
     if (departure.run.hidzuEpisode?.operation) {
       departure.run.hidzuEpisode.operation.departed = true;
-      departure.run.hidzuEpisode.operation.events.push({id:'mission.departed',minute:departure.run.worldClock.currentMinute,detail:departure.run.worldClock.curfewActive?'curfew':'dusk'});
+      departure.run.hidzuEpisode.operation.events = [...departure.run.hidzuEpisode.operation.events, {
+        id: 'mission.departed', minute: departure.run.worldClock.currentMinute,
+        detail: departure.run.worldClock.curfewActive ? 'curfew' : 'dusk',
+      }];
       departure.run.hidzuEpisode.operation.revision++;
       departure.baseline.hidzuEpisode = JSON.parse(JSON.stringify(departure.run.hidzuEpisode));
     }
@@ -665,7 +460,7 @@ const Level0RuntimeShell = () => {
     return () => window.removeEventListener(OPERATION_CHOICE, handleChoice);
   }, [beginOperation, dispatch, openMenu, persistCurrentRun]);
 
-  const requestSafehouseAction = useCallback((kind: 'wait' | 'rest' | 'depart') => {
+  const requestSafehouseAction = useCallback((kind: 'wait' | 'rest') => {
     const currentRun = store.getState().level0Runtime.run;
     if (!currentRun || pendingSafehouseAction || terminalMission) return;
     const availability = evaluateSafehouseAction(currentRun, kind);
@@ -673,25 +468,7 @@ const Level0RuntimeShell = () => {
       dispatch(setLevel0Feedback(availability.blockedReasonId ?? 'safehouse.blocked'));
       return;
     }
-    if (kind === 'depart' && currentRun.hidzuEpisode?.operation) { dispatch(openHidzuOperation('departure')); return; }
     const pending: PendingSafehouseAction = { kind };
-    dispatch(acquireLevel0Pause(pendingPauseOwner(pending)));
-    setPendingSafehouseAction(pending);
-  }, [dispatch, pendingSafehouseAction, terminalMission]);
-
-  const requestGroundingAction = useCallback((actionId: GroundingActionId) => {
-    const currentRun = store.getState().level0Runtime.run;
-    if (!currentRun || pendingSafehouseAction || terminalMission) return;
-    const action = LEVEL0_GROUNDING_ACTIONS[actionId];
-    const verdict = resolveGroundingVerdict(action, {
-      usedGroundingIds: currentRun.recovery.usedGroundingActionIds,
-      currentMinute: currentRun.worldClock.currentMinute,
-    });
-    if (!verdict.allowed) {
-      dispatch(setLevel0Feedback(verdict.reasonId ?? 'grounding.blocked'));
-      return;
-    }
-    const pending: PendingSafehouseAction = { kind: 'grounding', actionId };
     dispatch(acquireLevel0Pause(pendingPauseOwner(pending)));
     setPendingSafehouseAction(pending);
   }, [dispatch, pendingSafehouseAction, terminalMission]);
@@ -727,14 +504,8 @@ const Level0RuntimeShell = () => {
 
   const confirmSafehouseAction = useCallback(() => {
     if (!pendingSafehouseAction) return;
-    if (pendingSafehouseAction.kind === 'depart') {
-      beginOperation();
-    } else if (pendingSafehouseAction.kind === 'research') {
+    if (pendingSafehouseAction.kind === 'research') {
       dispatch(researchLevel0Ability(pendingSafehouseAction.optionId));
-      persistCurrentRun();
-    } else if (pendingSafehouseAction.kind === 'grounding') {
-      dispatch(applyLevel0Grounding(pendingSafehouseAction.actionId));
-      playLevel0FeedbackCue('grounding');
       persistCurrentRun();
     } else {
       dispatch(applyLevel0SafehouseActionState(pendingSafehouseAction.kind));
@@ -742,7 +513,6 @@ const Level0RuntimeShell = () => {
     }
     closeSafehouseConfirmation();
   }, [
-    beginOperation,
     closeSafehouseConfirmation,
     dispatch,
     pendingSafehouseAction,
@@ -770,36 +540,6 @@ const Level0RuntimeShell = () => {
     if (nextRun) writeLevel0Autosave(storage, nextRun);
   }, [dispatch]);
 
-  const openBible = useCallback(() => {
-    if (store.getState().level0Runtime.run?.hidzuEpisode?.progress?.conversation) return;
-    if (coverSelectOpen || characterOpen || pendingSafehouseAction || terminalMission) return;
-    bibleInvokerRef.current = document.activeElement instanceof HTMLElement
-      ? document.activeElement
-      : null;
-    if (run && !biblePauseAcquiredRef.current) {
-      dispatch(acquireLevel0Pause('bible'));
-      biblePauseAcquiredRef.current = true;
-    }
-    setBibleOpen(true);
-  }, [characterOpen, coverSelectOpen, dispatch, pendingSafehouseAction, run, terminalMission]);
-
-  const closeBible = useCallback(() => {
-    if (biblePauseAcquiredRef.current) {
-      dispatch(releaseLevel0Pause('bible'));
-      biblePauseAcquiredRef.current = false;
-    }
-    bibleUiStateRef.current = {
-      ...bibleUiStateRef.current,
-      open: false,
-      drawerOpen: false,
-      query: '',
-      resultCount: 0,
-      visibleResults: [],
-    };
-    setBibleOpen(false);
-    window.requestAnimationFrame(() => bibleInvokerRef.current?.focus());
-  }, [dispatch]);
-
   const openCharacter = useCallback(() => {
     if (!run || menuOpen || pendingSafehouseAction || terminalMission) return;
     dispatch(acquireLevel0Pause('character'));
@@ -811,72 +551,6 @@ const Level0RuntimeShell = () => {
     setCharacterOpen(false);
     persistCurrentRun();
   }, [dispatch, persistCurrentRun]);
-
-  const handleInteraction = useCallback((preferredAnchorId?: string) => {
-    const currentRun = store.getState().level0Runtime.run;
-    if (!currentRun || observationActive || menuOpen || terminalMission) return;
-    if (currentRun.hidzuEpisode) {
-      window.dispatchEvent(new Event(HIDZU_EPISODE_INTERACT));
-      return;
-    }
-    const knownAnchorIds = getKnownLevel0AnchorIds(currentRun);
-    const worldOwnedAnchorIds = getWorldOwnedLevel0AnchorIds(currentRun);
-    const unavailableReasonByAnchorId: Record<string, string> = {};
-    ([
-      ['interaction.safehouse.wait', 'wait'],
-      ['interaction.safehouse.rest', 'rest'],
-      ['safehouse.departure', 'depart'],
-    ] as const).forEach(([anchorId, actionId]) => {
-      const availability = evaluateSafehouseAction(currentRun, actionId);
-      if (!availability.available) {
-        unavailableReasonByAnchorId[anchorId] =
-          availability.blockedReasonId ?? 'interaction.unavailable';
-      }
-    });
-    const result = resolveLevel0Interaction(
-      LEVEL0_ACTIVE_LAYOUT_CONTRACT,
-      currentRun.player.position,
-      {
-        ...(preferredAnchorId ? { preferredAnchorId } : {}),
-        knownAnchorIds,
-        worldOwnedAnchorIds,
-        unavailableReasonByAnchorId,
-      }
-    );
-    if (result.status !== 'available' || !result.anchor) {
-      dispatch(setLevel0Feedback(result.reasonId ?? 'interaction.none'));
-      return;
-    }
-    window.dispatchEvent(new CustomEvent<Level0ActorInteractionPresentationDetail>(
-      LEVEL0_ACTOR_INTERACTION_PRESENTATION_EVENT,
-      { detail: { anchorId: result.anchor.id } }
-    ));
-    if (result.anchor.id === 'interaction.safehouse.wait') {
-      requestSafehouseAction('wait');
-      return;
-    }
-    if (result.anchor.id === 'interaction.safehouse.rest') {
-      requestSafehouseAction('rest');
-      return;
-    }
-    if (result.anchor.id === 'safehouse.departure') {
-      requestSafehouseAction('depart');
-      return;
-    }
-    const groundingAction = getGroundingActionByAnchor(result.anchor.id);
-    if (groundingAction) {
-      requestGroundingAction(groundingAction.actionId);
-      return;
-    }
-    dispatch(setLevel0Feedback(`interaction.preview.${result.anchor.id}`));
-  }, [
-    dispatch,
-    menuOpen,
-    observationActive,
-    requestGroundingAction,
-    requestSafehouseAction,
-    terminalMission,
-  ]);
 
   useLayoutEffect(() => {
     document.documentElement.dataset.visualStyle = 'graphic-surveillance-noir-greybox';
@@ -934,20 +608,6 @@ const Level0RuntimeShell = () => {
     };
   }, [hasRun, persistCurrentRun, runSessionId]);
 
-  useEffect(() => {
-    const handleBibleShortcut = (event: KeyboardEvent) => {
-      if (event.key !== 'F1') return;
-      if (coverSelectOpen || characterOpen || pendingSafehouseAction || terminalMission) return;
-      // A stage moment owns the keyboard until it closes.
-      if (store.getState().level0Runtime.run?.worldClock.pauseOwners.includes('stage')) return;
-      event.preventDefault();
-      event.stopPropagation();
-      if (!bibleOpen) openBible();
-    };
-    window.addEventListener('keydown', handleBibleShortcut, true);
-    return () => window.removeEventListener('keydown', handleBibleShortcut, true);
-  }, [bibleOpen, characterOpen, coverSelectOpen, openBible, pendingSafehouseAction, terminalMission]);
-
   // C opens the Character screen, as the dock button shows (V2b).
   useEffect(() => {
     const handleCharacterKey = (event: KeyboardEvent) => {
@@ -956,27 +616,20 @@ const Level0RuntimeShell = () => {
       const target = event.target instanceof HTMLElement ? event.target : null;
       if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
       const current = store.getState().level0Runtime.run;
-      if (!current || characterOpen || bibleOpen || current.worldClock.pauseOwners.length > 0) return;
+      if (!current || characterOpen || current.worldClock.pauseOwners.length > 0) return;
       event.preventDefault();
       openCharacter();
     };
     window.addEventListener('keydown', handleCharacterKey);
     return () => window.removeEventListener('keydown', handleCharacterKey);
-  }, [bibleOpen, characterOpen, openCharacter]);
-
-  useEffect(() => () => {
-    if (biblePauseAcquiredRef.current) {
-      dispatch(releaseLevel0Pause('bible'));
-      biblePauseAcquiredRef.current = false;
-    }
-  }, [dispatch]);
+  }, [characterOpen, openCharacter]);
 
   useEffect(() => {
     if (!hasRun && !coverSelectOpen) return undefined;
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || bibleOpen) return;
+      if (event.key !== 'Escape') return;
       if (store.getState().level0Runtime.run?.hidzuEpisode?.progress?.conversation) {
-        event.preventDefault(); window.dispatchEvent(new CustomEvent(store.getState().level0Runtime.run?.hidzuEpisode?.operation ? OPERATION_CHOICE : HIDZU_EPISODE_CHOICE, {detail: 'leave'})); return;
+        event.preventDefault(); window.dispatchEvent(new CustomEvent(OPERATION_CHOICE, {detail: 'leave'})); return;
       }
       event.preventDefault();
       if (coverSelectOpen) cancelCoverSelect();
@@ -988,7 +641,6 @@ const Level0RuntimeShell = () => {
     window.addEventListener('keydown', handleEscape);
     return () => window.removeEventListener('keydown', handleEscape);
   }, [
-    bibleOpen,
     cancelCoverSelect,
     characterOpen,
     closeCharacter,
@@ -1002,12 +654,6 @@ const Level0RuntimeShell = () => {
     runSessionId,
   ]);
 
-  useEffect(() => installLevel0PlaytestObserver({
-    store,
-    nodeEnv: process.env.NODE_ENV,
-    getGameBibleUiState: () => bibleUiStateRef.current,
-  }), []);
-
   useEffect(() => {
     const handleResize = () => setCompactHud(isCompactHud());
     window.addEventListener('resize', handleResize);
@@ -1019,7 +665,7 @@ const Level0RuntimeShell = () => {
   useEffect(() => {
     let uninstall: (() => void) | undefined;
     let cancelled = false;
-    if (process.env.NODE_ENV === 'development') {
+    if (import.meta.env.DEV) {
       void import('../../game/level0/dev/level0DevClock').then(({ installLevel0DevClock }) => {
         if (!cancelled) uninstall = installLevel0DevClock(store);
       });
@@ -1032,7 +678,7 @@ const Level0RuntimeShell = () => {
 
   // Stage moments wait for every other overlay and for the scene (F0 §5).
   const eveningBlocked = !sceneReady || menuOpen || coverSelectOpen || characterOpen ||
-    bibleOpen || pendingSafehouseAction !== null ||
+    pendingSafehouseAction !== null ||
     (run?.worldClock.pauseOwners.some((owner) => owner !== 'stage') ?? true);
   const { activeMoment, completeMoment, georgeLine } = useEveningCrossings(run, eveningBlocked);
   // A George stage line holds from the minute it reaches the dock; the shell keeps
@@ -1065,7 +711,7 @@ const Level0RuntimeShell = () => {
 
   const safehouseActions = useMemo(() => {
     if (!run) return [];
-    return (['wait', 'rest', 'depart'] as const).map((actionId) => ({
+    return (['wait', 'rest'] as const).map((actionId) => ({
       actionId,
       availability: evaluateSafehouseAction(run, actionId),
     }));
@@ -1097,7 +743,6 @@ const Level0RuntimeShell = () => {
           onCancel={cancelCoverSelect}
           onConfirm={initializeNewRun}
         />
-        {gateRunMarkerElement}
       </>
     );
   }
@@ -1113,7 +758,6 @@ const Level0RuntimeShell = () => {
       <>
         <Level0MainMenu
           ukrainian={ukrainian}
-          covered={bibleOpen}
           save={menuSave}
           departureTime={departureMinute === null ? null : formatWorldTime(departureMinute)}
           retiredSave={entryState.incompatibleSave}
@@ -1121,18 +765,8 @@ const Level0RuntimeShell = () => {
           onNewGame={startNewGame}
           onContinue={continueGame}
           onRestart={restartOperationAttempt}
-          onBible={openBible}
           onToggleLanguage={() => dispatch(setLocale(ukrainian ? 'en' : 'uk'))}
         />
-        {bibleOpen ? (
-          <Level0GameBible
-            locale={locale}
-            simulationPaused={Boolean(run)}
-            onClose={closeBible}
-            onUiStateChange={(state) => { bibleUiStateRef.current = state; }}
-          />
-        ) : null}
-        {gateRunMarkerElement}
       </>
     );
   }
@@ -1158,7 +792,7 @@ const Level0RuntimeShell = () => {
     onStay: () => sendOperationChoice('explore'),
   };
   const backgroundControlsLocked =
-    bibleOpen || characterOpen || pendingSafehouseAction !== null || terminalMission ||
+    characterOpen || pendingSafehouseAction !== null || terminalMission ||
     Boolean(run.hidzuEpisode?.progress?.conversation) || activeMoment !== null;
   const cleanVisualProof = typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('cleanVisual') === '1';
@@ -1170,40 +804,10 @@ const Level0RuntimeShell = () => {
   const pendingResearchOptionId = pendingSafehouseAction?.kind === 'research'
     ? pendingSafehouseAction.optionId
     : null;
-  const pendingGrounding = pendingGroundingAction(pendingSafehouseAction);
   const pendingTimeCost = pendingSafehouseAction?.kind === 'wait' || pendingSafehouseAction?.kind === 'rest'
     ? SAFEHOUSE_STEP_MINUTES
-    : pendingGrounding
-      ? pendingGrounding.worldMinuteCost
-      : pendingResearch?.worldMinuteCost ?? 0;
+    : pendingResearch?.worldMinuteCost ?? 0;
   const step = currentStep(run, ukrainian);
-  // Runs without the HIDZU operation (fixtures and the retiring legacy path) have no
-  // safehouse door; they keep the safehouse buttons under the step.
-  const legacyStepActions: Level0DockStepAction[] = !run.hidzuEpisode?.operation && run.safehouse.insideBoundary
-    ? [
-        ...safehouseActions.map(({ actionId, availability }) => ({
-          key: actionId,
-          testId: `safehouse-${actionId}`,
-          label: actionId === 'depart'
-            ? (ukrainian ? 'Почати операцію' : 'Begin operation')
-            : `${actionId === 'wait' ? (ukrainian ? 'Чекати' : 'Wait') : (ukrainian ? 'Відпочити' : 'Rest')} · ${describeLevel0ActionCost(run.worldClock.currentMinute, SAFEHOUSE_STEP_MINUTES, ukrainian)}`,
-          disabled: backgroundControlsLocked || !availability.available,
-          title: availability.blockedReasonId,
-          onClick: () => requestSafehouseAction(actionId),
-        })),
-        ...Object.values(LEVEL0_RESEARCH_CATALOG).map((option) => {
-          const state = run.abilities.researchState[option.id];
-          return {
-            key: option.id,
-            testId: `safehouse-${option.id}`,
-            label: `${localizeLevel0Copy(LEVEL0_RESEARCH_COPY[option.id].label, ukrainian)} · ${describeLevel0ActionCost(run.worldClock.currentMinute, option.worldMinuteCost, ukrainian)}`,
-            disabled: backgroundControlsLocked || state !== 'available',
-            title: state === 'available' ? undefined : state,
-            onClick: () => requestResearch(option.id),
-          };
-        }),
-      ]
-    : [];
   // A failed or bittersweet ending covers the evening: a safehouse sheet or a talk open at midnight closes under it (V5).
   const endingOpen = ending !== null && ending.id !== 'success';
   // Under an ending scene the dock drops George's evening line: it belongs to the evening that just ended.
@@ -1212,7 +816,6 @@ const Level0RuntimeShell = () => {
   const safehouseTimeActions: Level0SafehouseAction[] = safehouseOpen
     ? [
         ...safehouseActions
-          .filter(({ actionId }) => actionId !== 'depart')
           .map(({ actionId, availability }) => ({
             key: actionId,
             testId: `safehouse-${actionId}`,
@@ -1241,7 +844,7 @@ const Level0RuntimeShell = () => {
       ]
     : [];
   const safehouseChoices: Level0SafehouseAction[] = safehouseOpen
-    ? (getOperationDialogue(run, ukrainian)?.choices ?? []).map((choice) => ({
+    ? getSafehouseChoices(run, ukrainian).map((choice) => ({
         key: choice.id,
         testId: `safehouse-choice-${choice.id}`,
         label: choice.label,
@@ -1266,10 +869,6 @@ const Level0RuntimeShell = () => {
           onOperationInteraction={(anchor) => dispatch(interactHidzuOperation(anchor))}
           onEpisodeCheckpoint={(episode) => dispatch(setHidzuEpisodeState(episode))}
           onSceneReady={setSceneReady}
-          onPlayerCheckpoint={(position, facing) =>
-            dispatch(syncLevel0PlayerCheckpoint({ position, facing }))}
-          onFeedback={(feedbackId) => dispatch(setLevel0Feedback(feedbackId))}
-          onInteraction={handleInteraction}
           onObservationToggle={toggleObservation}
         />
 
@@ -1325,7 +924,7 @@ const Level0RuntimeShell = () => {
             onObserve={toggleObservation}
             onDossier={run.hidzuEpisode?.operation ? () => dispatch(openHidzuOperation('dossier')) : undefined}
           />
-          <Level0DockStep step={step} ukrainian={ukrainian} actions={legacyStepActions} />
+          <Level0DockStep step={step} ukrainian={ukrainian} />
         </Level0Dock>
       </div>
 
@@ -1349,7 +948,7 @@ const Level0RuntimeShell = () => {
       ) : run.hidzuEpisode?.progress?.conversation && !endingOpen ? (
         ending?.id === 'success'
           ? <Level0EndingScene ending={ending} {...endingProps} />
-          : <HidzuEpisodeInteraction episode={run.hidzuEpisode} ukrainian={ukrainian} run={run} />
+          : <HidzuEpisodeInteraction ukrainian={ukrainian} run={run} />
       ) : null}
 
       {pendingSafehouseAction ? (
@@ -1363,17 +962,9 @@ const Level0RuntimeShell = () => {
           <div>
             <p>{pendingSafehouseAction.kind === 'research'
               ? ukrainian ? 'ДОСЛІДЖЕННЯ / ЧАС ЗУПИНЕНО' : 'RESEARCH / TIME PAUSED'
-              : pendingSafehouseAction.kind === 'grounding'
-                ? ukrainian ? 'ХВИЛИНА НА ВУЛИЦІ / ЧАС ЗУПИНЕНО' : 'STREET MOMENT / TIME PAUSED'
                 : ukrainian ? 'ДІЯ В БЕЗПЕЧНОМУ МІСЦІ / ЧАС ЗУПИНЕНО' : 'SAFEHOUSE ACTION / TIME PAUSED'}</p>
             <h2 id="safehouse-confirmation-title">
-              {pendingSafehouseAction.kind === 'grounding' && pendingGrounding
-                ? localizeLevel0CityCopy(pendingGrounding.confirmPreview, ukrainian)
-                : pendingSafehouseAction.kind === 'depart'
-                ? ukrainian
-                  ? 'Залишити безпечне місце та зафіксувати базовий стан цієї спроби?'
-                  : 'Leave the safehouse and record this attempt’s departure baseline?'
-                : pendingSafehouseAction.kind === 'rest'
+              {pendingSafehouseAction.kind === 'rest'
                   ? ukrainian
                     ? `Відпочити до ${formatWorldTime(run.worldClock.currentMinute + 30)}? Параноя суттєво послабиться.`
                     : `Rest until ${formatWorldTime(run.worldClock.currentMinute + 30)}? Paranoia will ease substantially.`
@@ -1426,19 +1017,9 @@ const Level0RuntimeShell = () => {
 
       {ending && ending.id !== 'success' ? <Level0EndingScene ending={ending} {...endingProps} /> : null}
 
-      {bibleOpen ? (
-        <Level0GameBible
-          locale={locale}
-          simulationPaused={run.worldClock.pauseOwners.includes('bible')}
-          onClose={closeBible}
-          onUiStateChange={(state) => { bibleUiStateRef.current = state; }}
-        />
-      ) : null}
-
       <span className="level0-runtime__storage" aria-hidden="true">
         {LEVEL0_AUTOSAVE_KEY} / {LEVEL0_ATTEMPT_BASELINE_KEY}
       </span>
-      {gateRunMarkerElement}
     </main>
   );
 };

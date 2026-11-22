@@ -25,7 +25,6 @@ export type {
 
 export type PauseOwner =
   | 'menu'
-  | 'bible'
   | 'settings'
   | 'cover_select'
   | 'character'

@@ -1,8 +1,7 @@
 /** V4 window contract. The graph builds the view; the window only renders it. */
 import { dialogueLine } from '../../../content/levels/level0/dialogueCopy';
 import type { Level0RunState } from '../runtime/types';
-import { level0DialogueContext, resolveLevel0Dialogue, watchedReason } from './dialogueGraph';
-import { getOperationDialogue } from './hidzuOperationDialogue';
+import { level0DialogueContext, resolveLevel0Dialogue } from './dialogueGraph';
 import { level0DebriefVariant } from './endings';
 
 export { LEVEL0_DIALOGUE_PORTRAITS } from './dialogueGraph';
@@ -74,20 +73,5 @@ export function buildLevel0DialogueView(run: Level0RunState, uk: boolean, lastAn
     dialogueLine(`lira.debrief.${level0DebriefVariant(run)}`, uk),
   ], lastAnswer);
   const resolved = context && resolveLevel0Dialogue(context);
-  if (resolved) return resolved.view;
-
-  // Debrief, safehouse and grounding remain owned by their existing operation.
-  const legacy = getOperationDialogue(run, uk);
-  if (!legacy) return null;
-  return {
-    kind: 'object',
-    speakerId: node,
-    name: legacy.title,
-    lines: legacy.lines,
-    answers: legacy.choices.map((choice) => ({
-      id: choice.id,
-      text: choice.label,
-      ...(choice.disabled ? { locked: watchedReason(run, uk) ?? dialogueLine('locked.late', uk) } : {}),
-    })),
-  };
+  return resolved?.view ?? null;
 }

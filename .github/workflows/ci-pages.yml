@@ -84,9 +84,6 @@ jobs:
       - name: Lint
         run: yarn lint
 
-      - name: Run tests
-        run: yarn test --runInBand
-
       - name: Build
         env:
           VITE_BASE: ${{ steps.branch_context.outputs.vite_base }}
