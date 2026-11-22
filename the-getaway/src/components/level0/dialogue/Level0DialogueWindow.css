@@ -91,9 +91,10 @@
   text-transform: uppercase;
 }
 
+/* Sits in the window's top padding, so long first lines never run under it. */
 .level0-dialogue__history-hint {
   position: absolute;
-  top: 0;
+  top: calc(var(--hud-u) * -19);
   right: 0;
   color: var(--ui-muted);
   font: 500 max(11px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);

@@ -1206,6 +1206,8 @@ const Level0RuntimeShell = () => {
     : [];
   // A failed or bittersweet ending covers the evening: a safehouse sheet or a talk open at midnight closes under it (V5).
   const endingOpen = ending !== null && ending.id !== 'success';
+  // Under an ending scene the dock drops George's evening line: it belongs to the evening that just ended.
+  const endingSceneShown = endingOpen || (ending?.id === 'success' && Boolean(run.hidzuEpisode?.progress?.conversation));
   const safehouseOpen = !endingOpen && run.hidzuEpisode?.operation?.node === 'safehouse';
   const safehouseTimeActions: Level0SafehouseAction[] = safehouseOpen
     ? [
@@ -1315,7 +1317,7 @@ const Level0RuntimeShell = () => {
             minute={run.worldClock.currentMinute}
             tier={paranoiaTier}
             surveillance={run.surveillance}
-            stageLine={georgeLineArrival.line}
+            stageLine={endingSceneShown ? null : georgeLineArrival.line}
             stageLineArrivedAt={georgeLineArrival.at}
             fallbackLine={feedbackCopy}
             observationActive={observationActive}

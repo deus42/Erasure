@@ -235,7 +235,6 @@ export const LEVEL0_STAGE_MOMENTS: ReadonlyArray<Level0StageMoment> = [
     name: { en: 'Curfew', uk: 'Комендантська година' },
     japanese: '夜間外出制限のお知らせ',
     chips: [
-      { text: { en: 'Café closes', uk: 'Кафе зачиняється' }, tone: 'plain', when: 'always' },
       { text: { en: 'Public gate closed', uk: 'Публічний пост зачинено' }, tone: 'plain', when: 'always' },
       { text: { en: 'Service door opens', uk: 'Службові двері відкрито' }, tone: 'blue', when: 'naila-passed' },
       { text: { en: 'Service door opens · needs Naila', uk: 'Службові двері відкрито · потрібна Найла' }, tone: 'plain', when: 'naila-not-passed' },
@@ -288,7 +287,7 @@ export const LEVEL0_GEORGE_STAGE_LINES: ReadonlyArray<Level0GeorgeStageLine> = [
   { minute: 21 * 60, when: 'courier-not-passed', text: { en: "The gate takes deliveries until ten. Without {courier}'s protocol, it takes nothing from us.", uk: 'Пост приймає доставки до десятої. Без протоколу {courierGen} нас він не прийме.' } },
   { minute: 21 * 60 + 30, when: 'courier-not-passed', text: { en: '{courier} just took his last delivery out. If we needed him, that was him leaving.', uk: '{courier} щойно вивіз останню доставку. Якщо він був нам потрібен — це він пішов.' } },
   { minute: 21 * 60 + 50, when: 'no-contact-passed', text: { en: 'Neither {courier} nor Naila. Without one of them, there is no way in tonight.', uk: 'Ні {courierGen}, ні Найли. Без когось із них сьогодні всередину не потрапимо.' } },
-  { minute: 21 * 60 + 50, when: 'some-contact-passed', text: { en: 'Ten minutes to curfew. The café is stacking chairs.', uk: 'Десять хвилин до комендантської. Кафе вже складає стільці.' } },
+  { minute: 21 * 60 + 50, when: 'some-contact-passed', text: { en: 'Ten minutes to curfew. Then the drone goes up.', uk: 'Десять хвилин до комендантської. Потім у небо підніметься дрон.' } },
   { minute: 22 * 60, when: 'outside-safehouse', text: { en: "We're outside after curfew. That's +5, and the drone is up.", uk: 'Ми надворі після комендантської. Це +5, і дрон уже в небі.' } },
   { minute: 23 * 60, when: 'always', text: { en: 'Thirty minutes to the last train.', uk: 'Тридцять хвилин до останнього потяга.' } },
   { minute: 23 * 60 + 20, when: 'always', text: { en: 'Ten minutes to the last train. After that the stop is a bench with cameras.', uk: 'Десять хвилин до останнього потяга. Потім зупинка — це лавка з камерами.' } },
