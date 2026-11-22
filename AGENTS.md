@@ -8,7 +8,10 @@ Shared execution, safety and evidence policy lives in the Vault Agent Operating 
 
 Deus owns this block; the lead keeps it current.
 
-- **Milestone: Demo 0.1 — the playable HIDZU evening.** From New Game to every ending, in the current look, with nothing broken. Checklist: [docs/milestones/demo-0.1.md](docs/milestones/demo-0.1.md). Approved by Deus 2026-11-22 («Yes, approve»: this process, and Demo 0.1 with Claude as lead).
+- **Active milestone: Clean slate — speed up development** (Deus 2026-11-22: «спочатку давай спростимо максимально і вичистимо старі артефакти системи і тд, все що нам заважатиме, воно залишиться в історії … хочеться зробити максимально чисто … ціль спочатку пришвидшити розробку, а потім перейти до слайсу»). Plan: [docs/milestones/clean-slate.md](docs/milestones/clean-slate.md).
+- **Demo 0.1 is frozen as the baseline at `6778466f`.** Deus plays it when he is ready. The `demo-0.1` tag goes on that commit after his answer.
+- **Milestone (baseline): Demo 0.1 — the playable HIDZU evening.** From New Game to every ending, in the current look, with nothing broken. Checklist: [docs/milestones/demo-0.1.md](docs/milestones/demo-0.1.md). Approved by Deus 2026-11-22 («Yes, approve»: this process, and Demo 0.1 with Claude as lead).
+- **Next milestone, approved: Untagged slice** (Deus 2026-11-22: «Так, слайс Untagged»). The HIDZU evening, on this same scene, becomes the first Untagged case. Plan: [docs/milestones/untagged-slice.md](docs/milestones/untagged-slice.md). It starts after the Clean slate milestone; until then only planning and concept work.
 - **Lead and coordinator:** Claude. **Executor of every task:** Codex, model `gpt-6.2-astra` at `xhigh` (Deus 2026-11-22: «ти будеш координувати роботу, але всі задачі хай виконує кодекс … щоб ми не жгли токени Клода»; «використовуй Астра … скоро там закінчиться підписка і треба по максимуму використати»).
   - Run it with the CLI bundled in the ChatGPT app: `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex exec -m gpt-6.2-astra -C "/Users/deus/Projects/The Getaway" …`. Close stdin (`< /dev/null`) when it runs in the background, or it waits for input forever. The older CLIs in `~/.local/bin` and Homebrew reject the current models.
   - Each task goes through a handoff file (§8). Claude briefs, checks the result in the live game and reports to Deus.
@@ -21,15 +24,16 @@ Deus owns this block; the lead keeps it current.
   - cast identities;
   - mission rules and the evening timetable.
 - **World look: H3 accepted** by Deus 2026-11-22 («Accept H3»): the candidate published in `the-getaway/public/environment/hidzu-wet/` (`warm-entries-22 / export-23`). Not committed yet; it goes into the next commit Deus approves.
-- **Parked.** Do not work on these until this block changes:
+- **Parked through Demo 0.1 and the Untagged slice.** Do not work on these until this block changes:
   - W3 café and street staging (parked at `f01360de`; its approved decisions stay in `docs/specs/block-1/W3-placement.md`);
   - Y2 street life;
   - C1/C2 characters;
   - the HUD redesign mockup (2026-10-31);
   - A1 audio;
   - further H3 tuning.
+- **Review host: `https://untagged.exmachina`** (Deus 2026-11-22: «зроби домен untagged.exmachina і завжди публікуй туди мені для перевірки»). Every build or review page shown to Deus is published there first, and the link goes to him. The setup and publish command are in `docs/ops/review-host.md` once task T7 lands.
 - **Permissions:**
-  - commit: ask Deus each time;
+  - commit: during Clean slate, the lead commits each verified pass without asking (Deus 2026-11-22: «Так, коміть сам»); otherwise ask Deus each time;
   - push: never without Deus;
   - Linear `Done`: only after Deus verifies the committed build.
 
@@ -90,7 +94,7 @@ Everything else the lead decides and writes down.
 
 ## 6. Review gates
 
-- **A gate is a playable build plus one review page,** `output/review/<YYYY-MM-DD>/index.html`, containing:
+- **A gate is a playable build plus one review page,** `output/review/<YYYY-MM-DD>/index.html`, both published to `https://untagged.exmachina` (§1). The page contains:
   - before/after pairs of the same spot and state;
   - a 3–6 step playtest;
   - known issues;
@@ -165,13 +169,14 @@ Everything else the lead decides and writes down.
 
 ## 14. Testing
 
-- **No new or updated Jest tests during the slice** (Deus, 2026-10-22: «забити на юніт тести … тести похую, аби працювало, потім стабілізувати будемо»).
-  - Write tests only for MAJOR functionality, and only with Deus's OK.
-  - If an intended change breaks an old test, leave it for the stabilization pass and name it in the milestone note.
-- **A commit needs** a live New Game playthrough of the changed behaviour plus green `yarn lint` and `yarn build`. Run `yarn sprites:validate` when sprites change.
-- **The AI Gamer is advisory**, run at milestone gates: `yarn playtest:agent -- --ticket GET-XXX --mode closeout`.
-  - Pin each Computer Use worker to the exact reviewed model and reasoning level, and record the proven model in the report.
-  - `blocked` is an operational problem, never a blocker. A `fail` is a product regression: fix it, or get Deus to defer it.
+- **No tests until the game is finished** (Deus 2026-11-22: «мінімізувати написання тестів - ми палимо мільярди токенів для тестів, які треба писати вже на готову гру, і весь процес дуже буксує поки ми робимо кожну зміну»).
+  - Do not write, update or fix unit tests.
+  - The Clean slate milestone removes the old suite; git history keeps it.
+- **A change is checked by playing it:**
+  - `yarn lint` and `yarn build` green;
+  - one short play-check run: New Game to an ending by real input;
+  - a look at the changed spot.
+- No AI Gamer runs and no coverage gates.
 
 ## 15. World, art and HUD rules
 

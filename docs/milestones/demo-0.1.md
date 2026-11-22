@@ -39,14 +39,9 @@ No new features. The whole block is played and verified for the first time (the 
    - Linear: one milestone issue, with the waiting tickets closed after Deus verifies;
    - Vault current-state note.
 
-## After Demo 0.1: improvements, one milestone at a time, in Deus's order
+## After Demo 0.1
 
-- HUD redesign (mockup from 2026-10-31).
-- W3 café and street staging (decisions 6–12 are already approved).
-- Y2 street life.
-- C1/C2 characters.
-- A1 sound.
-- Further H3 world tuning.
+Next: the **Untagged slice** on this scene (Deus 2026-11-22: «Так, слайс Untagged»), see [untagged-slice.md](untagged-slice.md). The earlier list (HUD redesign, W3 café, Y2 street life, C1/C2 people, A1 sound, further H3 tuning) stays parked until after the slice.
 
 ## Progress log
 
@@ -103,6 +98,13 @@ No new features. The whole block is played and verified for the first time (the 
 - K1 is not a bug: clicks steer in a straight line and collision stops the walk, by design (comment in `HidzuEpisodeScene.approachKnownPlace`). Question for the gate: route clicks around the yard closure automatically?
 - Old tests broken by these copy changes, left for the stabilization pass (§14): `eveningCrossings.test.ts:68`, `level0HudTop.test.tsx:75`.
 
+**Item 4, Codex T5 (`output/handoff/2026-11-22-claude-to-codex-T5.md`).** Lint and build green.
+- Live New Game at 1280×720 DPR 2 loads the 2x plates, and at 1920×1080 DPR 1 loads 1x. No browser errors.
+- Before/after crops at DPR 2: `output/demo-0.1/audit/T5-before-dpr2-crop.png`, `T5-after-dpr2-crop.png`. The lead checked them: edges and railings are visibly sharper.
+- Old test left for the stabilization pass: `get205ProductionRuntime.test.ts:247` expects the retired manifest in `public/`.
+
+**Commits, 2026-11-22** (Deus: «так, коміть»; no push): `8cb9e531` H3 plates with builder and manifest; `26f6fcfc` the K2–K4 fixes; `6902e1dc` the process and this note; `6778466f` the 2x plates on Retina and the archived renders (Deus: «Так, коміть»).
+
 **Item 2 (cleanup), 2026-11-22.** Moved `public/environment/hidzu-wet/review.html` (5.9 MB) to `output/get231/review/hidzu-wet-review-1020.html`, so it no longer ships with the build. Deleted the empty `-l` file.
 
 ## Decisions
@@ -122,3 +124,7 @@ No new features. The whole block is played and verified for the first time (the 
 | K5 | The breakdown ending is not reachable in reckless play: capture comes first (P68–82; Y1 simulations agree). Reachable on purpose: 36 short entries into the entry camera's view (2026-11-22). Gate question | Deus |
 | K6 | The full service route is unverified end to end since Y1. **Verified 2026-11-22** at both sizes; the bot needed a narrow timing window, so Deus plays it at the gate | Deus |
 | K7 | Unexplained return to the menu at 22:26 (seen once 2026-10-25, no error in logs). Not reproduced in today's runs | — |
+| K8 | The game always loads the 1x plates (`HidzuEpisodeScene.preload`), so on Retina/DPR 2 the world is upscaled and the 2x plates never ship to the screen. Found by Neon's review, confirmed in code 2026-11-22. **Fixed 2026-11-22** (Codex T5): DPR ≥ 1.5 loads 2x; the occlusion masks stay on 1x | S |
+| K9 | `public/environment/` still carries old renders (`level0` 68 MB, `hidzu-episode` 7.6 MB, `hidzu-accepted` 6.1 MB), and `dist/` is 124 MB. **Fixed 2026-11-22** (Codex T5): all three were unused (zero requests in a live run) and moved to `art/archive/public-environment-2026-11-22/`, 327 files, checksums kept; `dist/` went from 122 to 41 MiB | S |
+| K10 | The timetable lists patrol cycles of 90 s and 60 s, but the patrol always runs a fixed 26 s cycle. Blending at the stop queue stops at curfew (22:00), but the timetable says 23:30. Mission rules are frozen, so this goes to the next milestone | Deus |
+| K11 | Every scene sync deep-copies the whole run (`JSON.parse(JSON.stringify(run))` in `hidzuOperation.ts`). How often it runs is not measured | next milestone |
