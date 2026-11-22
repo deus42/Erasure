@@ -1,94 +1,136 @@
 # Untagged slice — the first case on the HIDZU block
 
-Status: approved by Deus 2026-11-22 («Так, слайс Untagged»). Starts when Demo 0.1 closes. Lead: Claude (coordinates). Executor: Codex (`gpt-6.2-astra`, xhigh).
+Status: approved by Deus 2026-11-22 («Так, слайс Untagged»). Starts after the [Clean slate](clean-slate.md).
+
+Team (AGENTS.md §2):
+- **Claude (Opus)** leads and coordinates, and owns EN/UK story voice, fine UI and commits.
+- **Antigravity (Gemini 4 Neon)** is creative and technical director: read-only checkpoints against the references and the fun bar.
+- **Codex (`gpt-6.2-astra`, xhigh)** executes the briefs.
+
+Antigravity checkpoints are called with `/Users/deus/.local/bin/agy -p "Read output/handoff/<file>.md and execute your part."` from the repo root, or left as a handoff for Deus to open.
 
 Inputs:
-- the concept draft `docs/concept/untagged.md`;
+- the concept `docs/concept/untagged.md`;
 - the name check `output/research/2026-11-22-untagged-name.md`;
-- Neon's review (pasted by Deus 2026-11-22). Its findings are confirmed in code and recorded as Demo 0.1 issues K8–K11.
+- Neon's code review and Neon's slice brief, both pasted by Deus on 2026-11-22. The brief's content is folded in below.
 
 ## Goal
 
-The same scene and the same evening, but the player feels the new game: a person with no record breaks one pillar of the regime. In practice:
-- no dead waiting;
-- the "untagged" hook is visible;
-- the borrowed-name choice has a cost;
-- the stealth is fair to a human;
-- the sound is basic but real.
+The player feels the new game in 15 minutes:
+- a person with an erased record breaks one pillar of the regime;
+- there is no dead waiting;
+- both routes are fair to a human;
+- the borrowed name and the warehouse's exposure land emotionally;
+- the picture has the atmosphere of the August references.
 
-No new district, no new renders, no new people. Geometry and camera stay frozen. A stealth fix that needs geometry is an L proposal to Deus.
+## Look and feel
 
-**Unfrozen for this slice:** mission rules, the evening timetable and story text.
+The current scene is a distant, cold, smooth blue-grey KitBash3D diorama, squeezed by a 186 px black dock (`output/look/reference-vs-now.jpg`). Untagged needs the August look: an intimate, lived-in, worn, wet night street in Tokyo, where warm everyday life (café, door lamp, wet paving, trees, stop) cuts against HIDZU's cold concrete.
+
+| Reference | Used for |
+| --- | --- |
+| `art/references/get204/production-district-close-nopeople-matte-v2.png`, `production-district-close-v1.png` | The world and its materials: wet paving, the warm corner café, vending, greenery, glass stop, the HIDZU LOGISTICS yard with gate and truck |
+| `art/references/get204/street-play-target.png`, `production-street-clean-v1.png` | Closeness, human scale, mood |
+| `art/references/get205/kitbash-reference2-blend-concept-v1.png` | People against the system: the warm corner against the HIDZU wall, red gate light, drone |
+| `art/references/get204/canvas-quality-target.png` | Water and light at night |
+| `art/painterly/level0/master-style-board.png` | Readable stealth cones, texture |
+| `art/actors/get206/references/grounded-cast-board-v1.png`, `grounded-portrait-board-v1.png` | People: ordinary, tired adults |
+| `output/hud-redesign-2026-10-31/street-1920.jpg`, `mockup.html` | Light HUD: the city fills about 90% of the screen, compact capsules in the corners |
+| `art/references/b1-v10/h3-developed-v5/H3B-observation.png` | Observation lens only: thin callouts instead of grey boxes |
+
+The cold glossy H3 (`H3-balanced.png`) is no longer the mood reference.
+
+**Unfrozen for this slice:**
+- 2D plates, paint-over and hybrid art;
+- the HUD;
+- camera zoom;
+- scene geometry, if the plate changes;
+- the timetable, stealth rules and story text.
+
+**Still not allowed:**
+- new 3D city renders in Blender;
+- new 3D characters or animation;
+- street-life simulation;
+- new locations;
+- tests.
 
 ## Checklist
 
-1. [ ] **Cleanup first** (M), so every later change is cheap.
-   - Delete from the bundle:
-     - the unreachable 2025 combat-RPG code and its dead Redux slices;
-     - the unmounted `Level0Scene` and its shell wiring;
-     - the old operation dialogue next to `dialogueGraph`.
-   - Replace the whole-run deep copy on every scene sync.
-   - Decide on the in-game design bible: keep it or remove it.
-   - Done when:
-     - `yarn lint` and `yarn build` are green;
-     - the T1 runners still reach success on both routes and all five endings;
-     - the receipt reports bundle and `dist/` size before and after.
-2. [ ] **Evening pacing** (M). The evening starts so that Lira plus one contact lead straight into the 21:00 delivery window, with no forced "wait 30 min" clicks.
-   - In the same pass, make the timetable and the code agree: the patrol cycles, and blending at the stop queue.
-   - Done when a New Game reaches the delivery window in under five minutes of real play.
-3. [ ] **The untagged hook** (M).
-   - In Observation and under camera coverage, every person shows a registry tag: name and status.
-   - The hero shows 未登録 / UNTAGGED.
-   - George's opening explains it in one line.
-   - Done when it reads at 1920×1080 and at 1280×720, DPR 2, and Deus accepts it at a gate.
-4. [ ] **Borrowed name** (M). Ban's delivery protocol becomes Ban's name: you pass the public check as him.
-   - Before you choose, you know what happens to him if a camera records the theft.
-   - The ending and debrief show what happened to Ban.
-   - The service route stays as the path that does not borrow a name.
-5. [ ] **New story text** (S/M), per concept §6:
-   - George's intro;
-   - Lira's request;
-   - her line after the return;
-   - the final check that yields the manifest extract «Партію знищено»;
-   - the five ending texts.
-   - EN and UK.
-6. [ ] **Fair stealth and Paranoia** (M).
-   - The service route gives a human a departure window of a few seconds per patrol cycle.
-   - The camera terminal is a real key to a clean pass.
-   - The Paranoia thresholds come into play in ordinary play, or the scale is simplified to three clear levels.
-   - Done when Deus plays the service route and calls it fair.
-7. [ ] **Start without locked promises** (S). New Game goes straight into the scene, or offers a choice that works today. No locked cover cards.
-8. [ ] **Perception** (M).
-   - 2D sprites in the H3 style for the cameras, terminal and drone, replacing the drawn rectangles.
-   - A basic sound set: rain, steps, drone hum, locker latch, alarm and the stage chime.
-   - Use free-licence sources with recorded provenance. Buying assets needs Deus.
-9. [ ] **Review gate** (Deus plays the whole evening), then a fix pass.
-10. [ ] **Close.**
-    - Lint and build green.
-    - Commits approved by Deus.
-    - Tag `demo-0.2`.
-    - Known issues.
-    - Readiness line and Vault note.
+1. [ ] **Visual base, decided by Deus from one live frame before any gameplay work.** Antigravity first reviews the live Path A or Path B frame against the August references; then Deus decides.
+   - **Path A (recommended).** Move the slice onto the clean August plate `production-district-close-nopeople-matte-v2.png`. Cut 4–6 alpha occlusion layers (café roof, front-right corner, stop, HIDZU fence and booth), and mark about 10 walkable polygons and anchors in plain JSON.
+     - Provenance: the brief says source cleanliness can be settled after the game is confirmed. The lead records the plate's origin before Deus chooses.
+   - **Path B (fallback).** Keep the current geometry with:
+     - the 2x plates (done);
+     - base zoom of about 1.2–1.3×;
+     - one 2D paint-over and relight pass on `world.png`: warm shopfronts, signs, puddles.
+2. [ ] **Light HUD** after the mockup. Antigravity checkpoint: HUD/world balance and thin callouts against `output/hud-redesign-2026-10-31/street-1920.jpg` and `H3B-observation.png`.
+   - No dock wall.
+   - Layout: time and stage top-left; goal top-centre; observation status top-right; portrait and Paranoia bottom-left; compact buttons bottom-centre; minimap bottom-right.
+   - Place labels show only on hover, up close, or in Observation, as thin callouts.
+3. [ ] **Pacing from 20:30.** Lira (15 min) plus one contact (15 min) lead straight into the 21:00 window. The timetable matches the code: the patrol, and the stop queue.
+4. [ ] **Automation against living eyes** (what 未登録 / UNTAGGED means).
+   - In Observation and under cameras, people show a registry tag («Бан · на зміні», «Ліра · статус анульовано»), and the hero shows 未登録 / UNTAGGED.
+   - Cameras see a silhouette without a tag. They raise suspicion more slowly in the open, but react at once to tampering with a tagged object such as the locker or the box.
+   - Guards react hard to an empty tag up close. The public post can be passed openly only under a borrowed name.
+5. [ ] **Borrowed name and the trace in the log.**
+   - Passing as Ban shows `У ЖУРНАЛІ: БАН` in the HUD.
+   - If a camera records the box leaving under his entry, the player sees `Слід прив'язано до Бана` and chooses in the yard:
+     - run and let Ban take the blame, or
+     - risk the camera terminal to wipe the log and save him.
+   - The ending shows the result.
+6. [ ] **The observation lens shows how the regime is wired:** thin links camera ↔ terminal ↔ gate ↔ warehouse.
+7. [ ] **Reconciliation screen in the safehouse.**
+   - Lira's paper receipt (`Партія 041 · Інсулін`) next to the warehouse's digital extract (`Партія 041 · Знищено`).
+   - A «Зафіксувати розбіжність і викрити» button.
+   - One hint at the hero's erased record: `Запис видалено 14 місяців тому · підстава прихована`.
+8. [ ] **Fair stealth and Paranoia.**
+   - The service route gives 3–5 s per patrol cycle.
+   - The camera terminal is a real key for both routes.
+   - Paranoia has three states that bite in ordinary play: Спокій / Напруга / На межі.
+     - On Напруга the calm lie to a guard is blocked.
+     - On На межі the latch is harder, and the next breakdown ends the attempt.
+9. [ ] **Start straight into the evening.** No cover screen with locked cards.
+10. [ ] **Juice.**
+    - 2D sprites for the cameras, terminal and drone.
+    - A light outline on the hero.
+    - Slanted rain.
+    - Lamp flicker, and the red gate light.
+    - One free-licence sound pack: rain and street, wet steps, drone hum, locker latch, alarm, stage chime.
+    - Lira moves off the roadway onto the pavement.
+11. [ ] **New story text** in EN and UK, per the concept: George's intro, Lira's request, the return line, the reconciliation, the five endings, Ban's fate.
+12. [ ] **Review gate.** Before the gate, Antigravity audits the playable slice for pacing, fairness and August-look consistency. Then Deus plays for 15 minutes on `untagged.exmachina`. Acceptance:
+    - both routes are fair with no debugger;
+    - no dead waiting;
+    - the borrowed name and the exposure land;
+    - the picture has the August atmosphere.
+13. [ ] **Close.** Lint, build and play-check green; commits; tag `demo-0.2`; Vault note.
+
+## Later levels (north star, not this slice)
+
+- A debt economy for borrowed names.
+- The regime's answer to each broken pillar.
+- The hero's erased dossier, opened step by step.
+- Everyday camouflage, such as a clear umbrella in the rain against cameras.
 
 ## Still parked
 
-These do not return until Deus reorders them after the slice:
-- W3 café;
+These do not return until Deus reorders them:
+- W3 café staging;
 - Y2 street life;
 - C1/C2 people;
-- the HUD redesign;
 - the full A1 sound;
 - further H3 tuning.
 
-A legal check of the title comes before any public release.
+A legal check of the title and of the art sources comes before any public release.
 
 ## Decisions
 
 | Date | Decision | Deus's words |
 | --- | --- | --- |
 | 2026-11-22 | Working title Untagged (未登録); the hero has no record and breaks the regime instead of fleeing | «так, бери Untagged і переписуй задум» |
-| 2026-11-22 | After Demo 0.1, the next milestone is the Untagged slice on this scene | «Так, слайс Untagged» |
+| 2026-11-22 | After the cleanup, the next milestone is the Untagged slice on this scene | «Так, слайс Untagged» |
 | 2026-11-22 | The hero was in the registry once and someone erased the record. Who did it and why runs through the whole game | «Круче якщо стерли» |
+| 2026-11-22 | The slice follows Neon's brief: the August look, the light HUD, a choice between Path A and Path B from one live frame, the six mechanics, and the corners to cut | Brief pasted by Deus |
 
 ## Progress log
 

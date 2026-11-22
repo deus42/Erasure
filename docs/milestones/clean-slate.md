@@ -12,10 +12,19 @@ Removal rules:
 - Anything tracked is removed from the tree; git history keeps it.
 - Anything untracked or ignored moves out of the repo to `~/Archive/the-getaway/2026-11-22/`; nothing untracked is deleted.
 - Source masters stay: Blender scripts and sources, KitBash3D and Poly Haven sources, the H3 builder.
+- The slice's visual references stay in the tree (Neon's brief, pasted by Deus 2026-11-22):
+  - `art/references/get204/`;
+  - `art/references/get205/kitbash-reference2-blend-concept-v1.png`;
+  - `art/painterly/level0/master-style-board.png`;
+  - the two `art/actors/get206/references/grounded-*-board-v1.png`;
+  - `art/references/b1-v10/h3-developed-v5/H3B-observation.png`;
+  - `output/hud-redesign-2026-10-31/`;
+  - `output/look/`.
+- Time limit: 1–2 days. This is not a perfect refactor.
 
 ## Checklist
 
-1. [ ] **Inventory** (read-only). One table of every removal candidate: path, size, why it is unused, the evidence, and the action (remove / archive / keep). Covers:
+1. [x] **Inventory** (read-only). One table of every removal candidate: path, size, why it is unused, the evidence, and the action (remove / archive / keep). Covers:
    - code reachable from the entry point;
    - unused `public/` assets;
    - unused npm dependencies and `package.json` scripts;
@@ -23,7 +32,7 @@ Removal rules:
    - the test suite and the AI Gamer harness;
    - docs and canon with their references;
    - the bulky ignored and untracked folders (`output/` 11 GB, `art/` 9.8 GB).
-2. [ ] **Code.**
+2. [ ] **Code.** This also replaces the whole-run deep copy on every scene sync (`JSON.parse(JSON.stringify(run))`).
    - Remove:
      - the unreachable 2025 combat-RPG code;
      - the dead Redux slices;
@@ -41,8 +50,8 @@ Removal rules:
      - the milestone notes.
    - Remove the rest from the tree, including `memory-bank/`, the old specs, `docs/superpowers/` and the slice bible.
    - Update `AGENTS.md` §16 and the Vault source overlay.
-6. [ ] **Bulk outside git.** Move old renders and evidence out of `output/` and `art/` into the archive folder. Keep the source masters and today's handoff, review and audit folders.
-7. [ ] **Process.** Cut `AGENTS.md` to what an agent needs to work.
+6. [x] **Bulk outside git.** Move old renders and evidence out of `output/` and `art/` into the archive folder. Keep the source masters and today's handoff, review and audit folders.
+7. [ ] **Process.** Cut `AGENTS.md` to what an agent needs to work. Keep §§1, 2, 8 and 11 intact: the three-harness ownership matrix, the self-triage rule, the verified CLIs, and the Codex quality and stop guardrails (Antigravity's handoff `output/handoff/2026-11-22-antigravity-to-claude-team-routing.md`).
 8. [ ] **Close.**
    - Lint, build and play-check green.
    - Tree clean.
@@ -66,4 +75,25 @@ Removal rules:
 
 ### 2026-11-22
 
-Started. Inventory handed to Codex (task T8).
+Started. Codex finished the inventory (task T8): `output/clean-slate/inventory.md` and `.json`, 1,604 rows with evidence. Removal candidates by pass:
+- code: 271 files, 65 k lines;
+- tests and harness: 261 files, 49 k lines;
+- assets: 341 files, 7.4 MB;
+- docs: 89 files, 15 k lines;
+- bulk: 18.9 k files, 12.1 GB moved out of the repo.
+
+Lead decisions on top of the inventory:
+- the in-game design bible goes;
+- old-save compatibility goes (there are no players);
+- the H3 builder stays untouched, and a rebuild needs a checkout of `6778466f`.
+
+Running now:
+- T9 (Codex): the play-check, then the tests and the dead code;
+- T10 (Codex), in parallel: the bulk archive to `~/Archive/the-getaway/2026-11-22/`.
+- T10 was stopped before it moved anything. It was relaunched with the keep list above.
+- T9 was cut off by a session restart around 16:30, partway through, with no receipt. It was resumed detached at about 16:45 from the partial tree.
+
+**Bulk pass (Codex T10) done.**
+- Moved 18,860 files (12.1 GB) to `~/Archive/the-getaway/2026-11-22/`, with checksums, `MANIFEST.json` and a restore `README.md`. `output/` went from 11.5 GB to 238 MB.
+- The keep list is intact.
+- Four old tracked GET-155 renders are staged for removal. Commit waits until T9 finishes (AGENTS §8: never commit while another agent has unfinished edits).
