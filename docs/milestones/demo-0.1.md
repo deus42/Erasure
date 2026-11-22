@@ -35,7 +35,7 @@ No new features. The whole block is played and verified for the first time (the 
 7. [ ] **Close.**
    - `yarn lint` and `yarn build` green; commit; tag `demo-0.1`;
    - known-issues list;
-   - one readiness line;
+   - one readiness line in this milestone note;
    - Linear: one milestone issue, with the waiting tickets closed after Deus verifies;
    - Vault current-state note.
 
@@ -49,7 +49,7 @@ Next: the **Untagged slice** on this scene (Deus 2026-11-22: «Так, слай�
 
 **Item 1 (look).** The 21 live plates match the H3 candidate exactly (sha256 vs `output/get231/refinement-1025/publication.json`). The matched pair W2 vs H3 (New Game, 18:30, Observation pause) is in `output/review/2026-11-22/look-w2-vs-h3*.png` and was sent to Deus. Deus chose H3.
 
-**Item 2 (tree inventory)**, proposed actions:
+**Item 2 (tree inventory).** The table records the proposal at the time of the demo. The Clean slate pass archived the edited and untracked documents under `~/Archive/the-getaway/2026-11-22/uncommitted-docs/`, preserving their relative paths. The tracked canon at the time is in Git at `e6f283b2`.
 
 | Action | Paths |
 | --- | --- |
@@ -96,12 +96,12 @@ Next: the **Untagged slice** on this scene (Deus 2026-11-22: «Так, слай�
 - K3 fixed: while a dialogue is open, the PA notice narrows to the gutter left of the window (`Level0StreetMomentBanner.css`). Frames: `K-02` before (old width re-applied), `K-01` after.
 - K4 fixed: the 21:50 George line no longer mentions a café («Then the drone goes up»), and the 22:00 "Café closes" chip is removed (`streetMoments.ts`). Under an ending scene the dock no longer shows George's stale evening line (`Level0RuntimeShell.tsx`).
 - K1 is not a bug: clicks steer in a straight line and collision stops the walk, by design (comment in `HidzuEpisodeScene.approachKnownPlace`). Question for the gate: route clicks around the yard closure automatically?
-- Old tests broken by these copy changes, left for the stabilization pass (§14): `eveningCrossings.test.ts:68`, `level0HudTop.test.tsx:75`.
+- Historical test failures before the suite was retired in the Clean slate pass: `eveningCrossings.test.ts:68`, `level0HudTop.test.tsx:75`.
 
 **Item 4, Codex T5 (`output/handoff/2026-11-22-claude-to-codex-T5.md`).** Lint and build green.
 - Live New Game at 1280×720 DPR 2 loads the 2x plates, and at 1920×1080 DPR 1 loads 1x. No browser errors.
 - Before/after crops at DPR 2: `output/demo-0.1/audit/T5-before-dpr2-crop.png`, `T5-after-dpr2-crop.png`. The lead checked them: edges and railings are visibly sharper.
-- Old test left for the stabilization pass: `get205ProductionRuntime.test.ts:247` expects the retired manifest in `public/`.
+- Historical test retired in the Clean slate pass: `get205ProductionRuntime.test.ts:247` expects the retired manifest in `public/`.
 
 **Commits, 2026-11-22** (Deus: «так, коміть»; no push): `8cb9e531` H3 plates with builder and manifest; `26f6fcfc` the K2–K4 fixes; `6902e1dc` the process and this note; `6778466f` the 2x plates on Retina and the archived renders (Deus: «Так, коміть»).
 

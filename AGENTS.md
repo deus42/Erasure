@@ -1,6 +1,6 @@
 # The Getaway Agent Guide
 
-This is the one place every agent reads for The Getaway: who does what, how work moves, and what is in focus now. Deus gives instructions here (§1) or in chat. When Deus gives a lasting instruction in chat, the agent that received it copies it into §1 as one dated line with his words.
+When Deus gives a lasting instruction in chat, the receiving agent records his words as one dated line in §1.
 
 Shared execution, safety and evidence policy lives in the Vault Agent Operating System. This file is the project overlay and decides the project's process (§§1–10).
 
@@ -30,7 +30,7 @@ Deus owns this block; the lead keeps it current.
   - Demo 0.1 baseline (`6778466f`) uses accepted H3 (`warm-entries-22 / export-23`).
   - **Untagged slice target:** the lived-in August street look (`art/references/get204/production-district-close-nopeople-matte-v2.png`, `street-play-target.png`, `art/references/get205/kitbash-reference2-blend-concept-v1.png`, `output/hud-redesign-2026-10-31/street-1920.jpg`), NOT cold glossy H3.
 - **Parked through the Untagged slice.** Do not work on these until this block changes:
-  - W3 café and street staging (parked at `f01360de`; its approved decisions stay in `docs/specs/block-1/W3-placement.md`);
+  - W3 café and street staging (parked at `f01360de`; its approved decisions are in `docs/specs/block-1/W3-placement.md` in git history before Clean slate, latest working copy in `~/Archive/the-getaway/2026-11-22/uncommitted-docs/`);
   - Y2 street life;
   - C1/C2 3D characters and animation;
   - full A1 audio (the slice uses one small free-licence sound pack only);
@@ -76,26 +76,18 @@ Every agent or chat (**Claude**, **Antigravity**, **Codex**) must pick up **only
 
 ## 3. The working loop
 
-1. **Start.** Run the Vault preflight (§11), then read §1, §2 and the active milestone note. Confirm the task belongs to your harness.
-2. **Pick.** Take the top unchecked item in the milestone note (or the assigned handoff brief).
-3. **Checkpoint before expensive bets.** Before locking a visual base, HUD overhaul, or major mechanic change — and before a milestone's final review gate — the lead requests a short read-only check from **Antigravity** against the references and fun bar.
-4. **Change** the smallest playable piece. `main` must always play from New Game to an ending.
-5. **Play it in the real game.**
-   - Ordinary New Game with real input, at 1920×1080 and 1280×720; add DPR 2 when visuals change.
-   - Capture before/after frames of the same spot and state.
-   - Automated play-checks prove "nothing crashes", never "the game is fun or fair". Fixtures, injected saves and offline renders support a check; they never replace human play.
-6. **Check:** `yarn lint` and `yarn build` green.
-7. **Record and commit.** Tick the item in the milestone note with one line of evidence. Commit when §1 allows.
-8. **Batch.** Keep anything visual or debatable for the next review gate (§6) instead of stopping on each item.
-
-Preserve other people's staged, unstaged and untracked work; never reset or overwrite it.
+1. Run the Vault preflight (§11). Read §§1–2 and the active milestone. Take the assigned brief or the first unchecked item in your lane.
+2. Before locking the visual base, a HUD overhaul or a major mechanic, and before the final gate, the lead requests a short, read-only Antigravity check of the references and gameplay.
+3. Make the smallest playable change. Keep New Game through an ending playable on `main`. Preserve other people’s staged, unstaged and untracked work.
+4. Play from New Game with ordinary input at 1920×1080 and 1280×720. Include DPR 2 for visual changes. Capture the same spot and state before and after. Fixtures and offline renders supplement play. Automated checks catch runtime regressions. Human play decides fun and fairness.
+5. Run `yarn lint` and `yarn build`. Tick the milestone item with one line of evidence and commit as §1 permits. Batch visual questions for the next gate (§6).
 
 ## 4. Size of a change
 
 | Size | Examples | Process |
 | --- | --- | --- |
-| S | Bug, copy, a value, a small placement, cleanup | The lead decides, plays it, writes one line in the milestone note. No spec, register or Linear edit. |
-| M | A new piece of a feature inside the milestone | 3–5 lines in the milestone note (goal, done when), then build, play, and show at the next gate. Update the owning spec once, when it lands. |
+| S | Bug, copy, a value, a small placement, cleanup | The lead decides, plays it, writes one line in the milestone note. No separate specification or Linear edit. |
+| M | A new piece of a feature inside the milestone | 3–5 lines in the milestone note (goal, done when), then build, play, and show at the next gate. Update `docs/game.md` when the playable feature lands. |
 | L | Touches anything frozen in §1; adds a system; changes geometry, camera, HUD layout, cast identity, licensed sources or save format | Stop. Write a one-page proposal with before/after frames. Deus decides; it becomes a §1 change or a new milestone. |
 
 ## 5. What needs Deus
@@ -123,10 +115,9 @@ Everything else the lead decides and writes down.
 | --- | --- |
 | Focus, lead, frozen list, parked list, permissions | §1 of this file |
 | Milestone checklist, decisions, evidence, known issues | `docs/milestones/<milestone>.md` |
-| How a feature works | Its spec in `docs/specs/`, updated when the feature lands |
-| Lasting design rules other features must obey | Decision Register |
+| Current features and lasting gameplay rules | `docs/game.md`, updated when a feature lands |
 | Status for the outside | One Linear issue per milestone (Linear MCP), updated at gates |
-| Render receipts, coordinates, pass logs | The build journal or the milestone note, never the register |
+| Render receipts, coordinates, pass logs | The build journal or milestone note |
 
 - Write each fact in one place and link to it elsewhere.
 - `progress/` is optional local scratch.
@@ -152,7 +143,7 @@ Everything else the lead decides and writes down.
 - Deus accepted the last gate.
 - `yarn lint` and `yarn build` are green; the work is committed and tagged `demo-<x.y>`.
 - The milestone note has a known-issues list.
-- §1 points at the next milestone; one line is added to `memory-bank/01 MVP/95 MVP Readiness Checklist.md`; the Vault current-state note is updated.
+- Point §1 at the next milestone. Record readiness in the closing milestone note and update the Vault current-state note.
 
 ## 10. Talking to Deus
 
@@ -176,10 +167,9 @@ Everything else the lead decides and writes down.
 
 ## 12. Workspace
 
-- App root: `the-getaway/` (Vite, React, TypeScript, Redux Toolkit, Phaser).
-- Source: `the-getaway/src/`; runtime assets: `the-getaway/public/`; tests: `the-getaway/src/__tests__/`; build output: `the-getaway/dist/`.
-- Use Yarn. From `the-getaway/`: `yarn dev`, `yarn build`, `yarn preview`, `yarn lint`, `yarn test`, `yarn test:watch`.
-- Vite dev: `http://localhost:5174`, kept running by the LaunchAgent; navigate to it, never start or stop it. Preview: `http://localhost:4174`. Both use strict ports.
+- The app lives in `the-getaway/` and uses Vite, React, TypeScript, Redux Toolkit and Phaser. Source lives in `src/`, runtime assets in `public/` and the production build in `dist/`.
+- From the app, use Yarn. Run `yarn lint`, `yarn build` and `yarn playcheck`. The play-check runs both routes against the existing dev server. Use `--size 1280x720 --dpr 2 --uk` for the smaller Ukrainian run.
+- The LaunchAgent owns Vite at `http://localhost:5174`. Navigate to it and leave its lifecycle to the LaunchAgent. Preview uses `yarn preview` at `http://localhost:4174`. Both ports are strict.
 - Runtime secrets belong in `.env.local` with `VITE_` prefixes. Large optimized assets belong in `public/`.
 - Follow existing TypeScript/React conventions; keep shared exported APIs explicitly typed.
 
@@ -194,7 +184,7 @@ Everything else the lead decides and writes down.
 
 - **No tests until the game is finished** (Deus 2026-11-22: «мінімізувати написання тестів - ми палимо мільярди токенів для тестів, які треба писати вже на готову гру, і весь процес дуже буксує поки ми робимо кожну зміну»).
   - Do not write, update or fix unit tests.
-  - The Clean slate milestone removes the old suite; git history keeps it.
+  - The old suite is in Git history.
 - **A change is checked by playing it:**
   - `yarn lint` and `yarn build` green;
   - one short play-check run: New Game to an ending by real input;
@@ -205,7 +195,7 @@ Everything else the lead decides and writes down.
 
 - **Placement is measured geometry.** Keep the collision footprint, visual base, door anchor and reachability aligned.
   - Change one variable class per pass: footprint, render offset, anchor, or depth/opacity.
-  - If a pass moves the wrong edge, restore the baseline first. Runbook: `memory-bank/04 Engineering/Building Positioning Runbook.md`.
+  - If a pass moves the wrong edge, restore the baseline first.
 - **Provenance.**
   - **Untagged vertical slice exception (2026-11-22):** 2D plates (including the August clean matte plates under `art/references/get204/`), 2D paint-over and hybrid art are explicitly allowed for the slice (`docs/milestones/untagged-slice.md`). Commercial/release source provenance is settled before any public release.
   - For raw 3D Blender packs kept as source masters: record KitBash3D Neo Tokyo 2 / Poly Haven (CC0) provenance; do not run new Cycles lighting tuning passes during the Untagged slice.
@@ -219,20 +209,7 @@ Everything else the lead decides and writes down.
 
 ## 16. Canon
 
-- The `memory-bank/` vault describes the game. Entry points:
-  - `00 Home.md`;
-  - `01 MVP/Game Design.md`;
-  - `10 MVP Spine.md`;
-  - `11 Level 0 Vertical Slice Contract.md`;
-  - `12 Game Design Decision Register.md`;
-  - `13 Level 0 Content and State Matrix.md`;
-  - `14 Specification Review Queue.md`;
-  - `15 Linear Implementation Program.md`;
-  - `30 Art Direction (MVP).md`;
-  - `95 MVP Readiness Checklist.md`;
-  - `03 Lore/Plot Bible.md`;
-  - `04 Engineering/Architecture.md` and `Roadmap.md`;
-  - `02 Post-MVP/00 Index.md`.
-- Block 1 package specs: `docs/specs/block-1/`. Slice decisions: `docs/slice-bible.md`.
-- **Process conflicts.** This file decides the process. Where older process rules in the canon or in specs conflict with §§1–10, this file wins. Examples: documentation-first entry gates, per-change Linear rewrites, approval of every coordinate, separate progress notes per ticket.
-- The previous process text is in git history at `4b74a0cd`.
+- Current game, cast, controls and rules live in `docs/game.md`. The next premise lives in `docs/concept/untagged.md`.
+- Milestone decisions and evidence live in `docs/milestones/clean-slate.md`, `docs/milestones/demo-0.1.md` and `docs/milestones/untagged-slice.md`. The review-host runbook is `docs/ops/review-host.md`.
+- The former canon is in Git at `e6f283b2`. Read a retired file with `git show e6f283b2:<path>`. For the parked W3 placement decisions cited in §1, the latest working copy is under `~/Archive/the-getaway/2026-11-22/uncommitted-docs/` at the same relative path.
+- This guide governs project process. §§1–10 take precedence over older procedures. The former process text is in Git at `4b74a0cd`.

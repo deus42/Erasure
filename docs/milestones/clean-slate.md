@@ -32,7 +32,7 @@ Removal rules:
    - the test suite and the AI Gamer harness;
    - docs and canon with their references;
    - the bulky ignored and untracked folders (`output/` 11 GB, `art/` 9.8 GB).
-2. [ ] **Code.** This also replaces the whole-run deep copy on every scene sync (`JSON.parse(JSON.stringify(run))`).
+2. [x] **Code.** This also replaces the whole-run deep copy on every scene sync (`JSON.parse(JSON.stringify(run))`).
    - Remove:
      - the unreachable 2025 combat-RPG code;
      - the dead Redux slices;
@@ -40,7 +40,7 @@ Removal rules:
      - the old operation dialogue;
      - unused content, scripts and dependencies.
    - Slim `yarn lint` to what guards live code.
-3. [ ] **Tests.** Remove the Jest suite, its config and dependencies, and the AI Gamer harness. Add one tracked play-check script: New Game → public route → success, and the service route, by real input. It is the only regression check.
+3. [x] **Tests.** Remove the Jest suite, its config and dependencies, and the AI Gamer harness. Add one tracked play-check script: New Game → public route → success, and the service route, by real input. It is the only regression check.
 4. [ ] **Assets.** Remove the unused files in `the-getaway/public/`.
 5. [ ] **Docs.**
    - Keep only:
@@ -97,3 +97,12 @@ Running now:
 - Moved 18,860 files (12.1 GB) to `~/Archive/the-getaway/2026-11-22/`, with checksums, `MANIFEST.json` and a restore `README.md`. `output/` went from 11.5 GB to 238 MB.
 - The keep list is intact.
 - Four old tracked GET-155 renders are staged for removal. Commit waits until T9 finishes (AGENTS §8: never commit while another agent has unfinished edits).
+
+**Code and tests (Codex T9) committed `e6f283b2`.** The lead re-ran lint (2 s), build (5 s) and `yarn playcheck --route public` (pass).
+- 613 files removed and `yarn playcheck` added.
+- App code went from 755 files and 165,356 lines to 143 files and 33,087 lines. The JS bundle is 19.9% smaller.
+- Lint went from minutes to 2.8 s, build to 6 s.
+- The scene sync no longer deep-copies the whole run.
+- Verified: both routes at EN 1920 and UK 1280 DPR 2; midnight, bittersweet, capture and breakdown; Continue, the language switch and Restart from departure.
+- The four old GET-155 renders were removed in `5a661d7e`. The routing docs went in at `08ee489c`.
+- Running now: T11, which covers assets, docs (`docs/game.md` replaces the old canon) and the `AGENTS.md` references.
