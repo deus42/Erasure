@@ -1,0 +1,4815 @@
+{
+  "schemaVersion": 1,
+  "ticket": "GET-231",
+  "specCommit": "4b74a0cd",
+  "reference": "art/references/b1-v10/h3-balanced-v8/H3-balanced.png",
+  "baseline": "Delivered W1/W2; W3 parked at f01360de",
+  "passes": [
+    {
+      "pass": "road-01",
+      "sourceSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "fdc43d082e4cac31922e9415ef31acefc7f388c05abf737b27d87bffff1e43fb",
+      "changes": {
+        "variableClass": "road material albedo",
+        "before": [
+          [
+            0.004399999976158142,
+            0.008799999952316284,
+            0.01484999991953373,
+            1.0
+          ],
+          [
+            0.004399999976158142,
+            0.008799999952316284,
+            0.01484999991953373,
+            1.0
+          ],
+          [
+            0.004399999976158142,
+            0.008799999952316284,
+            0.01484999991953373,
+            1.0
+          ]
+        ],
+        "after": [
+          [
+            0.018,
+            0.026,
+            0.037,
+            1
+          ],
+          [
+            0.028,
+            0.037,
+            0.05,
+            1
+          ],
+          [
+            0.042,
+            0.052,
+            0.065,
+            1
+          ]
+        ],
+        "wetResponse": "unchanged",
+        "paintAndTactileMasks": "unchanged"
+      },
+      "fingerprint": {
+        "matchesProtected": true,
+        "failures": [],
+        "materialExceptions": [
+          "W2 asphalt with flush crossing paint"
+        ],
+        "preservedObjects": 478,
+        "protectedFileCount": 1040
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-h3-w4/road-01/frame.png",
+        "imageSha256": "cb8279e2c69a97f4d96bd414924b91b1c50dab85be40c517583a162136962822",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 28.559,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/road-01/frame.png",
+          "neutralPct": 55.2,
+          "warmPct": 7.9,
+          "coolPct": 36.1,
+          "coolShare": 82.0,
+          "fullBrightnessPct": 0.22951582394337552
+        }
+      },
+      "published": false,
+      "visualReview": {
+        "verdict": "internal trial; not accepted or published",
+        "improved": "Road no longer collapses into featureless near-black; crossing paint and local warmth preserved.",
+        "remaining": "Surface is still too smooth, architecture midtones remain too dark relative to H3; inspect microtexture next, then ambient lighting as a separate variable class.",
+        "scope": "source render only; actors and live appearance unchanged"
+      }
+    },
+    {
+      "pass": "grain-02",
+      "sourceSha256": "fdc43d082e4cac31922e9415ef31acefc7f388c05abf737b27d87bffff1e43fb",
+      "source": "art/blender/get205/.generated/hidzu-h3-w4/road-01/scene.blend",
+      "baselineSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "058c4b6b6277a0a7fa4f3014a339b8d2db819a09008ca9977bb54ab3571059f5",
+      "changes": {
+        "variableClass": "road microtexture",
+        "parameters": [
+          {
+            "node": "Noise Texture.001",
+            "socket": "Scale",
+            "before": 4.5,
+            "after": 32.0
+          },
+          {
+            "node": "Bump",
+            "socket": "Strength",
+            "before": 0.07000000029802322,
+            "after": 0.28
+          },
+          {
+            "node": "Bump",
+            "socket": "Distance",
+            "before": 0.017999999225139618,
+            "after": 0.012
+          }
+        ],
+        "wetCoverageAndPaintMasks": "unchanged"
+      },
+      "fingerprint": {
+        "matchesProtected": true,
+        "failures": [],
+        "materialExceptions": [
+          "W2 asphalt with flush crossing paint"
+        ],
+        "preservedObjects": 478,
+        "protectedFileCount": 1040
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-h3-w4/grain-02/frame.png",
+        "imageSha256": "1df11d32bdd9b7815ecee79cce2c3b72590a11a4cbf47bb00a06c28d0411bfde",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 21.449,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/grain-02/frame.png",
+          "neutralPct": 55.2,
+          "warmPct": 7.9,
+          "coolPct": 36.0,
+          "coolShare": 82.0,
+          "fullBrightnessPct": 0.2293887035756417
+        }
+      },
+      "published": false
+    },
+    {
+      "pass": "ambient-03b",
+      "sourceSha256": "058c4b6b6277a0a7fa4f3014a339b8d2db819a09008ca9977bb54ab3571059f5",
+      "source": "art/blender/get205/.generated/hidzu-h3-w4/grain-02/scene.blend",
+      "baselineSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "a54f6df7377823606efcf3503d09cf5aa7d13c7254bec56f7651c0514678f908",
+      "changes": {
+        "variableClass": "ambient lighting",
+        "parameters": [
+          {
+            "name": "Sky",
+            "before": {
+              "energy": 4935.0,
+              "color": [
+                0.3799999952316284,
+                0.5699999928474426,
+                0.8999999761581421
+              ]
+            },
+            "after": {
+              "energy": 12337.5,
+              "color": [
+                0.62,
+                0.71,
+                0.86
+              ]
+            }
+          },
+          {
+            "name": "Sky return",
+            "before": {
+              "energy": 2520.0,
+              "color": [
+                0.2199999988079071,
+                0.4300000071525574,
+                0.7200000286102295
+              ]
+            },
+            "after": {
+              "energy": 5040.0,
+              "color": [
+                0.43,
+                0.54,
+                0.72
+              ]
+            }
+          }
+        ],
+        "practicalsExposureCamera": "unchanged"
+      },
+      "fingerprint": {
+        "matchesProtected": true,
+        "failures": [],
+        "materialExceptions": [],
+        "preservedObjects": 478,
+        "protectedFileCount": 1040
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-h3-w4/ambient-03b/frame.png",
+        "imageSha256": "6071e4c8b531253fc09891111dafdd83b2dfc568d1fdd8a073ace717679f426d",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 21.67,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/ambient-03b/frame.png",
+          "neutralPct": 40.3,
+          "warmPct": 6.3,
+          "coolPct": 53.3,
+          "coolShare": 89.4,
+          "fullBrightnessPct": 0.2271640971403002
+        }
+      },
+      "published": false
+    },
+    {
+      "pass": "aggregate-04",
+      "sourceSha256": "a54f6df7377823606efcf3503d09cf5aa7d13c7254bec56f7651c0514678f908",
+      "source": "art/blender/get205/.generated/hidzu-h3-w4/ambient-03b/scene.blend",
+      "baselineSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "4576867163ce79255815b2537a02c1befd418206acbaba20672d457e9fc61987",
+      "changes": {
+        "variableClass": "road aggregate response",
+        "parameters": [
+          {
+            "node": "Noise Texture.001",
+            "socket": "Scale",
+            "before": 32.0,
+            "after": 12.0
+          },
+          {
+            "node": "Bump",
+            "socket": "Filter Width",
+            "before": 0.10000000149011612,
+            "after": 0.002
+          },
+          {
+            "node": "Bump",
+            "socket": "Strength",
+            "before": 0.2800000011920929,
+            "after": 0.24
+          },
+          {
+            "node": "Bump",
+            "socket": "Distance",
+            "before": 0.012000000104308128,
+            "after": 0.01
+          },
+          {
+            "node": "Mix (Legacy)",
+            "socket": "Fac",
+            "before": 0.3199999928474426,
+            "after": 0.8
+          },
+          {
+            "node": "Color Ramp.002",
+            "before": [
+              [
+                0.699999988079071,
+                0.7200000286102295,
+                0.7400000095367432,
+                1.0
+              ],
+              [
+                0.8600000143051147,
+                0.8799999952316284,
+                0.8999999761581421,
+                1.0
+              ],
+              [
+                0.9800000190734863,
+                0.9900000095367432,
+                1.0,
+                1.0
+              ]
+            ],
+            "after": [
+              [
+                0.42,
+                0.44,
+                0.46,
+                1
+              ],
+              [
+                0.78,
+                0.8,
+                0.82,
+                1
+              ],
+              [
+                1.15,
+                1.16,
+                1.17,
+                1
+              ]
+            ]
+          }
+        ],
+        "wetCoverageAndPaintMasks": "unchanged"
+      },
+      "fingerprint": {
+        "matchesProtected": true,
+        "failures": [],
+        "materialExceptions": [
+          "W2 asphalt with flush crossing paint"
+        ],
+        "preservedObjects": 478,
+        "protectedFileCount": 1040
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-h3-w4/aggregate-04/frame.png",
+        "imageSha256": "c5763fc16d242e65a3dd97fa79835b15a2094d3e9847373394825f72642bb02b",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 20.111,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/aggregate-04/frame.png",
+          "neutralPct": 40.5,
+          "warmPct": 6.4,
+          "coolPct": 53.0,
+          "coolShare": 89.3,
+          "fullBrightnessPct": 0.22684629622096572
+        }
+      },
+      "published": false
+    },
+    {
+      "pass": "emission-05",
+      "sourceSha256": "4576867163ce79255815b2537a02c1befd418206acbaba20672d457e9fc61987",
+      "source": "art/blender/get205/.generated/hidzu-h3-w4/aggregate-04/scene.blend",
+      "baselineSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "7a9f57abbe856f0aea0de8e3c0fd01e560c6bb70cb84e947bea8dad1aa92e93a",
+      "changes": {
+        "variableClass": "existing sign and window material emission",
+        "parameters": [
+          {
+            "material": "Ads",
+            "node": "Principled BSDF",
+            "socket": "Emission Strength",
+            "before": 0.11999999731779099,
+            "after": 0.65
+          },
+          {
+            "material": "Ads",
+            "node": "Hue/Saturation/Value",
+            "socket": "Saturation",
+            "before": 0.25,
+            "after": 0.7
+          },
+          {
+            "material": "Ads",
+            "node": "Hue/Saturation/Value",
+            "socket": "Value",
+            "before": 0.5,
+            "after": 0.8
+          },
+          {
+            "material": "Ads",
+            "node": "Hue/Saturation/Value.001",
+            "socket": "Saturation",
+            "before": 0.25,
+            "after": 0.7
+          },
+          {
+            "material": "Ads",
+            "node": "Hue/Saturation/Value.001",
+            "socket": "Value",
+            "before": 0.5,
+            "after": 0.8
+          },
+          {
+            "material": "Ads.001",
+            "node": "Principled BSDF",
+            "socket": "Emission Strength",
+            "before": 0.11999999731779099,
+            "after": 0.65
+          },
+          {
+            "material": "Ads.001",
+            "node": "Hue/Saturation/Value",
+            "socket": "Saturation",
+            "before": 0.25,
+            "after": 0.7
+          },
+          {
+            "material": "Ads.001",
+            "node": "Hue/Saturation/Value",
+            "socket": "Value",
+            "before": 0.5,
+            "after": 0.8
+          },
+          {
+            "material": "Ads.001",
+            "node": "Hue/Saturation/Value.001",
+            "socket": "Saturation",
+            "before": 0.25,
+            "after": 0.7
+          },
+          {
+            "material": "Ads.001",
+            "node": "Hue/Saturation/Value.001",
+            "socket": "Value",
+            "before": 0.5,
+            "after": 0.8
+          },
+          {
+            "material": "Ads.002",
+            "node": "Principled BSDF",
+            "socket": "Emission Strength",
+            "before": 0.11999999731779099,
+            "after": 0.65
+          },
+          {
+            "material": "Ads.002",
+            "node": "Hue/Saturation/Value",
+            "socket": "Saturation",
+            "before": 0.25,
+            "after": 0.7
+          },
+          {
+            "material": "Ads.002",
+            "node": "Hue/Saturation/Value",
+            "socket": "Value",
+            "before": 0.5,
+            "after": 0.8
+          },
+          {
+            "material": "Ads.002",
+            "node": "Hue/Saturation/Value.001",
+            "socket": "Saturation",
+            "before": 0.25,
+            "after": 0.7
+          },
+          {
+            "material": "Ads.002",
+            "node": "Hue/Saturation/Value.001",
+            "socket": "Value",
+            "before": 0.5,
+            "after": 0.8
+          },
+          {
+            "material": "Ads.003",
+            "node": "Principled BSDF",
+            "socket": "Emission Strength",
+            "before": 0.11999999731779099,
+            "after": 0.65
+          },
+          {
+            "material": "Ads.003",
+            "node": "Hue/Saturation/Value",
+            "socket": "Saturation",
+            "before": 0.25,
+            "after": 0.7
+          },
+          {
+            "material": "Ads.003",
+            "node": "Hue/Saturation/Value",
+            "socket": "Value",
+            "before": 0.5,
+            "after": 0.8
+          },
+          {
+            "material": "Ads.003",
+            "node": "Hue/Saturation/Value.001",
+            "socket": "Saturation",
+            "before": 0.25,
+            "after": 0.7
+          },
+          {
+            "material": "Ads.003",
+            "node": "Hue/Saturation/Value.001",
+            "socket": "Value",
+            "before": 0.5,
+            "after": 0.8
+          },
+          {
+            "material": "GET205 v4 glass window amber active",
+            "node": "Principled BSDF",
+            "socket": "Emission Strength",
+            "before": 0.3400000035762787,
+            "after": 1.1
+          },
+          {
+            "material": "GET205 v4 glass window amber dim",
+            "node": "Principled BSDF",
+            "socket": "Emission Strength",
+            "before": 0.07500000298023224,
+            "after": 0.18
+          }
+        ],
+        "sourceTexturesUVAndLitWindowSelection": "unchanged"
+      },
+      "fingerprint": {
+        "matchesProtected": true,
+        "failures": [],
+        "materialExceptions": [
+          "Ads",
+          "Ads.001",
+          "Ads.002",
+          "Ads.003",
+          "GET205 v4 glass window amber active",
+          "GET205 v4 glass window amber dim"
+        ],
+        "preservedObjects": 478,
+        "protectedFileCount": 1040
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-h3-w4/emission-05/frame.png",
+        "imageSha256": "e3ba8e1e41a0abdc7c394592c3e6fbfccde2d5a9791b308a6f37e974a966c168",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 21.681,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/emission-05/frame.png",
+          "neutralPct": 40.5,
+          "warmPct": 7.6,
+          "coolPct": 51.7,
+          "coolShare": 87.3,
+          "fullBrightnessPct": 0.2271005369564333
+        }
+      },
+      "published": false
+    },
+    {
+      "pass": "reflections-07",
+      "sourceSha256": "7a9f57abbe856f0aea0de8e3c0fd01e560c6bb70cb84e947bea8dad1aa92e93a",
+      "source": "art/blender/get205/.generated/hidzu-h3-w4/emission-05/scene.blend",
+      "baselineSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "9ceac8cdd0171d614fadf06af03498a133953b7ed435a1878a8eec990b4eee1f",
+      "changes": {
+        "variableClass": "localized surface reflection response",
+        "parameters": [
+          {
+            "material": "Study curb",
+            "roughnessBefore": [
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ]
+            ],
+            "roughnessAfter": [
+              [
+                0.1899999976158142,
+                0.1899999976158142,
+                0.1899999976158142,
+                1.0
+              ],
+              [
+                0.1899999976158142,
+                0.1899999976158142,
+                0.1899999976158142,
+                1.0
+              ],
+              [
+                0.4000000059604645,
+                0.4000000059604645,
+                0.4000000059604645,
+                1.0
+              ],
+              [
+                0.4000000059604645,
+                0.4000000059604645,
+                0.4000000059604645,
+                1.0
+              ]
+            ],
+            "reflectionFloor": 0.22,
+            "coverageCoatAlbedoGeometry": "unchanged"
+          },
+          {
+            "material": "Study pedestrian concrete",
+            "roughnessBefore": [
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ]
+            ],
+            "roughnessAfter": [
+              [
+                0.1899999976158142,
+                0.1899999976158142,
+                0.1899999976158142,
+                1.0
+              ],
+              [
+                0.1899999976158142,
+                0.1899999976158142,
+                0.1899999976158142,
+                1.0
+              ],
+              [
+                0.4000000059604645,
+                0.4000000059604645,
+                0.4000000059604645,
+                1.0
+              ],
+              [
+                0.4000000059604645,
+                0.4000000059604645,
+                0.4000000059604645,
+                1.0
+              ]
+            ],
+            "reflectionFloor": 0.22,
+            "coverageCoatAlbedoGeometry": "unchanged"
+          },
+          {
+            "material": "W2 asphalt with flush crossing paint",
+            "roughnessBefore": [
+              [
+                0.23000000417232513,
+                0.23000000417232513,
+                0.23000000417232513,
+                1.0
+              ],
+              [
+                0.23000000417232513,
+                0.23000000417232513,
+                0.23000000417232513,
+                1.0
+              ],
+              [
+                0.46000000834465027,
+                0.46000000834465027,
+                0.46000000834465027,
+                1.0
+              ],
+              [
+                0.46000000834465027,
+                0.46000000834465027,
+                0.46000000834465027,
+                1.0
+              ]
+            ],
+            "roughnessAfter": [
+              [
+                0.18000000715255737,
+                0.18000000715255737,
+                0.18000000715255737,
+                1.0
+              ],
+              [
+                0.18000000715255737,
+                0.18000000715255737,
+                0.18000000715255737,
+                1.0
+              ],
+              [
+                0.36000001430511475,
+                0.36000001430511475,
+                0.36000001430511475,
+                1.0
+              ],
+              [
+                0.36000001430511475,
+                0.36000001430511475,
+                0.36000001430511475,
+                1.0
+              ]
+            ],
+            "reflectionFloor": 0.22,
+            "coverageCoatAlbedoGeometry": "unchanged"
+          },
+          {
+            "material": "W2 paving Corner pedestrian apron",
+            "roughnessBefore": [
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ]
+            ],
+            "roughnessAfter": [
+              [
+                0.1899999976158142,
+                0.1899999976158142,
+                0.1899999976158142,
+                1.0
+              ],
+              [
+                0.1899999976158142,
+                0.1899999976158142,
+                0.1899999976158142,
+                1.0
+              ],
+              [
+                0.4000000059604645,
+                0.4000000059604645,
+                0.4000000059604645,
+                1.0
+              ],
+              [
+                0.4000000059604645,
+                0.4000000059604645,
+                0.4000000059604645,
+                1.0
+              ]
+            ],
+            "reflectionFloor": 0.22,
+            "coverageCoatAlbedoGeometry": "unchanged"
+          },
+          {
+            "material": "W2 paving East pedestrian edge",
+            "roughnessBefore": [
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ]
+            ],
+            "roughnessAfter": [
+              [
+                0.1899999976158142,
+                0.1899999976158142,
+                0.1899999976158142,
+                1.0
+              ],
+              [
+                0.1899999976158142,
+                0.1899999976158142,
+                0.1899999976158142,
+                1.0
+              ],
+              [
+                0.4000000059604645,
+                0.4000000059604645,
+                0.4000000059604645,
+                1.0
+              ],
+              [
+                0.4000000059604645,
+                0.4000000059604645,
+                0.4000000059604645,
+                1.0
+              ]
+            ],
+            "reflectionFloor": 0.22,
+            "coverageCoatAlbedoGeometry": "unchanged"
+          },
+          {
+            "material": "W2 paving Hidzu front pavement",
+            "roughnessBefore": [
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ]
+            ],
+            "roughnessAfter": [
+              [
+                0.1899999976158142,
+                0.1899999976158142,
+                0.1899999976158142,
+                1.0
+              ],
+              [
+                0.1899999976158142,
+                0.1899999976158142,
+                0.1899999976158142,
+                1.0
+              ],
+              [
+                0.4000000059604645,
+                0.4000000059604645,
+                0.4000000059604645,
+                1.0
+              ],
+              [
+                0.4000000059604645,
+                0.4000000059604645,
+                0.4000000059604645,
+                1.0
+              ]
+            ],
+            "reflectionFloor": 0.22,
+            "coverageCoatAlbedoGeometry": "unchanged"
+          },
+          {
+            "material": "W2 paving Transit sidewalk",
+            "roughnessBefore": [
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ]
+            ],
+            "roughnessAfter": [
+              [
+                0.1899999976158142,
+                0.1899999976158142,
+                0.1899999976158142,
+                1.0
+              ],
+              [
+                0.1899999976158142,
+                0.1899999976158142,
+                0.1899999976158142,
+                1.0
+              ],
+              [
+                0.4000000059604645,
+                0.4000000059604645,
+                0.4000000059604645,
+                1.0
+              ],
+              [
+                0.4000000059604645,
+                0.4000000059604645,
+                0.4000000059604645,
+                1.0
+              ]
+            ],
+            "reflectionFloor": 0.22,
+            "coverageCoatAlbedoGeometry": "unchanged"
+          }
+        ]
+      },
+      "fingerprint": {
+        "matchesProtected": true,
+        "failures": [],
+        "materialExceptions": [
+          "Study curb",
+          "Study pedestrian concrete",
+          "W2 asphalt with flush crossing paint",
+          "W2 paving Corner pedestrian apron",
+          "W2 paving East pedestrian edge",
+          "W2 paving Hidzu front pavement",
+          "W2 paving Transit sidewalk"
+        ],
+        "preservedObjects": 478,
+        "protectedFileCount": 1040
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-h3-w4/reflections-07/frame.png",
+        "imageSha256": "16d6a7bb349ec963e8357d99e6c5d79a6c8a052fadadb99bfb5b6c4016d71263",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 30.38,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/reflections-07/frame.png",
+          "neutralPct": 41.5,
+          "warmPct": 9.2,
+          "coolPct": 48.9,
+          "coolShare": 84.1,
+          "fullBrightnessPct": 0.2274183378757678
+        }
+      },
+      "published": false,
+      "review": "Internal source trial, not standalone publication or acceptance"
+    },
+    {
+      "pass": "reflections-07b",
+      "sourceSha256": "7a9f57abbe856f0aea0de8e3c0fd01e560c6bb70cb84e947bea8dad1aa92e93a",
+      "source": "art/blender/get205/.generated/hidzu-h3-w4/emission-05/scene.blend",
+      "baselineSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "4594ea411c1b3e3647e4f59792b1e49580d872bbb9119a6667033281f39b86e9",
+      "changes": {
+        "variableClass": "localized surface reflection response",
+        "parameters": [
+          {
+            "material": "Study curb",
+            "roughnessBefore": [
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ]
+            ],
+            "roughnessAfter": [
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ]
+            ],
+            "reflectionFloor": 0.16,
+            "coverageCoatAlbedoGeometry": "unchanged"
+          },
+          {
+            "material": "Study pedestrian concrete",
+            "roughnessBefore": [
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ]
+            ],
+            "roughnessAfter": [
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ]
+            ],
+            "reflectionFloor": 0.16,
+            "coverageCoatAlbedoGeometry": "unchanged"
+          },
+          {
+            "material": "W2 asphalt with flush crossing paint",
+            "roughnessBefore": [
+              [
+                0.23000000417232513,
+                0.23000000417232513,
+                0.23000000417232513,
+                1.0
+              ],
+              [
+                0.23000000417232513,
+                0.23000000417232513,
+                0.23000000417232513,
+                1.0
+              ],
+              [
+                0.46000000834465027,
+                0.46000000834465027,
+                0.46000000834465027,
+                1.0
+              ],
+              [
+                0.46000000834465027,
+                0.46000000834465027,
+                0.46000000834465027,
+                1.0
+              ]
+            ],
+            "roughnessAfter": [
+              [
+                0.14000000059604645,
+                0.14000000059604645,
+                0.14000000059604645,
+                1.0
+              ],
+              [
+                0.14000000059604645,
+                0.14000000059604645,
+                0.14000000059604645,
+                1.0
+              ],
+              [
+                0.30000001192092896,
+                0.30000001192092896,
+                0.30000001192092896,
+                1.0
+              ],
+              [
+                0.30000001192092896,
+                0.30000001192092896,
+                0.30000001192092896,
+                1.0
+              ]
+            ],
+            "reflectionFloor": 0.16,
+            "coverageCoatAlbedoGeometry": "unchanged"
+          },
+          {
+            "material": "W2 paving Corner pedestrian apron",
+            "roughnessBefore": [
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ]
+            ],
+            "roughnessAfter": [
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ]
+            ],
+            "reflectionFloor": 0.16,
+            "coverageCoatAlbedoGeometry": "unchanged"
+          },
+          {
+            "material": "W2 paving East pedestrian edge",
+            "roughnessBefore": [
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ]
+            ],
+            "roughnessAfter": [
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ]
+            ],
+            "reflectionFloor": 0.16,
+            "coverageCoatAlbedoGeometry": "unchanged"
+          },
+          {
+            "material": "W2 paving Hidzu front pavement",
+            "roughnessBefore": [
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ]
+            ],
+            "roughnessAfter": [
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ]
+            ],
+            "reflectionFloor": 0.16,
+            "coverageCoatAlbedoGeometry": "unchanged"
+          },
+          {
+            "material": "W2 paving Transit sidewalk",
+            "roughnessBefore": [
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.25999999046325684,
+                0.25999999046325684,
+                0.25999999046325684,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ],
+              [
+                0.5400000214576721,
+                0.5400000214576721,
+                0.5400000214576721,
+                1.0
+              ]
+            ],
+            "roughnessAfter": [
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ]
+            ],
+            "reflectionFloor": 0.16,
+            "coverageCoatAlbedoGeometry": "unchanged"
+          }
+        ]
+      },
+      "fingerprint": {
+        "matchesProtected": true,
+        "failures": [],
+        "materialExceptions": [
+          "Study curb",
+          "Study pedestrian concrete",
+          "W2 asphalt with flush crossing paint",
+          "W2 paving Corner pedestrian apron",
+          "W2 paving East pedestrian edge",
+          "W2 paving Hidzu front pavement",
+          "W2 paving Transit sidewalk"
+        ],
+        "preservedObjects": 478,
+        "protectedFileCount": 1040
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-h3-w4/reflections-07b/frame.png",
+        "imageSha256": "57b05c9380b0829ea3e086ceff71a279f981491b900899c83f9666a2bf1567de",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 25.469,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/reflections-07b/frame.png",
+          "neutralPct": 40.7,
+          "warmPct": 8.9,
+          "coolPct": 50.1,
+          "coolShare": 84.9,
+          "fullBrightnessPct": 0.22703697677256643
+        }
+      },
+      "published": false,
+      "review": "Internal source trial, not standalone publication or acceptance"
+    },
+    {
+      "pass": "practicals-08b",
+      "sourceSha256": "4594ea411c1b3e3647e4f59792b1e49580d872bbb9119a6667033281f39b86e9",
+      "source": "art/blender/get205/.generated/hidzu-h3-w4/reflections-07b/scene.blend",
+      "baselineSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "88a946e8332b4ae38e66cbabce855ad010e09d5ba61e51f08184f013cc04a372",
+      "changes": {
+        "variableClass": "existing local practical light output",
+        "parameters": [
+          {
+            "name": "Corner entry downlight",
+            "before": {
+              "energy": 96.0,
+              "color": [
+                1.0,
+                0.3799999952316284,
+                0.10000000149011612
+              ],
+              "shape": "DISK",
+              "size": 0.4000000059604645,
+              "sizeY": 0.25
+            },
+            "after": {
+              "energy": 144.0,
+              "color": [
+                1.0,
+                0.58,
+                0.29
+              ],
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "sizeY": 0.11999999731779099
+            }
+          },
+          {
+            "name": "Life shop entry downlight",
+            "before": {
+              "energy": 96.0,
+              "color": [
+                1.0,
+                0.3799999952316284,
+                0.10000000149011612
+              ],
+              "shape": "DISK",
+              "size": 0.4000000059604645,
+              "sizeY": 0.25
+            },
+            "after": {
+              "energy": 144.0,
+              "color": [
+                1.0,
+                0.58,
+                0.29
+              ],
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "sizeY": 0.11999999731779099
+            }
+          },
+          {
+            "name": "Street practical",
+            "before": {
+              "energy": 22.5,
+              "color": [
+                1.0,
+                0.46000000834465027,
+                0.17000000178813934
+              ],
+              "shape": "DISK",
+              "size": 1.100000023841858,
+              "sizeY": 0.25
+            },
+            "after": {
+              "energy": 45.0,
+              "color": [
+                1.0,
+                0.58,
+                0.29
+              ],
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "sizeY": 0.25
+            }
+          },
+          {
+            "name": "Street practical.001",
+            "before": {
+              "energy": 22.5,
+              "color": [
+                1.0,
+                0.46000000834465027,
+                0.17000000178813934
+              ],
+              "shape": "DISK",
+              "size": 1.100000023841858,
+              "sizeY": 0.25
+            },
+            "after": {
+              "energy": 45.0,
+              "color": [
+                1.0,
+                0.58,
+                0.29
+              ],
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "sizeY": 0.25
+            }
+          },
+          {
+            "name": "Street practical.002",
+            "before": {
+              "energy": 22.5,
+              "color": [
+                1.0,
+                0.46000000834465027,
+                0.17000000178813934
+              ],
+              "shape": "DISK",
+              "size": 1.100000023841858,
+              "sizeY": 0.25
+            },
+            "after": {
+              "energy": 45.0,
+              "color": [
+                1.0,
+                0.58,
+                0.29
+              ],
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "sizeY": 0.25
+            }
+          },
+          {
+            "name": "Street practical.003",
+            "before": {
+              "energy": 22.5,
+              "color": [
+                1.0,
+                0.46000000834465027,
+                0.17000000178813934
+              ],
+              "shape": "DISK",
+              "size": 1.100000023841858,
+              "sizeY": 0.25
+            },
+            "after": {
+              "energy": 45.0,
+              "color": [
+                1.0,
+                0.58,
+                0.29
+              ],
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "sizeY": 0.25
+            }
+          },
+          {
+            "name": "Street practical.004",
+            "before": {
+              "energy": 22.5,
+              "color": [
+                1.0,
+                0.46000000834465027,
+                0.17000000178813934
+              ],
+              "shape": "DISK",
+              "size": 1.100000023841858,
+              "sizeY": 0.25
+            },
+            "after": {
+              "energy": 45.0,
+              "color": [
+                1.0,
+                0.58,
+                0.29
+              ],
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "sizeY": 0.25
+            }
+          },
+          {
+            "name": "Wing entry downlight",
+            "before": {
+              "energy": 96.0,
+              "color": [
+                1.0,
+                0.3799999952316284,
+                0.10000000149011612
+              ],
+              "shape": "DISK",
+              "size": 0.4000000059604645,
+              "sizeY": 0.25
+            },
+            "after": {
+              "energy": 144.0,
+              "color": [
+                1.0,
+                0.58,
+                0.29
+              ],
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "sizeY": 0.11999999731779099
+            }
+          }
+        ],
+        "lightPositionsAmbientExposure": "unchanged"
+      },
+      "fingerprint": {
+        "matchesProtected": true,
+        "failures": [],
+        "materialExceptions": [],
+        "preservedObjects": 478,
+        "localEmitterSettings": {
+          "Corner entry downlight": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.4000000059604645,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "size_y": 0.11999999731779099,
+              "spread": 3.1415927410125732
+            }
+          },
+          "Life shop entry downlight": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.4000000059604645,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "size_y": 0.11999999731779099,
+              "spread": 3.1415927410125732
+            }
+          },
+          "Street practical": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 1.100000023841858,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732
+            }
+          },
+          "Street practical.001": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 1.100000023841858,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732
+            }
+          },
+          "Street practical.002": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 1.100000023841858,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732
+            }
+          },
+          "Street practical.003": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 1.100000023841858,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732
+            }
+          },
+          "Street practical.004": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 1.100000023841858,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732
+            }
+          },
+          "Wing entry downlight": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.4000000059604645,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "size_y": 0.11999999731779099,
+              "spread": 3.1415927410125732
+            }
+          }
+        },
+        "protectedFileCount": 1040
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-h3-w4/practicals-08b/frame.png",
+        "imageSha256": "3f50aa186d26120c62e7fb60c63d37cff72a0cb223e1734659c750066d100637",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 25.463,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/practicals-08b/frame.png",
+          "neutralPct": 42.6,
+          "warmPct": 8.5,
+          "coolPct": 48.7,
+          "coolShare": 85.2,
+          "fullBrightnessPct": 0.23981257372981327
+        }
+      },
+      "published": false,
+      "review": "Internal source trial, not standalone publication or acceptance"
+    },
+    {
+      "pass": "reflection-shape-09",
+      "sourceSha256": "88a946e8332b4ae38e66cbabce855ad010e09d5ba61e51f08184f013cc04a372",
+      "source": "art/blender/get205/.generated/hidzu-h3-w4/practicals-08b/scene.blend",
+      "baselineSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "f959237a535c7afcc21867ee506e75903c9196c536b8609e539f7a19ebc192c9",
+      "changes": {
+        "variableClass": "localized surface reflection response",
+        "parameters": [
+          {
+            "material": "Study curb",
+            "roughnessBefore": [
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ]
+            ],
+            "roughnessAfter": [
+              [
+                0.11999999731779099,
+                0.11999999731779099,
+                0.11999999731779099,
+                1.0
+              ],
+              [
+                0.11999999731779099,
+                0.11999999731779099,
+                0.11999999731779099,
+                1.0
+              ],
+              [
+                0.23999999463558197,
+                0.23999999463558197,
+                0.23999999463558197,
+                1.0
+              ],
+              [
+                0.23999999463558197,
+                0.23999999463558197,
+                0.23999999463558197,
+                1.0
+              ]
+            ],
+            "reflectionFloor": 0.08,
+            "coverageCoatAlbedoGeometry": "unchanged"
+          },
+          {
+            "material": "Study pedestrian concrete",
+            "roughnessBefore": [
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ]
+            ],
+            "roughnessAfter": [
+              [
+                0.11999999731779099,
+                0.11999999731779099,
+                0.11999999731779099,
+                1.0
+              ],
+              [
+                0.11999999731779099,
+                0.11999999731779099,
+                0.11999999731779099,
+                1.0
+              ],
+              [
+                0.23999999463558197,
+                0.23999999463558197,
+                0.23999999463558197,
+                1.0
+              ],
+              [
+                0.23999999463558197,
+                0.23999999463558197,
+                0.23999999463558197,
+                1.0
+              ]
+            ],
+            "reflectionFloor": 0.08,
+            "coverageCoatAlbedoGeometry": "unchanged"
+          },
+          {
+            "material": "W2 asphalt with flush crossing paint",
+            "roughnessBefore": [
+              [
+                0.14000000059604645,
+                0.14000000059604645,
+                0.14000000059604645,
+                1.0
+              ],
+              [
+                0.14000000059604645,
+                0.14000000059604645,
+                0.14000000059604645,
+                1.0
+              ],
+              [
+                0.30000001192092896,
+                0.30000001192092896,
+                0.30000001192092896,
+                1.0
+              ],
+              [
+                0.30000001192092896,
+                0.30000001192092896,
+                0.30000001192092896,
+                1.0
+              ]
+            ],
+            "roughnessAfter": [
+              [
+                0.08500000089406967,
+                0.08500000089406967,
+                0.08500000089406967,
+                1.0
+              ],
+              [
+                0.08500000089406967,
+                0.08500000089406967,
+                0.08500000089406967,
+                1.0
+              ],
+              [
+                0.20999999344348907,
+                0.20999999344348907,
+                0.20999999344348907,
+                1.0
+              ],
+              [
+                0.20999999344348907,
+                0.20999999344348907,
+                0.20999999344348907,
+                1.0
+              ]
+            ],
+            "reflectionFloor": 0.08,
+            "coverageCoatAlbedoGeometry": "unchanged"
+          },
+          {
+            "material": "W2 paving Corner pedestrian apron",
+            "roughnessBefore": [
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ]
+            ],
+            "roughnessAfter": [
+              [
+                0.11999999731779099,
+                0.11999999731779099,
+                0.11999999731779099,
+                1.0
+              ],
+              [
+                0.11999999731779099,
+                0.11999999731779099,
+                0.11999999731779099,
+                1.0
+              ],
+              [
+                0.23999999463558197,
+                0.23999999463558197,
+                0.23999999463558197,
+                1.0
+              ],
+              [
+                0.23999999463558197,
+                0.23999999463558197,
+                0.23999999463558197,
+                1.0
+              ]
+            ],
+            "reflectionFloor": 0.08,
+            "coverageCoatAlbedoGeometry": "unchanged"
+          },
+          {
+            "material": "W2 paving East pedestrian edge",
+            "roughnessBefore": [
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ]
+            ],
+            "roughnessAfter": [
+              [
+                0.11999999731779099,
+                0.11999999731779099,
+                0.11999999731779099,
+                1.0
+              ],
+              [
+                0.11999999731779099,
+                0.11999999731779099,
+                0.11999999731779099,
+                1.0
+              ],
+              [
+                0.23999999463558197,
+                0.23999999463558197,
+                0.23999999463558197,
+                1.0
+              ],
+              [
+                0.23999999463558197,
+                0.23999999463558197,
+                0.23999999463558197,
+                1.0
+              ]
+            ],
+            "reflectionFloor": 0.08,
+            "coverageCoatAlbedoGeometry": "unchanged"
+          },
+          {
+            "material": "W2 paving Hidzu front pavement",
+            "roughnessBefore": [
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ]
+            ],
+            "roughnessAfter": [
+              [
+                0.11999999731779099,
+                0.11999999731779099,
+                0.11999999731779099,
+                1.0
+              ],
+              [
+                0.11999999731779099,
+                0.11999999731779099,
+                0.11999999731779099,
+                1.0
+              ],
+              [
+                0.23999999463558197,
+                0.23999999463558197,
+                0.23999999463558197,
+                1.0
+              ],
+              [
+                0.23999999463558197,
+                0.23999999463558197,
+                0.23999999463558197,
+                1.0
+              ]
+            ],
+            "reflectionFloor": 0.08,
+            "coverageCoatAlbedoGeometry": "unchanged"
+          },
+          {
+            "material": "W2 paving Transit sidewalk",
+            "roughnessBefore": [
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.1599999964237213,
+                0.1599999964237213,
+                0.1599999964237213,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ],
+              [
+                0.3199999928474426,
+                0.3199999928474426,
+                0.3199999928474426,
+                1.0
+              ]
+            ],
+            "roughnessAfter": [
+              [
+                0.11999999731779099,
+                0.11999999731779099,
+                0.11999999731779099,
+                1.0
+              ],
+              [
+                0.11999999731779099,
+                0.11999999731779099,
+                0.11999999731779099,
+                1.0
+              ],
+              [
+                0.23999999463558197,
+                0.23999999463558197,
+                0.23999999463558197,
+                1.0
+              ],
+              [
+                0.23999999463558197,
+                0.23999999463558197,
+                0.23999999463558197,
+                1.0
+              ]
+            ],
+            "reflectionFloor": 0.08,
+            "coverageCoatAlbedoGeometry": "unchanged"
+          }
+        ]
+      },
+      "fingerprint": {
+        "matchesProtected": true,
+        "failures": [],
+        "materialExceptions": [
+          "Study curb",
+          "Study pedestrian concrete",
+          "W2 asphalt with flush crossing paint",
+          "W2 paving Corner pedestrian apron",
+          "W2 paving East pedestrian edge",
+          "W2 paving Hidzu front pavement",
+          "W2 paving Transit sidewalk"
+        ],
+        "preservedObjects": 478,
+        "localEmitterSettings": {},
+        "protectedFileCount": 1040
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-h3-w4/reflection-shape-09/frame.png",
+        "imageSha256": "6647bd09daf5fff22dec71d24783ff9e44e5a1feff75545a24e5ceffcc7a9249",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 26.229,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/reflection-shape-09/frame.png",
+          "neutralPct": 41.7,
+          "warmPct": 7.8,
+          "coolPct": 50.3,
+          "coolShare": 86.6,
+          "fullBrightnessPct": 0.23943121262661188
+        }
+      },
+      "published": false,
+      "review": "Internal source trial, not standalone publication or acceptance"
+    },
+    {
+      "pass": "normals-10",
+      "sourceSha256": "f959237a535c7afcc21867ee506e75903c9196c536b8609e539f7a19ebc192c9",
+      "source": "art/blender/get205/.generated/hidzu-h3-w4/reflection-shape-09/scene.blend",
+      "baselineSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "92c9da1d1b53d2ca2e39a300b7e2e273e44e611fa854fafbf4030712a8d16616",
+      "changes": {
+        "variableClass": "road reflection micro-normal response",
+        "before": {
+          "Strength": 0.23999999463558197,
+          "Distance": 0.009999999776482582
+        },
+        "after": {
+          "Strength": 0.12,
+          "Distance": 0.004
+        },
+        "albedoGrainRoughness": "unchanged"
+      },
+      "fingerprint": {
+        "matchesProtected": true,
+        "failures": [],
+        "materialExceptions": [
+          "W2 asphalt with flush crossing paint"
+        ],
+        "preservedObjects": 478,
+        "localEmitterSettings": {},
+        "protectedFileCount": 1040
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-h3-w4/normals-10/frame.png",
+        "imageSha256": "8f82dc8290c7f778bd4a9a1c59c0a37171f16712d2e0244e44fce4dbf61a44c3",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 24.473,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/normals-10/frame.png",
+          "neutralPct": 41.6,
+          "warmPct": 7.7,
+          "coolPct": 50.5,
+          "coolShare": 86.8,
+          "fullBrightnessPct": 0.23943121262661188
+        }
+      },
+      "published": false,
+      "review": "Internal source trial, not standalone publication or acceptance"
+    },
+    {
+      "pass": "practicals-11",
+      "sourceSha256": "92c9da1d1b53d2ca2e39a300b7e2e273e44e611fa854fafbf4030712a8d16616",
+      "source": "art/blender/get205/.generated/hidzu-h3-w4/normals-10/scene.blend",
+      "baselineSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "5ccfae604dfe43627f6022e3a0d036438dc215657f985cc8e477dee9b56cc7b9",
+      "changes": {
+        "variableClass": "existing local practical light output",
+        "parameters": [
+          {
+            "name": "Corner entry downlight",
+            "before": {
+              "energy": 144.0,
+              "color": [
+                1.0,
+                0.5799999833106995,
+                0.28999999165534973
+              ],
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "sizeY": 0.11999999731779099
+            },
+            "after": {
+              "energy": 110.0,
+              "color": [
+                1.0,
+                0.4,
+                0.12
+              ],
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "sizeY": 0.11999999731779099
+            }
+          },
+          {
+            "name": "Life shop entry downlight",
+            "before": {
+              "energy": 144.0,
+              "color": [
+                1.0,
+                0.5799999833106995,
+                0.28999999165534973
+              ],
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "sizeY": 0.11999999731779099
+            },
+            "after": {
+              "energy": 110.0,
+              "color": [
+                1.0,
+                0.4,
+                0.12
+              ],
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "sizeY": 0.11999999731779099
+            }
+          },
+          {
+            "name": "Street practical",
+            "before": {
+              "energy": 45.0,
+              "color": [
+                1.0,
+                0.5799999833106995,
+                0.28999999165534973
+              ],
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "sizeY": 0.25
+            },
+            "after": {
+              "energy": 28.0,
+              "color": [
+                1.0,
+                0.4,
+                0.12
+              ],
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "sizeY": 0.25
+            }
+          },
+          {
+            "name": "Street practical.001",
+            "before": {
+              "energy": 45.0,
+              "color": [
+                1.0,
+                0.5799999833106995,
+                0.28999999165534973
+              ],
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "sizeY": 0.25
+            },
+            "after": {
+              "energy": 28.0,
+              "color": [
+                1.0,
+                0.4,
+                0.12
+              ],
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "sizeY": 0.25
+            }
+          },
+          {
+            "name": "Street practical.002",
+            "before": {
+              "energy": 45.0,
+              "color": [
+                1.0,
+                0.5799999833106995,
+                0.28999999165534973
+              ],
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "sizeY": 0.25
+            },
+            "after": {
+              "energy": 28.0,
+              "color": [
+                1.0,
+                0.4,
+                0.12
+              ],
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "sizeY": 0.25
+            }
+          },
+          {
+            "name": "Street practical.003",
+            "before": {
+              "energy": 45.0,
+              "color": [
+                1.0,
+                0.5799999833106995,
+                0.28999999165534973
+              ],
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "sizeY": 0.25
+            },
+            "after": {
+              "energy": 28.0,
+              "color": [
+                1.0,
+                0.4,
+                0.12
+              ],
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "sizeY": 0.25
+            }
+          },
+          {
+            "name": "Street practical.004",
+            "before": {
+              "energy": 45.0,
+              "color": [
+                1.0,
+                0.5799999833106995,
+                0.28999999165534973
+              ],
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "sizeY": 0.25
+            },
+            "after": {
+              "energy": 28.0,
+              "color": [
+                1.0,
+                0.4,
+                0.12
+              ],
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "sizeY": 0.25
+            }
+          },
+          {
+            "name": "Wing entry downlight",
+            "before": {
+              "energy": 144.0,
+              "color": [
+                1.0,
+                0.5799999833106995,
+                0.28999999165534973
+              ],
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "sizeY": 0.11999999731779099
+            },
+            "after": {
+              "energy": 110.0,
+              "color": [
+                1.0,
+                0.4,
+                0.12
+              ],
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "sizeY": 0.11999999731779099
+            }
+          }
+        ],
+        "lightPositionsAmbientExposure": "unchanged"
+      },
+      "fingerprint": {
+        "matchesProtected": true,
+        "failures": [],
+        "materialExceptions": [],
+        "preservedObjects": 478,
+        "localEmitterSettings": {},
+        "protectedFileCount": 1040
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-h3-w4/practicals-11/frame.png",
+        "imageSha256": "8c14b2de7f334ca14bdc05faa3f5e1d596fdbe91c69d3c7182cc84c2a778f43e",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 24.278,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/practicals-11/frame.png",
+          "neutralPct": 40.6,
+          "warmPct": 8.4,
+          "coolPct": 50.8,
+          "coolShare": 85.7,
+          "fullBrightnessPct": 0.2369523654558028
+        }
+      },
+      "published": false,
+      "review": "Internal source trial, not standalone publication or acceptance"
+    },
+    {
+      "pass": "patches-12",
+      "sourceSha256": "5ccfae604dfe43627f6022e3a0d036438dc215657f985cc8e477dee9b56cc7b9",
+      "source": "art/blender/get205/.generated/hidzu-h3-w4/practicals-11/scene.blend",
+      "baselineSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "76a7606e37ecf5da0d7feefc19ceb1945bc7bdee2ccbbddacf73e75dd87d007c",
+      "changes": {
+        "variableClass": "road patch roughness distribution",
+        "before": [
+          [
+            0.08500000089406967,
+            0.08500000089406967,
+            0.08500000089406967,
+            1.0
+          ],
+          [
+            0.08500000089406967,
+            0.08500000089406967,
+            0.08500000089406967,
+            1.0
+          ],
+          [
+            0.20999999344348907,
+            0.20999999344348907,
+            0.20999999344348907,
+            1.0
+          ],
+          [
+            0.20999999344348907,
+            0.20999999344348907,
+            0.20999999344348907,
+            1.0
+          ]
+        ],
+        "after": [
+          [
+            0.06499999761581421,
+            0.06499999761581421,
+            0.06499999761581421,
+            1.0
+          ],
+          [
+            0.06499999761581421,
+            0.06499999761581421,
+            0.06499999761581421,
+            1.0
+          ],
+          [
+            0.3799999952316284,
+            0.3799999952316284,
+            0.3799999952316284,
+            1.0
+          ],
+          [
+            0.3799999952316284,
+            0.3799999952316284,
+            0.3799999952316284,
+            1.0
+          ]
+        ],
+        "coverage": "Existing macro-noise roughness across asphalt; curb-only coat retained",
+        "geometryPaintAlbedoCoatLight": "unchanged"
+      },
+      "fingerprint": {
+        "matchesProtected": true,
+        "failures": [],
+        "materialExceptions": [
+          "W2 asphalt with flush crossing paint"
+        ],
+        "preservedObjects": 478,
+        "localEmitterSettings": {},
+        "protectedFileCount": 1040
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-h3-w4/patches-12/frame.png",
+        "imageSha256": "b50ee512693352a55863ac479a0473edbe151d9e5d49d70b7bf1fedc9004c661",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 24.315,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/patches-12/frame.png",
+          "neutralPct": 40.7,
+          "warmPct": 8.5,
+          "coolPct": 50.6,
+          "coolShare": 85.7,
+          "fullBrightnessPct": 0.23688880527193587
+        }
+      },
+      "published": false,
+      "review": "Internal source trial, not standalone publication or acceptance"
+    },
+    {
+      "pass": "windows-13",
+      "sourceSha256": "76a7606e37ecf5da0d7feefc19ceb1945bc7bdee2ccbbddacf73e75dd87d007c",
+      "source": "art/blender/get205/.generated/hidzu-h3-w4/patches-12/scene.blend",
+      "baselineSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "3ad08e3337614fb23506adfe48f4593081e50f468ac3e089a044b3d365d9c48f",
+      "changes": {
+        "variableClass": "existing warm window luminance",
+        "parameters": [
+          {
+            "material": "GET205 v4 glass window amber active",
+            "before": 1.100000023841858,
+            "after": 3.0
+          },
+          {
+            "material": "GET205 v4 glass window amber dim",
+            "before": 0.18000000715255737,
+            "after": 0.4
+          }
+        ],
+        "selectionColorGeometry": "unchanged"
+      },
+      "fingerprint": {
+        "matchesProtected": true,
+        "failures": [],
+        "materialExceptions": [
+          "GET205 v4 glass window amber active",
+          "GET205 v4 glass window amber dim"
+        ],
+        "preservedObjects": 478,
+        "localEmitterSettings": {},
+        "protectedFileCount": 1040
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-h3-w4/windows-13/frame.png",
+        "imageSha256": "473a39a8bfa95f5cef4b7ab0dc4435371f534d3e8d8f720938c9109fc8ca1d42",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 26.041,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/windows-13/frame.png",
+          "neutralPct": 41.6,
+          "warmPct": 9.2,
+          "coolPct": 49.0,
+          "coolShare": 84.1,
+          "fullBrightnessPct": 0.3360426921042997
+        }
+      },
+      "published": false,
+      "review": "Internal source trial, not standalone publication or acceptance"
+    },
+    {
+      "pass": "fine-14",
+      "sourceSha256": "3ad08e3337614fb23506adfe48f4593081e50f468ac3e089a044b3d365d9c48f",
+      "source": "art/blender/get205/.generated/hidzu-h3-w4/windows-13/scene.blend",
+      "baselineSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "c58f9a9e60142b0cf32731d2b874086081037d76df1cdf5fa1e3a5926830d32e",
+      "changes": {
+        "variableClass": "fine asphalt reflection response",
+        "roughnessRange": [
+          0.08,
+          0.12
+        ],
+        "bump": [
+          0.05,
+          0.002
+        ],
+        "reflectionFloor": 0.1,
+        "albedoWetCoverageCoatLights": "unchanged"
+      },
+      "fingerprint": {
+        "matchesProtected": true,
+        "failures": [],
+        "materialExceptions": [
+          "W2 asphalt with flush crossing paint"
+        ],
+        "preservedObjects": 478,
+        "localEmitterSettings": {},
+        "protectedFileCount": 1040
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-h3-w4/fine-14/frame.png",
+        "imageSha256": "43ee3b812771f5d6f0bd8261e3f27d4fc33c0e3158b15bf4307eb9f3192e2c77",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 29.062,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/fine-14/frame.png",
+          "neutralPct": 41.2,
+          "warmPct": 8.9,
+          "coolPct": 49.6,
+          "coolShare": 84.7,
+          "fullBrightnessPct": 0.3408097058943172
+        }
+      },
+      "published": false,
+      "review": "Internal source trial, not standalone publication or acceptance"
+    },
+    {
+      "pass": "entry-bounce-15",
+      "sourceSha256": "c58f9a9e60142b0cf32731d2b874086081037d76df1cdf5fa1e3a5926830d32e",
+      "source": "art/blender/get205/.generated/hidzu-h3-w4/fine-14/scene.blend",
+      "baselineSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "97acd7975e2c696388f2064f547e389323b926fc6ddf48cfa710c418b141b763",
+      "changes": {
+        "variableClass": "local fixture diffuse and glossy contribution",
+        "parameters": [
+          {
+            "name": "Corner entry downlight",
+            "before": {
+              "energy": 110.0,
+              "specularFactor": 1.0
+            },
+            "after": {
+              "energy": 140.0,
+              "specularFactor": 0.18000000715255737
+            }
+          },
+          {
+            "name": "Life shop entry downlight",
+            "before": {
+              "energy": 110.0,
+              "specularFactor": 1.0
+            },
+            "after": {
+              "energy": 140.0,
+              "specularFactor": 0.18000000715255737
+            }
+          },
+          {
+            "name": "Street practical",
+            "before": {
+              "energy": 28.0,
+              "specularFactor": 1.0
+            },
+            "after": {
+              "energy": 40.0,
+              "specularFactor": 0.18000000715255737
+            }
+          },
+          {
+            "name": "Street practical.001",
+            "before": {
+              "energy": 28.0,
+              "specularFactor": 1.0
+            },
+            "after": {
+              "energy": 40.0,
+              "specularFactor": 0.18000000715255737
+            }
+          },
+          {
+            "name": "Street practical.002",
+            "before": {
+              "energy": 28.0,
+              "specularFactor": 1.0
+            },
+            "after": {
+              "energy": 40.0,
+              "specularFactor": 0.18000000715255737
+            }
+          },
+          {
+            "name": "Street practical.003",
+            "before": {
+              "energy": 28.0,
+              "specularFactor": 1.0
+            },
+            "after": {
+              "energy": 40.0,
+              "specularFactor": 0.18000000715255737
+            }
+          },
+          {
+            "name": "Street practical.004",
+            "before": {
+              "energy": 28.0,
+              "specularFactor": 1.0
+            },
+            "after": {
+              "energy": 40.0,
+              "specularFactor": 0.18000000715255737
+            }
+          },
+          {
+            "name": "Wing entry downlight",
+            "before": {
+              "energy": 110.0,
+              "specularFactor": 1.0
+            },
+            "after": {
+              "energy": 140.0,
+              "specularFactor": 0.18000000715255737
+            }
+          }
+        ],
+        "purpose": "Illuminate entrances; retain subdued fixture reflections and actual emissive-window reflections",
+        "lightPositionsColorShapeAmbient": "unchanged"
+      },
+      "fingerprint": {
+        "matchesProtected": true,
+        "failures": [],
+        "materialExceptions": [],
+        "preservedObjects": 478,
+        "localEmitterSettings": {},
+        "protectedFileCount": 1040
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-h3-w4/entry-bounce-15/frame.png",
+        "imageSha256": "6ad8af96eb390ac595c47836d34bb7bfb2aeb1620ea590e1d672e4b9980558a3",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 19.991,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/entry-bounce-15/frame.png",
+          "neutralPct": 41.6,
+          "warmPct": 9.7,
+          "coolPct": 48.4,
+          "coolShare": 83.2,
+          "fullBrightnessPct": 0.3678227840377497
+        }
+      },
+      "published": false,
+      "review": "Internal source trial, not standalone publication or acceptance"
+    },
+    {
+      "pass": "restrained-16",
+      "sourceSha256": "97acd7975e2c696388f2064f547e389323b926fc6ddf48cfa710c418b141b763",
+      "source": "art/blender/get205/.generated/hidzu-h3-w4/entry-bounce-15/scene.blend",
+      "baselineSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "64863e33a64cfe8bd18d30387004d8ef3ec11670d89ba448b85f434df64f2000",
+      "changes": {
+        "variableClass": "local fixture diffuse and glossy contribution",
+        "parameters": [
+          {
+            "name": "Corner entry downlight",
+            "before": {
+              "energy": 140.0,
+              "specularFactor": 0.18000000715255737
+            },
+            "after": {
+              "energy": 40.0,
+              "specularFactor": 0.18000000715255737
+            }
+          },
+          {
+            "name": "Life shop entry downlight",
+            "before": {
+              "energy": 140.0,
+              "specularFactor": 0.18000000715255737
+            },
+            "after": {
+              "energy": 40.0,
+              "specularFactor": 0.18000000715255737
+            }
+          },
+          {
+            "name": "Street practical",
+            "before": {
+              "energy": 40.0,
+              "specularFactor": 0.18000000715255737
+            },
+            "after": {
+              "energy": 10.0,
+              "specularFactor": 0.18000000715255737
+            }
+          },
+          {
+            "name": "Street practical.001",
+            "before": {
+              "energy": 40.0,
+              "specularFactor": 0.18000000715255737
+            },
+            "after": {
+              "energy": 10.0,
+              "specularFactor": 0.18000000715255737
+            }
+          },
+          {
+            "name": "Street practical.002",
+            "before": {
+              "energy": 40.0,
+              "specularFactor": 0.18000000715255737
+            },
+            "after": {
+              "energy": 10.0,
+              "specularFactor": 0.18000000715255737
+            }
+          },
+          {
+            "name": "Street practical.003",
+            "before": {
+              "energy": 40.0,
+              "specularFactor": 0.18000000715255737
+            },
+            "after": {
+              "energy": 10.0,
+              "specularFactor": 0.18000000715255737
+            }
+          },
+          {
+            "name": "Street practical.004",
+            "before": {
+              "energy": 40.0,
+              "specularFactor": 0.18000000715255737
+            },
+            "after": {
+              "energy": 10.0,
+              "specularFactor": 0.18000000715255737
+            }
+          },
+          {
+            "name": "Wing entry downlight",
+            "before": {
+              "energy": 140.0,
+              "specularFactor": 0.18000000715255737
+            },
+            "after": {
+              "energy": 40.0,
+              "specularFactor": 0.18000000715255737
+            }
+          }
+        ],
+        "purpose": "Illuminate entrances; retain subdued fixture reflections and actual emissive-window reflections",
+        "lightPositionsColorShapeAmbient": "unchanged"
+      },
+      "fingerprint": {
+        "matchesProtected": true,
+        "failures": [],
+        "materialExceptions": [],
+        "preservedObjects": 478,
+        "localEmitterSettings": {},
+        "protectedFileCount": 1040
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-h3-w4/restrained-16/frame.png",
+        "imageSha256": "f291dd4e39dc7a23925536ebe0d3ba16e3e0f32f195898c081ec3ad84d44fc47",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 18.658,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/restrained-16/frame.png",
+          "neutralPct": 39.7,
+          "warmPct": 7.0,
+          "coolPct": 52.9,
+          "coolShare": 88.3,
+          "fullBrightnessPct": 0.2993684660130985
+        }
+      },
+      "published": false,
+      "review": "Internal source trial, not standalone publication or acceptance"
+    },
+    {
+      "pass": "fixture-rays-17",
+      "sourceSha256": "64863e33a64cfe8bd18d30387004d8ef3ec11670d89ba448b85f434df64f2000",
+      "source": "art/blender/get205/.generated/hidzu-h3-w4/restrained-16/scene.blend",
+      "baselineSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "6d4db9d2ae8a32105f6746bb77ba33c6434e9c274edea1f806ced244b3e6a89a",
+      "changes": {
+        "variableClass": "local fixture diffuse and glossy contribution",
+        "parameters": [
+          {
+            "name": "Corner entry downlight",
+            "before": {
+              "energy": 40.0,
+              "specularFactor": 0.18000000715255737,
+              "visibleGlossy": true
+            },
+            "after": {
+              "energy": 100.0,
+              "specularFactor": 0.18000000715255737,
+              "visibleGlossy": false
+            }
+          },
+          {
+            "name": "Life shop entry downlight",
+            "before": {
+              "energy": 40.0,
+              "specularFactor": 0.18000000715255737,
+              "visibleGlossy": true
+            },
+            "after": {
+              "energy": 100.0,
+              "specularFactor": 0.18000000715255737,
+              "visibleGlossy": false
+            }
+          },
+          {
+            "name": "Street practical",
+            "before": {
+              "energy": 10.0,
+              "specularFactor": 0.18000000715255737,
+              "visibleGlossy": true
+            },
+            "after": {
+              "energy": 25.0,
+              "specularFactor": 0.18000000715255737,
+              "visibleGlossy": false
+            }
+          },
+          {
+            "name": "Street practical.001",
+            "before": {
+              "energy": 10.0,
+              "specularFactor": 0.18000000715255737,
+              "visibleGlossy": true
+            },
+            "after": {
+              "energy": 25.0,
+              "specularFactor": 0.18000000715255737,
+              "visibleGlossy": false
+            }
+          },
+          {
+            "name": "Street practical.002",
+            "before": {
+              "energy": 10.0,
+              "specularFactor": 0.18000000715255737,
+              "visibleGlossy": true
+            },
+            "after": {
+              "energy": 25.0,
+              "specularFactor": 0.18000000715255737,
+              "visibleGlossy": false
+            }
+          },
+          {
+            "name": "Street practical.003",
+            "before": {
+              "energy": 10.0,
+              "specularFactor": 0.18000000715255737,
+              "visibleGlossy": true
+            },
+            "after": {
+              "energy": 25.0,
+              "specularFactor": 0.18000000715255737,
+              "visibleGlossy": false
+            }
+          },
+          {
+            "name": "Street practical.004",
+            "before": {
+              "energy": 10.0,
+              "specularFactor": 0.18000000715255737,
+              "visibleGlossy": true
+            },
+            "after": {
+              "energy": 25.0,
+              "specularFactor": 0.18000000715255737,
+              "visibleGlossy": false
+            }
+          },
+          {
+            "name": "Wing entry downlight",
+            "before": {
+              "energy": 40.0,
+              "specularFactor": 0.18000000715255737,
+              "visibleGlossy": true
+            },
+            "after": {
+              "energy": 100.0,
+              "specularFactor": 0.18000000715255737,
+              "visibleGlossy": false
+            }
+          }
+        ],
+        "purpose": "Illuminate entrances; retain subdued fixture reflections and actual emissive-window reflections",
+        "lightPositionsColorShapeAmbient": "unchanged"
+      },
+      "fingerprint": {
+        "matchesProtected": true,
+        "failures": [],
+        "materialExceptions": [],
+        "preservedObjects": 478,
+        "localEmitterSettings": {
+          "Corner entry downlight": {
+            "before": {
+              "type": "AREA",
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "size_y": 0.11999999731779099,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "size_y": 0.11999999731779099,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": false
+            }
+          },
+          "Life shop entry downlight": {
+            "before": {
+              "type": "AREA",
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "size_y": 0.11999999731779099,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "size_y": 0.11999999731779099,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": false
+            }
+          },
+          "Street practical": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": false
+            }
+          },
+          "Street practical.001": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": false
+            }
+          },
+          "Street practical.002": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": false
+            }
+          },
+          "Street practical.003": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": false
+            }
+          },
+          "Street practical.004": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": false
+            }
+          },
+          "Wing entry downlight": {
+            "before": {
+              "type": "AREA",
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "size_y": 0.11999999731779099,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "size_y": 0.11999999731779099,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": false
+            }
+          }
+        },
+        "protectedFileCount": 1040
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-h3-w4/fixture-rays-17/frame.png",
+        "imageSha256": "2f259d5e2c23e3455e1e676c60deb3918edd1846f5966964be081b5aa1649d28",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 18.597,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/fixture-rays-17/frame.png",
+          "neutralPct": 40.1,
+          "warmPct": 7.2,
+          "coolPct": 52.5,
+          "coolShare": 87.9,
+          "fullBrightnessPct": 0.32294929422771834
+        }
+      },
+      "published": false,
+      "review": "Internal source trial, not standalone publication or acceptance"
+    },
+    {
+      "pass": "local-lobes-18",
+      "sourceSha256": "6d4db9d2ae8a32105f6746bb77ba33c6434e9c274edea1f806ced244b3e6a89a",
+      "source": "art/blender/get205/.generated/hidzu-h3-w4/fixture-rays-17/scene.blend",
+      "baselineSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "02d5fdae148ed3afa398ae626371a2a5aed39054688e288cefdd79c64363b4d8",
+      "changes": {
+        "variableClass": "fixture shader ray response",
+        "parameters": [
+          {
+            "name": "Corner entry downlight",
+            "diffuseStrength": 1.0,
+            "reflectedStrength": 0.035,
+            "visibleGlossy": true
+          },
+          {
+            "name": "Life shop entry downlight",
+            "diffuseStrength": 1.0,
+            "reflectedStrength": 0.035,
+            "visibleGlossy": true
+          },
+          {
+            "name": "Street practical",
+            "diffuseStrength": 1.0,
+            "reflectedStrength": 0.035,
+            "visibleGlossy": true
+          },
+          {
+            "name": "Street practical.001",
+            "diffuseStrength": 1.0,
+            "reflectedStrength": 0.035,
+            "visibleGlossy": true
+          },
+          {
+            "name": "Street practical.002",
+            "diffuseStrength": 1.0,
+            "reflectedStrength": 0.035,
+            "visibleGlossy": true
+          },
+          {
+            "name": "Street practical.003",
+            "diffuseStrength": 1.0,
+            "reflectedStrength": 0.035,
+            "visibleGlossy": true
+          },
+          {
+            "name": "Street practical.004",
+            "diffuseStrength": 1.0,
+            "reflectedStrength": 0.035,
+            "visibleGlossy": true
+          },
+          {
+            "name": "Wing entry downlight",
+            "diffuseStrength": 1.0,
+            "reflectedStrength": 0.035,
+            "visibleGlossy": true
+          }
+        ],
+        "geometryPositionsAmbientUnchanged": true
+      },
+      "fingerprint": {
+        "matchesProtected": true,
+        "failures": [],
+        "materialExceptions": [],
+        "preservedObjects": 478,
+        "localEmitterSettings": {
+          "Corner entry downlight": {
+            "before": {
+              "type": "AREA",
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "size_y": 0.11999999731779099,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": false
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "size_y": 0.11999999731779099,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            }
+          },
+          "Life shop entry downlight": {
+            "before": {
+              "type": "AREA",
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "size_y": 0.11999999731779099,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": false
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "size_y": 0.11999999731779099,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            }
+          },
+          "Street practical": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": false
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            }
+          },
+          "Street practical.001": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": false
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            }
+          },
+          "Street practical.002": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": false
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            }
+          },
+          "Street practical.003": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": false
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            }
+          },
+          "Street practical.004": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": false
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            }
+          },
+          "Wing entry downlight": {
+            "before": {
+              "type": "AREA",
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "size_y": 0.11999999731779099,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": false
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "size_y": 0.11999999731779099,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            }
+          }
+        },
+        "protectedFileCount": 1040
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-h3-w4/local-lobes-18/frame.png",
+        "imageSha256": "2fc7c21e21953fb57c5e3dd561b9d242bc687f1317273606dfa460627008a54f",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 20.214,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/local-lobes-18/frame.png",
+          "neutralPct": 41.0,
+          "warmPct": 8.7,
+          "coolPct": 50.0,
+          "coolShare": 85.2,
+          "fullBrightnessPct": 0.33527996989789693
+        }
+      },
+      "published": false,
+      "review": "Internal source trial, not standalone publication or acceptance"
+    },
+    {
+      "pass": "damp-response-19",
+      "sourceSha256": "02d5fdae148ed3afa398ae626371a2a5aed39054688e288cefdd79c64363b4d8",
+      "source": "art/blender/get205/.generated/hidzu-h3-w4/local-lobes-18/scene.blend",
+      "baselineSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "9132b83b8b51b0881442a7c2708e81db29da2e75440eeee322ea705241b25834",
+      "changes": {
+        "variableClass": "damp aggregate reflection energy and direction",
+        "parameters": [
+          {
+            "material": "Study curb",
+            "reflectionMix": 0.28,
+            "anisotropic": 0.65,
+            "tangent": [
+              0.8,
+              0.6,
+              0
+            ],
+            "albedoRoughnessCoverage": "unchanged"
+          },
+          {
+            "material": "Study pedestrian concrete",
+            "reflectionMix": 0.28,
+            "anisotropic": 0.65,
+            "tangent": [
+              0.8,
+              0.6,
+              0
+            ],
+            "albedoRoughnessCoverage": "unchanged"
+          },
+          {
+            "material": "W2 asphalt with flush crossing paint",
+            "reflectionMix": 0.28,
+            "anisotropic": 0.65,
+            "tangent": [
+              0.8,
+              0.6,
+              0
+            ],
+            "albedoRoughnessCoverage": "unchanged"
+          },
+          {
+            "material": "W2 paving Corner pedestrian apron",
+            "reflectionMix": 0.28,
+            "anisotropic": 0.65,
+            "tangent": [
+              0.8,
+              0.6,
+              0
+            ],
+            "albedoRoughnessCoverage": "unchanged"
+          },
+          {
+            "material": "W2 paving East pedestrian edge",
+            "reflectionMix": 0.28,
+            "anisotropic": 0.65,
+            "tangent": [
+              0.8,
+              0.6,
+              0
+            ],
+            "albedoRoughnessCoverage": "unchanged"
+          },
+          {
+            "material": "W2 paving Hidzu front pavement",
+            "reflectionMix": 0.28,
+            "anisotropic": 0.65,
+            "tangent": [
+              0.8,
+              0.6,
+              0
+            ],
+            "albedoRoughnessCoverage": "unchanged"
+          },
+          {
+            "material": "W2 paving Transit sidewalk",
+            "reflectionMix": 0.28,
+            "anisotropic": 0.65,
+            "tangent": [
+              0.8,
+              0.6,
+              0
+            ],
+            "albedoRoughnessCoverage": "unchanged"
+          }
+        ]
+      },
+      "fingerprint": {
+        "matchesProtected": true,
+        "failures": [],
+        "materialExceptions": [
+          "Study curb",
+          "Study pedestrian concrete",
+          "W2 asphalt with flush crossing paint",
+          "W2 paving Corner pedestrian apron",
+          "W2 paving East pedestrian edge",
+          "W2 paving Hidzu front pavement",
+          "W2 paving Transit sidewalk"
+        ],
+        "preservedObjects": 478,
+        "localEmitterSettings": {},
+        "protectedFileCount": 1040
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-h3-w4/damp-response-19/frame.png",
+        "imageSha256": "f676a5f533d7f5a9ef008a4941401f8b7db7a6195fd76618839ffd53647ea80d",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 19.503,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/damp-response-19/frame.png",
+          "neutralPct": 40.4,
+          "warmPct": 8.0,
+          "coolPct": 51.4,
+          "coolShare": 86.5,
+          "fullBrightnessPct": 0.33305536346255543
+        }
+      },
+      "published": false,
+      "review": "Internal source trial, not standalone publication or acceptance"
+    },
+    {
+      "pass": "shielded-20",
+      "sourceSha256": "9132b83b8b51b0881442a7c2708e81db29da2e75440eeee322ea705241b25834",
+      "source": "art/blender/get205/.generated/hidzu-h3-w4/damp-response-19/scene.blend",
+      "baselineSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "593a8aeed967aee9d9f04158f31e184d851723effb8ec85ea6dcabd49b922cd3",
+      "changes": {
+        "variableClass": "shielded practical emission cone",
+        "parameters": [
+          {
+            "name": "Corner entry downlight",
+            "before": {
+              "energy": 100.0,
+              "spread": 3.1415927410125732
+            },
+            "after": {
+              "energy": 48.0,
+              "spread": 1.1344640254974365,
+              "useNodes": false
+            }
+          },
+          {
+            "name": "Life shop entry downlight",
+            "before": {
+              "energy": 100.0,
+              "spread": 3.1415927410125732
+            },
+            "after": {
+              "energy": 48.0,
+              "spread": 1.1344640254974365,
+              "useNodes": false
+            }
+          },
+          {
+            "name": "Street practical",
+            "before": {
+              "energy": 25.0,
+              "spread": 3.1415927410125732
+            },
+            "after": {
+              "energy": 14.0,
+              "spread": 1.483529806137085,
+              "useNodes": false
+            }
+          },
+          {
+            "name": "Street practical.001",
+            "before": {
+              "energy": 25.0,
+              "spread": 3.1415927410125732
+            },
+            "after": {
+              "energy": 14.0,
+              "spread": 1.483529806137085,
+              "useNodes": false
+            }
+          },
+          {
+            "name": "Street practical.002",
+            "before": {
+              "energy": 25.0,
+              "spread": 3.1415927410125732
+            },
+            "after": {
+              "energy": 14.0,
+              "spread": 1.483529806137085,
+              "useNodes": false
+            }
+          },
+          {
+            "name": "Street practical.003",
+            "before": {
+              "energy": 25.0,
+              "spread": 3.1415927410125732
+            },
+            "after": {
+              "energy": 14.0,
+              "spread": 1.483529806137085,
+              "useNodes": false
+            }
+          },
+          {
+            "name": "Street practical.004",
+            "before": {
+              "energy": 25.0,
+              "spread": 3.1415927410125732
+            },
+            "after": {
+              "energy": 14.0,
+              "spread": 1.483529806137085,
+              "useNodes": false
+            }
+          },
+          {
+            "name": "Wing entry downlight",
+            "before": {
+              "energy": 100.0,
+              "spread": 3.1415927410125732
+            },
+            "after": {
+              "energy": 48.0,
+              "spread": 1.1344640254974365,
+              "useNodes": false
+            }
+          }
+        ],
+        "positionsColorShapeAmbient": "unchanged"
+      },
+      "fingerprint": {
+        "matchesProtected": true,
+        "failures": [],
+        "materialExceptions": [],
+        "preservedObjects": 478,
+        "localEmitterSettings": {
+          "Corner entry downlight": {
+            "before": {
+              "type": "AREA",
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "size_y": 0.11999999731779099,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "size_y": 0.11999999731779099,
+              "spread": 1.1344640254974365,
+              "visibleGlossy": true
+            }
+          },
+          "Life shop entry downlight": {
+            "before": {
+              "type": "AREA",
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "size_y": 0.11999999731779099,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "size_y": 0.11999999731779099,
+              "spread": 1.1344640254974365,
+              "visibleGlossy": true
+            }
+          },
+          "Street practical": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 1.483529806137085,
+              "visibleGlossy": true
+            }
+          },
+          "Street practical.001": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 1.483529806137085,
+              "visibleGlossy": true
+            }
+          },
+          "Street practical.002": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 1.483529806137085,
+              "visibleGlossy": true
+            }
+          },
+          "Street practical.003": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 1.483529806137085,
+              "visibleGlossy": true
+            }
+          },
+          "Street practical.004": {
+            "before": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "DISK",
+              "size": 0.23999999463558197,
+              "size_y": 0.25,
+              "spread": 1.483529806137085,
+              "visibleGlossy": true
+            }
+          },
+          "Wing entry downlight": {
+            "before": {
+              "type": "AREA",
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "size_y": 0.11999999731779099,
+              "spread": 3.1415927410125732,
+              "visibleGlossy": true
+            },
+            "after": {
+              "type": "AREA",
+              "shape": "RECTANGLE",
+              "size": 0.6499999761581421,
+              "size_y": 0.11999999731779099,
+              "spread": 1.1344640254974365,
+              "visibleGlossy": true
+            }
+          }
+        },
+        "protectedFileCount": 1040
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-h3-w4/shielded-20/frame.png",
+        "imageSha256": "23a6458c89fe2b38eb4cbc3bccb9918d75ca9f5791c9a106d172f300761c6389",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 20.334,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/shielded-20/frame.png",
+          "neutralPct": 38.9,
+          "warmPct": 6.8,
+          "coolPct": 54.1,
+          "coolShare": 88.8,
+          "fullBrightnessPct": 0.291423443029736
+        }
+      },
+      "published": false,
+      "review": "Internal source trial, not standalone publication or acceptance"
+    },
+    {
+      "pass": "entrances-21",
+      "sourceSha256": "593a8aeed967aee9d9f04158f31e184d851723effb8ec85ea6dcabd49b922cd3",
+      "source": "art/blender/get205/.generated/hidzu-h3-w4/shielded-20/scene.blend",
+      "baselineSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "b9ac77926101b9e3962e996115eb8100a6be2b626adfea1069e466da5979b770",
+      "changes": {
+        "variableClass": "shielded practical emission cone",
+        "parameters": [
+          {
+            "name": "Corner entry downlight",
+            "before": {
+              "energy": 48.0,
+              "spread": 1.1344640254974365,
+              "color": [
+                1.0,
+                0.4000000059604645,
+                0.11999999731779099
+              ]
+            },
+            "after": {
+              "energy": 110.0,
+              "spread": 1.1344640254974365,
+              "useNodes": false,
+              "color": [
+                1.0,
+                0.550000011920929,
+                0.25999999046325684
+              ]
+            }
+          },
+          {
+            "name": "Life shop entry downlight",
+            "before": {
+              "energy": 48.0,
+              "spread": 1.1344640254974365,
+              "color": [
+                1.0,
+                0.4000000059604645,
+                0.11999999731779099
+              ]
+            },
+            "after": {
+              "energy": 110.0,
+              "spread": 1.1344640254974365,
+              "useNodes": false,
+              "color": [
+                1.0,
+                0.550000011920929,
+                0.25999999046325684
+              ]
+            }
+          },
+          {
+            "name": "Street practical",
+            "before": {
+              "energy": 14.0,
+              "spread": 1.483529806137085,
+              "color": [
+                1.0,
+                0.4000000059604645,
+                0.11999999731779099
+              ]
+            },
+            "after": {
+              "energy": 28.0,
+              "spread": 1.483529806137085,
+              "useNodes": false,
+              "color": [
+                1.0,
+                0.550000011920929,
+                0.25999999046325684
+              ]
+            }
+          },
+          {
+            "name": "Street practical.001",
+            "before": {
+              "energy": 14.0,
+              "spread": 1.483529806137085,
+              "color": [
+                1.0,
+                0.4000000059604645,
+                0.11999999731779099
+              ]
+            },
+            "after": {
+              "energy": 28.0,
+              "spread": 1.483529806137085,
+              "useNodes": false,
+              "color": [
+                1.0,
+                0.550000011920929,
+                0.25999999046325684
+              ]
+            }
+          },
+          {
+            "name": "Street practical.002",
+            "before": {
+              "energy": 14.0,
+              "spread": 1.483529806137085,
+              "color": [
+                1.0,
+                0.4000000059604645,
+                0.11999999731779099
+              ]
+            },
+            "after": {
+              "energy": 28.0,
+              "spread": 1.483529806137085,
+              "useNodes": false,
+              "color": [
+                1.0,
+                0.550000011920929,
+                0.25999999046325684
+              ]
+            }
+          },
+          {
+            "name": "Street practical.003",
+            "before": {
+              "energy": 14.0,
+              "spread": 1.483529806137085,
+              "color": [
+                1.0,
+                0.4000000059604645,
+                0.11999999731779099
+              ]
+            },
+            "after": {
+              "energy": 28.0,
+              "spread": 1.483529806137085,
+              "useNodes": false,
+              "color": [
+                1.0,
+                0.550000011920929,
+                0.25999999046325684
+              ]
+            }
+          },
+          {
+            "name": "Street practical.004",
+            "before": {
+              "energy": 14.0,
+              "spread": 1.483529806137085,
+              "color": [
+                1.0,
+                0.4000000059604645,
+                0.11999999731779099
+              ]
+            },
+            "after": {
+              "energy": 28.0,
+              "spread": 1.483529806137085,
+              "useNodes": false,
+              "color": [
+                1.0,
+                0.550000011920929,
+                0.25999999046325684
+              ]
+            }
+          },
+          {
+            "name": "Wing entry downlight",
+            "before": {
+              "energy": 48.0,
+              "spread": 1.1344640254974365,
+              "color": [
+                1.0,
+                0.4000000059604645,
+                0.11999999731779099
+              ]
+            },
+            "after": {
+              "energy": 110.0,
+              "spread": 1.1344640254974365,
+              "useNodes": false,
+              "color": [
+                1.0,
+                0.550000011920929,
+                0.25999999046325684
+              ]
+            }
+          }
+        ],
+        "positionsShapeAmbient": "unchanged"
+      },
+      "fingerprint": {
+        "matchesProtected": true,
+        "failures": [],
+        "materialExceptions": [],
+        "preservedObjects": 478,
+        "localEmitterSettings": {},
+        "protectedFileCount": 1040
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-h3-w4/entrances-21/frame.png",
+        "imageSha256": "b7a9689bc916e0de6096135959035eba3fb3d144e59fafd0a3ba6536587b58e1",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 19.034,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/entrances-21/frame.png",
+          "neutralPct": 39.5,
+          "warmPct": 6.6,
+          "coolPct": 53.6,
+          "coolShare": 89.1,
+          "fullBrightnessPct": 0.296508257739088
+        }
+      },
+      "published": false,
+      "review": "Internal source trial, not standalone publication or acceptance"
+    },
+    {
+      "pass": "warm-entries-22",
+      "sourceSha256": "b9ac77926101b9e3962e996115eb8100a6be2b626adfea1069e466da5979b770",
+      "source": "art/blender/get205/.generated/hidzu-h3-w4/entrances-21/scene.blend",
+      "baselineSha256": "60c47833803c04a0ea4ec7d51ca26e58d0def3caa0e7307ca00a8935d31fad1c",
+      "sceneSha256": "c93db8e50476d6fdf3d7e237a807e017230f94cebe28fd9cebaa3ccb796f6adb",
+      "changes": {
+        "variableClass": "shielded practical emission cone",
+        "parameters": [
+          {
+            "name": "Corner entry downlight",
+            "before": {
+              "energy": 110.0,
+              "spread": 1.1344640254974365,
+              "color": [
+                1.0,
+                0.550000011920929,
+                0.25999999046325684
+              ]
+            },
+            "after": {
+              "energy": 90.0,
+              "spread": 1.1344640254974365,
+              "useNodes": false,
+              "color": [
+                1.0,
+                0.3799999952316284,
+                0.11999999731779099
+              ]
+            }
+          },
+          {
+            "name": "Life shop entry downlight",
+            "before": {
+              "energy": 110.0,
+              "spread": 1.1344640254974365,
+              "color": [
+                1.0,
+                0.550000011920929,
+                0.25999999046325684
+              ]
+            },
+            "after": {
+              "energy": 90.0,
+              "spread": 1.1344640254974365,
+              "useNodes": false,
+              "color": [
+                1.0,
+                0.3799999952316284,
+                0.11999999731779099
+              ]
+            }
+          },
+          {
+            "name": "Street practical",
+            "before": {
+              "energy": 28.0,
+              "spread": 1.483529806137085,
+              "color": [
+                1.0,
+                0.550000011920929,
+                0.25999999046325684
+              ]
+            },
+            "after": {
+              "energy": 28.0,
+              "spread": 1.483529806137085,
+              "useNodes": false,
+              "color": [
+                1.0,
+                0.3799999952316284,
+                0.11999999731779099
+              ]
+            }
+          },
+          {
+            "name": "Street practical.001",
+            "before": {
+              "energy": 28.0,
+              "spread": 1.483529806137085,
+              "color": [
+                1.0,
+                0.550000011920929,
+                0.25999999046325684
+              ]
+            },
+            "after": {
+              "energy": 28.0,
+              "spread": 1.483529806137085,
+              "useNodes": false,
+              "color": [
+                1.0,
+                0.3799999952316284,
+                0.11999999731779099
+              ]
+            }
+          },
+          {
+            "name": "Street practical.002",
+            "before": {
+              "energy": 28.0,
+              "spread": 1.483529806137085,
+              "color": [
+                1.0,
+                0.550000011920929,
+                0.25999999046325684
+              ]
+            },
+            "after": {
+              "energy": 28.0,
+              "spread": 1.483529806137085,
+              "useNodes": false,
+              "color": [
+                1.0,
+                0.3799999952316284,
+                0.11999999731779099
+              ]
+            }
+          },
+          {
+            "name": "Street practical.003",
+            "before": {
+              "energy": 28.0,
+              "spread": 1.483529806137085,
+              "color": [
+                1.0,
+                0.550000011920929,
+                0.25999999046325684
+              ]
+            },
+            "after": {
+              "energy": 28.0,
+              "spread": 1.483529806137085,
+              "useNodes": false,
+              "color": [
+                1.0,
+                0.3799999952316284,
+                0.11999999731779099
+              ]
+            }
+          },
+          {
+            "name": "Street practical.004",
+            "before": {
+              "energy": 28.0,
+              "spread": 1.483529806137085,
+              "color": [
+                1.0,
+                0.550000011920929,
+                0.25999999046325684
+              ]
+            },
+            "after": {
+              "energy": 28.0,
+              "spread": 1.483529806137085,
+              "useNodes": false,
+              "color": [
+                1.0,
+                0.3799999952316284,
+                0.11999999731779099
+              ]
+            }
+          },
+          {
+            "name": "Wing entry downlight",
+            "before": {
+              "energy": 110.0,
+              "spread": 1.1344640254974365,
+              "color": [
+                1.0,
+                0.550000011920929,
+                0.25999999046325684
+              ]
+            },
+            "after": {
+              "energy": 90.0,
+              "spread": 1.1344640254974365,
+              "useNodes": false,
+              "color": [
+                1.0,
+                0.3799999952316284,
+                0.11999999731779099
+              ]
+            }
+          }
+        ],
+        "positionsShapeAmbient": "unchanged"
+      },
+      "fingerprint": {
+        "matchesProtected": true,
+        "failures": [],
+        "materialExceptions": [],
+        "preservedObjects": 478,
+        "localEmitterSettings": {},
+        "protectedFileCount": 1040
+      },
+      "render": {
+        "image": "art/blender/get205/.generated/hidzu-h3-w4/warm-entries-22/frame.png",
+        "imageSha256": "d98b005a3fc286454c8143ca129d52129bf2636ef4819dbf03e70896d7a6a7ee",
+        "width": 1586,
+        "height": 992,
+        "samples": 48,
+        "seconds": 18.51,
+        "devices": [
+          "Apple M1 Max (GPU - 32 cores)"
+        ],
+        "metrics": {
+          "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/warm-entries-22/frame.png",
+          "neutralPct": 39.0,
+          "warmPct": 7.4,
+          "coolPct": 53.3,
+          "coolShare": 87.8,
+          "fullBrightnessPct": 0.2969531790261563
+        }
+      },
+      "published": false,
+      "review": "Chosen for full local runtime review; not user accepted"
+    }
+  ],
+  "liveAccepted": false,
+  "palettePolicy": "Measurements reported honestly; W1/W2 thresholds are historical, not W4 acceptance.",
+  "status": "published-awaiting-Deus-visual-review",
+  "next": "Deus live visual review against H3; closeout and commit only after acceptance and authorization.",
+  "export": {
+    "status": "complete",
+    "sourceSha256": "556fdef0d8e2006935a1ee08951f7e50773cb97703013cb533d90b122b29072a",
+    "plates": [
+      {
+        "id": "world",
+        "seconds": 114.837,
+        "samples": 256,
+        "width": 3172,
+        "height": 1984,
+        "sha256": "07f2164c8b8dfc69b18dd546d4dbce538f25de31c559478cb51cff097b06eb3a"
+      },
+      {
+        "id": "corner",
+        "seconds": 48.686,
+        "samples": 256,
+        "width": 3172,
+        "height": 1984,
+        "sha256": "24563f13bddf38c0226e756471de0976b35a06cb42cf735b1d6d19fd4b2a456f"
+      },
+      {
+        "id": "life",
+        "seconds": 37.31,
+        "samples": 256,
+        "width": 3172,
+        "height": 1984,
+        "sha256": "90b2830f753ab1d9389600fc119dd8f195cb96ccaf151a333641522495bbd19d"
+      },
+      {
+        "id": "east",
+        "seconds": 39.642,
+        "samples": 256,
+        "width": 3172,
+        "height": 1984,
+        "sha256": "4906e97e15da27e77870dc1b12dc4b283733e1bd4c763d6952a4599b5df4baed"
+      },
+      {
+        "id": "foreground",
+        "seconds": 42.346,
+        "samples": 256,
+        "width": 3172,
+        "height": 1984,
+        "sha256": "485e42c909cde71cb16babd59e08e0b4848d6d73fb66ec4b00fddf741a7cb237"
+      },
+      {
+        "id": "shelter",
+        "seconds": 27.115,
+        "samples": 256,
+        "width": 3172,
+        "height": 1984,
+        "sha256": "094af0a1a07085970b1e293e29224777860e1728340b9d51b635863db5b57ac4"
+      },
+      {
+        "id": "wall",
+        "seconds": 30.511,
+        "samples": 256,
+        "width": 3172,
+        "height": 1984,
+        "sha256": "4bba4d45bf06fae5d7218d7e313a96d5a1f4915e87ed852379ff54d37976fa7c"
+      },
+      {
+        "id": "barrier",
+        "seconds": 26.85,
+        "samples": 256,
+        "width": 3172,
+        "height": 1984,
+        "sha256": "2ec759043fb5121e5b0ce97388db13e5845e94384b466658a5e0fe61d6028d8a"
+      },
+      {
+        "id": "locker",
+        "seconds": 25.122,
+        "samples": 256,
+        "width": 3172,
+        "height": 1984,
+        "sha256": "17c70194ff6cdfac7bb8513bfe97a124159b8d50cc21279bed56df9a9018e4a5"
+      }
+    ],
+    "layerRegistrationUnchanged": true,
+    "fingerprintDiff": "All 478 object transforms/meshes, camera and frozen pipeline exact; local emitter settings recorded separately",
+    "downsample": "Lanczos 3172x1984 to 1586x992",
+    "alignment": [
+      {
+        "layer": "corner",
+        "bestOffsetLogicalPixels": [
+          0,
+          0
+        ],
+        "unshiftedMismatchPct": 0.06521274864743928
+      },
+      {
+        "layer": "life",
+        "bestOffsetLogicalPixels": [
+          0,
+          0
+        ],
+        "unshiftedMismatchPct": 0.020847740308343164
+      },
+      {
+        "layer": "east",
+        "bestOffsetLogicalPixels": [
+          0,
+          0
+        ],
+        "unshiftedMismatchPct": 0.008008583167229386
+      },
+      {
+        "layer": "foreground",
+        "bestOffsetLogicalPixels": [
+          0,
+          0
+        ],
+        "unshiftedMismatchPct": 0.004639893422283692
+      },
+      {
+        "layer": "shelter",
+        "bestOffsetLogicalPixels": [
+          0,
+          1
+        ],
+        "unshiftedMismatchPct": 0.22004535654720744
+      },
+      {
+        "layer": "wall",
+        "bestOffsetLogicalPixels": [
+          0,
+          0
+        ],
+        "unshiftedMismatchPct": 0.01194931456697718
+      },
+      {
+        "layer": "barrier",
+        "bestOffsetLogicalPixels": [
+          0,
+          0
+        ],
+        "unshiftedMismatchPct": 0.00044492128706829923
+      },
+      {
+        "layer": "locker",
+        "bestOffsetLogicalPixels": [
+          0,
+          0
+        ],
+        "unshiftedMismatchPct": 0.0
+      }
+    ],
+    "assembledMetrics": {
+      "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/export-23/final-assembled-1x.png",
+      "neutralPct": 39.8,
+      "warmPct": 7.2,
+      "coolPct": 52.7,
+      "coolShare": 88.0,
+      "fullBrightnessPct": 0.2870377903429199
+    },
+    "outputs": {
+      "art/blender/get205/.generated/hidzu-h3-w4/export-23/plates/1x/barrier.png": "31194ff71054e66e5946d53a436462be74a34eb8f31b86fbb225224a638e51f6",
+      "art/blender/get205/.generated/hidzu-h3-w4/export-23/plates/1x/corner.png": "7265324b683e81141656d40d47b1a39ae871a5401a575c4a10e0d94065527f37",
+      "art/blender/get205/.generated/hidzu-h3-w4/export-23/plates/1x/east.png": "bf8c36e32395f75dd1b5f272e406d99a03b0f8da8628f4b1c04ef85842e5cc19",
+      "art/blender/get205/.generated/hidzu-h3-w4/export-23/plates/1x/foreground.png": "048ae569ce1eecead10b64bf4dfdae3839709b1b7fb756581060c16b29020fe7",
+      "art/blender/get205/.generated/hidzu-h3-w4/export-23/plates/1x/life.png": "dd2e108c0d771f8e607e16e04ed3b91761fa23aa0a68f7954ebbd5f3c77f79f5",
+      "art/blender/get205/.generated/hidzu-h3-w4/export-23/plates/1x/locker.png": "c475c517c7782318d8352d8cd16fe8de318c19927ad8a5151b6d7b7f09c6a38a",
+      "art/blender/get205/.generated/hidzu-h3-w4/export-23/plates/1x/manifest.json": "2e93ad8c41bfb2d0460766b45d4ccbfbbbdaf99a52d3784ff25c0c06b59132ca",
+      "art/blender/get205/.generated/hidzu-h3-w4/export-23/plates/1x/shelter.png": "d58d8784e8026f4f3d061a5f5874c4d8517108bcc78d20fbdbe4235977719de5",
+      "art/blender/get205/.generated/hidzu-h3-w4/export-23/plates/1x/wall.png": "58ed0569acc25ece876aa4a90138b5311872fce2b912c3ab5ca1c465e97d3da7",
+      "art/blender/get205/.generated/hidzu-h3-w4/export-23/plates/1x/world.png": "5acd0334a47936748dfb3dcb1d999737ba9f62f541301cecb57d1451c3d1223f",
+      "art/blender/get205/.generated/hidzu-h3-w4/export-23/plates/2x/barrier.png": "2ec759043fb5121e5b0ce97388db13e5845e94384b466658a5e0fe61d6028d8a",
+      "art/blender/get205/.generated/hidzu-h3-w4/export-23/plates/2x/corner.png": "24563f13bddf38c0226e756471de0976b35a06cb42cf735b1d6d19fd4b2a456f",
+      "art/blender/get205/.generated/hidzu-h3-w4/export-23/plates/2x/east.png": "4906e97e15da27e77870dc1b12dc4b283733e1bd4c763d6952a4599b5df4baed",
+      "art/blender/get205/.generated/hidzu-h3-w4/export-23/plates/2x/foreground.png": "485e42c909cde71cb16babd59e08e0b4848d6d73fb66ec4b00fddf741a7cb237",
+      "art/blender/get205/.generated/hidzu-h3-w4/export-23/plates/2x/life.png": "90b2830f753ab1d9389600fc119dd8f195cb96ccaf151a333641522495bbd19d",
+      "art/blender/get205/.generated/hidzu-h3-w4/export-23/plates/2x/locker.png": "17c70194ff6cdfac7bb8513bfe97a124159b8d50cc21279bed56df9a9018e4a5",
+      "art/blender/get205/.generated/hidzu-h3-w4/export-23/plates/2x/manifest.json": "2e93ad8c41bfb2d0460766b45d4ccbfbbbdaf99a52d3784ff25c0c06b59132ca",
+      "art/blender/get205/.generated/hidzu-h3-w4/export-23/plates/2x/shelter.png": "094af0a1a07085970b1e293e29224777860e1728340b9d51b635863db5b57ac4",
+      "art/blender/get205/.generated/hidzu-h3-w4/export-23/plates/2x/wall.png": "4bba4d45bf06fae5d7218d7e313a96d5a1f4915e87ed852379ff54d37976fa7c",
+      "art/blender/get205/.generated/hidzu-h3-w4/export-23/plates/2x/world.png": "07f2164c8b8dfc69b18dd546d4dbce538f25de31c559478cb51cff097b06eb3a",
+      "art/blender/get205/.generated/hidzu-h3-w4/export-23/plates/manifest.json": "2e93ad8c41bfb2d0460766b45d4ccbfbbbdaf99a52d3784ff25c0c06b59132ca"
+    },
+    "colourGate": {
+      "policy": "W4 live reference acceptance pending",
+      "measurements": {
+        "image": "/Users/deus/Projects/The Getaway/art/blender/get205/.generated/hidzu-h3-w4/export-23/final-assembled-1x.png",
+        "neutralPct": 39.8,
+        "warmPct": 7.2,
+        "coolPct": 52.7,
+        "coolShare": 88.0,
+        "fullBrightnessPct": 0.2870377903429199
+      },
+      "sourceSha256": "556fdef0d8e2006935a1ee08951f7e50773cb97703013cb533d90b122b29072a",
+      "historicalW1ThresholdsClaimed": false
+    },
+    "directory": "art/blender/get205/.generated/hidzu-h3-w4/export-23",
+    "emitterSettingsDiff": {
+      "Corner entry downlight": {
+        "before": {
+          "type": "AREA",
+          "shape": "DISK",
+          "size": 0.4000000059604645,
+          "size_y": 0.25,
+          "spread": 3.1415927410125732,
+          "visibleGlossy": true
+        },
+        "after": {
+          "type": "AREA",
+          "shape": "RECTANGLE",
+          "size": 0.6499999761581421,
+          "size_y": 0.11999999731779099,
+          "spread": 1.1344640254974365,
+          "visibleGlossy": true
+        }
+      },
+      "Life shop entry downlight": {
+        "before": {
+          "type": "AREA",
+          "shape": "DISK",
+          "size": 0.4000000059604645,
+          "size_y": 0.25,
+          "spread": 3.1415927410125732,
+          "visibleGlossy": true
+        },
+        "after": {
+          "type": "AREA",
+          "shape": "RECTANGLE",
+          "size": 0.6499999761581421,
+          "size_y": 0.11999999731779099,
+          "spread": 1.1344640254974365,
+          "visibleGlossy": true
+        }
+      },
+      "Street practical": {
+        "before": {
+          "type": "AREA",
+          "shape": "DISK",
+          "size": 1.100000023841858,
+          "size_y": 0.25,
+          "spread": 3.1415927410125732,
+          "visibleGlossy": true
+        },
+        "after": {
+          "type": "AREA",
+          "shape": "DISK",
+          "size": 0.23999999463558197,
+          "size_y": 0.25,
+          "spread": 1.483529806137085,
+          "visibleGlossy": true
+        }
+      },
+      "Street practical.001": {
+        "before": {
+          "type": "AREA",
+          "shape": "DISK",
+          "size": 1.100000023841858,
+          "size_y": 0.25,
+          "spread": 3.1415927410125732,
+          "visibleGlossy": true
+        },
+        "after": {
+          "type": "AREA",
+          "shape": "DISK",
+          "size": 0.23999999463558197,
+          "size_y": 0.25,
+          "spread": 1.483529806137085,
+          "visibleGlossy": true
+        }
+      },
+      "Street practical.002": {
+        "before": {
+          "type": "AREA",
+          "shape": "DISK",
+          "size": 1.100000023841858,
+          "size_y": 0.25,
+          "spread": 3.1415927410125732,
+          "visibleGlossy": true
+        },
+        "after": {
+          "type": "AREA",
+          "shape": "DISK",
+          "size": 0.23999999463558197,
+          "size_y": 0.25,
+          "spread": 1.483529806137085,
+          "visibleGlossy": true
+        }
+      },
+      "Street practical.003": {
+        "before": {
+          "type": "AREA",
+          "shape": "DISK",
+          "size": 1.100000023841858,
+          "size_y": 0.25,
+          "spread": 3.1415927410125732,
+          "visibleGlossy": true
+        },
+        "after": {
+          "type": "AREA",
+          "shape": "DISK",
+          "size": 0.23999999463558197,
+          "size_y": 0.25,
+          "spread": 1.483529806137085,
+          "visibleGlossy": true
+        }
+      },
+      "Street practical.004": {
+        "before": {
+          "type": "AREA",
+          "shape": "DISK",
+          "size": 1.100000023841858,
+          "size_y": 0.25,
+          "spread": 3.1415927410125732,
+          "visibleGlossy": true
+        },
+        "after": {
+          "type": "AREA",
+          "shape": "DISK",
+          "size": 0.23999999463558197,
+          "size_y": 0.25,
+          "spread": 1.483529806137085,
+          "visibleGlossy": true
+        }
+      },
+      "Wing entry downlight": {
+        "before": {
+          "type": "AREA",
+          "shape": "DISK",
+          "size": 0.4000000059604645,
+          "size_y": 0.25,
+          "spread": 3.1415927410125732,
+          "visibleGlossy": true
+        },
+        "after": {
+          "type": "AREA",
+          "shape": "RECTANGLE",
+          "size": 0.6499999761581421,
+          "size_y": 0.11999999731779099,
+          "spread": 1.1344640254974365,
+          "visibleGlossy": true
+        }
+      }
+    },
+    "exporterSha256": "a5d8b0c71c20a8a9414aa7ca2da3e05928d61a70110ef1ccf84bac3d57ba16e2",
+    "published": true,
+    "publicationReceipt": "output/get231/refinement-1025/publication.json",
+    "currentW2Registration": [
+      {
+        "layer": "corner",
+        "offset": [
+          0,
+          0
+        ],
+        "mismatchPct": 0.000572041654802099
+      },
+      {
+        "layer": "life",
+        "offset": [
+          0,
+          0
+        ],
+        "mismatchPct": 0.00019068055160069967
+      },
+      {
+        "layer": "east",
+        "offset": [
+          0,
+          0
+        ],
+        "mismatchPct": 0.00044492128706829923
+      },
+      {
+        "layer": "foreground",
+        "offset": [
+          0,
+          0
+        ],
+        "mismatchPct": 0.0005084814709351991
+      },
+      {
+        "layer": "shelter",
+        "offset": [
+          0,
+          0
+        ],
+        "mismatchPct": 0.00038136110320139934
+      },
+      {
+        "layer": "wall",
+        "offset": [
+          0,
+          0
+        ],
+        "mismatchPct": 0.0
+      },
+      {
+        "layer": "barrier",
+        "offset": [
+          0,
+          0
+        ],
+        "mismatchPct": 0.0
+      },
+      {
+        "layer": "locker",
+        "offset": [
+          0,
+          0
+        ],
+        "mismatchPct": 0.0
+      }
+    ]
+  },
+  "liveReview": {
+    "date": "2026-10-25",
+    "evidence": "output/get231/refinement-1025/verification.json",
+    "comparison": "output/get231/review/index.html",
+    "matchedBeforeAfter": "18:30 / 1672x941 / initial location and unchanged HUD",
+    "referenceComparison": "Exact H3 / ordinary New Game plus cleanVisual and overview",
+    "acceptance": false,
+    "remainingVisualGap": "Reflections remain more restrained than H3; reference facade glazing/actors/staging not replaced."
+  },
+  "activeCandidate": "warm-entries-22",
+  "requesterAcceptance": false,
+  "notes": [
+    "H3 material/light authority only; no composition, HUD, actor, camera or pipeline edits.",
+    "Reflected light fixture strength and shader experiments were not sufficient; final recipe localizes existing emitter cones.",
+    "The initial export-06 live candidate was not accepted; follow-up before files retained in output/get231/refinement-1025/."
+  ]
+}

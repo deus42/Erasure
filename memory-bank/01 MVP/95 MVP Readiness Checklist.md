@@ -10,6 +10,8 @@ canonical: true
 
 Current delivery checkpoint — 2026-10-23, main `54018af5`: the accepted HIDZU composition has a playable mission and committed Block 1 HUD, wet light, Y1 systems, V4a/V4b dialogue and V5/E1 endings. W2 r5 is accepted by Deus and published on 5174 with lint and build passing (implementation commit awaits Deus); W3, C1/C2, Y2, A1 and the complete current first-human slice acceptance remain open. This is a documentation/evidence reconciliation, not a fresh playtest or full-MVP acceptance.
 
+W4 follow-up — 2026-10-25: GET-231 `warm-entries-22 / export-23` replaces the unaccepted first candidate locally on 5174. Light is concentrated at entrances; detached road pools are reduced. Matched 18:30 before/after, exact H3 comparison, live Lira/stop/checkpoint/service approach, occlusion, zoom, 1280×720/DPR2 and Restart were inspected. Geometry, camera, HUD, actors and pipeline remain unchanged; eight existing light emitter settings are recorded exceptions. H3 still has richer reflected light. Deus accepted the H3 look for Demo 0.1 on 2026-11-22 («Accept H3»); closeout lint/build and the implementation commit remain pending; W3 stays parked. Evidence and limits: [[../../progress/GET-231|GET-231]], `output/get231/refinement-1025/verification.json`. This is not full-slice acceptance.
+
 This ledger reports evidence against the current Tokyo escape specification. It does not treat the rejected rewrite, green legacy tests, generated assets, or earlier completion claims as proof of the new slice.
 
 Detailed acceptance scenarios live in [[13 Level 0 Content and State Matrix]] and this ledger. Current product rules live in [[Game Design]], [[10 MVP Spine]], [[11 Level 0 Vertical Slice Contract]], and the per-system specifications.
