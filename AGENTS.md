@@ -31,7 +31,7 @@ Deus owns this block; the lead keeps it current.
   - the HUD redesign mockup (2026-10-31);
   - A1 audio;
   - further H3 tuning.
-- **Review host: `https://untagged.exmachina`** (Deus 2026-11-22: «зроби домен untagged.exmachina і завжди публікуй туди мені для перевірки»). Every build or review page shown to Deus is published there first, and the link goes to him. The setup and publish command are in `docs/ops/review-host.md` once task T7 lands.
+- **Review host: `https://untagged.exmachina`** (Deus 2026-11-22: «зроби домен untagged.exmachina і завжди публікуй туди мені для перевірки»). Every build or review page shown to Deus is published there first, and the link goes to him. Publish with `scripts/publish-review.py [YYYY-MM-DD]` from the repo root; setup, rollback and checks are in `docs/ops/review-host.md`. `/version.json` shows which commit is live.
 - **Permissions:**
   - commit: during Clean slate, the lead commits each verified pass without asking (Deus 2026-11-22: «Так, коміть сам»); otherwise ask Deus each time;
   - push: never without Deus;
