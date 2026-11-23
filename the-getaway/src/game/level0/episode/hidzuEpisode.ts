@@ -1,9 +1,10 @@
 import { LEVEL0_DIALOGUE_COPY } from '../../../content/levels/level0/dialogueCopy';
 import { HIDZU_CAMERA_TERMINAL, observeHidzuNetwork, type HidzuEveningConditions } from './hidzuNetwork';
 import type { WorldPoint } from '../layout/types';
-import { HIDZU_ACCEPTED_GEOMETRY as geometry } from './hidzuAcceptedGeometry';
+import { AUGUST_ANCHORS, AUGUST_FOOTPRINTS, AUGUST_POST, AUGUST_STREETS, inAlleyCover, inQueue, onApron } from './augustGeometry';
+import { isPointInPolygon } from '../layout/validator';
 
-export const HIDZU_EPISODE_VERSION = 'hidzu-accepted-2026-10-16';
+export const HIDZU_EPISODE_VERSION = 'hidzu-august-2026-11-22';
 // OPEN-INT-001: reversible six-second extraction trial in the accepted episode.
 export const EPISODE_EXTRACTION_SECONDS = 6;
 export interface EpisodeProgress {
@@ -20,7 +21,7 @@ export interface EpisodeProgress {
 }
 // OPEN-SUR-003: reversible episode-local search/recovery tuning.
 export const EPISODE_SEARCH_SECONDS = 8;
-// Eight seconds facing away at the rear allow the six-second latch and a readable retreat.
+// The bay inspection leaves time for the six-second latch and the return crossing.
 export const EPISODE_PATROL_CYCLE_SECONDS = 26;
 export const EPISODE_PURSUIT_RECOVERY_SECONDS = 4;
 export const EPISODE_SUSPICIOUS_RECOVERY_SECONDS = 3;
@@ -62,75 +63,49 @@ export const resumeHidzuEpisode = (state: HidzuEpisodeState): HidzuEpisodeState 
     interruptions: progress.interruptions + Number(interrupted),
   }};
 };
-export interface EpisodeRect { x: number; y: number; w: number; h: number }
-// The hero starts at the safehouse door: the corner building's street entrance (Deus, 2026-10-19).
-export const EPISODE_SPAWN = { x: -3.75, y: 6.3 };
-export const EPISODE_CONTACT = { x: -7.59873, y: 3.52697 };
-export const EPISODE_GATE = { x: -.2, y: 12.8 };
-export const EPISODE_SECURITY = { x: -2.41887, y: 13.11089 };
-export const EPISODE_CACHE = { x: 1.1, y: 17.4 };
-export const EPISODE_TRANSIT = [{x:-5.36744,y:-4.11208},{x:-4.33407,y:-4.01563}];
-// Ground-level native facade sections, exported from the accepted scene.
-export const EPISODE_FOOTPRINTS = geometry.footprints;
-export const EPISODE_BLOCKERS: EpisodeRect[] = [
-  {x:-.32,y:10.68,w:.24,h:4.24}, // Physical barrier arm and posts.
-  {x:2.66,y:3.89,w:.52,h:5.79}, // Reference frontage screen.
-  {x:-5.49,y:-5.03,w:.14,h:3.06}, // Transit rear glazing.
-];
-// GET-224: collision-only closures; accepted source geometry and sight stay unchanged.
-export const EPISODE_SERVICE_GATE: EpisodeRect = {x:-.32,y:10.4,w:6.5,h:.28};
-export const EPISODE_NORTH_CLOSURE: EpisodeRect = {x:-.32,y:14.92,w:.24,h:6.58};
-const distance = (a: WorldPoint, b: WorldPoint): number => Math.hypot(a.x-b.x,a.y-b.y);
-export const insidePolygon = (p:WorldPoint,polygon:WorldPoint[]):boolean => {
-  let inside=false;
-  for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
-    const a=polygon[i],b=polygon[j];
-    if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)inside=!inside;
-  }
-  return inside;
-};
-const nearEdge=(p:WorldPoint,a:WorldPoint,b:WorldPoint,radius:number):boolean=>{
-  const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;
-  const t=l?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l)):0;
-  return distance(p,{x:a.x+dx*t,y:a.y+dy*t})<radius;
-};
-const hitsSource=(p:WorldPoint,radius:number):boolean=>EPISODE_FOOTPRINTS.some(({polygon})=>
-  insidePolygon(p,polygon)||polygon.some((a,i)=>nearEdge(p,a,polygon[(i+1)%polygon.length],radius)));
-/** A closing gate lets an existing occupant step out; it never grants delivery access. */
-export const episodeGateOccupied = (p:WorldPoint,radius=.22):boolean => {
-  const arm=EPISODE_BLOCKERS[0];
-  return p.x>arm.x-radius&&p.x<arm.x+arm.w+radius&&p.y>arm.y-radius&&p.y<arm.y+arm.h+radius;
-};
-export const episodeWalkable = (p: WorldPoint, radius=.22, publicAuthorized=false, serviceGapOpen=false): boolean => {
-  const px=geometry.origin.x+(p.x+p.y)*(geometry.axisX.x-geometry.origin.x);
-  const py=geometry.origin.y+(p.x-p.y)*(geometry.axisX.y-geometry.origin.y);
-  return px>65&&px<1505&&py>365&&py<900&&!hitsSource(p,radius)&&![...EPISODE_BLOCKERS.slice(publicAuthorized ? 1 : 0), EPISODE_NORTH_CLOSURE, ...(serviceGapOpen?[]:[EPISODE_SERVICE_GATE])].some(r=>
-    p.x>r.x-radius&&p.x<r.x+r.w+radius&&p.y>r.y-radius&&p.y<r.y+r.h+radius);
-};
-/** Source footprints along the camera ground ray; sprite alpha decides actual screen overlap. */
-export const episodeOccludingSources=(p:WorldPoint):string[]=>{
-  const rayHits=(polygon:WorldPoint[]):boolean=>polygon.some((a,i)=>{
-    const b=polygon[(i+1)%polygon.length],ex=b.x-a.x,ey=b.y-a.y,det=ey+ex;
-    if(Math.abs(det)<1e-8)return false;
-    const dx=a.x-p.x,dy=a.y-p.y;
-    const t=(dx*ey-dy*ex)/det,u=-(dx+dy)/det;
-    return t>0&&t<28&&u>=0&&u<=1;
+export const EPISODE_SPAWN = AUGUST_ANCHORS.safehouse;
+export const EPISODE_CONTACT = AUGUST_ANCHORS.brant;
+export const EPISODE_SECURITY = AUGUST_POST.fixedGuard;
+export const EPISODE_CACHE = AUGUST_ANCHORS.cache;
+export const EPISODE_TRANSIT = [AUGUST_POST.commuter, AUGUST_ANCHORS.naila];
+
+const distance = (a: WorldPoint, b: WorldPoint): number => Math.hypot(a.x - b.x, a.y - b.y);
+
+function touches(point: WorldPoint, polygon: WorldPoint[], radius: number): boolean {
+  if (isPointInPolygon(point, polygon)) return true;
+  return polygon.some((a, i) => {
+    const b = polygon[(i + 1) % polygon.length];
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const t = Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / (dx * dx + dy * dy)));
+    return Math.hypot(point.x - a.x - t * dx, point.y - a.y - t * dy) < radius;
   });
-  const ids=EPISODE_FOOTPRINTS.filter(f=>rayHits(f.polygon)).map(f=>f.id);
-  const w=EPISODE_BLOCKERS[1];
-  if(rayHits([{x:w.x,y:w.y},{x:w.x+w.w,y:w.y},{x:w.x+w.w,y:w.y+w.h},{x:w.x,y:w.y+w.h}]))ids.push('wall');
-  return ids;
-};
-export const episodeGroundHeight=(p:WorldPoint):number=>
-  geometry.pavements.some(({polygon})=>insidePolygon(p,polygon))||
-  (p.x>-11.55&&p.x<-1.25&&p.y>12.85&&p.y<24.15) ? .14 : 0;
+}
+
+export const episodeGateOccupied = (p: WorldPoint, radius = .22): boolean =>
+  touches(p, AUGUST_POST.publicMouth.polygon, radius);
+
+export function episodeWalkable(p: WorldPoint, radius = .22, publicAuthorized = false, serviceGapOpen = false): boolean {
+  return AUGUST_STREETS.some(({ polygon }) => isPointInPolygon(p, polygon)) &&
+    !AUGUST_FOOTPRINTS.some(({ polygon }) => touches(p, polygon, radius)) &&
+    (publicAuthorized || !episodeGateOccupied(p, radius)) &&
+    (serviceGapOpen || !touches(p, AUGUST_POST.serviceMouth.polygon, radius));
+}
 
 export const guardPose = (seconds: number): { position: WorldPoint; facing: WorldPoint } => {
-  const phase=seconds%EPISODE_PATROL_CYCLE_SECONDS;
-  if(phase<8)return {position:{x:.8,y:19-phase*.75},facing:{x:0,y:-1}};
-  if(phase<10)return {position:{x:.8,y:13},facing:{x:1,y:0}};
-  if(phase<18)return {position:{x:.8,y:13+(phase-10)*.75},facing:{x:0,y:1}};
-  return {position:{x:.8,y:19},facing:{x:-1,y:0}};
+  const phase = seconds % EPISODE_PATROL_CYCLE_SECONDS;
+  const { patrolNear, patrolFar } = AUGUST_POST;
+  const away = directionTo(patrolNear, patrolFar, { x: 0, y: 1 });
+  const toward = { x: -away.x, y: -away.y };
+  // Check the service mouth, walk the apron, inspect the bay, then return.
+  const leave = 12, reachBay = 16, returnFromBay = 23;
+  if (phase < leave) return { position: patrolNear, facing: toward };
+  const returning = phase >= returnFromBay;
+  const fraction = returning ? 1 - (phase - returnFromBay) / (EPISODE_PATROL_CYCLE_SECONDS - returnFromBay)
+    : Math.min(1, (phase - leave) / (reachBay - leave));
+  return {
+    position: { x: patrolNear.x + (patrolFar.x - patrolNear.x) * fraction, y: patrolNear.y + (patrolFar.y - patrolNear.y) * fraction },
+    facing: returning ? toward : away,
+  };
 };
 export const episodeGuardPose = (state: HidzuEpisodeState): {position: WorldPoint; facing: WorldPoint} => ({
   position: state.guardPosition,
@@ -146,7 +121,7 @@ const moveGuard = (from: WorldPoint, to: WorldPoint, dt: number): WorldPoint => 
   const amount = Math.min(.75*dt,d);
   const direction = directionTo(from,to,{x:0,y:0});
   const next = {x:from.x+direction.x*amount,y:from.y+direction.y*amount};
-  return next.y >= 10.7 && episodeWalkable(next) ? next : from;
+  return onApron(next) && episodeWalkable(next, .22, true, true) ? next : from;
 };
 
 export const createHidzuEpisode = (operation: HidzuEpisodeState['operation']): HidzuEpisodeState => ({
@@ -162,9 +137,7 @@ export const createHidzuEpisode = (operation: HidzuEpisodeState['operation']): H
 /** Analytic line of sight against the same source ground contours as collision. */
 export const episodeSightDistance=(origin:WorldPoint,direction:WorldPoint,range=6.4):number=>{
   let nearest=range;
-  const polygons=EPISODE_FOOTPRINTS.map(f=>f.polygon);
-  for(const r of EPISODE_BLOCKERS.slice(1))polygons.push([{x:r.x,y:r.y},{x:r.x+r.w,y:r.y},{x:r.x+r.w,y:r.y+r.h},{x:r.x,y:r.y+r.h}]);
-  for(const polygon of polygons)for(let i=0;i<polygon.length;i++){
+  for(const {polygon} of AUGUST_FOOTPRINTS)for(let i=0;i<polygon.length;i++){
     const a=polygon[i],b=polygon[(i+1)%polygon.length],ex=b.x-a.x,ey=b.y-a.y;
     const det=direction.x*ey-direction.y*ex;if(Math.abs(det)<1e-8)continue;
     const dx=a.x-origin.x,dy=a.y-origin.y;
@@ -210,7 +183,7 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
     }
   }
   const humanSees = guardSeesPlayer(p,guard.position,guard.facing) ||
-    guardSeesPlayer(p,EPISODE_SECURITY,{x:.4,y:-Math.sqrt(.84)});
+    guardSeesPlayer(p,EPISODE_SECURITY,AUGUST_POST.publicFacing);
   const operation={...state.operation};
   let cameraFeedback:string|null=null;let feedConcern=false;
   if(operation.cameraStartingSeconds!==null){
@@ -252,14 +225,9 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
     security.searchRemaining = Math.max(0,security.searchRemaining-dt);
     if (state.progress?.directlyObserved) feedback = 'episode.searching';
     const d = distance(p,guard.position);
-    const screen = EPISODE_BLOCKERS[1];
-    const besideScreen = p.y >= screen.y && p.y <= screen.y+screen.h &&
-      p.x >= screen.x-1.8 && p.x <= screen.x+screen.w+1.8;
     const solidCover = d > .001 && episodeSightDistance(guard.position,directionTo(guard.position,p,guard.facing),d) < d-.01;
-    // The authored screen remains a hiding context when the returning guard moves out of range.
-    const blending=Boolean(operation&&operation.network.blending&&p.x>-4.5&&p.x<-2&&p.y>-5.5&&p.y<-3);
-    const authoredHide=besideScreen||(p.x>3.7&&p.x<5.7&&p.y>10.7&&p.y<14.8);
-    const covered = (solidCover&&authoredHide) || (besideScreen && d > 6.4) || blending;
+    const blending = operation.network.blending && inQueue(p);
+    const covered = (inAlleyCover(p) && (solidCover || d > 6.4)) || blending;
     // Looking away or crossing a line is not cover. Recovery uses the same solid geometry as sight.
     if (covered && !visible && security.searchRemaining === 0) {
       security.recoverySeconds += dt; feedback = 'episode.recovering';

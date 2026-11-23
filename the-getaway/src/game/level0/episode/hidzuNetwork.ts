@@ -1,15 +1,16 @@
+import { AUGUST_ANCHORS, AUGUST_POST, inQueue, onApron } from './augustGeometry';
 import type { WorldPoint } from '../layout/types';
 
-export const HIDZU_CAMERA_TERMINAL={x:4.2,y:7};
-/** OPEN-PAR-001 trial: one global, whole-second observed-breach accumulator. */
-export const HIDZU_EXPOSURE_PARANOIA_PER_SECOND=2;
-/** The public frontage is left of the barrier; all domains use the same boundary. */
-export const isHidzuRestrictedPoint=(point:WorldPoint):boolean=>point.y>10.5&&point.x>0;
+export const HIDZU_CAMERA_TERMINAL = AUGUST_ANCHORS.camera;
+export const HIDZU_EXPOSURE_PARANOIA_PER_SECOND = 2;
+export const isHidzuRestrictedPoint = onApron;
 export const LOGISTICS_CAMERAS = [
-  {id:'camera.logistics.entry',position:{x:-3,y:12},facing:{x:1,y:0},range:6.4},
-  {id:'camera.logistics.cache',position:{x:1.7,y:20},facing:{x:0,y:-1},range:6.4},
+  { id: 'camera.logistics.entry', position: AUGUST_POST.entryCamera, facing: {x: 0, y: -1}, range: 6.4 },
+  { id: 'camera.logistics.cache', position: AUGUST_POST.lockerCamera, facing: {x: 0, y: -1}, range: 6.4 },
 ] as const;
-export const logisticsCameraPoses=(seconds:number)=>LOGISTICS_CAMERAS.map(camera=>({...camera,facing:camera.id==='camera.logistics.cache'?{x:0,y:seconds%26<10?-1:1}:camera.facing}));
+export const logisticsCameraPoses = (seconds: number) => LOGISTICS_CAMERAS.map(camera => ({
+  ...camera, facing: camera.id === 'camera.logistics.cache' && seconds % 26 >= 10 ? {x: 0, y: 1} : camera.facing,
+}));
 export interface HidzuNetwork {
   blending:boolean;
   verificationSeconds:number|null;
@@ -30,7 +31,7 @@ export interface HidzuNetwork {
 export const createHidzuNetwork=():HidzuNetwork=>({
   blending:false,verificationSeconds:null,verificationOrigin:null,verificationState:'unused',
   concern:0,confirmation:0,exposureSeconds:0,witnessedSource:null,discoveredCameraIds:[],
-  needlePosition:{x:-1,y:19},needleMode:'patrol',needleTimer:0,needleVerified:false,escapeGrace:0,sightings:[],
+  needlePosition:{...AUGUST_POST.droneCenter},needleMode:'patrol',needleTimer:0,needleVerified:false,escapeGrace:0,sightings:[],
 });
 export interface HidzuEveningConditions { needleActive:boolean; serviceGapOpen:boolean }
 interface NetworkInput {
@@ -57,7 +58,7 @@ export function observeHidzuNetwork(input:NetworkInput,{needleActive}:HidzuEveni
     n.needleMode='patrol';n.needleTimer=0;target=n.needlePosition;
   }else if(input.suspicion===0){
     n.needleMode='patrol';n.needleTimer=0;
-    target={x:-1+Math.sin(input.elapsed*.15)*1.2,y:17+Math.cos(input.elapsed*.15)*2};
+    target={x:AUGUST_POST.droneCenter.x+Math.sin(input.elapsed*.15)*1.2,y:AUGUST_POST.droneCenter.y+Math.cos(input.elapsed*.15)*2};
   }else{
     if(n.needleMode==='patrol'){n.needleMode='dispatch';n.needleTimer=0;}
     n.needleTimer+=dt;
@@ -83,7 +84,7 @@ export function observeHidzuNetwork(input:NetworkInput,{needleActive}:HidzuEveni
     if(distance(player,n.verificationOrigin)>1.2){n.verificationSeconds=null;n.verificationState='incomplete';n.concern=100;suspicion=35;n.witnessedSource='verification.incomplete';}
     else {n.verificationSeconds+=dt;if(n.verificationSeconds>=3){n.verificationSeconds=null;n.verificationState='accepted';}}
   }
-  if(visible||player.x<=-4.5||player.x>=-2||player.y<=-5.5||player.y>=-3)n.blending=false;
+  if(visible || !inQueue(player))n.blending=false;
   if(breach){
     n.concern=Math.min(100,n.concern+50*dt);n.exposureSeconds+=dt;n.witnessedSource=source;
     if(n.concern>=100&&suspicion===0)suspicion=35;

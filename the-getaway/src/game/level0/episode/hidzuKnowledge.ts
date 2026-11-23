@@ -1,3 +1,4 @@
+import { AUGUST_POST } from './augustGeometry';
 import type { Level0RunState } from '../runtime/types';
 import type { WorldPoint } from '../layout/types';
 import { describeLevel0Fact, describeLevel0Source } from '../../../components/level0/level0RpgCopy';
@@ -39,13 +40,10 @@ export function operationKnownMarkers(run:Level0RunState,uk:boolean):KnownMarker
  const markers:KnownMarker[]=[{id:'safehouse',label:uk?'Сховок':'Safehouse',position:OPERATION_ANCHORS.safehouse,exact:true},{id:'lira',label:uk?'Ліра':'Lira',position:OPERATION_ANCHORS.lira,exact:true}];
  if(run.hidzuEpisode?.operation?.accepted){
   const verified=run.hidzuEpisode.operation.route==='public';
-  markers.push({id:'naila',label:uk?'Найла':'Naila',position:OPERATION_ANCHORS.naila,exact:true},{id:'brant',label:uk?'Бан':'Ban',position:OPERATION_ANCHORS.brant,exact:true},{id:'hidzu',label:verified?(uk?'HIDZU · двір доставок':'HIDZU · delivery yard'):'HIDZU',position:verified?{x:1,y:15.5}:{x:1,y:15},exact:verified});
+  markers.push({id:'naila',label:uk?'Найла':'Naila',position:OPERATION_ANCHORS.naila,exact:true},{id:'brant',label:uk?'Бан':'Ban',position:OPERATION_ANCHORS.brant,exact:true},{id:'hidzu',label:verified?(uk?'HIDZU · двір доставок':'HIDZU · delivery yard'):'HIDZU',position:verified ? AUGUST_POST.deliveryYard : OPERATION_ANCHORS.gate,exact:verified});
  }
  for(const [id,entrance] of Object.entries(OPERATION_HIDING_ENTRANCES))if(run.mapKnowledge.discoveredLocationIds.includes(id)){
-  // The known screen has usable ground on both sides. Show the current side,
-  // never a prediction of which side is safe from an unseen observer.
-  const position=id==='hide.service_recess'?{x:(run.hidzuEpisode?.position.x??run.player.position.x)<2.92?1.3:4.2,y:4.2}:entrance;
-  markers.push({id,position,exact:true,label:id==='hide.service_recess'?(uk?'Укриття біля огорожі':'Screen cover'):(uk?'Сервісна ніша':'Maintenance recess')});
+  markers.push({id,position:entrance,exact:true,label:id==='hide.service_recess'?(uk?'Укриття біля огорожі':'Screen cover'):(uk?'Сервісна ніша':'Maintenance recess')});
  }
  if(run.facts.known['fact.naila.connected_terminal'])markers.push({id:'camera-terminal',label:uk?'Термінал':'Terminal',position:OPERATION_ANCHORS.camera,exact:true});
  for(const camera of LOGISTICS_CAMERAS)if(run.contacts.naila.consulted||run.hidzuEpisode?.operation?.network.discoveredCameraIds.includes(camera.id))markers.push({id:camera.id,label:uk?'Камера':'Camera',position:camera.position,exact:true});

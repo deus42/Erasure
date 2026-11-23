@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { HIDZU_ACCEPTED_GEOMETRY } from '../../../game/level0/episode/hidzuAcceptedGeometry';
+import { AUGUST_FOOTPRINTS, AUGUST_STREETS, toPlate as project } from '../../../game/level0/episode/augustGeometry';
 import { operationKnownMarkers } from '../../../game/level0/episode/hidzuKnowledge';
 import { LOGISTICS_CAMERAS } from '../../../game/level0/episode/hidzuNetwork';
 import type { WorldPoint } from '../../../game/level0/layout/types';
@@ -7,7 +7,7 @@ import type { Level0RunState } from '../../../game/level0/runtime/types';
 import './Level0DockMap.css';
 
 // Frame in pixels of the block picture: the playable streets around the crossing.
-const VIEW = { x: 180, y: 360, width: 1240, height: 480 };
+const VIEW = { x: 80, y: 155, width: 1450, height: 815 };
 const CAMERA_IDS = new Set<string>(LOGISTICS_CAMERAS.map((camera) => camera.id));
 const FRAME_SCALE = 108 / VIEW.height;
 
@@ -17,18 +17,10 @@ const outline = (polygon: readonly WorldPoint[]): string =>
     return `${at.x.toFixed(1)},${at.y.toFixed(1)}`;
   }).join(' ');
 
-const project = (point: WorldPoint): WorldPoint => {
-  const { origin, axisX, axisY } = HIDZU_ACCEPTED_GEOMETRY;
-  return {
-    x: origin.x + (axisX.x - origin.x) * point.x + (axisY.x - origin.x) * point.y,
-    y: origin.y + (axisX.y - origin.y) * point.x + (axisY.y - origin.y) * point.y,
-  };
-};
-
 // The district itself, as on the May 2026 minimap: pavements and building footprints.
 // No routes (GDR-UI-003).
-const PAVEMENTS = HIDZU_ACCEPTED_GEOMETRY.pavements.map((pavement) => outline(pavement.polygon));
-const BUILDINGS = HIDZU_ACCEPTED_GEOMETRY.footprints.map((footprint) => ({
+const PAVEMENTS = AUGUST_STREETS.map((pavement) => outline(pavement.polygon));
+const BUILDINGS = AUGUST_FOOTPRINTS.map((footprint) => ({
   id: footprint.id,
   points: outline(footprint.polygon),
 }));
@@ -128,7 +120,8 @@ const Level0DockMap = ({ run, ukrainian, targets }: Level0DockMapProps) => {
                 )}
                 <text
                   className="level0-dock-map__label"
-                  x={at.x + px(marker.exact ? 7 : 12)}
+                  textAnchor={marker.id === 'safehouse' ? 'end' : 'start'}
+                  x={at.x + px(marker.id === 'safehouse' ? -7 : marker.exact ? 7 : 12)}
                   y={at.y - px(4)}
                   fontSize={px(11)}
                 >

@@ -16,23 +16,13 @@ const deviceScaleFactor = Number(values.dpr);
 assert.ok(Number.isFinite(deviceScaleFactor) && deviceScaleFactor > 0, 'Invalid DPR');
 assert.ok(['public', 'service', 'both'].includes(values.route), 'Invalid route');
 
-// The T1 walks in the frozen HIDZU block, in world coordinates.
+// Native plate pixels allow a reviewer to locate each walk on the actual artwork.
 const points = {
-  lira: { x: -2.5, y: 0.8 },
-  ban: { x: -7.60, y: 3.53 },
-  naila: { x: -4.33, y: -4.02 },
-  safehouse: { x: -3.75, y: 6.3 },
-  publicGate: { x: -2.2, y: 11.7 },
-  publicYard: { x: 0.5, y: 13 },
-  serviceApproach: { x: 2.1, y: 10.06 },
-  serviceStaging: { x: 5.13, y: 10.04 },
-  locker: { x: 1.1, y: 17.4 },
-  serviceExit: { x: 5.03, y: 10.04 },
-  serviceCrossing: { x: 2.1, y: 10.04 },
-  serviceStreet: { x: 0.4, y: 6.1 },
-  publicExit: { x: -1.2, y: 12.6 },
-  streetCover: { x: 1.5, y: 7.2 },
-  liraHandoff: { x: -2.5, y: 1.6 },
+  safehouse: [564, 553], lira: [645, 594], ban: [817, 437], naila: [428, 842],
+  crossing: [880, 438], checkpoint: [998, 388],
+  terminal: [1020, 307], publicGate: [1171, 358], publicMouth: [1186, 330], apron: [1190, 295],
+  kioskBack: [1147, 273], serviceStaging: [1060, 315], serviceMouth: [1082, 292],
+  locker: [1095, 253],
 };
 
 const arrowDirections = [
@@ -55,15 +45,16 @@ async function play(browser, route) {
     console.log(route, name);
   };
   // Project the waypoint through the current camera. All movement is ordinary canvas input.
-  async function walk({ x, y }, radius = 0.35) {
+  async function walk(pixel, radius = 0.22, input = 'auto') {
+    const { x, y } = await page.evaluate(([x, y]) => window.__level0Scene.unproject({ x, y }), pixel);
     const point = await page.evaluate(waypoint => {
       const scene = window.__level0Scene;
       const camera = scene.cameras.main;
       const screen = scene.project(waypoint);
       const canvas = scene.game.canvas;
       const bounds = canvas.getBoundingClientRect();
-      const x = bounds.left + (screen.x - camera.worldView.x) * camera.zoom * bounds.width / scene.scale.width;
-      const y = bounds.top + (screen.y - camera.worldView.y) * camera.zoom * bounds.height / scene.scale.height;
+      const x = bounds.left + (camera.x + (screen.x - camera.worldView.x) * camera.zoom) * bounds.width / scene.scale.width;
+      const y = bounds.top + (camera.y + (screen.y - camera.worldView.y) * camera.zoom) * bounds.height / scene.scale.height;
       return document.elementFromPoint(x, y) === canvas ? { x, y } : null;
     }, { x, y });
     const target = { x, y, radius };
@@ -74,6 +65,11 @@ async function play(browser, route) {
     if (point) {
       await page.mouse.click(point.x, point.y);
       await page.waitForTimeout(70);
+    }
+    if (input === 'mouse') {
+      assert.ok(point, 'Expected clickable ground at plate point ' + pixel);
+      await page.waitForFunction(arrived, target, { timeout: 5000, polling: 'raf' });
+      return;
     }
     const end = Date.now() + 45000;
     while (Date.now() < end) {
@@ -103,7 +99,18 @@ async function play(browser, route) {
     }
     throw new Error('Unreached waypoint ' + [x, y]);
   }
-  async function interact(point, radius) {
+  // Watch the rendered facing change. The same northeast walk cycle is visible
+  // to the player in the street. Allow a full second to react to the turn.
+  async function waitForPatrolTurn() {
+    for (const towardBay of [false, true]) {
+      await page.waitForFunction(expected => {
+        const frame = Number(window.__level0Scene.patrol.frame.name);
+        return ((frame - 8) % 4 === 3) === expected;
+      }, towardBay, { polling: 'raf' });
+    }
+    await page.waitForTimeout(1000);
+  }
+  async function interact(point, radius = .35) {
     await walk(point, radius);
     await page.keyboard.press('e');
   }
@@ -117,19 +124,21 @@ async function play(browser, route) {
     await newGame.click();
     await click('level0-cover-select-confirm');
     await page.locator('[data-scene-ready="true"]').waitFor({ timeout: 120000 });
+    const plateWidth = await page.evaluate(() => window.__level0Scene.textures.get('episode:world').getSourceImage().width);
+    assert.equal(plateWidth, deviceScaleFactor >= 1.5 ? 3172 : 1586);
     await answer('begin');
     at('accept the job from Lira');
-    await interact(points.lira, 1.15);
+    await interact(points.lira);
     await answer('accept');
     await answer('accept');
     const service = route === 'service';
     at(service ? 'consult Naila' : 'consult Ban');
-    if (service) await interact(points.naila, 1.1);
-    else await interact(points.ban, 1.15);
+    await interact(service ? points.naila : points.ban);
     await answer('consult');
     await answer('leave');
     at('wait at the safehouse and depart');
-    await interact(points.safehouse, 1.15);
+    if (!service) await walk(points.lira);
+    await interact(points.safehouse);
     const minute = () => page.evaluate(() => window.__level0Scene.runtime.getRun().worldClock.currentMinute);
     for (let n = 0; await minute() < (service ? 1320 : 1260); n++) {
       assert.ok(n < 32, 'Clock did not advance');
@@ -139,68 +148,60 @@ async function play(browser, route) {
     await click('safehouse-choice-departure');
     await answer('confirm_departure');
     await page.waitForFunction(() => window.__level0Scene?.model.operation?.departed && !window.__level0Scene.runtime.isMovementPaused() && document.querySelector('[data-scene-ready="true"]'));
+    await walk(points.lira);
+    await walk(points.crossing);
+    await walk(points.checkpoint);
     if (service) {
-      at('cross the service gap on the outward patrol');
-      await walk(points.serviceApproach);
+      at('cross from the alley when the patrol turns toward the truck');
+      await interact(points.terminal);
+      assert.equal(await page.evaluate(() => window.__level0Scene.model.operation.node), 'camera');
+      await answer('leave');
       await walk(points.serviceStaging);
-      await page.waitForFunction(() => {
-        const m = window.__level0Scene.model;
-        return m.security.mode === 'patrol' && m.security.patrolSeconds >= 14.7 &&
-          m.security.patrolSeconds < 15.15 && m.elapsed % 26 >= 14.4 && m.elapsed % 26 < 15.45;
-      }, null, { polling: 'raf', timeout: 75000 });
+      await waitForPatrolTurn();
+      await walk(points.serviceMouth);
     } else {
       at('present the delivery slip at the public gate');
-      await interact(points.publicGate, 0.35);
+      await interact(points.publicGate);
       await answer('public_entry');
       await answer('public_entry');
-      await walk(points.publicYard);
+      await walk(points.publicMouth, 0.22, 'mouse');
+      await walk(points.apron);
+      await walk(points.kioskBack);
+      assert.equal(await page.evaluate(() => window.__level0Scene.model.operation.publicAuthorized), true,
+        'Delivery access was lost while approaching the locker');
     }
     at('extract the medkits');
-    await walk(points.locker, 0.29);
-    if (!service) {
-      // The slip permits standing in the yard. Open the latch as the guard walks away.
-      await page.waitForFunction(() => {
-        const m = window.__level0Scene.model;
-        const phase = m.security.patrolSeconds % 26;
-        return phase >= 17.5 && phase < 18.2 && !m.progress.directlyObserved;
-      }, null, { polling: 'raf', timeout: 90000 });
-    }
-    const extract = page.getByTestId('level0-dialogue-answer-extract');
-    for (let i = 0; i < 12; i++) {
-      await page.waitForFunction(() => {
-        const m = window.__level0Scene.model;
-        return !m.progress.directlyObserved && !m.suspicion;
-      });
-      await page.keyboard.press('e');
-      await extract.waitFor();
-      if (await extract.isEnabled()) break;
-      await page.keyboard.press('Escape');
-    }
-    await extract.click();
+    await walk(points.locker);
+    const framing = await page.evaluate(() => {
+      const scene = window.__level0Scene;
+      const camera = scene.cameras.main;
+      const view = camera.worldView;
+      return { left: view.left, top: view.top, right: view.right, bottom: view.bottom,
+        timelineBottom: document.querySelector('.level0-timebar').getBoundingClientRect().bottom,
+        cameraTop: camera.y / scene.dpr, relativeZoom: camera.zoom / scene.fitZoom };
+    });
+    assert.ok(framing.left <= 1190 && framing.top <= 18 && framing.right >= 1305 && framing.bottom >= 385,
+      'HIDZU sign, truck and apron must fit in the camera at the locker: ' + JSON.stringify(framing));
+    assert.ok(framing.cameraTop >= framing.timelineBottom - 1 && framing.relativeZoom <= 1.25);
+
+    if (!service) await waitForPatrolTurn();
+    await page.keyboard.press('e');
+    await answer('extract');
     await page.waitForFunction(() => window.__level0Scene.model.operation.medkits);
     at('leave the yard');
     if (service) {
-      await walk(points.serviceExit);
-      await walk(points.serviceCrossing);
-      await walk(points.serviceStreet);
+      await walk(points.serviceMouth);
+      await walk(points.serviceStaging);
     } else {
-      // Walk south in world space with the isometric diagonal keys.
-      await page.keyboard.down('ArrowLeft');
-      await page.keyboard.down('ArrowDown');
-      try {
-        await page.waitForFunction(() => window.__level0Scene.model.position.y < 13.4);
-      } finally {
-        await page.keyboard.up('ArrowLeft');
-        await page.keyboard.up('ArrowDown');
-      }
-      await walk(points.publicExit);
-      if (await page.evaluate(() => window.__level0Scene.model.suspicion > 0)) {
-        await walk(points.streetCover);
-        await page.waitForFunction(() => window.__level0Scene.model.suspicion === 0);
-      }
+      await walk(points.kioskBack);
+      await walk(points.apron);
+      await walk(points.publicMouth);
+      await walk(points.publicGate);
     }
+    await walk(points.checkpoint);
+    await walk(points.crossing);
     at('hand the medkits to Lira');
-    await walk(points.liraHandoff);
+    await walk(points.lira);
     await page.waitForFunction(() => {
       const { surveillance } = window.__level0Scene.runtime.getRun();
       return surveillance.level === 'clear' && !surveillance.directlyObserved;
@@ -209,7 +210,7 @@ async function play(browser, route) {
     await answer('handoff');
     await answer('handoff');
     at('validate transit and verify the ending');
-    await interact(points.safehouse, 1.15);
+    await interact(points.safehouse);
     await click('safehouse-choice-validate');
     await page.locator('[data-testid="level0-ending"][data-ending="success"]').waitFor();
     assert.equal(await page.evaluate(() => window.__level0Scene.model.operation.route), route);

@@ -1,7 +1,8 @@
+import { AUGUST_ANCHORS, AUGUST_HIDES } from './augustGeometry';
 import { createNextState } from '@reduxjs/toolkit';
 import { level0Available, level0ContactPassed } from './eveningTimetable';
 import { applyLevel0GroundingAction, applyLevel0DifficultEscapeRelief } from '../city/grounding';
-import { HIDZU_CAMERA_TERMINAL, createHidzuNetwork, isHidzuRestrictedPoint, type HidzuNetwork } from './hidzuNetwork';
+import { createHidzuNetwork, isHidzuRestrictedPoint, type HidzuNetwork } from './hidzuNetwork';
 import type { Level0RunState } from '../runtime/types';
 import type { Level0AbilityId, Level0GateId } from '../rpg/types';
 import { commitLevel0GateVerdict, LEVEL0_GATE_CATALOG, resolveLevel0Gate, resolveLevel0AbilityState, deriveLevel0ParanoiaTier } from '../rpg/gates';
@@ -9,7 +10,7 @@ import { synchronizeLevel0ResearchState } from '../rpg/research';
 import { applyClockResult } from '../runtime/safehouse';
 import { acquirePauseOwner, releasePauseOwner, jumpWorldClockMinutes } from '../runtime/worldClock';
 import { applyLevel0ParanoiaEffect } from '../rpg/paranoia';
-import { createHidzuEpisode, episodeSightDistance, EPISODE_CONTACT, EPISODE_CACHE, EPISODE_SECURITY, EPISODE_SPAWN, type HidzuEpisodeState } from './hidzuEpisode';
+import { createHidzuEpisode, episodeSightDistance, type HidzuEpisodeState } from './hidzuEpisode';
 import type { WorldPoint } from '../layout/types';
 
 export const OPERATION_CHOICE = 'hidzu-operation:choice';
@@ -38,19 +39,10 @@ export interface HidzuOperation {
   completedMinute: number | null;
   events: OperationEvent[];
 }
-// Interaction anchors mapped to existing accepted geometry. No footprint/camera changes.
-export const OPERATION_ANCHORS = {
-  safehouse: EPISODE_SPAWN, lira:{x:-2.5,y:.8}, naila:{x:-4.33407,y:-4.01563},
-  brant:EPISODE_CONTACT, gate:EPISODE_SECURITY, cache:EPISODE_CACHE,
-  camera:HIDZU_CAMERA_TERMINAL,coffee:{x:-6,y:-1.5},shrine:{x:-11,y:1.5},blend:{x:-3.1,y:-4.2},
-} satisfies Record<string,WorldPoint>;
-// Existing hiding-context entrances, not guaranteed safe points or auto-routes.
-export const OPERATION_HIDING_ENTRANCES = {
-  'hide.service_recess': {x:2.9,y:3.2},
-  'hide.maintenance_bay': {x:4.7,y:12.5},
-} satisfies Record<string,WorldPoint>;
+export const OPERATION_ANCHORS = AUGUST_ANCHORS;
+export const OPERATION_HIDING_ENTRANCES = AUGUST_HIDES;
 export type OperationAnchor = keyof typeof OPERATION_ANCHORS;
-export const operationInteractionRadius = (id:string):number => id==='gate'?3.1:id==='cache'?.35:1.4;
+export const operationInteractionRadius = (id:string):number => id === 'cache' ? .36 : 1.1;
 export const operationNear = (position:WorldPoint, target:WorldPoint, radius=1.7):boolean => Math.hypot(position.x-target.x,position.y-target.y)<radius;
 export const hasLitAbility = (run:Level0RunState,id:Level0AbilityId):boolean => run.abilities.heldAbilityIds.includes(id)&&resolveLevel0AbilityState(id,run.paranoia).status==='lit';
 export const operationClear = (run:Level0RunState):boolean => run.surveillance.level==='clear'&&!run.surveillance.directlyObserved;

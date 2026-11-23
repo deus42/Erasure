@@ -1,3 +1,4 @@
+import { onApron } from '../episode/augustGeometry';
 import { OPERATION_NODES, OPERATION_ANCHORS, operationNear } from '../episode/hidzuOperation';
 import { LEVEL0_LAYOUT_CONTRACT } from '../../../content/levels/level0/layoutContract';
 import { HIDZU_EPISODE_VERSION, EPISODE_EXTRACTION_SECONDS, EPISODE_SEARCH_SECONDS, EPISODE_PURSUIT_RECOVERY_SECONDS, EPISODE_PATROL_CYCLE_SECONDS, episodeWalkable, type HidzuEpisodeState } from '../episode/hidzuEpisode';
@@ -26,8 +27,8 @@ import type {
   PauseOwner,
 } from './types';
 
-export const LEVEL0_AUTOSAVE_KEY = 'the-getaway-level0-autosave-v3';
-export const LEVEL0_ATTEMPT_BASELINE_KEY = 'the-getaway-level0-attempt-baseline-v3';
+export const LEVEL0_AUTOSAVE_KEY = 'the-getaway-level0-august-autosave-v3';
+export const LEVEL0_ATTEMPT_BASELINE_KEY = 'the-getaway-level0-august-attempt-baseline-v3';
 
 export interface Level0PersistenceEnvelope<T> {
   kind: 'autosave' | 'operation-attempt-baseline';
@@ -564,7 +565,7 @@ const isHidzuEpisode = (value: unknown): value is HidzuEpisodeState =>
   hasExactKeys(value, ['version','phase','position','facing','suspicion','elapsed','contactSpoken','gateChecked','feedback','guardPosition', 'progress','security','operation']) &&
   isHidzuOperation(value.operation) &&
   isEpisodeProgress(value.progress) &&
-  (isEpisodeSecurity(value.security) && isWorldPoint(value.guardPosition) && episodeWalkable(value.guardPosition) && value.guardPosition.y >= 10.7) &&
+  (isEpisodeSecurity(value.security) && isWorldPoint(value.guardPosition) && episodeWalkable(value.guardPosition, .22, true, true) && onApron(value.guardPosition)) &&
   ['approach','infiltrate','return','complete','captured'].includes(String(value.phase)) &&
   isWorldPoint(value.position) && episodeWalkable(value.position,.22,true,true) && isNormalizedFacing(value.facing) &&
   isFiniteNumber(value.suspicion) && value.suspicion >= 0 && value.suspicion <= 100 &&
