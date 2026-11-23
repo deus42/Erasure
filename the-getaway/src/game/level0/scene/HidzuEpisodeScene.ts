@@ -26,6 +26,11 @@ interface ContactFrame {x:number;y:number;width:number;height:number;originX:num
 const FOOT={x:.5,y:237/256};
 const MAX_ZOOM_OVER_FIT = 1.25;
 const DEFAULT_ZOOM_OVER_FIT = 1.12;
+// Share of the view height between the hero's feet and the screen centre (feet sit about 59% down).
+const HERO_FRAMING_BIAS = 0.09;
+// World units within which a place, person or civic display is named without Observation.
+const LABEL_NEAR_RADIUS = 2.6;
+const DISPLAY_NEAR_RADIUS = 2.2;
 export interface HidzuSceneRuntime {
   getRun(): Level0RunState | null;
   getLocale(): 'en' | 'uk';
@@ -217,14 +222,11 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   private resize(): void {
     const camera = this.cameras.main;
     const { width, height } = this.scale;
-    const dock = document.querySelector('.level0-runtime__dock')?.getBoundingClientRect();
-    const timeline = document.querySelector('.level0-timebar')?.getBoundingClientRect();
-    const top = Math.ceil((timeline?.bottom ?? 0) * this.dpr);
-    const visibleHeight = Math.max(1, height - (dock?.height ?? 0) * this.dpr - top);
+    // The light HUD floats in the corners, so the street fills the whole screen.
     const relativeZoom = this.viewportInitialized ? camera.zoom / this.fitZoom : DEFAULT_ZOOM_OVER_FIT;
-    camera.setViewport(0, top, width, visibleHeight);
+    camera.setViewport(0, 0, width, height);
     camera.setBounds(0, 0, this.manifest.width, this.manifest.height);
-    this.fitZoom = Math.max(width / this.manifest.width, visibleHeight / this.manifest.height);
+    this.fitZoom = Math.max(width / this.manifest.width, height / this.manifest.height);
     camera.setZoom(this.fitZoom * Phaser.Math.Clamp(relativeZoom, 1, MAX_ZOOM_OVER_FIT));
     this.followHero();
     this.viewportInitialized = true;
@@ -234,8 +236,8 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   private followHero(): void {
     const camera = this.cameras.main;
     const foot = this.project(this.model.position);
-    // Keep headroom for the high HIDZU sign when the hero reaches the booth.
-    camera.centerOn(foot.x, foot.y - camera.height / camera.zoom * .23);
+    // Hold the hero a little below centre: headroom for the high HIDZU sign, clear of the bottom capsules.
+    camera.centerOn(foot.x, foot.y - camera.height / camera.zoom * HERO_FRAMING_BIAS);
   }
   /** Keep the accepted plate and zoom; a scene pan must never expose its edges. */
   private moveEndingCamera(point:WorldPoint,instant:boolean):void{
@@ -402,8 +404,12 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       // Keep the current known contact or guard-identified entrance legible.
       // The locker is never revealed by a district marker.
       const focusId=!op.accepted?'lira':!op.departed?'safehouse':op.medkits&&!currentRun.completion.medkitsReturned?'lira':currentRun.completion.medkitsReturned&&!currentRun.completion.transitValidated?'safehouse':!op.medkits&&op.publicAuthorized&&!isHidzuRestrictedPoint(this.model.position)?'hidzu':null;
-      // The safehouse stays labelled from accepting the job until transit is validated: places have no rings now.
-      const markers=operationKnownMarkers(currentRun,uk).filter(marker=>this.runtime.isObservationActive()||marker.id===focusId||(marker.id==='safehouse'&&op.accepted&&!currentRun.completion.transitValidated)||((marker.id==='lira'||marker.id==='naila'||marker.id==='brant')&&operationNear(this.model.position,marker.position,3.5))||(currentRun.surveillance.level!=='clear'&&marker.id==='hide.service_recess'));
+      // Light HUD: places and people are named up close or in Observation; a distant step target is its chevron alone.
+      const observing=this.runtime.isObservationActive();
+      const nearLabel=(marker:{id:string;position:WorldPoint})=>(marker.id==='lira'||marker.id==='naila'||marker.id==='brant'||marker.id==='safehouse'||marker.id==='hidzu')&&operationNear(this.model.position,marker.position,LABEL_NEAR_RADIUS);
+      // At the safehouse door the [E] prompt already names it, so its label steps aside.
+      const namedByPrompt=(id:string)=>id==='safehouse'&&this.prompt.visible&&operationNear(this.model.position,OPERATION_ANCHORS.safehouse,operationInteractionRadius('safehouse'));
+      const markers=operationKnownMarkers(currentRun,uk).filter(marker=>!namedByPrompt(marker.id)&&(observing||marker.id===focusId||nearLabel(marker)||(currentRun.surveillance.level!=='clear'&&marker.id==='hide.service_recess')));
       // The current step's targets are amber with a chevron (V2b currentStep).
       targets=currentStep(currentRun,uk).targets as Level0StepTargetId[];
       // A nearby physical locker can be identified from the yard. This does not
@@ -419,7 +425,8 @@ export class HidzuEpisodeScene extends Phaser.Scene {
         // Place its label beside the actual interaction point rather than a fictitious head.
         const groundMarker=marker.id==='safehouse'||marker.id==='cache'||marker.id.startsWith('hide.')||(marker.id==='hidzu'&&marker.exact);
         const height=groundMarker?16:this.manifest.humanHeightPx;
-        label.setLabel(marker.label,targets.includes(marker.id)).placeAt(point.x,point.y-height).setVisible(true);
+        const distantTarget=!observing&&marker.id===focusId&&!nearLabel(marker);
+        label.setLabel(marker.label,targets.includes(marker.id),distantTarget).placeAt(point.x,point.y-height).setVisible(true);
         if((marker.id==='lira'||marker.id==='naila'||marker.id==='brant')&&this.prompt.visible){
           const name=label.boxBounds(),prompt=this.prompt.boxBounds();
           if(name.left<prompt.right&&name.right>prompt.left&&name.top<prompt.bottom&&name.bottom>prompt.top)this.prompt.setX(name.right+8*this.dpr/this.cameras.main.zoom+this.prompt.displayWidth/2);
@@ -431,7 +438,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
 
     this.civicDisplays.forEach((display,index)=>display.setVisible(Boolean(operation)&&(ending
       ?index===0&&(ending.id==='midnight'||ending.id==='success')
-      :this.runtime.isObservationActive()||operationNear(this.model.position,AUGUST_DISPLAYS[index].near,3.5))));
+      :this.runtime.isObservationActive()||operationNear(this.model.position,AUGUST_DISPLAYS[index].near,DISPLAY_NEAR_RADIUS))));
     if(operation){
       const run=this.runtime.getRun()!;
       // Bilingual displays: game-language lines with a Japanese status line (GDR-UI-009).

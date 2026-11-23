@@ -176,13 +176,24 @@ async function play(browser, route) {
       const scene = window.__level0Scene;
       const camera = scene.cameras.main;
       const view = camera.worldView;
+      // The HIDZU LOGISTICS sign on the plate, in screen CSS pixels.
+      const toScreen = (x, y) => ({
+        x: (x - view.left) * camera.zoom / scene.dpr,
+        y: (y - view.top) * camera.zoom / scene.dpr,
+      });
+      const signFrom = toScreen(1190, 20);
+      const signTo = toScreen(1300, 80);
+      const signCovered = ['.level0-timebar', '.level0-hud-goal', '.level0-hud-status'].some((selector) => {
+        const box = document.querySelector(selector)?.getBoundingClientRect();
+        return Boolean(box) && box.left < signTo.x && box.right > signFrom.x && box.top < signTo.y && box.bottom > signFrom.y;
+      });
       return { left: view.left, top: view.top, right: view.right, bottom: view.bottom,
-        timelineBottom: document.querySelector('.level0-timebar').getBoundingClientRect().bottom,
-        cameraTop: camera.y / scene.dpr, relativeZoom: camera.zoom / scene.fitZoom };
+        signCovered, relativeZoom: camera.zoom / scene.fitZoom };
     });
     assert.ok(framing.left <= 1190 && framing.top <= 18 && framing.right >= 1305 && framing.bottom >= 385,
       'HIDZU sign, truck and apron must fit in the camera at the locker: ' + JSON.stringify(framing));
-    assert.ok(framing.cameraTop >= framing.timelineBottom - 1 && framing.relativeZoom <= 1.25);
+    assert.ok(!framing.signCovered && framing.relativeZoom <= 1.25,
+      'A top capsule covers the HIDZU sign, or the zoom is too close: ' + JSON.stringify(framing));
 
     if (!service) await waitForPatrolTurn();
     await page.keyboard.press('e');

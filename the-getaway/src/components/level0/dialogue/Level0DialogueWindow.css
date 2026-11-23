@@ -1,4 +1,4 @@
-/* Block 1, V4a: the dialogue window — v9 .pd-card in the V1 palette, above the dock. */
+/* The dialogue window — v9 .pd-card in the V1 palette, as a bottom sheet under the light HUD. */
 .level0-dialogue-layer {
   position: absolute;
   z-index: 55;
@@ -8,14 +8,14 @@
 
 .level0-dialogue {
   position: absolute;
-  bottom: calc(var(--hud-u) * 202);
+  bottom: var(--hud-gutter);
   left: 50%;
   display: grid;
   grid-template-columns: calc(var(--hud-u) * 116) minmax(0, 1fr);
   gap: calc(var(--hud-u) * 26);
   width: min(calc(var(--hud-u) * 880), calc(100vw - 32px));
-  /* Between the dock and the top timeline: time and Paranoia stay in view (GDR-UI-008). */
-  max-height: calc(100vh - var(--hud-u) * 334);
+  /* Under the top capsules: time and the goal stay in view (GDR-UI-008); long lines scroll inside. */
+  max-height: min(46vh, calc(100vh - 2 * var(--hud-gutter) - 120px));
   grid-template-rows: minmax(0, 1fr);
   box-sizing: border-box;
   padding: calc(var(--hud-u) * 26) calc(var(--hud-u) * 30);

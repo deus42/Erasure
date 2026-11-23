@@ -67,7 +67,7 @@ The cold glossy H3 (`H3-balanced.png`) is no longer the mood reference.
      - the 2x plates (done);
      - base zoom of about 1.2–1.3×;
      - one 2D paint-over and relight pass on `world.png`: warm shopfronts, signs, puddles.
-2. [ ] **Light HUD** after the mockup. Antigravity checkpoint: HUD/world balance and thin callouts against `output/hud-redesign-2026-10-31/street-1920.jpg` and `H3B-observation.png`.
+2. [x] **Light HUD** after the mockup. Accepted by Deus 2026-11-23 («Прийняти») from `https://untagged.exmachina/review/2026-11-23-hud/`. Thin callouts and links move to step 6; the evening timetable moves to the dossier in step 3. Antigravity checkpoint: HUD/world balance and thin callouts against `output/hud-redesign-2026-10-31/street-1920.jpg` and `H3B-observation.png`.
    - No dock wall.
    - Layout: time and stage top-left; goal top-centre; observation status top-right; portrait and Paranoia bottom-left; compact buttons bottom-centre; minimap bottom-right.
    - Place labels show only on hover, up close, or in Observation, as thin callouts.
@@ -139,6 +139,7 @@ A legal check of the title and of the art sources comes before any public releas
 | 2026-11-22 | Antigravity is not a fallback executor. When Codex is capped, execution waits unless Deus assigns Antigravity a prototype himself. The self-added quota-fallback rule was removed from `AGENTS.md` | «Антігравіті прописан як гейм-дизайнер а не виконавець»; «Так, прибери» |
 | 2026-11-23 | The August base (Path A) is accepted from the live build | «Прийняти» |
 | 2026-11-23 | Codex is out of subscription usage. Claude executes for now | «кодекс ліміти підписки закінчились пробуй сам поки» |
+| 2026-11-23 | The light HUD is accepted from the live build | «Прийняти» |
 
 ## Progress log
 
@@ -196,3 +197,11 @@ Step 1 frames (Codex T12):
 - The H3 plates (`public/environment/hidzu-wet/`, 29 MB, 19 files) have no references left. They leave the tree, and git history keeps them.
 - Codex's subscription is used up. Claude executes until Deus says otherwise. Next is step 2, the light HUD, with Antigravity's read-only checkpoint first.
 - Committed with Deus's permission («Так, коміть»): Path A in `825c9a04`; the agent skills, handoff hooks, review slugs and these notes in the next commit.
+- **Step 2, light HUD, built by Claude**, after Antigravity's checkpoint (`output/handoff/2026-11-23-claude-to-antigravity-light-hud.md`).
+  - The 186 px dock is gone. Corners: clock and next boundary top left, goal top centre (a hairline in Observation), observation pill top right, hero card with Paranoia bottom left, George toast above it (fades after 7 s), action pill bottom centre (O, G, J, Esc), minimap bottom right.
+  - The camera fills the screen and holds the hero about 59% down. The street PA sits under the goal. The dialogue is a bottom sheet, and the bottom capsules hide while it is open. G and J are new keys.
+  - Labels: places and people are named within 2.6 units and civic displays within 2.2 units, or in Observation. A distant step target shows as a chevron alone.
+  - Checks: lint and build are green. `yarn playcheck` passes both routes at 1920 EN and public at 1280 DPR 2 UK, and its framing check now asserts that no top capsule covers the HIDZU sign.
+  - Review page: `output/review/2026-11-23-hud/`.
+- Deus accepted the light HUD («Прийняти»). Step 2 is ticked. Next is step 3, pacing from 20:30.
+

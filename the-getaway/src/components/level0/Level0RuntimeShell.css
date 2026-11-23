@@ -51,8 +51,7 @@
 }
 
 .level0-runtime--clean-visual .level0-runtime__topbar,
-.level0-runtime--clean-visual .level0-runtime__dock,
-.level0-runtime--clean-visual .level0-runtime__observation {
+.level0-runtime--clean-visual .level0-runtime__hud {
   display: none;
 }
 
@@ -64,66 +63,28 @@
   pointer-events: none;
 }
 
-/* Block 1, V2a: menu button (V2 §4). */
-.level0-runtime .level0-runtime__menu {
+/* Untagged light HUD: corner capsules over the street, with a faint edge shade for contrast. */
+.level0-runtime__hud {
   position: absolute;
-  top: calc(var(--hud-u) * 18);
-  left: calc(var(--hud-u) * 18);
-  display: flex;
-  align-items: center;
-  gap: calc(var(--hud-u) * 22);
-  height: calc(var(--hud-u) * 64);
-  min-height: 0;
-  padding: 0 calc(var(--hud-u) * 18);
-  border: 1px solid var(--ui-line);
-  border-radius: calc(var(--hud-u) * 10);
-  background: var(--ui-glass);
-  box-shadow: var(--ui-shadow);
-  backdrop-filter: blur(calc(var(--hud-u) * 10));
-  -webkit-backdrop-filter: blur(calc(var(--hud-u) * 10));
-  color: var(--ui-text);
-  font: 500 max(11px, calc(var(--hud-u) * 12)) / 1.15 var(--ui-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  z-index: 22;
+  inset: 0;
+  pointer-events: none;
+}
+
+.level0-runtime__hud::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ui-edge-shade-top), var(--ui-edge-shade-bottom);
+}
+
+.level0-runtime__hud > * {
   pointer-events: auto;
 }
 
-.level0-runtime__menu span {
-  padding: calc(var(--hud-u) * 3) calc(var(--hud-u) * 5);
-  border: 1px solid var(--ui-line);
-  border-radius: 4px;
-  color: var(--ui-muted);
-  font: 500 max(11px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-/* Observation banner: under the timeline (V2 §4). */
-.level0-runtime__observation {
-  position: absolute;
-  z-index: 18;
-  top: calc(var(--hud-u) * 132);
-  left: 50%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: calc(var(--hud-u) * 6);
-  transform: translateX(-50%);
-  padding: calc(var(--hud-u) * 10) calc(var(--hud-u) * 16);
-  border: 1px solid var(--ui-line);
-  border-radius: calc(var(--hud-u) * 10);
-  background: var(--ui-glass);
-  box-shadow: var(--ui-shadow);
-  backdrop-filter: blur(calc(var(--hud-u) * 10));
-  -webkit-backdrop-filter: blur(calc(var(--hud-u) * 10));
-  color: var(--ui-text);
-  font: 500 max(11px, calc(var(--hud-u) * 12)) / 1.4 var(--ui-mono);
-  letter-spacing: 0.08em;
-  text-align: center;
-}
-
-.level0-runtime__observation span {
-  color: var(--ui-text);
+/* A conversation takes the bottom of the screen: the bottom capsules step aside. */
+body:has(.level0-dialogue-layer) .level0-runtime__hud > * {
+  visibility: hidden;
 }
 
 .level0-runtime__controls {

@@ -11,12 +11,14 @@
 
 .level0-street-moments__announcement {
   position: absolute;
-  bottom: calc(var(--hud-u) * 200);
-  left: calc(var(--hud-u) * 18);
+  /* Under the goal capsule, top centre: clear of the street and of the dialogue sheet. */
+  top: calc(var(--hud-gutter) + max(44px, calc(var(--hud-u) * 56)) + 10px);
+  left: 50%;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: calc(var(--hud-u) * 6) calc(var(--hud-u) * 14);
-  width: calc(var(--hud-u) * 780);
+  width: min(max(420px, calc(var(--hud-u) * 520)), calc(100vw - 2 * var(--hud-gutter)));
+  transform: translateX(-50%);
   box-sizing: border-box;
   padding: calc(var(--hud-u) * 12) calc(var(--hud-u) * 16);
   border: 1px solid var(--ui-blue-line);
@@ -26,11 +28,6 @@
   backdrop-filter: blur(calc(var(--hud-u) * 10));
   -webkit-backdrop-filter: blur(calc(var(--hud-u) * 10));
   text-align: left;
-}
-
-/* While a dialogue is open, keep the notice in the gutter left of the window (880u wide, centred). */
-body:has(.level0-dialogue-layer) .level0-street-moments__announcement {
-  width: calc(var(--hud-u) * 486);
 }
 
 .level0-street-moments__announcement-kicker {
@@ -45,7 +42,7 @@ body:has(.level0-dialogue-layer) .level0-street-moments__announcement {
 
 .level0-street-moments__announcement-line {
   color: var(--ui-blue-text);
-  font: 400 max(11px, calc(var(--hud-u) * 16)) / 1.35 var(--ui-font);
+  font: 400 max(14px, calc(var(--hud-u) * 16)) / 1.35 var(--ui-font);
 }
 
 .level0-street-moments__announcement-japanese {
@@ -55,8 +52,9 @@ body:has(.level0-dialogue-layer) .level0-street-moments__announcement {
 
 .level0-street-moments__caption {
   position: absolute;
-  left: 14px;
-  bottom: clamp(128px, 20vh, 190px);
+  /* Ambience line just above the minimap card. */
+  right: var(--hud-gutter);
+  bottom: calc(var(--hud-gutter) + max(120px, calc(var(--hud-u) * 148)) + 8px);
   padding: 4px 10px;
   background: color-mix(in srgb, var(--ui-bg) 78%, transparent);
   color: var(--ui-muted);

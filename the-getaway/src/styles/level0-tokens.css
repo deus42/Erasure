@@ -40,6 +40,15 @@
   --ui-label-bg: rgba(9, 15, 28, 0.94);
   --ui-band: linear-gradient(90deg, rgba(7, 9, 14, 0), rgba(7, 9, 14, 0.92) 18%, rgba(7, 9, 14, 0.92) 82%, rgba(7, 9, 14, 0));
   --hud-u: min(100vw / 1920, 100vh / 1080);
+  /* Untagged light HUD (slice step 2): corner capsules over the street. */
+  --hud-gutter: max(14px, calc(var(--hud-u) * 20));
+  --hud-radius: max(8px, calc(var(--hud-u) * 12));
+  --hud-left-column: max(250px, calc(var(--hud-u) * 320));
+  --ui-capsule: rgba(12, 18, 27, 0.86);
+  --ui-capsule-line: rgba(81, 118, 151, 0.5);
+  --ui-muted-strong: #a3b0bf;
+  --ui-edge-shade-top: linear-gradient(180deg, rgba(5, 11, 18, 0.28), rgba(5, 11, 18, 0) 12%);
+  --ui-edge-shade-bottom: linear-gradient(0deg, rgba(5, 11, 18, 0.28), rgba(5, 11, 18, 0) 16%);
   --ui-shadow: 0 calc(var(--hud-u) * 20) calc(var(--hud-u) * 48) rgba(0, 0, 0, 0.45);
   /* Paranoia vignettes and the pursuit pulse (F0 §8). */
   --ui-vignette-uneasy: radial-gradient(ellipse 78% 72% at 50% 44%, transparent 52%, rgba(22, 48, 118, 0.3) 100%);

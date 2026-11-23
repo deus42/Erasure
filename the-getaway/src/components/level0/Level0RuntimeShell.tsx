@@ -63,11 +63,12 @@ import { setLocale } from '../../store/settingsSlice';
 import Level0CharacterPanel from './Level0CharacterPanel';
 import Level0CoverSelect from './Level0CoverSelect';
 import Level0GameCanvas from './Level0GameCanvas';
-import Level0Dock from './hud/Level0Dock';
-import Level0DockGeorge from './hud/Level0DockGeorge';
-import Level0DockMap from './hud/Level0DockMap';
-import Level0DockProtagonist from './hud/Level0DockProtagonist';
-import Level0DockStep from './hud/Level0DockStep';
+import Level0HudActions from './hud/Level0HudActions';
+import Level0HudGeorge from './hud/Level0HudGeorge';
+import Level0HudGoal from './hud/Level0HudGoal';
+import Level0HudHero from './hud/Level0HudHero';
+import Level0HudMap from './hud/Level0HudMap';
+import Level0HudStatus from './hud/Level0HudStatus';
 import Level0MainMenu, { type Level0MainMenuSave } from './hud/Level0MainMenu';
 import Level0SafehouseScreen, { type Level0SafehouseAction } from './hud/Level0SafehouseScreen';
 import { getSafehouseChoices } from '../../game/level0/episode/hidzuOperationDialogue';
@@ -552,6 +553,28 @@ const Level0RuntimeShell = () => {
     persistCurrentRun();
   }, [dispatch, persistCurrentRun]);
 
+  const openGeorge = useCallback(() => dispatch(openHidzuOperation('george')), [dispatch]);
+  const openDossier = useCallback(() => dispatch(openHidzuOperation('dossier')), [dispatch]);
+
+  // G asks George and J opens the dossier, as the action pill shows. Observation may stay on.
+  useEffect(() => {
+    const handleTalkKeys = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase();
+      if (key !== 'g' && key !== 'j') return;
+      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+      const current = store.getState().level0Runtime.run;
+      if (!current?.hidzuEpisode?.operation) return;
+      if (current.worldClock.pauseOwners.some((owner) => owner !== 'observation')) return;
+      event.preventDefault();
+      if (key === 'g') openGeorge();
+      else openDossier();
+    };
+    window.addEventListener('keydown', handleTalkKeys);
+    return () => window.removeEventListener('keydown', handleTalkKeys);
+  }, [openDossier, openGeorge]);
+
   useLayoutEffect(() => {
     document.documentElement.dataset.visualStyle = 'graphic-surveillance-noir-greybox';
     return () => {
@@ -875,43 +898,13 @@ const Level0RuntimeShell = () => {
         <Level0ParanoiaVignette tier={paranoiaTier} pursuit={pursuit} />
 
         <header className="level0-runtime__topbar">
-          <button
-            type="button"
-            className="level0-runtime__menu"
-            disabled={backgroundControlsLocked}
-            onClick={openMenu}
-          >
-            {ukrainian ? 'Меню' : 'Menu'} <span>Esc</span>
-          </button>
-          <Level0TimeBar
-            minute={run.worldClock.currentMinute}
-            surveillance={run.surveillance}
-            ukrainian={ukrainian}
-          />
+          <Level0TimeBar minute={run.worldClock.currentMinute} ukrainian={ukrainian} />
+          <Level0HudGoal step={step} ukrainian={ukrainian} observationActive={observationActive} />
+          <Level0HudStatus surveillance={run.surveillance} ukrainian={ukrainian} />
         </header>
 
-        {observationActive ? (
-          <aside className="level0-runtime__observation" data-testid="level0-observation-overlay">
-            <strong>{ukrainian ? 'СПОСТЕРЕЖЕННЯ / СИМУЛЯЦІЮ ПРИЗУПИНЕНО' : 'OBSERVATION / SIMULATION PAUSED'}</strong>
-            <span>{ukrainian ? 'Перетягуйте для огляду. Колесо змінює масштаб. O повертає рух.' : 'Drag to pan. Wheel to zoom. O returns to movement.'}</span>
-            {run.hidzuEpisode?.operation ? <div className="level0-runtime__controls">
-              <button type="button" onClick={()=>dispatch(openHidzuOperation('dossier'))}>{ukrainian?'Досьє':'Dossier'}</button>
-              <button type="button" onClick={()=>dispatch(openHidzuOperation('george'))}>{ukrainian?'Запитати George':'Ask George'}</button>
-            </div>:null}
-          </aside>
-        ) : null}
-
-        <Level0Dock>
-          <Level0DockMap run={run} ukrainian={ukrainian} targets={step.targets} />
-          <Level0DockProtagonist
-            run={run}
-            tier={paranoiaTier}
-            ukrainian={ukrainian}
-            disabled={backgroundControlsLocked}
-            characterRef={characterTriggerRef}
-            onCharacter={openCharacter}
-          />
-          <Level0DockGeorge
+        <section className="level0-runtime__hud" data-testid="level0-hud">
+          <Level0HudGeorge
             ukrainian={ukrainian}
             minute={run.worldClock.currentMinute}
             tier={paranoiaTier}
@@ -919,13 +912,26 @@ const Level0RuntimeShell = () => {
             stageLine={endingSceneShown ? null : georgeLineArrival.line}
             stageLineArrivedAt={georgeLineArrival.at}
             fallbackLine={feedbackCopy}
-            observationActive={observationActive}
-            disabled={backgroundControlsLocked}
-            onObserve={toggleObservation}
-            onDossier={run.hidzuEpisode?.operation ? () => dispatch(openHidzuOperation('dossier')) : undefined}
           />
-          <Level0DockStep step={step} ukrainian={ukrainian} />
-        </Level0Dock>
+          <Level0HudHero
+            run={run}
+            tier={paranoiaTier}
+            ukrainian={ukrainian}
+            disabled={backgroundControlsLocked}
+            characterRef={characterTriggerRef}
+            onCharacter={openCharacter}
+          />
+          <Level0HudActions
+            ukrainian={ukrainian}
+            disabled={backgroundControlsLocked}
+            observationActive={observationActive}
+            onObserve={toggleObservation}
+            onMenu={openMenu}
+            onGeorge={run.hidzuEpisode?.operation ? openGeorge : undefined}
+            onDossier={run.hidzuEpisode?.operation ? openDossier : undefined}
+          />
+          <Level0HudMap run={run} ukrainian={ukrainian} targets={step.targets} />
+        </section>
       </div>
 
       {activeMoment ? (

@@ -11,7 +11,7 @@ export const WORLD_LABEL_COLOR = {
   amber: '#eaa243', // --ui-amber
   george: '#6bd1ea', // --ui-george
   background: 0x090f1c, // --ui-label-bg
-  backgroundAlpha: 0.94,
+  backgroundAlpha: 0.76, // translucent callouts over the street (H3B-observation)
   line: 0x517697, // --ui-line
   lineAlpha: 0.45,
   amberLine: 0xeaa243, // --ui-amber at .6
@@ -114,6 +114,7 @@ export class WorldLabel extends Phaser.GameObjects.Container {
   private readonly chevron: Phaser.GameObjects.Graphics | null;
   private content = '';
   private target = false;
+  private markerOnly = false;
   private boxWidth = 0;
   private boxHeight = 0;
 
@@ -140,12 +141,17 @@ export class WorldLabel extends Phaser.GameObjects.Container {
     scene.add.existing(this);
   }
 
-  /** Text for plain, target and prompt labels; display labels take up to three lines. */
-  setLabel(content: string | readonly string[], target = false): this {
+  /**
+   * Text for plain, target and prompt labels; display labels take up to three lines.
+   * `markerOnly` draws a distant target as its amber chevron alone, with no text box.
+   */
+  setLabel(content: string | readonly string[], target = false, markerOnly = false): this {
     const joined = typeof content === 'string' ? content : content.join('\n');
-    if (joined === this.content && target === this.target) return this;
+    const chevronOnly = markerOnly && target && this.kind === 'plain';
+    if (joined === this.content && target === this.target && chevronOnly === this.markerOnly) return this;
     this.content = joined;
     this.target = target;
+    this.markerOnly = chevronOnly;
     if (this.kind === 'display') {
       const lines = typeof content === 'string' ? content.split('\n') : content;
       this.lines.forEach((line, index) => line.setText(lines[index] ?? '').setVisible(Boolean(lines[index])));
@@ -179,11 +185,16 @@ export class WorldLabel extends Phaser.GameObjects.Container {
   occupiedBox(): LabelBox {
     const width = this.boxWidth * this.scaleX;
     const height = this.boxHeight * this.scaleY;
-    const chevron = this.target && this.kind === 'plain' ? (CHEVRON.height + CHEVRON.gap) * this.scaleY : 0;
+    const chevron = this.target && this.kind === 'plain' && !this.markerOnly ? (CHEVRON.height + CHEVRON.gap) * this.scaleY : 0;
     return { left: this.x - width / 2, right: this.x + width / 2, top: this.y - height / 2 - chevron, bottom: this.y + height / 2 };
   }
 
   private layout(): void {
+    if (this.markerOnly) {
+      this.layoutChevronOnly();
+      return;
+    }
+    this.lines[0].setVisible(true);
     let width = 0;
     let height = 0;
     const visibleLines = this.lines.filter((line) => line.visible && line.text);
@@ -235,6 +246,25 @@ export class WorldLabel extends Phaser.GameObjects.Container {
         .lineTo(half - 1, bottom - CHEVRON.height + 1)
         .strokePath();
     }
+    this.setSize(this.boxWidth, this.boxHeight);
+    if (this.input?.hitArea instanceof Phaser.Geom.Rectangle) this.input.hitArea.setTo(0, 0, this.boxWidth, this.boxHeight);
+  }
+
+  /** A distant target: the chevron fills the whole label, so it stays clickable and stackable. */
+  private layoutChevronOnly(): void {
+    this.lines[0].setVisible(false);
+    this.box.clear();
+    this.boxWidth = CHEVRON.width;
+    this.boxHeight = CHEVRON.height;
+    const half = CHEVRON.width / 2;
+    const bottom = CHEVRON.height / 2;
+    this.chevron!.clear()
+      .lineStyle(CHEVRON.line, Phaser.Display.Color.HexStringToColor(WORLD_LABEL_COLOR.amber).color, 1)
+      .beginPath()
+      .moveTo(-half + 1, bottom - CHEVRON.height + 1)
+      .lineTo(0, bottom - 1)
+      .lineTo(half - 1, bottom - CHEVRON.height + 1)
+      .strokePath();
     this.setSize(this.boxWidth, this.boxHeight);
     if (this.input?.hitArea instanceof Phaser.Geom.Rectangle) this.input.hitArea.setTo(0, 0, this.boxWidth, this.boxHeight);
   }

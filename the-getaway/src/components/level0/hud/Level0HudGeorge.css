@@ -1,0 +1,109 @@
+/* Untagged light HUD: George as a toast above the hero card, cyan voice. */
+.level0-hud-george {
+  position: absolute;
+  z-index: 23;
+  bottom: calc(var(--hud-gutter) + max(74px, calc(var(--hud-u) * 92)) + 10px);
+  left: var(--hud-gutter);
+  width: var(--hud-left-column);
+  box-sizing: border-box;
+  padding: max(9px, calc(var(--hud-u) * 12)) max(12px, calc(var(--hud-u) * 14));
+  border: 1px solid color-mix(in srgb, var(--ui-george) 32%, transparent);
+  border-left: 2px solid var(--ui-george-line);
+  border-radius: var(--hud-radius);
+  background: var(--ui-capsule);
+  box-shadow: var(--ui-shadow);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--ui-text);
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 400ms ease, transform 400ms ease;
+}
+
+.level0-hud-george[data-visible='false'] {
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+}
+
+.level0-hud-george__head {
+  display: flex;
+  align-items: center;
+  gap: max(7px, calc(var(--hud-u) * 9));
+  margin-bottom: max(5px, calc(var(--hud-u) * 6));
+  color: var(--ui-george);
+  font: 500 max(11px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.level0-hud-george__orb {
+  flex: none;
+  width: max(16px, calc(var(--hud-u) * 20));
+  height: max(16px, calc(var(--hud-u) * 20));
+}
+
+.level0-runtime .level0-hud-george__close {
+  min-height: 0;
+  margin-left: auto;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--ui-muted-strong);
+  font: 400 16px / 1 var(--ui-font);
+  letter-spacing: 0;
+}
+
+.level0-runtime .level0-hud-george__close:hover:not(:disabled) {
+  border: 0;
+  background: none;
+  color: var(--ui-text);
+}
+
+.level0-hud-george__message {
+  margin: 0;
+  font: 400 max(14px, calc(var(--hud-u) * 15)) / 1.4 var(--ui-font);
+}
+
+.level0-hud-george.is-pursuit {
+  border-color: var(--ui-danger-line);
+}
+
+.level0-hud-george.is-pursuit .level0-hud-george__orb {
+  animation: level0-george-orb-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes level0-george-orb-pulse {
+  0%, 100% { filter: none; }
+  50% { filter: drop-shadow(0 0 6px var(--ui-george-line)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level0-hud-george {
+    transition: none;
+  }
+
+  .level0-hud-george.is-pursuit .level0-hud-george__orb {
+    animation: none;
+    filter: drop-shadow(0 0 6px var(--ui-george-line));
+  }
+}
+
+/* GeorgeOrb colours. */
+.george-orb__disk {
+  fill: var(--ui-bg);
+}
+
+.george-orb__facet {
+  fill: var(--ui-chip-off);
+}
+
+.george-orb__ring,
+.george-orb__ticks {
+  fill: none;
+  stroke: var(--ui-george);
+}
+
+.george-orb__core {
+  fill: var(--ui-george);
+}

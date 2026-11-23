@@ -1,0 +1,59 @@
+/* Untagged light HUD: the action pill, bottom centre. */
+.level0-hud-actions {
+  position: absolute;
+  z-index: 24;
+  bottom: var(--hud-gutter);
+  left: 50%;
+  display: flex;
+  gap: max(4px, calc(var(--hud-u) * 6));
+  padding: max(4px, calc(var(--hud-u) * 5));
+  border: 1px solid var(--ui-capsule-line);
+  border-radius: var(--hud-radius);
+  background: var(--ui-capsule);
+  box-shadow: var(--ui-shadow);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transform: translateX(-50%);
+}
+
+.level0-runtime .level0-hud-actions__button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: max(40px, calc(var(--hud-u) * 50));
+  height: max(36px, calc(var(--hud-u) * 42));
+  min-height: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: max(6px, calc(var(--hud-u) * 9));
+  background: none;
+  color: var(--ui-text-soft);
+}
+
+.level0-runtime .level0-hud-actions__button:hover:not(:disabled) {
+  border-color: var(--ui-capsule-line);
+  background: color-mix(in srgb, var(--ui-blue) 14%, transparent);
+  color: var(--ui-text);
+}
+
+.level0-runtime .level0-hud-actions__button[aria-pressed='true'] {
+  border-color: var(--ui-george-line);
+  background: color-mix(in srgb, var(--ui-george) 14%, transparent);
+  color: var(--ui-george);
+}
+
+.level0-hud-actions__button svg {
+  width: max(17px, calc(var(--hud-u) * 21));
+  height: max(17px, calc(var(--hud-u) * 21));
+  margin-top: max(-6px, calc(var(--hud-u) * -7));
+}
+
+.level0-hud-actions__key {
+  position: absolute;
+  right: max(3px, calc(var(--hud-u) * 4));
+  bottom: max(2px, calc(var(--hud-u) * 3));
+  color: var(--ui-muted-strong);
+  font: 500 11px / 1 var(--ui-mono);
+  letter-spacing: 0;
+  text-transform: none;
+}

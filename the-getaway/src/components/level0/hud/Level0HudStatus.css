@@ -1,0 +1,67 @@
+/* Untagged light HUD: the observation pill, top right. Blue is calm, amber watched, red pursuit. */
+.level0-hud-status {
+  position: absolute;
+  top: var(--hud-gutter);
+  right: var(--hud-gutter);
+  display: flex;
+  align-items: center;
+  gap: max(8px, calc(var(--hud-u) * 10));
+  height: max(36px, calc(var(--hud-u) * 42));
+  box-sizing: border-box;
+  padding: 0 max(12px, calc(var(--hud-u) * 16));
+  border: 1px solid var(--ui-capsule-line);
+  border-radius: 999px;
+  background: var(--ui-capsule);
+  box-shadow: var(--ui-shadow);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: var(--ui-text);
+  font: 500 max(12px, calc(var(--hud-u) * 14)) / 1 var(--ui-font);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.level0-hud-status {
+  --status-color: var(--ui-blue);
+}
+
+.level0-hud-status__eye {
+  flex: none;
+  width: max(15px, calc(var(--hud-u) * 18));
+  height: max(15px, calc(var(--hud-u) * 18));
+  color: var(--status-color);
+}
+
+.level0-hud-status i {
+  width: max(6px, calc(var(--hud-u) * 7));
+  height: max(6px, calc(var(--hud-u) * 7));
+  border-radius: 50%;
+  background: var(--status-color);
+}
+
+.level0-hud-status[data-observation='watched'],
+.level0-hud-status[data-observation='suspicious'] {
+  --status-color: var(--ui-amber);
+  border-color: var(--ui-amber-line);
+}
+
+.level0-hud-status[data-observation='pursuit'] {
+  --status-color: var(--ui-danger);
+  border-color: var(--ui-danger-line);
+  color: var(--ui-danger-text);
+}
+
+.level0-hud-status[data-observation='pursuit'] i {
+  animation: level0-hud-status-pulse 900ms ease-in-out infinite;
+}
+
+@keyframes level0-hud-status-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level0-hud-status[data-observation='pursuit'] i {
+    animation: none;
+  }
+}

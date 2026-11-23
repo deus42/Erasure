@@ -1,160 +1,68 @@
-/* Block 1, V2a: the evening timeline (V2 §4, frame HUD-street-2150). */
+/* Untagged light HUD: the clock capsule, top left. Amber marks time (GDR-UI-007). */
 .level0-timebar {
   position: absolute;
-  top: calc(var(--hud-u) * 18);
-  left: 50%;
-  display: grid;
-  grid-template-columns: calc(var(--hud-u) * 150) calc(var(--hud-u) * 760) calc(var(--hud-u) * 176);
-  gap: calc(var(--hud-u) * 30);
+  top: var(--hud-gutter);
+  left: var(--hud-gutter);
+  display: flex;
   align-items: center;
-  padding: calc(var(--hud-u) * 16) calc(var(--hud-u) * 26);
-  border: 1px solid var(--ui-line);
-  border-radius: calc(var(--hud-u) * 10);
-  background: var(--ui-glass);
+  gap: max(10px, calc(var(--hud-u) * 16));
+  height: max(44px, calc(var(--hud-u) * 56));
+  box-sizing: border-box;
+  padding: 0 max(12px, calc(var(--hud-u) * 18)) 0 max(10px, calc(var(--hud-u) * 16));
+  border: 1px solid var(--ui-capsule-line);
+  border-radius: var(--hud-radius);
+  background: var(--ui-capsule);
   box-shadow: var(--ui-shadow);
-  backdrop-filter: blur(calc(var(--hud-u) * 10));
-  -webkit-backdrop-filter: blur(calc(var(--hud-u) * 10));
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   color: var(--ui-text);
-  transform: translateX(-50%);
   pointer-events: none;
 }
 
 .level0-timebar__clock {
-  display: grid;
-  gap: calc(var(--hud-u) * 8);
-  min-width: 0;
-}
-
-.level0-timebar__clock b {
-  font: 500 calc(var(--hud-u) * 46) / 1 var(--ui-mono);
+  font: 500 max(22px, calc(var(--hud-u) * 30)) / 1 var(--ui-mono);
   letter-spacing: 0.02em;
 }
 
-.level0-timebar__observation {
-  display: flex;
-  align-items: center;
-  gap: calc(var(--hud-u) * 7);
-  color: var(--ui-muted);
-  font: 500 max(11px, calc(var(--hud-u) * 12)) / 1 var(--ui-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.level0-timebar__eye {
-  flex: none;
-  width: calc(var(--hud-u) * 16);
-  height: calc(var(--hud-u) * 16);
-  color: var(--ui-blue);
-}
-
-.level0-timebar__observation[data-observation='pursuit'],
-.level0-timebar__observation[data-observation='pursuit'] .level0-timebar__eye {
-  color: var(--ui-danger);
-}
-
-.level0-timebar__track {
-  position: relative;
-  height: calc(var(--hud-u) * 64);
-}
-
-.level0-timebar__segment {
-  position: absolute;
-  top: calc(var(--hud-u) * 24);
-  height: calc(var(--hud-u) * 12);
-  box-sizing: border-box;
-  border-right: 2px solid var(--ui-divider);
-  background: var(--ui-seg-future);
-}
-
-.level0-timebar__segment span {
-  position: absolute;
-  bottom: calc(var(--hud-u) * 18);
-  left: 0;
-  color: var(--ui-muted);
-  font: 500 max(11px, calc(var(--hud-u) * 12)) / 1 var(--ui-mono);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.level0-timebar__segment.is-past {
-  background: var(--ui-seg-past);
-}
-
-.level0-timebar__segment.is-current {
-  background: var(--ui-seg-now);
-  box-shadow: inset 0 0 0 1px var(--ui-amber);
-}
-
-.level0-timebar__segment.is-current span {
-  color: var(--ui-amber);
-}
-
-.level0-timebar__now {
-  position: absolute;
-  top: calc(var(--hud-u) * 16);
-  width: calc(var(--hud-u) * 3);
-  height: calc(var(--hud-u) * 28);
-  margin-left: calc(var(--hud-u) * -1.5);
-  border-radius: 2px;
-  background: var(--ui-text);
-}
-
-.level0-timebar__tick {
-  position: absolute;
-  top: calc(var(--hud-u) * 44);
-  color: var(--ui-muted);
-  font: 400 max(11px, calc(var(--hud-u) * 12)) / 1.4 var(--ui-mono);
-  font-style: normal;
-  transform: translateX(-50%);
-}
-
-.level0-timebar__tick.is-first {
-  transform: none;
-}
-
-.level0-timebar__tick.is-end {
-  color: var(--ui-danger);
-  transform: translateX(-100%);
-}
-
 .level0-timebar__countdown {
-  position: relative;
   display: grid;
-  gap: calc(var(--hud-u) * 4);
-  min-width: 0;
-  padding-left: calc(var(--hud-u) * 24);
-  border-left: 1px solid var(--ui-line);
-  color: var(--ui-amber);
+  gap: max(2px, calc(var(--hud-u) * 3));
+  padding-left: max(10px, calc(var(--hud-u) * 16));
+  border-left: 1px solid var(--ui-capsule-line);
 }
 
 .level0-timebar__countdown span {
-  color: var(--ui-muted);
-  font: 500 max(11px, calc(var(--hud-u) * 13)) / 1.15 var(--ui-mono);
+  color: var(--ui-muted-strong);
+  font: 500 max(11px, calc(var(--hud-u) * 11)) / 1.1 var(--ui-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
-}
-
-.level0-timebar__countdown b {
-  font: 600 calc(var(--hud-u) * 40) / 1 var(--ui-font);
   white-space: nowrap;
 }
 
-.level0-timebar__countdown.is-final {
+.level0-timebar__countdown b {
+  color: var(--ui-amber);
+  font: 600 max(14px, calc(var(--hud-u) * 16)) / 1.1 var(--ui-font);
+  white-space: nowrap;
+}
+
+.level0-timebar__countdown.is-final b {
   color: var(--ui-danger);
 }
 
-.level0-timebar__countdown.is-pulse::after {
+.level0-timebar__countdown.is-pulse b::after {
   content: '';
-  position: absolute;
-  top: 0;
-  right: calc(var(--hud-u) * -8);
-  width: calc(var(--hud-u) * 8);
-  height: calc(var(--hud-u) * 8);
+  display: inline-block;
+  margin-left: max(6px, calc(var(--hud-u) * 8));
+  vertical-align: middle;
+  width: max(6px, calc(var(--hud-u) * 7));
+  height: max(6px, calc(var(--hud-u) * 7));
   border-radius: 50%;
-  background: currentColor;
+  background: var(--ui-amber);
   animation: level0-timebar-pulse 1000ms ease-in-out infinite;
+}
+
+.level0-timebar__countdown.is-final.is-pulse b::after {
+  background: var(--ui-danger);
 }
 
 @keyframes level0-timebar-pulse {
@@ -163,23 +71,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .level0-timebar__countdown.is-pulse::after {
+  .level0-timebar__countdown.is-pulse b::after {
     animation: none;
   }
-}
-
-/* Compact mode (--hud-u < 0.8): frame HUD-street-2150-uk-1280. */
-.level0-runtime.is-compact .level0-timebar {
-  grid-template-columns: max-content calc(var(--hud-u) * 720) max-content;
-  gap: calc(var(--hud-u) * 20);
-  width: max-content;
-}
-
-.level0-runtime.is-compact .level0-timebar__segment:not(.is-current) span,
-.level0-runtime.is-compact .level0-timebar__tick.is-mid {
-  display: none;
-}
-
-.level0-runtime.is-compact .level0-timebar__observation {
-  letter-spacing: 0.06em;
 }

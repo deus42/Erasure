@@ -4,7 +4,7 @@ import { operationKnownMarkers } from '../../../game/level0/episode/hidzuKnowled
 import { LOGISTICS_CAMERAS } from '../../../game/level0/episode/hidzuNetwork';
 import type { WorldPoint } from '../../../game/level0/layout/types';
 import type { Level0RunState } from '../../../game/level0/runtime/types';
-import './Level0DockMap.css';
+import './Level0HudMap.css';
 
 // Frame in pixels of the block picture: the playable streets around the crossing.
 const VIEW = { x: 80, y: 155, width: 1450, height: 815 };
@@ -25,13 +25,13 @@ const BUILDINGS = AUGUST_FOOTPRINTS.map((footprint) => ({
   points: outline(footprint.polygon),
 }));
 
-export interface Level0DockMapProps {
+export interface Level0HudMapProps {
   run: Level0RunState;
   ukrainian: boolean;
   targets: readonly string[];
 }
 
-const Level0DockMap = ({ run, ukrainian, targets }: Level0DockMapProps) => {
+const Level0HudMap = ({ run, ukrainian, targets }: Level0HudMapProps) => {
   const svgRef = useRef<SVGSVGElement>(null);
   // Schematic scale in CSS pixels per picture pixel; sizes below are given in CSS pixels.
   const [scale, setScale] = useState(FRAME_SCALE);
@@ -58,12 +58,11 @@ const Level0DockMap = ({ run, ukrainian, targets }: Level0DockMapProps) => {
   const triangleHeight = (side * Math.sqrt(3)) / 2;
 
   return (
-    <section className="level0-dock-lane level0-dock-map" data-testid="level0-dock-map">
-      <div className="level0-dock-lane__head">
-        <span className="level0-dock-lane__cap">{ukrainian ? 'Мапа' : 'Map'}</span>
-        <span className="level0-dock-map__known">{ukrainian ? 'Відомі місця' : 'Known places'}</span>
-      </div>
-      <div className="level0-dock-lane__body">
+    <section className="level0-hud-map" data-testid="level0-hud-map">
+      <header className="level0-hud-map__head">
+        <span>{ukrainian ? 'Квартал HIDZU' : 'HIDZU block'}</span>
+      </header>
+      <div className="level0-hud-map__body">
         <svg
           ref={svgRef}
           viewBox={`${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`}
@@ -72,12 +71,12 @@ const Level0DockMap = ({ run, ukrainian, targets }: Level0DockMapProps) => {
           aria-label={ukrainian ? 'Відомі місця' : 'Known places'}
         >
           {PAVEMENTS.map((points, index) => (
-            <polygon key={`pavement-${index}`} className="level0-dock-map__pavement" points={points} />
+            <polygon key={`pavement-${index}`} className="level0-hud-map__pavement" points={points} />
           ))}
           {BUILDINGS.map((building) => (
             <polygon
               key={building.id}
-              className="level0-dock-map__building"
+              className="level0-hud-map__building"
               points={building.points}
               strokeWidth={px(1)}
             />
@@ -88,7 +87,7 @@ const Level0DockMap = ({ run, ukrainian, targets }: Level0DockMapProps) => {
               return (
                 <polygon
                   key={marker.id}
-                  className="level0-dock-map__camera"
+                  className="level0-hud-map__camera"
                   data-marker={marker.id}
                   points={[
                     `${at.x},${at.y - (triangleHeight * 2) / 3}`,
@@ -103,14 +102,14 @@ const Level0DockMap = ({ run, ukrainian, targets }: Level0DockMapProps) => {
               <g key={marker.id} data-marker={marker.id}>
                 {marker.exact ? (
                   <circle
-                    className={target ? 'level0-dock-map__place is-target' : 'level0-dock-map__place'}
+                    className={target ? 'level0-hud-map__place is-target' : 'level0-hud-map__place'}
                     cx={at.x}
                     cy={at.y}
                     r={px(3)}
                   />
                 ) : (
                   <circle
-                    className="level0-dock-map__area"
+                    className="level0-hud-map__area"
                     cx={at.x}
                     cy={at.y}
                     r={px(10)}
@@ -119,7 +118,7 @@ const Level0DockMap = ({ run, ukrainian, targets }: Level0DockMapProps) => {
                   />
                 )}
                 <text
-                  className="level0-dock-map__label"
+                  className="level0-hud-map__label"
                   textAnchor={marker.id === 'safehouse' ? 'end' : 'start'}
                   x={at.x + px(marker.id === 'safehouse' ? -7 : marker.exact ? 7 : 12)}
                   y={at.y - px(4)}
@@ -131,7 +130,7 @@ const Level0DockMap = ({ run, ukrainian, targets }: Level0DockMapProps) => {
             );
           })}
           <circle
-            className="level0-dock-map__hero"
+            className="level0-hud-map__hero"
             data-marker="hero"
             cx={hero.x}
             cy={hero.y}
@@ -144,4 +143,4 @@ const Level0DockMap = ({ run, ukrainian, targets }: Level0DockMapProps) => {
   );
 };
 
-export default Level0DockMap;
+export default Level0HudMap;
