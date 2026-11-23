@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "allow": [
+      "command(node /Users/deus/Projects/Vault-Tec/scripts/vault-preflight.mjs)",
+      "command(node scripts/check-handoffs.mjs)",
+      "command(git status)",
+      "command(git log)",
+      "command(git show)",
+      "command(git diff)",
+      "command(ls)",
+      "command(cat)",
+      "command(head)",
+      "command(wc)",
+      "command(file)",
+      "command(rg)",
+      "command(grep)",
+      "command(sips -g)"
+    ]
+  }
+}

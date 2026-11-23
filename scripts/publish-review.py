@@ -20,7 +20,7 @@ APP = REPO / "the-getaway"
 REVIEWS = REPO / "output/review"
 SITE = Path.home() / "Library/Application Support/UntaggedReview"
 RELEASES = SITE / "releases"
-DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
+DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}(?:-[a-z0-9]+)*")
 RELEASE = re.compile(r"[0-9]{8}T[0-9]{12}Z-[0-9a-f]{7,64}")
 URL = "https://untagged.exmachina"
 
@@ -116,7 +116,7 @@ def publish(review):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("review_date", nargs="?", help="YYYY-MM-DD (default: latest available gate)")
+    parser.add_argument("review_date", nargs="?", help="YYYY-MM-DD with optional slug (default: latest available gate)")
     args = parser.parse_args()
     available = dated_reviews(REVIEWS)
     selected = next((p for p in reversed(available)

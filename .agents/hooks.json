@@ -1,0 +1,11 @@
+{
+  "handoff-inbox": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ../scripts/check-handoffs.mjs antigravity --format agy-hook",
+        "timeout": 5
+      }
+    ]
+  }
+}

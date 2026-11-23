@@ -7,7 +7,10 @@ Team (AGENTS.md §2):
 - **Antigravity (Gemini 4 Neon)** is creative and technical director: read-only checkpoints against the references and the fun bar.
 - **Codex (`gpt-6.2-astra`, xhigh)** executes the briefs.
 
-Antigravity checkpoints are called with `/Users/deus/.local/bin/agy -p "Read output/handoff/<file>.md and execute your part."` from the repo root, or left as a handoff for Deus to open.
+Antigravity checkpoints are called with `/Users/deus/.local/bin/agy --mode accept-edits --settings .agents/agy-headless-readonly.json -p "Read output/handoff/<file>.md and execute your part."` from the repo root, or left as a handoff for Deus to open. Headless runs cannot ask for permission (Deus allowed a rule file, 2026-11-22: «Так, дозволь»).
+- Checkpoints use `.agents/agy-headless-readonly.json`.
+- The headless agent must run one simple command per call: pipes, `&&`, `;`, redirects and `cd` are always auto-denied.
+- Antigravity stays read-only. It writes code only when Deus assigns it a prototype (AGENTS §1/§2).
 
 Inputs:
 - the concept `docs/concept/untagged.md`;
@@ -56,7 +59,8 @@ The cold glossy H3 (`H3-balanced.png`) is no longer the mood reference.
 
 ## Checklist
 
-1. [ ] **Visual base, decided by Deus from one live frame before any gameplay work.** Antigravity first reviews the live Path A or Path B frame against the August references; then Deus decides.
+1. [x] **Visual base, decided by Deus from one live frame before any gameplay work.** Path A accepted by Deus 2026-11-23 («Прийняти») from `https://untagged.exmachina/review/2026-11-22-path-a/`. Antigravity first reviews the live Path A or Path B frame against the August references; then Deus decides.
+   - **Decided 2026-11-22: Path A** («Шлях А»). Build it with Antigravity's conditions (progress log): the camera follows the hero across the whole plate; the yard props go on the apron; actors about 1.15× with a shadow and outline; a 2× plate; zoom no higher than 1.25×. The step is ticked when Path A plays from New Game.
    - **Path A (recommended).** Move the slice onto the clean August plate `production-district-close-nopeople-matte-v2.png`. Cut 4–6 alpha occlusion layers (café roof, front-right corner, stop, HIDZU fence and booth), and mark about 10 walkable polygons and anchors in plain JSON.
      - Provenance: the brief says source cleanliness can be settled after the game is confirmed. The lead records the plate's origin before Deus chooses.
    - **Path B (fallback).** Keep the current geometry with:
@@ -84,7 +88,7 @@ The cold glossy H3 (`H3-balanced.png`) is no longer the mood reference.
    - A «Зафіксувати розбіжність і викрити» button.
    - One hint at the hero's erased record: `Запис видалено 14 місяців тому · підстава прихована`.
 8. [ ] **Fair stealth and Paranoia.**
-   - The service route gives 3–5 s per patrol cycle.
+   - The service route gives a blind window of at least 5 s per patrol cycle, and the Calm latch takes 3.5 s (Antigravity's design, accepted 2026-11-22).
    - The camera terminal is a real key for both routes.
    - Paranoia has three states that bite in ordinary play: Спокій / Напруга / На межі.
      - On Напруга the calm lie to a guard is blocked.
@@ -131,6 +135,10 @@ A legal check of the title and of the art sources comes before any public releas
 | 2026-11-22 | After the cleanup, the next milestone is the Untagged slice on this scene | «Так, слайс Untagged» |
 | 2026-11-22 | The hero was in the registry once and someone erased the record. Who did it and why runs through the whole game | «Круче якщо стерли» |
 | 2026-11-22 | The slice follows Neon's brief: the August look, the light HUD, a choice between Path A and Path B from one live frame, the six mechanics, and the corners to cut | Brief pasted by Deus |
+| 2026-11-22 | Visual base is Path A: the August plate `close-nopeople-matte-v2.png`, with a camera that follows the hero across the whole plate | «Шлях А» |
+| 2026-11-22 | Antigravity is not a fallback executor. When Codex is capped, execution waits unless Deus assigns Antigravity a prototype himself. The self-added quota-fallback rule was removed from `AGENTS.md` | «Антігравіті прописан як гейм-дизайнер а не виконавець»; «Так, прибери» |
+| 2026-11-23 | The August base (Path A) is accepted from the live build | «Прийняти» |
+| 2026-11-23 | Codex is out of subscription usage. Claude executes for now | «кодекс ліміти підписки закінчились пробуй сам поки» |
 
 ## Progress log
 
@@ -143,3 +151,48 @@ Finding for step 1: the August plate `production-district-close-nopeople-matte-v
 - It was the GET-204 game's runtime plate, `public/environment/level0/get204-city-v2/close-nopeople-matte-v2.png`, and is now in `art/archive/public-environment-2026-11-22/level0/get204-city-v2/`.
 - The walk geometry and anchors that served it live in git history before `e6f283b2`.
 - So Path A has a known source (KitBash3D rebuild plus matte treatment) and earlier runtime geometry to start from. Whether the matte step used 2D or AI treatment is still to record before release.
+
+Step 1 frames (Codex T12):
+- `output/review/2026-11-22-look/` holds before, A and B at 1920×1080 and 1280×720 DPR 2, published at `https://untagged.exmachina/review/2026-11-22-look/`.
+- They sit behind the dev flags `?look=a` and `?look=b`. The default game is unchanged: lint, build and play-check pass.
+- Antigravity's checkpoint is done (receipt in `output/handoff/2026-11-22-claude-to-antigravity-visual-base.md`). It recommends Path A on `close-nopeople-matte-v2.png` with the camera following the hero across the whole plate, not the wider overview plate. Conditions:
+  - the HIDZU yard is shallow, so the locker, cargo and camera terminal sit on the apron by the booth and fence;
+  - actors about 1.15× larger, with a contact shadow and a light outline;
+  - a 2× upscale of the plate, and camera zoom no higher than 1.25×.
+- The `?look=a` frame hides the HIDZU sign and yard under the top bar. The lead added the uncropped plate to the look page and republished it.
+- Provenance: the PNG's embedded metadata names `gpt-image 2.0` for the matte pass.
+- Deus chose Path A. Codex builds it (`output/handoff/2026-11-22-claude-to-codex-path-a.md`, started 20:25). Until its receipt, Codex owns:
+  - the scene and episode geometry;
+  - the minimap data;
+  - `public/environment/august/`;
+  - `playcheck.mjs`.
+
+  The lead then checks the live game and publishes before/after frames.
+- Routing mistake, 20:19–20:24. The lead first gave Path A to Antigravity, citing a §2 "quota fallback" line that Antigravity added to `AGENTS.md` today without Deus's approval. Deus caught it. The run was stopped before it changed any file, and that brief is closed.
+- Codex answered a test prompt at 20:24, so its limit had already reset. The reset time it reported earlier (2026-11-26 08:23) was wrong.
+- Codex hit its usage limit during T12 (it reported a reset of 2026-11-26 08:23; in fact it was back by 20:24 the same day).
+- **Path A built by Codex, 20:41.** The lead re-ran lint, build and `yarn playcheck --route service`: all green.
+  - Registration: origin (600, 600) px, unit vectors (+32, +18) and (+32, −17), hero 85 px tall.
+  - The anchors are in the receipt (`output/handoff/2026-11-22-claude-to-codex-path-a.md`).
+  - Service window about 4.0 s with the 6 s extraction.
+  - The 2× plate is a `sips` resample.
+  - Codex is now capturing matched before/after frames for the review page (`output/handoff/2026-11-22-claude-to-codex-path-a-review.md`).
+- **Antigravity's design for steps 3–8 is accepted as the basis:** `output/handoff/2026-11-22-antigravity-to-claude-slice-mechanics-design.md`. It covers:
+  - the schedule from 20:30, with the terminal live from 21:00 and the service gap at 21:30;
+  - Paranoia in 3 states, and the borrowed-name states;
+  - the Observation links and the two-card reconciliation screen.
+
+  Lead calls: a 20× clock, an optional safehouse departure, and a blind window of at least 5 s. The order after Path A acceptance is in that receipt.
+- **Path A review, 21:04.**
+  - Codex captured four matched states (start, Lira, post, yard) in H3 and August at 1920 and 1280 DPR 2.
+  - The captures found a public-post bug: a mouse click after the delivery talk restored the gate dialogue from a stale scene revision. Codex fixed it, and the play-check now walks that waypoint by mouse only. The lead re-verified it at 1280 DPR 2 in UK.
+  - Published: the build at `https://untagged.exmachina/`, the page at `/review/2026-11-22-path-a/`.
+  - Waiting for Deus: accept, fix or drop the August base.
+  - Nothing is committed yet.
+
+### 2026-11-23
+
+- Deus accepted the August base («Прийняти»). Step 1 is ticked.
+- The H3 plates (`public/environment/hidzu-wet/`, 29 MB, 19 files) have no references left. They leave the tree, and git history keeps them.
+- Codex's subscription is used up. Claude executes until Deus says otherwise. Next is step 2, the light HUD, with Antigravity's read-only checkpoint first.
+- Committed with Deus's permission («Так, коміть»): Path A in `825c9a04`; the agent skills, handoff hooks, review slugs and these notes in the next commit.
