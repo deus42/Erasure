@@ -40,7 +40,7 @@ const Level0MainMenu = ({
     <section className="level0-menu__card" aria-labelledby="level0-menu-title">
       <GeorgeOrb className="level0-menu__orb" />
       <p className="level0-menu__overline">
-        <span lang="ja">未登録</span> · {ukrainian ? 'Токіо 2036' : 'Tokyo 2036'}
+        {ukrainian ? 'Токіо · 2036' : 'Tokyo · 2036'}
       </p>
       <h1 id="level0-menu-title" className="level0-menu__title">UNTAGGED</h1>
       <p className="level0-menu__sub">

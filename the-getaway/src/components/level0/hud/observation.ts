@@ -1,14 +1,13 @@
 import type { Level0SurveillanceRuntimeState } from '../../../game/level0/runtime/types';
 
-/** How the street currently sees the hero, as the HUD names it. */
-export const OBSERVATION_COPY = {
-  unobserved: { en: 'Unobserved', uk: 'Не помічено' },
-  watched: { en: 'Watched', uk: 'Під наглядом' },
-  suspicious: { en: 'Suspicious', uk: 'Підозра' },
-  pursuit: { en: 'Pursuit', uk: 'Погоня' },
-} as const;
+export type Level0ObservationState = 'unobserved' | 'watched' | 'suspicious' | 'pursuit';
 
-export type Level0ObservationState = keyof typeof OBSERVATION_COPY;
+/** The HUD names only real danger; an unobserved street shows nothing. */
+export const OBSERVATION_COPY: Record<Exclude<Level0ObservationState, 'unobserved'>, { en: string; uk: string }> = {
+  watched: { en: 'In sight', uk: 'У полі зору' },
+  suspicious: { en: 'Suspicious', uk: 'Підозра' },
+  pursuit: { en: 'Chased', uk: 'Погоня' },
+};
 
 export const observationStateOf = (
   surveillance: Pick<Level0SurveillanceRuntimeState, 'level' | 'directlyObserved'>

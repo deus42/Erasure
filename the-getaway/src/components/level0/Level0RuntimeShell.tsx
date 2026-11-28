@@ -49,7 +49,6 @@ import {
   hydrateLevel0Run,
   initializeLevel0Run,
   level0StageMomentClosed,
-  level0StageMomentOpened,
   releaseLevel0Pause,
   researchLevel0Ability,
   restartAttempt,
@@ -562,7 +561,9 @@ const Level0RuntimeShell = () => {
   useEffect(() => {
     const handleTalkKeys = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase();
-      if (key !== 'g' && key !== 'j') return;
+      const isGeorge = key === 'g' || event.code === 'KeyG';
+      const isDossier = key === 'j' || event.code === 'KeyJ';
+      if (!isGeorge && !isDossier) return;
       if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
       const target = event.target instanceof HTMLElement ? event.target : null;
       if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
@@ -570,7 +571,7 @@ const Level0RuntimeShell = () => {
       if (!current?.hidzuEpisode?.operation) return;
       if (current.worldClock.pauseOwners.some((owner) => owner !== 'observation')) return;
       event.preventDefault();
-      if (key === 'g') openGeorge();
+      if (isGeorge) openGeorge();
       else openDossier();
     };
     window.addEventListener('keydown', handleTalkKeys);
@@ -626,8 +627,8 @@ const Level0RuntimeShell = () => {
   // C opens the Character screen, as the dock button shows (V2b).
   useEffect(() => {
     const handleCharacterKey = (event: KeyboardEvent) => {
-      if (event.key !== 'c' && event.key !== 'C') return;
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (event.key !== 'c' && event.key !== 'C' && event.code !== 'KeyC') return;
+      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
       const target = event.target instanceof HTMLElement ? event.target : null;
       if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
       const current = store.getState().level0Runtime.run;
@@ -688,7 +689,7 @@ const Level0RuntimeShell = () => {
     };
   }, []);
 
-  // Stage moments wait for every other overlay and for the scene (F0 §5).
+  // Stage banners wait for every other overlay and for the scene (F0 §5).
   const eveningBlocked = !sceneReady || menuOpen || characterOpen ||
     pendingSafehouseAction !== null ||
     (run?.worldClock.pauseOwners.some((owner) => owner !== 'stage') ?? true);
@@ -699,21 +700,12 @@ const Level0RuntimeShell = () => {
   useEffect(() => {
     setGeorgeLineArrival({ line: georgeLine, at: store.getState().level0Runtime.run?.worldClock.currentMinute ?? 0 });
   }, [georgeLine]);
-  const activeMomentId = activeMoment?.id ?? null;
+  // A stage banner never pauses the evening. Saves made while the old full-screen
+  // moment held the 'stage' pause owner release it here.
   const stagePauseHeld = run?.worldClock.pauseOwners.includes('stage') ?? false;
-
   useEffect(() => {
-    if (activeMomentId) dispatch(level0StageMomentOpened(activeMomentId));
-  }, [activeMomentId, dispatch]);
-
-  useEffect(() => {
-    if (!activeMomentId && stagePauseHeld) dispatch(level0StageMomentClosed());
-  }, [activeMomentId, dispatch, stagePauseHeld]);
-
-  const closeStageMoment = useCallback(() => {
-    dispatch(level0StageMomentClosed());
-    completeMoment();
-  }, [completeMoment, dispatch]);
+    if (stagePauseHeld) dispatch(level0StageMomentClosed());
+  }, [dispatch, stagePauseHeld]);
 
   // Each visit to the safehouse opens on the reconciliation again.
   const safehouseNodeOpen = run?.hidzuEpisode?.operation?.node === 'safehouse';
@@ -799,7 +791,7 @@ const Level0RuntimeShell = () => {
   };
   const backgroundControlsLocked =
     characterOpen || pendingSafehouseAction !== null || terminalMission ||
-    Boolean(run.hidzuEpisode?.progress?.conversation) || activeMoment !== null;
+    Boolean(run.hidzuEpisode?.progress?.conversation);
   const cleanVisualProof = typeof window !== 'undefined' &&
     new URLSearchParams(window.location.search).get('cleanVisual') === '1';
   const paranoiaTier = deriveLevel0ParanoiaTier(run.paranoia);
@@ -896,10 +888,16 @@ const Level0RuntimeShell = () => {
         <Level0ParanoiaVignette tier={paranoiaTier} pursuit={pursuit} />
 
         <header className="level0-runtime__topbar">
-          <Level0TimeBar minute={run.worldClock.currentMinute} ukrainian={ukrainian} />
+          <Level0TimeBar
+            minute={run.worldClock.currentMinute}
+            accepted={run.hidzuEpisode?.operation?.accepted ?? false}
+            ukrainian={ukrainian}
+          />
           <Level0HudGoal step={step} ukrainian={ukrainian} observationActive={observationActive} />
-          <Level0HudStatus surveillance={run.surveillance} ukrainian={ukrainian} />
-          <Level0HudIdentity state={run.hidzuEpisode?.operation.borrowedNameState ?? 'unused'} ukrainian={ukrainian} />
+          <div className="level0-runtime__topright">
+            <Level0HudStatus surveillance={run.surveillance} ukrainian={ukrainian} />
+            <Level0HudIdentity state={run.hidzuEpisode?.operation.borrowedNameState ?? 'unused'} ukrainian={ukrainian} />
+          </div>
         </header>
 
         <section className="level0-runtime__hud" data-testid="level0-hud">
@@ -941,7 +939,7 @@ const Level0RuntimeShell = () => {
           key={activeMoment.id}
           moment={activeMoment}
           ukrainian={ukrainian}
-          onClosed={closeStageMoment}
+          onClosed={completeMoment}
         />
       ) : null}
 

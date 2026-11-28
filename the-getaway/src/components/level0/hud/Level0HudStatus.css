@@ -1,8 +1,5 @@
-/* Untagged light HUD: the observation pill, top right. Blue is calm, amber watched, red pursuit. */
+/* Untagged light HUD: the danger pill in the top-right stack. Amber watched, red pursuit; absent when clear. */
 .level0-hud-status {
-  position: absolute;
-  top: var(--hud-gutter);
-  right: var(--hud-gutter);
   display: flex;
   align-items: center;
   gap: max(8px, calc(var(--hud-u) * 10));
@@ -22,7 +19,7 @@
 }
 
 .level0-hud-status {
-  --status-color: var(--ui-blue);
+  --status-color: var(--ui-amber);
 }
 
 .level0-hud-status__eye {

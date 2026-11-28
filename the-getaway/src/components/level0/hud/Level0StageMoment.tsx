@@ -1,56 +1,54 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { playLevel0FeedbackCue } from '../../../game/feedback/audioCues';
+import { EVENING } from '../../../game/level0/episode/eveningTimetable';
 import { resolveLevel0StageCopy } from '../../../game/level0/city/streetMoments';
 import type { Level0QueuedStageMoment } from './useEveningCrossings';
 import './Level0StageMoment.css';
 
-// Timeline of a stage moment in real milliseconds (F0 §5).
-export const STAGE_MOMENT_ENTER_MS = 300;
-export const STAGE_MOMENT_INPUT_MS = 2_500;
-export const STAGE_MOMENT_AUTO_CLOSE_MS = 6_000;
-export const STAGE_MOMENT_EXIT_MS = 300;
+// A stage boundary is a short banner under the goal: it never pauses the clock or takes input.
+export const STAGE_MOMENT_AUTO_CLOSE_MS = 4_500;
+export const STAGE_MOMENT_EXIT_MS = 250;
 
 export interface Level0StageMomentProps {
   moment: Level0QueuedStageMoment;
   ukrainian: boolean;
-  /** Called once, after the band and the dim have finished leaving. */
+  /** Called once, after the banner has finished leaving. */
   onClosed: () => void;
 }
 
-type Phase = 'entering' | 'shown' | 'ready' | 'leaving';
+type Phase = 'entering' | 'shown' | 'leaving';
+
+// The banner remounts when an overlay hides it for a moment; the chime rings once per crossing.
+const chimedMoments = new WeakSet<Level0QueuedStageMoment>();
 
 const formatMomentTime = (minute: number): string =>
   `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
 
 const Level0StageMoment = ({ moment, ukrainian, onClosed }: Level0StageMomentProps) => {
   const [phase, setPhase] = useState<Phase>('entering');
-  const phaseRef = useRef<Phase>('entering');
   const onClosedRef = useRef(onClosed);
   onClosedRef.current = onClosed;
 
-  const moveTo = useCallback((next: Phase) => {
-    phaseRef.current = next;
-    setPhase(next);
+  const close = useCallback(() => {
+    setPhase((current) => (current === 'leaving' ? current : 'leaving'));
   }, []);
 
-  const close = useCallback(() => {
-    if (phaseRef.current === 'leaving') return;
-    moveTo('leaving');
-  }, [moveTo]);
+  useEffect(() => {
+    if (chimedMoments.has(moment)) return;
+    chimedMoments.add(moment);
+    playLevel0FeedbackCue(moment.minute === EVENING.lastTrain ? 'last-train' : 'street-pa');
+  }, [moment]);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
-      if (phaseRef.current === 'entering') moveTo('shown');
+      setPhase((current) => (current === 'entering' ? 'shown' : current));
     });
-    const ready = window.setTimeout(() => {
-      if (phaseRef.current !== 'leaving') moveTo('ready');
-    }, STAGE_MOMENT_INPUT_MS);
     const auto = window.setTimeout(close, STAGE_MOMENT_AUTO_CLOSE_MS);
     return () => {
       window.cancelAnimationFrame(frame);
-      window.clearTimeout(ready);
       window.clearTimeout(auto);
     };
-  }, [close, moveTo]);
+  }, [close]);
 
   useEffect(() => {
     if (phase !== 'leaving') return undefined;
@@ -58,47 +56,31 @@ const Level0StageMoment = ({ moment, ukrainian, onClosed }: Level0StageMomentPro
     return () => window.clearTimeout(done);
   }, [phase]);
 
-  // Every key is captured so nothing reaches the scene, the shell or the menu.
-  // Before 2.5 s input is ignored; after it any key, Esc included, closes.
-  useEffect(() => {
-    const swallow = (event: KeyboardEvent) => {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      if (event.type === 'keydown' && phaseRef.current === 'ready') close();
-    };
-    window.addEventListener('keydown', swallow, true);
-    window.addEventListener('keyup', swallow, true);
-    return () => {
-      window.removeEventListener('keydown', swallow, true);
-      window.removeEventListener('keyup', swallow, true);
-    };
-  }, [close]);
-
-  const onPointer = () => {
-    if (phaseRef.current === 'ready') close();
-  };
-
   const name = resolveLevel0StageCopy(moment.name, ukrainian);
+  const time = formatMomentTime(moment.minute);
   return (
-    <>
-      <div
-        className={`level0-stage-moment__dim is-${phase}`}
-        data-testid="level0-stage-moment-dim"
-        aria-hidden="true"
-        onPointerDown={onPointer}
-      />
+    <div className="level0-stage-moment-layer">
       <section
         className={`level0-stage-moment is-${phase}`}
         data-testid="level0-stage-moment"
         data-moment-id={moment.id}
-        role="dialog"
-        aria-modal="true"
-        aria-label={`${formatMomentTime(moment.minute)} ${name}`}
-        onPointerDown={onPointer}
+        role="status"
+        aria-live="polite"
+        aria-label={`${time} ${name}`}
       >
-        <div className="level0-stage-moment__time">{formatMomentTime(moment.minute)}</div>
-        <div className="level0-stage-moment__name">{name}</div>
-        <div className="level0-stage-moment__japanese" lang="ja">{moment.japanese}</div>
+        <div className="level0-stage-moment__head">
+          <span className="level0-stage-moment__time">{time}</span>
+          <span className="level0-stage-moment__name">{name}</span>
+          <button
+            type="button"
+            className="level0-stage-moment__close"
+            data-testid="level0-stage-moment-close"
+            aria-label={ukrainian ? 'Закрити' : 'Close'}
+            onClick={close}
+          >
+            ×
+          </button>
+        </div>
         {moment.chips.length > 0 ? (
           <div className="level0-stage-moment__chips">
             {moment.chips.map((chip) => (
@@ -108,11 +90,8 @@ const Level0StageMoment = ({ moment, ukrainian, onClosed }: Level0StageMomentPro
             ))}
           </div>
         ) : null}
-        <div className="level0-stage-moment__hint" data-testid="level0-stage-moment-hint">
-          {ukrainian ? 'Будь-яка клавіша — далі' : 'Any key — continue'}
-        </div>
       </section>
-    </>
+    </div>
   );
 };
 

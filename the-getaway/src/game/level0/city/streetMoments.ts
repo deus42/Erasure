@@ -214,7 +214,6 @@ export interface Level0StageMoment {
   id: Level0StageMomentId;
   minute: number;
   name: Level0StageCopy;
-  japanese: string;
   chips: ReadonlyArray<{ text: Level0StageCopy; tone: Level0StageChipTone; when: Level0EveningCondition }>;
 }
 
@@ -223,7 +222,6 @@ export const LEVEL0_STAGE_MOMENTS: ReadonlyArray<Level0StageMoment> = [
     id: 'stage.2100',
     minute: EVENING.gatesOpen,
     name: { en: 'Delivery window', uk: 'Вікно доставок' },
-    japanese: '配送受付を開始しました',
     chips: [
       { text: { en: 'Service gap and camera terminal open', uk: 'Службовий прохід і термінал камер відкрито' }, tone: 'blue', when: 'always' },
       { text: { en: 'Gate accepts deliveries until 22:00', uk: 'Пост приймає доставки до 22:00' }, tone: 'blue', when: 'always' },
@@ -235,7 +233,6 @@ export const LEVEL0_STAGE_MOMENTS: ReadonlyArray<Level0StageMoment> = [
     id: 'stage.2200',
     minute: EVENING.curfew,
     name: { en: 'Curfew', uk: 'Комендантська година' },
-    japanese: '夜間外出制限のお知らせ',
     chips: [
       { text: { en: 'Stop queue gone', uk: 'Черги на зупинці немає' }, tone: 'plain', when: 'always' },
       { text: { en: 'Public gate closed', uk: 'Публічний пост зачинено' }, tone: 'plain', when: 'always' },
@@ -247,7 +244,6 @@ export const LEVEL0_STAGE_MOMENTS: ReadonlyArray<Level0StageMoment> = [
     id: 'stage.2330',
     minute: EVENING.lastTrain,
     name: { en: 'Last train', uk: 'Останній потяг' },
-    japanese: '終電が発車します',
     chips: [
       { text: { en: 'Ledger closes at 24:00', uk: 'Відомість закриють о 24:00' }, tone: 'red', when: 'always' },
     ],
@@ -258,19 +254,17 @@ export interface Level0PaAnnouncement {
   minute: number;
   en: string;
   uk: string;
-  ja: string;
 }
 
+// Pre-warnings only. At 21:00, 22:00 and 23:30 the stage banner speaks for the
+// street (and rings the chime), so no PA line repeats it on top.
 export const LEVEL0_PA_SCHEDULE: ReadonlyArray<Level0PaAnnouncement> = [
-  { minute: 20 * 60 + 50, en: 'Public delivery processing opens in 10 minutes.', uk: 'Публічний прийом доставок відкриється за 10 хвилин.', ja: '配送受付の開始まであと10分です。' },
-  { minute: EVENING.gatesOpen, en: 'Public delivery processing is open until 22:00.', uk: 'Публічний прийом доставок відкрито до 22:00.', ja: '公共配送の受付を開始しました。受付は22時までです。' },
-  { minute: EVENING.banLeaves, en: 'Public delivery processing closes in 30 minutes.', uk: 'Публічний прийом доставок закриється за 30 хвилин.', ja: '配送受付の終了まであと30分です。' },
-  { minute: EVENING.gatesOpen + 50, en: 'Curfew begins in 10 minutes. Please complete your journey. Thank you for being verifiable.', uk: 'Комендантська година почнеться за 10 хвилин. Будь ласка, завершіть поїздку. Дякуємо, що ви доступні для перевірки.', ja: '夜間外出制限まであと10分です。移動を完了してください。' },
-  { minute: EVENING.curfew, en: 'Curfew is now in effect.', uk: 'Комендантська година діє.', ja: '夜間外出制限が始まりました。' },
-  { minute: 23 * 60, en: 'The final service departs in 30 minutes.', uk: 'Останній потяг відправляється за 30 хвилин.', ja: '終電の発車まであと30分です。' },
-  { minute: 23 * 60 + 20, en: 'The final service departs in 10 minutes.', uk: 'Останній потяг відправляється за 10 хвилин.', ja: '終電の発車まであと10分です。' },
-  { minute: EVENING.lastTrain, en: 'The final service is departing. Ledger reconciliation at midnight.', uk: 'Останній потяг відправляється. Звірка відомостей опівночі.', ja: '終電が発車します。台帳照合は午前0時です。' },
-  { minute: 23 * 60 + 50, en: 'Ledger reconciliation in 10 minutes.', uk: 'Звірка відомостей за 10 хвилин.', ja: '台帳照合まであと10分です。' },
+  { minute: 20 * 60 + 50, en: 'Public delivery processing opens in 10 minutes.', uk: 'Публічний прийом доставок відкриється за 10 хвилин.' },
+  { minute: EVENING.banLeaves, en: 'Public delivery processing closes in 30 minutes.', uk: 'Публічний прийом доставок закриється за 30 хвилин.' },
+  { minute: EVENING.gatesOpen + 50, en: 'Curfew begins in 10 minutes. Please complete your journey. Thank you for being verifiable.', uk: 'Комендантська година почнеться за 10 хвилин. Будь ласка, завершіть поїздку. Дякуємо, що ви доступні для перевірки.' },
+  { minute: 23 * 60, en: 'The final service departs in 30 minutes.', uk: 'Останній потяг відправляється за 30 хвилин.' },
+  { minute: 23 * 60 + 20, en: 'The final service departs in 10 minutes.', uk: 'Останній потяг відправляється за 10 хвилин.' },
+  { minute: 23 * 60 + 50, en: 'Ledger reconciliation in 10 minutes.', uk: 'Звірка відомостей за 10 хвилин.' },
 ];
 
 export interface Level0GeorgeStageLine {
@@ -310,7 +304,6 @@ export interface Level0EveningCrossing {
     id: Level0StageMomentId;
     minute: number;
     name: Level0StageCopy;
-    japanese: string;
     chips: Array<{ text: Level0StageCopy; tone: Level0StageChipTone }>;
   }>;
   pa: Level0PaAnnouncement | null;
@@ -341,7 +334,6 @@ export const crossedSince = (
       id: moment.id,
       minute: moment.minute,
       name: moment.name,
-      japanese: moment.japanese,
       chips: moment.chips
         .filter((chip) => conditionHolds(chip.when, context))
         .map((chip) => ({ text: chip.text, tone: chip.tone })),

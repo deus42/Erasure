@@ -1,4 +1,5 @@
-import { getLevel0AudioContext, getLevel0Sample, primeLevel0AudioCues } from '../../feedback/audioCues';
+import { store } from '../../../store';
+import { getLevel0AudioOutput, getLevel0Sample, primeLevel0AudioCues } from '../../feedback/audioCues';
 import type { Level0CityCopy } from '../city/routeNames';
 import type { StreetStage } from '../city/streetMoments';
 
@@ -89,7 +90,7 @@ interface EmitterNodes {
 const MASTER_AMBIENCE_VOLUME = 0.05;
 const PAUSED_DUCK = 0.3;
 
-const createNoiseBuffer = (context: AudioContext, seconds: number): AudioBuffer => {
+const createNoiseBuffer = (context: BaseAudioContext, seconds: number): AudioBuffer => {
   const length = Math.max(1, Math.floor(context.sampleRate * seconds));
   const buffer = context.createBuffer(1, length, context.sampleRate);
   const data = buffer.getChannelData(0);
@@ -104,7 +105,7 @@ const createNoiseBuffer = (context: AudioContext, seconds: number): AudioBuffer 
 };
 
 const buildEmitterVoice = (
-  context: AudioContext,
+  context: BaseAudioContext,
   id: AmbienceEmitterId,
   destination: AudioNode
 ): EmitterNodes => {
@@ -179,7 +180,7 @@ const buildEmitterVoice = (
   return { input, gain, pan, sources };
 };
 
-type StreetLoopId = 'rain-street' | 'drone-hum';
+type StreetLoopId = 'rain-street' | 'drone-hum' | 'music-night' | 'music-tension';
 
 interface StreetLoop {
   source: AudioBufferSourceNode;
@@ -199,16 +200,16 @@ export interface AmbienceFrameInput {
 }
 
 export class Level0ThresholdAmbience {
-  private context: AudioContext | null = null;
-
-  private master: GainNode | null = null;
+  private musicStartedAt: number | null = null;
 
   private voices = new Map<AmbienceEmitterId, EmitterNodes>();
 
   private disposed = false;
   private loops = new Map<StreetLoopId, StreetLoop>();
 
-  private updateLoop(context: AudioContext, id: StreetLoopId, level: number, balance = 0): void {
+  private updateLoop(output: GainNode, id: StreetLoopId, level: number, balance = 0): void {
+    const context = output.context;
+    const music = id === 'music-night' || id === 'music-tension';
     let loop = this.loops.get(id);
     if (!loop) {
       const buffer = getLevel0Sample(id);
@@ -220,14 +221,18 @@ export class Level0ThresholdAmbience {
       gain.gain.value = 0;
       const pan = id === 'drone-hum' ? context.createStereoPanner() : null;
       source.connect(gain);
-      if (pan) gain.connect(pan).connect(context.destination);
-      else gain.connect(context.destination);
-      source.start();
+      if (pan) gain.connect(pan).connect(output);
+      else gain.connect(output);
+      const now = context.currentTime;
+      // A late decode or a first alert halfway through a bar must keep the two stems in phase.
+      if (music) this.musicStartedAt ??= now;
+      const offset = music && this.musicStartedAt !== null ? (now - this.musicStartedAt) % buffer.duration : 0;
+      source.start(now, offset);
       loop = { source, gain, pan, level: -1, balance: 0 };
       this.loops.set(id, loop);
     }
     if (level !== loop.level) {
-      loop.gain.gain.setTargetAtTime(level, context.currentTime, .16);
+      loop.gain.gain.setTargetAtTime(level, context.currentTime, music ? .65 : .16);
       loop.level = level;
     }
     if (balance !== loop.balance) {
@@ -238,16 +243,24 @@ export class Level0ThresholdAmbience {
 
   updateFrame(input: AmbienceFrameInput): void {
     if (this.disposed) return;
-    const context = this.ensureContext();
-    if (!context || context.state !== 'running' || !this.master) return;
+    primeLevel0AudioCues();
+    const output = getLevel0AudioOutput();
+    if (!output || output.context.state !== 'running') return;
 
     const duck = input.paused ? PAUSED_DUCK : 1;
-    this.updateLoop(context, 'rain-street', .27 * duck);
+    this.updateLoop(output, 'rain-street', .27 * duck);
+    const surveillance = store.getState().level0Runtime.run?.surveillance.level;
+    const alert = surveillance === 'suspicious' || surveillance === 'pursuit';
+    const curfew = input.stage === 'curfew' || input.stage === 'last-train';
+    const tension = alert ? .18 : curfew ? .10 : 0;
+    const musicDuck = input.paused ? .5 : 1;
+    this.updateLoop(output, 'music-night', .18 * musicDuck);
+    this.updateLoop(output, 'music-tension', tension * musicDuck);
     const drone = input.needle;
     const distance = drone ? Math.hypot(drone.x - input.playerX, drone.y - input.playerY) : Infinity;
     // Screen-right is the sum of both isometric ground axes.
     const balance = drone ? Math.max(-1, Math.min(1, (drone.x - input.playerX + drone.y - input.playerY) / 8)) : 0;
-    this.updateLoop(context, 'drone-hum', .40 * Math.max(0, 1 - distance / 10) * duck, balance);
+    this.updateLoop(output, 'drone-hum', .40 * Math.max(0, 1 - distance / 10) * duck, balance);
 
     for (const emitter of input.emitters) {
       const definition = LEVEL0_AMBIENCE_EMITTERS[emitter.id];
@@ -255,7 +268,7 @@ export class Level0ThresholdAmbience {
       let voice = this.voices.get(emitter.id);
       if (!voice) {
         try {
-          voice = buildEmitterVoice(context, emitter.id, this.master);
+          voice = buildEmitterVoice(output.context, emitter.id, output);
         } catch {
           continue;
         }
@@ -267,8 +280,8 @@ export class Level0ThresholdAmbience {
           distance,
           radius: emitter.radius,
           stage: input.stage,
-        }) * (input.paused ? PAUSED_DUCK : 1);
-      const now = context.currentTime;
+        }) * duck * MASTER_AMBIENCE_VOLUME;
+      const now = output.context.currentTime;
       voice.gain.gain.setTargetAtTime(gain, now, 0.12);
       voice.pan.pan.setTargetAtTime(computeAmbiencePan(input.playerX, emitter.x), now, 0.2);
     }
@@ -278,15 +291,30 @@ export class Level0ThresholdAmbience {
     if (this.disposed) return;
     this.disposed = true;
     for (const { source, gain, pan } of this.loops.values()) {
-      const now = gain.context.currentTime;
-      gain.gain.cancelScheduledValues(now);
-      gain.gain.setTargetAtTime(0, now, .018);
-      source.onended = () => {
-        source.disconnect();
-        gain.disconnect();
-        pan?.disconnect();
+      const disconnect = () => {
+        try {
+          source.disconnect();
+          gain.disconnect();
+          pan?.disconnect();
+        } catch {
+          // Disconnecting an already-released node graph must never throw upward.
+        }
       };
-      source.stop(now + .10);
+      try {
+        if (gain.context.state !== 'running') {
+          // A suspended clock cannot finish a scheduled fade or emit "ended" on exit.
+          disconnect();
+          source.stop();
+          continue;
+        }
+        const now = gain.context.currentTime;
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setTargetAtTime(0, now, .018);
+        source.onended = disconnect;
+        source.stop(now + .10);
+      } catch {
+        disconnect();
+      }
     }
     this.loops.clear();
     for (const voice of this.voices.values()) {
@@ -306,26 +334,5 @@ export class Level0ThresholdAmbience {
       }
     }
     this.voices.clear();
-    if (this.master) {
-      try {
-        this.master.disconnect();
-      } catch {
-        // See above: teardown is best-effort by design.
-      }
-      this.master = null;
-    }
-  }
-
-  private ensureContext(): AudioContext | null {
-    if (this.context) return this.context;
-    primeLevel0AudioCues();
-    const context = getLevel0AudioContext();
-    if (!context) return null;
-    this.context = context;
-    const master = context.createGain();
-    master.gain.value = MASTER_AMBIENCE_VOLUME;
-    master.connect(context.destination);
-    this.master = master;
-    return context;
   }
 }

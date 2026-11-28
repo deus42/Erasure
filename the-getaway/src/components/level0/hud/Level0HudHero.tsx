@@ -75,7 +75,7 @@ const Level0HudHero = ({ run, tier, ukrainian, disabled, characterRef, onCharact
       <img className="level0-hud-hero__portrait" src={HIDZU_EPISODE_ACTOR_MANIFEST.portrait} alt="" />
       <span className="level0-hud-hero__body">
         <span className="level0-hud-hero__name">UNTAGGED</span>
-        <span className="level0-hud-hero__cover"><span lang="ja">未登録</span> · {ukrainian ? 'Токіо' : 'Tokyo'}</span>
+        <span className="level0-hud-hero__cover">{ukrainian ? 'Без запису в реєстрі' : 'No registry record'}</span>
         <span className="level0-hud-hero__paranoia" data-paranoia-tier={tier}>
           <span className="level0-hud-hero__paranoia-head">
             <span>{ukrainian ? 'Параноя' : 'Paranoia'}</span>

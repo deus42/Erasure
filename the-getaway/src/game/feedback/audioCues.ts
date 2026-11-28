@@ -4,13 +4,51 @@ export type Level0FeedbackCue =
 
 const SAMPLES = [
   'rain-street', 'drone-hum', 'footstep-wet-1', 'footstep-wet-2', 'footstep-wet-3',
-  'latch-tick', 'latch-open', 'alert-camera', 'stage-chime',
+  'latch-tick', 'latch-open', 'alert-camera', 'stage-chime', 'music-night', 'music-tension',
 ] as const;
 export type Level0Sample = typeof SAMPLES[number];
 
 let context: AudioContext | null = null;
+let output: GainNode | null = null;
 const buffers = new Map<Level0Sample, AudioBuffer>();
 let listening = false;
+const MUTE_KEY = 'untagged-audio-muted';
+
+function readStoredMute(fallback: boolean): boolean {
+  try {
+    const value = window.localStorage.getItem(MUTE_KEY);
+    return value === null ? fallback : value === '1';
+  } catch {
+    return fallback;
+  }
+}
+
+let muted = readStoredMute(false);
+
+export function isLevel0AudioMuted(): boolean {
+  return muted;
+}
+
+export function setLevel0AudioMuted(next: boolean): void {
+  if (muted !== next && output) {
+    const now = output.context.currentTime;
+    const gain = output.gain;
+    const current = gain.value;
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(current, now);
+    gain.linearRampToValueAtTime(next ? 0 : 1, now + .08);
+  }
+  muted = next;
+  try {
+    window.localStorage.setItem(MUTE_KEY, next ? '1' : '0');
+  } catch {
+    // Keep the in-session setting when persistent storage is unavailable.
+  }
+}
+
+export function getLevel0AudioOutput(): GainNode | null {
+  return output;
+}
 
 export function getLevel0AudioContext(): AudioContext | null {
   return context;
@@ -34,6 +72,9 @@ function unlockAudio(): void {
   try {
     if (!context) {
       context = new AudioContext();
+      output = context.createGain();
+      output.gain.value = muted ? 0 : 1;
+      output.connect(context.destination);
       for (const id of SAMPLES) void loadSample(context, id);
     }
     if (context.state !== 'running') void context.resume().catch(() => {});
@@ -46,6 +87,11 @@ function unlockAudio(): void {
 export function primeLevel0AudioCues(): void {
   if (typeof window === 'undefined' || listening) return;
   listening = true;
+  muted = readStoredMute(muted);
+  window.addEventListener('level0:audio-mute', (event) => {
+    const next = (event as CustomEvent<unknown>).detail;
+    if (typeof next === 'boolean') setLevel0AudioMuted(next);
+  });
   window.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
   window.addEventListener('keydown', unlockAudio, { capture: true, passive: true });
   if (navigator.userActivation?.hasBeenActive) unlockAudio();
@@ -53,12 +99,12 @@ export function primeLevel0AudioCues(): void {
 
 export function playLevel0Sample(id: Level0Sample, volume: number): void {
   const buffer = buffers.get(id);
-  if (!context || context.state !== 'running' || !buffer) return;
+  if (!context || context.state !== 'running' || !output || !buffer) return;
   const source = context.createBufferSource();
   const gain = context.createGain();
   source.buffer = buffer;
   gain.gain.value = volume;
-  source.connect(gain).connect(context.destination);
+  source.connect(gain).connect(output);
   source.onended = () => {
     source.disconnect();
     gain.disconnect();

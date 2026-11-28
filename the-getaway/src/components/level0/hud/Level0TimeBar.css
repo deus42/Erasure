@@ -1,4 +1,4 @@
-/* Untagged light HUD: the clock capsule, top left. Amber marks time (GDR-UI-007). */
+/* Untagged light HUD: the clock capsule, top left: clock, time left to the 24:00 deadline, next event. Amber marks time. */
 .level0-timebar {
   position: absolute;
   top: var(--hud-gutter);
@@ -31,7 +31,7 @@
   border-left: 1px solid var(--ui-capsule-line);
 }
 
-.level0-timebar__countdown span {
+.level0-timebar__deadline {
   color: var(--ui-muted-strong);
   font: 500 max(11px, calc(var(--hud-u) * 11)) / 1.1 var(--ui-mono);
   letter-spacing: 0.12em;
@@ -39,17 +39,24 @@
   white-space: nowrap;
 }
 
-.level0-timebar__countdown b {
+.level0-timebar__deadline em {
   color: var(--ui-amber);
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.level0-timebar__countdown.is-final .level0-timebar__deadline em {
+  color: var(--ui-danger);
+}
+
+.level0-timebar__countdown b {
+  color: var(--ui-text);
   font: 600 max(14px, calc(var(--hud-u) * 16)) / 1.1 var(--ui-font);
   white-space: nowrap;
 }
 
-.level0-timebar__countdown.is-final b {
-  color: var(--ui-danger);
-}
-
-.level0-timebar__countdown.is-pulse b::after {
+.level0-timebar__countdown.is-pulse .level0-timebar__deadline em::after {
   content: '';
   display: inline-block;
   margin-left: max(6px, calc(var(--hud-u) * 8));
@@ -61,7 +68,7 @@
   animation: level0-timebar-pulse 1000ms ease-in-out infinite;
 }
 
-.level0-timebar__countdown.is-final.is-pulse b::after {
+.level0-timebar__countdown.is-final.is-pulse .level0-timebar__deadline em::after {
   background: var(--ui-danger);
 }
 
@@ -71,7 +78,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .level0-timebar__countdown.is-pulse b::after {
+  .level0-timebar__countdown.is-pulse .level0-timebar__deadline em::after {
     animation: none;
   }
 }

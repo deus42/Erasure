@@ -14,6 +14,27 @@ export const HIDZU_EPISODE_ACTOR_MANIFEST = {
   rows: { hero: [0, 1], security: [2, 3], civilian: [4, 5] },
 } as const;
 
+function castSheet(name: string, rows = 1, firstFrame = 0) {
+  return { path: '/characters/untagged-cast/' + name + '.png', rows, firstFrame };
+}
+
+export const UNTAGGED_CAST_MANIFEST = {
+  frameWidth: 256,
+  frameHeight: 256,
+  figureHeightPx: 212,
+  footY: 242 / 256,
+  portrait: HIDZU_EPISODE_ACTOR_MANIFEST.portrait,
+  sheets: {
+    hero: castSheet('hero', 3),
+    // Street observers read patrol facing from the legacy guard frame IDs (8–11).
+    guard: castSheet('guard', 3, 8),
+    lira: castSheet('lira'),
+    ban: castSheet('ban'),
+    naila: castSheet('naila'),
+    commuter: castSheet('commuter'),
+  },
+} as const;
+
 export const CHARACTER_SPRITE_STATES = ['idle', 'move', 'interact'] as const;
 export type CharacterSpriteState = (typeof CHARACTER_SPRITE_STATES)[number];
 

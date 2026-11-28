@@ -7,9 +7,10 @@ export interface Level0HudStatusProps {
   ukrainian: boolean;
 }
 
-/** Top-right pill: how the street sees the hero right now. */
+/** Top-right pill, shown only while something watches or hunts the hero. */
 const Level0HudStatus = ({ surveillance, ukrainian }: Level0HudStatusProps) => {
   const state = observationStateOf(surveillance);
+  if (state === 'unobserved') return null;
   return (
     <section
       className="level0-hud-status"

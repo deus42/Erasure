@@ -1,7 +1,4 @@
 .level0-hud-identity {
-  position: absolute;
-  top: calc(var(--hud-gutter) + max(36px, var(--hud-u) * 42) + 6px);
-  right: var(--hud-gutter);
   padding: 5px 10px;
   border: 1px solid var(--ui-amber-line);
   border-radius: 999px;

@@ -1,76 +1,86 @@
-/* Block 1, V2a: the big moment at a stage boundary (F0 §5, frame HUD-moment-2200). */
-.level0-stage-moment__dim {
+/* A stage boundary (21:00, 22:00, 23:30): a glass banner under the goal capsule. It never dims or blocks play. */
+.level0-stage-moment-layer {
   position: absolute;
-  z-index: 15;
+  z-index: 31;
   inset: 0;
-  background: var(--ui-dim);
-  opacity: 0;
-  transition: opacity 300ms ease;
-}
-
-.level0-stage-moment__dim.is-shown,
-.level0-stage-moment__dim.is-ready {
-  opacity: 1;
+  pointer-events: none;
 }
 
 .level0-stage-moment {
   position: absolute;
-  z-index: 40;
-  top: 50%;
-  right: 0;
-  left: 0;
+  top: calc(var(--hud-gutter) + max(44px, calc(var(--hud-u) * 56)) + 10px);
+  left: 50%;
   display: grid;
-  justify-items: center;
-  gap: calc(var(--hud-u) * 14);
-  padding: calc(var(--hud-u) * 46) calc(var(--hud-u) * 40) calc(var(--hud-u) * 30);
-  border-top: 1px solid var(--ui-line);
-  border-bottom: 1px solid var(--ui-line);
-  background: var(--ui-band);
+  gap: calc(var(--hud-u) * 10);
+  width: min(max(420px, calc(var(--hud-u) * 560)), calc(100vw - 2 * var(--hud-gutter)));
+  box-sizing: border-box;
+  padding: max(10px, calc(var(--hud-u) * 12)) max(12px, calc(var(--hud-u) * 16));
+  border: 1px solid var(--ui-blue-line);
+  border-radius: calc(var(--hud-u) * 10);
+  background: var(--ui-glass);
+  box-shadow: var(--ui-shadow);
+  backdrop-filter: blur(calc(var(--hud-u) * 10));
+  -webkit-backdrop-filter: blur(calc(var(--hud-u) * 10));
   color: var(--ui-text);
-  text-align: center;
   opacity: 0;
-  transform: translateY(calc(-50% + 12px));
-  transition: opacity 300ms ease, transform 300ms ease;
+  transform: translate(-50%, -8px);
+  transition: opacity 250ms ease, transform 250ms ease;
 }
 
-.level0-stage-moment.is-shown,
-.level0-stage-moment.is-ready {
+.level0-stage-moment.is-shown {
   opacity: 1;
-  transform: translateY(-50%);
+  transform: translate(-50%, 0);
+}
+
+.level0-stage-moment__head {
+  display: flex;
+  align-items: baseline;
+  gap: max(10px, calc(var(--hud-u) * 14));
 }
 
 .level0-stage-moment__time {
-  font: 500 calc(var(--hud-u) * 120) / 1 var(--ui-mono);
+  color: var(--ui-amber);
+  font: 500 max(18px, calc(var(--hud-u) * 24)) / 1 var(--ui-mono);
   letter-spacing: 0.02em;
 }
 
 .level0-stage-moment__name {
-  color: var(--ui-blue);
-  font: 600 calc(var(--hud-u) * 40) / 1 var(--ui-font);
-  letter-spacing: 0.3em;
+  flex: 1;
+  color: var(--ui-blue-text);
+  font: 600 max(13px, calc(var(--hud-u) * 16)) / 1.1 var(--ui-font);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
-.level0-stage-moment__japanese {
+.level0-runtime .level0-stage-moment__close {
+  align-self: center;
+  min-height: 0;
+  padding: 0 4px;
+  border: 0;
+  background: none;
   color: var(--ui-muted);
-  font: 400 max(11px, calc(var(--hud-u) * 22)) / 1.3 var(--ui-jp);
-  letter-spacing: 0.1em;
+  font: 400 18px / 1 var(--ui-font);
+  pointer-events: auto;
+}
+
+.level0-runtime .level0-stage-moment__close:hover:not(:disabled) {
+  border: 0;
+  background: none;
+  color: var(--ui-text);
 }
 
 .level0-stage-moment__chips {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: calc(var(--hud-u) * 10);
-  margin-top: calc(var(--hud-u) * 8);
+  gap: calc(var(--hud-u) * 8);
 }
 
 .level0-stage-moment__chips span {
-  padding: calc(var(--hud-u) * 10) calc(var(--hud-u) * 14);
+  padding: max(4px, calc(var(--hud-u) * 6)) max(8px, calc(var(--hud-u) * 10));
   border: 1px solid var(--ui-line);
   border-radius: calc(var(--hud-u) * 5);
   color: var(--ui-text-soft);
-  font: 500 max(11px, calc(var(--hud-u) * 16)) / 1 var(--ui-font);
+  font: 500 max(11px, calc(var(--hud-u) * 13)) / 1.1 var(--ui-font);
 }
 
 .level0-stage-moment__chips span.is-blue {
@@ -83,24 +93,8 @@
   color: var(--ui-danger-text);
 }
 
-.level0-stage-moment__hint {
-  margin-top: calc(var(--hud-u) * 6);
-  color: var(--ui-muted);
-  font: 500 max(11px, calc(var(--hud-u) * 12)) / 1 var(--ui-mono);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  opacity: 0;
-  transition: opacity 200ms ease;
-}
-
-.level0-stage-moment.is-ready .level0-stage-moment__hint {
-  opacity: 1;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .level0-stage-moment,
-  .level0-stage-moment__dim,
-  .level0-stage-moment__hint {
+  .level0-stage-moment {
     transition: none;
   }
 }

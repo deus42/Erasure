@@ -199,7 +199,7 @@ const Level0CharacterPanel = ({
               <div className="level0-character__ident-text">
                 <span className="level0-character__cap">{t('Registry status', 'Статус реєстру')}</span>
                 <strong className="level0-character__cover" data-testid="level0-character-registry">
-                  <span lang="ja">未登録</span> · UNTAGGED
+                  UNTAGGED · {t('Unregistered', 'Без запису')}
                 </strong>
                 <p className="level0-character__small">
                   {t('Record erased 14 months ago · reason sealed', 'Запис видалено 14 місяців тому · підстава прихована')}

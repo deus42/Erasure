@@ -7,6 +7,8 @@ import { level0EndingOf, type Level0Ending } from '../episode/endings';
 import { currentStep, type Level0StepTargetId } from '../episode/currentStep';
 import { resolveLabelOverlaps, WorldCue, WorldLabel, WORLD_LABEL_COLOR } from './worldLabels';
 import { civicDisplayLines, CIVIC_STATUS_COPY } from './civicDisplayCopy';
+import { StreetPointer } from './streetPointer';
+import type { StreetCursorMode } from './streetCursors';
 import { ObservationWiring } from './observationWiring';
 import { dialogueLine, type Level0DialogueLineId } from '../../../content/levels/level0/dialogueCopy';
 import { ensureGeorgeOrbTexture, georgeOrbScale, GEORGE_ORB_FLOAT_MS, GEORGE_ORB_FLOAT_PX } from './georgeOrbTexture';
@@ -24,10 +26,26 @@ import {
   EPISODE_CONTACT, EPISODE_CACHE, EPISODE_SECURITY, EPISODE_TRANSIT, EPISODE_COPY,
   type HidzuEpisodeState, LATCH_SECONDS, terminalAccessSeconds,
 } from '../episode/hidzuEpisode';
-import { HIDZU_CONTACT_ACTOR_MANIFEST, HIDZU_EPISODE_ACTOR_MANIFEST } from '../../../content/characters/spriteManifest';
+import { UNTAGGED_CAST_MANIFEST as CAST } from '../../../content/characters/spriteManifest';
 
-interface ContactFrame {x:number;y:number;width:number;height:number;originX:number}
-const FOOT={x:.5,y:237/256};
+type CastSheet = keyof typeof CAST.sheets;
+enum Facing { SW, SE, NW, NE }
+const WALK_ROWS = [1, 0, 2, 0] as const;
+const LOOK_ANGLE = [3 * Math.PI / 4, Math.PI / 4, -3 * Math.PI / 4, -Math.PI / 4];
+// Screen directions match the painted cells. Only the renderer reads these glances.
+const IDLE_LOOKS = {
+  lira: { seconds: 4.7, offset: 0, directions: [Facing.SW, Facing.SE, Facing.NE, Facing.SE], social: true },
+  ban: { seconds: 5.3, offset: 1.2, directions: [Facing.SE, Facing.NE], social: true },
+  naila: { seconds: 4.1, offset: 2.1, directions: [Facing.NE, Facing.SE], social: true },
+  commuter: { seconds: 6.1, offset: .8, directions: [Facing.NE, Facing.NW], social: false },
+  gate: { seconds: 6.8, offset: 3, directions: [Facing.SW, Facing.SE], social: false },
+} as const;
+type IdleNpc = keyof typeof IDLE_LOOKS;
+
+function frameDirection(x: number, y: number): Facing {
+  if (y < 0) return x < 0 ? Facing.NW : Facing.NE;
+  return x < 0 ? Facing.SW : Facing.SE;
+}
 const MAX_ZOOM_OVER_FIT = 1.25;
 const DEFAULT_ZOOM_OVER_FIT = 1.12;
 // Share of the view height between the hero's feet and the screen centre (feet sit about 59% down).
@@ -60,7 +78,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   private model=createHidzuOperation();
   private readonly manifest = AUGUST_PLATE;
-  private contactFrames:ContactFrame[]=[];
+  private lookAngles = new Map<IdleNpc, number>();
   private hero!:Phaser.GameObjects.Sprite;
   private heroRim!: Phaser.GameObjects.Sprite;
   private patrol!:Phaser.GameObjects.Sprite;
@@ -90,6 +108,15 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   private controls!:Record<string,Phaser.Input.Keyboard.Key>;
   private destination:WorldPoint|null=null;
   private destinationStopRadius=.2;
+  private streetPointer!: StreetPointer;
+  private readonly hoverFeet = new Map<Phaser.GameObjects.GameObject, WorldPoint>();
+  private hoveredObject: Phaser.GameObjects.GameObject | null = null;
+  private pointerInside = false;
+  private readonly groundHover = new Phaser.Math.Vector2();
+  private hoverCheckX = NaN;
+  private hoverCheckY = NaN;
+  private hoverAccess = -1;
+  private hoverWalkable = false;
   private checkpointMs=0;
   private departureRequested = false;
   private fitZoom=1;
@@ -115,10 +142,14 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     const density = window.devicePixelRatio >= 1.5 ? '2x' : '1x';
     this.load.image('episode:world', '/environment/august/' + density + '/world.png');
     preloadAugustProps(this);
-    const actors=HIDZU_EPISODE_ACTOR_MANIFEST;
-    this.load.spritesheet(actors.textureKey,actors.path,{frameWidth:actors.frameWidth,frameHeight:actors.frameHeight});
-    this.load.image(HIDZU_CONTACT_ACTOR_MANIFEST.textureKey,HIDZU_CONTACT_ACTOR_MANIFEST.path);
-    this.load.json('episode:contact-frames',HIDZU_CONTACT_ACTOR_MANIFEST.metadata);
+    const { frameWidth: w, frameHeight: h } = CAST;
+    for (const [name, sheet] of Object.entries(CAST.sheets)) {
+      const frames = Array.from({ length: sheet.rows * 4 }, (_, i) => ({
+        filename: String(sheet.firstFrame + i),
+        frame: { x: (i % 4) * w, y: Math.floor(i / 4) * h, w, h },
+      }));
+      this.load.atlas('untagged:' + name, sheet.path, { frames });
+    }
     this.load.on('loaderror',()=>this.runtime.onSceneFailure('The HIDZU episode assets could not load. Reload to retry.'));
   }
   create():void{
@@ -134,6 +165,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     this.cones = [false, false, ...LOGISTICS_CAMERAS.map(() => true)].map(camera => new SightCone(this, camera));
     primeLevel0AudioCues();
     this.ambience = new Level0ThresholdAmbience();
+    this.streetPointer = new StreetPointer(this, this.reducedMotion);
     this.wiring = new ObservationWiring(this, this.dpr);
     for (const id of Object.keys(REGISTRY_COPY) as RegistryActor[]) {
       const tone = id === 'hero' ? 'empty' : id === 'lira' ? 'revoked' : 'valid';
@@ -141,36 +173,27 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       if (id === 'commuter') tag.setAlpha(0.60);
       if (id === 'lira' || id === 'brant' || id === 'naila') {
         // The tag starts empty. Its first layout resizes this hit area to the actual text.
-        tag.setInteractive({ hitArea: new Phaser.Geom.Rectangle(), hitAreaCallback: Phaser.Geom.Rectangle.Contains,
-          useHandCursor: true }).on('pointerdown',
-          (_p: Phaser.Input.Pointer, _x: number, _y: number, event: Phaser.Types.Input.EventData) => {
-            event.stopPropagation();
-            this.approachContact(id);
-          });
+        tag.setInteractive({ hitArea: new Phaser.Geom.Rectangle(), hitAreaCallback: Phaser.Geom.Rectangle.Contains });
+        this.bindStreetTarget(tag, OPERATION_ANCHORS[id], () => this.approachContact(id));
       }
       this.registryTags.set(id, tag);
     }
     this.civicDisplays = AUGUST_DISPLAYS.map(() =>
       new WorldLabel(this, 'display', this.dpr).setDepth(2801).setVisible(false));
-    this.contactFrames=this.cache.json.get('episode:contact-frames').frames as ContactFrame[];
-    this.contactFrames.forEach((frame,index)=>this.textures.get(HIDZU_CONTACT_ACTOR_MANIFEST.textureKey).add(index,0,frame.x,frame.y,frame.width,frame.height));
-    this.hero=this.actor(2,1);this.patrol=this.actor(8,.96);this.fixedGuard=this.actor(8,.96);this.civilian=this.actor(16,.94);
-    this.heroRim = this.actor(2, 1).setTintFill(0xdce7f2).setAlpha(.29);
-    this.transit=[this.actor(17,.92),this.actor(16,.92)];
-    this.lira=this.actor(16,.94).setTexture(HIDZU_CONTACT_ACTOR_MANIFEST.textureKey,0);
-    this.transit[1].setTexture(HIDZU_CONTACT_ACTOR_MANIFEST.textureKey,8);
+    this.lookAngles.clear();
+    this.hero = this.actor('hero', 1);
+    this.heroRim = this.actor('hero', 1).setTintFill(0xdce7f2).setAlpha(.24);
+    this.patrol = this.actor('guard', .96);
+    this.fixedGuard = this.actor('guard', .96);
+    this.civilian = this.actor('ban', .94);
+    this.lira = this.actor('lira', .94);
+    this.transit = [this.actor('commuter', .92), this.actor('naila', .92)];
     for(const [actor,id] of [[this.lira,'lira'],[this.transit[1],'naila'],[this.civilian,'brant'],[this.fixedGuard,'gate']] as const){
-      actor.setInteractive({pixelPerfect:true,alphaTolerance:1,useHandCursor:true}).on('pointerdown',
-        (_pointer:Phaser.Input.Pointer,_x:number,_y:number,event:Phaser.Types.Input.EventData) => {
-          // Once admitted, the officer's silhouette overlaps walkable apron.
-          // A ground click there must not lead an authorized delivery back out.
-          if (id === 'gate' && this.runtime.getRun()?.hidzuEpisode?.operation.publicAuthorized &&
-            !operationNear(this.model.position, OPERATION_ANCHORS.gate, operationInteractionRadius('gate'))) return;
-          event.stopPropagation();
-          this.approachContact(id);
-        });
+      actor.setInteractive({ pixelPerfect: true, alphaTolerance: 1 });
+      const foot = id === 'gate' ? EPISODE_SECURITY : OPERATION_ANCHORS[id];
+      this.bindStreetTarget(actor, foot, () => this.approachContact(id));
     }
-    for(let i=0;i<7;i++)this.shadows.push(contactShadow(this));
+    this.shadows = Array.from({ length: 7 }, () => contactShadow(this));
     this.shadows[0].setDisplaySize(32, 11);
     // The hero keeps a quiet 1-pixel ring; places have no rings (GDR-UI-009).
     this.ring=this.add.ellipse(0,0,17,7).setStrokeStyle(1,WORLD_LABEL_COLOR.heroRing,WORLD_LABEL_COLOR.heroRingAlpha);
@@ -182,22 +205,43 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     this.input.keyboard!.on('keydown-E',(event:KeyboardEvent)=>{if(!event.repeat)this.interaction();});
     this.input.keyboard!.on('keydown-O',(event:KeyboardEvent)=>{if(!event.repeat){this.syncOperationModel();if(!this.model.progress?.conversation)this.runtime.onObservationToggle();}});
     this.input.keyboard!.addCapture(['W','A','S','D','E','O','UP','LEFT','DOWN','RIGHT']);
+    // Poll stationary pointers as actors, labels and the follow camera move under them.
+    this.input.setPollRate(80);
+    this.input.on('gameobjectover', (_pointer: Phaser.Input.Pointer, object: Phaser.GameObjects.GameObject) => {
+      this.hoveredObject = object;
+    });
+    this.input.on('gameobjectout', (_pointer: Phaser.Input.Pointer, object: Phaser.GameObjects.GameObject) => {
+      if (this.hoveredObject === object) this.hoveredObject = null;
+    });
+    this.input.on('gameover', () => { this.pointerInside = true; });
+    this.input.on('gameout', () => {
+      this.pointerInside = false;
+      this.hoveredObject = null;
+      this.drag = null;
+    });
     this.input.on('pointerdown',(pointer:Phaser.Input.Pointer)=>{
       if(this.endingId)return;
+      this.pointerInside = this.input.isOver;
       if(this.runtime.isObservationActive()){this.drag={x:pointer.x,y:pointer.y};return;}
       if(this.runtime.isMovementPaused())return;
       this.syncOperationModel();
       if(this.model.phase==='captured'||this.model.phase==='complete')return;
       const hit=pointer.positionToCamera(this.cameras.main) as Phaser.Math.Vector2;
       const p=this.unproject(hit);
-      if(episodeWalkable(p,.22,this.model.operation?.publicAuthorized,this.eveningConditions().serviceGapOpen)){this.destination=p;this.destinationStopRadius=.2;}
-      else this.blockedMovement();
+      if (episodeWalkable(p, .22, this.model.operation?.publicAuthorized, this.eveningConditions().serviceGapOpen)) {
+        this.moveTo(p, .2, false);
+      } else {
+        this.streetPointer.reject(hit, this.time.now);
+        this.blockedMovement();
+      }
     });
     this.input.on('pointermove',(pointer:Phaser.Input.Pointer)=>{
+      this.pointerInside = this.input.isOver;
       if(!this.drag||!pointer.isDown||!this.runtime.isObservationActive())return;
       this.cameras.main.scrollX-=(pointer.x-this.drag.x)/this.cameras.main.zoom;
       this.cameras.main.scrollY-=(pointer.y-this.drag.y)/this.cameras.main.zoom;
-      this.drag={x:pointer.x,y:pointer.y};
+      this.drag.x = pointer.x;
+      this.drag.y = pointer.y;
     });
     this.input.on('pointerup',()=>{this.drag=null;});
     this.input.on('wheel',(_p:unknown,_o:unknown,_dx:number,dy:number)=>{
@@ -210,6 +254,10 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       this.events.off('shutdown', release);
       this.events.off('destroy', release);
       this.scale.off('resize', this.resize, this);
+      this.hoverFeet.clear();
+      this.hoveredObject = null;
+      this.pointerInside = false;
+      this.streetPointer.destroy();
       this.ambience.dispose();
     };
     // Returning to the React menu destroys the game directly, without a Phaser shutdown.
@@ -218,6 +266,62 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     this.events.once('destroy', release);
     this.runtime.onSceneReady(true);this.publish();this.present(false);
   }
+  private bindStreetTarget(object: Phaser.GameObjects.GameObject, foot: WorldPoint, activate: () => void): void {
+    this.hoverFeet.set(object, this.project(foot));
+    object.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, event: Phaser.Types.Input.EventData) => {
+      if (this.runtime.isMovementPaused() || this.endingId || this.gateYieldsToGround(object)) return;
+      event.stopPropagation();
+      activate();
+    });
+  }
+
+  private gateYieldsToGround(object: Phaser.GameObjects.GameObject): boolean {
+    // Once admitted, the officer's silhouette overlaps the walkable apron.
+    return object === this.fixedGuard && Boolean(this.runtime.getRun()?.hidzuEpisode?.operation.publicAuthorized)
+      && !operationNear(this.model.position, OPERATION_ANCHORS.gate, operationInteractionRadius('gate'));
+  }
+
+  private moveTo(target: WorldPoint, stopRadius: number, interact: boolean): void {
+    this.destination = target;
+    this.destinationStopRadius = stopRadius;
+    this.streetPointer.moveTo(this.project(target), interact, this.time.now);
+  }
+
+  private drawStreetPointer(heroFoot: WorldPoint, observing: boolean, serviceGapOpen: boolean): void {
+    const exploring = !observing && !this.runtime.isMovementPaused() && !this.model.progress.conversation
+      && !this.endingId && this.model.phase !== 'captured' && this.model.phase !== 'complete';
+    const pointer = this.input.activePointer;
+    let mode: StreetCursorMode = 'default';
+    let hover: WorldPoint | null = null;
+    if (this.pointerInside && observing) {
+      mode = this.drag && pointer.isDown ? 'panning' : 'pan';
+    } else if (this.pointerInside && exploring && !pointer.wasTouch) {
+      const object = this.hoveredObject;
+      if (object?.input?.enabled && object.willRender(this.cameras.main) && !this.gateYieldsToGround(object)) {
+        hover = this.hoverFeet.get(object) ?? null;
+      }
+      if (hover) {
+        mode = 'interact';
+      } else {
+        const hit = this.cameras.main.getWorldPoint(pointer.x, pointer.y, this.groundHover);
+        const authorized = this.model.operation.publicAuthorized;
+        const access = Number(authorized) + 2 * Number(serviceGapOpen);
+        if (hit.x !== this.hoverCheckX || hit.y !== this.hoverCheckY || access !== this.hoverAccess) {
+          this.hoverWalkable = episodeWalkable(this.unproject(hit), .22, authorized, serviceGapOpen);
+          this.hoverCheckX = hit.x;
+          this.hoverCheckY = hit.y;
+          this.hoverAccess = access;
+        }
+        if (this.hoverWalkable) hover = hit;
+        else mode = 'blocked';
+      }
+    }
+    const remaining = this.destination
+      ? Math.hypot(this.destination.x - this.model.position.x, this.destination.y - this.model.position.y)
+      : null;
+    this.streetPointer.draw(this.time.now, exploring, mode, hover, heroFoot, remaining);
+  }
+
   private approachContact(id:OperationAnchor):void{
     if(this.runtime.isMovementPaused())return;
     const latest=this.runtime.getRun()?.hidzuEpisode;
@@ -225,13 +329,15 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     this.syncOperationModel(latest);
     const target=OPERATION_ANCHORS[id];
     if(!operationNear(this.model.position,target,operationInteractionRadius(id))){
-      this.destination={...target};this.destinationStopRadius=id==='cache'?.2:.9;return;
+      this.moveTo(target, id === 'cache' ? .2 : .9, true);
+      return;
     }
     this.destination=null;this.publish();this.runtime.onOperationInteraction(id);
     this.model=this.runtime.getRun()!.hidzuEpisode!;
   }
-  private actor(row:number,relativeHeight:number):Phaser.GameObjects.Sprite{
-    return this.add.sprite(0,0,HIDZU_EPISODE_ACTOR_MANIFEST.textureKey,row).setOrigin(FOOT.x,FOOT.y).setScale(this.manifest.humanHeightPx * relativeHeight / (row === 16 ? 204 : 205));
+  private actor(sheet: CastSheet, relativeHeight: number): Phaser.GameObjects.Sprite {
+    return this.add.sprite(0, 0, 'untagged:' + sheet)
+      .setOrigin(.5, CAST.footY).setScale(this.manifest.humanHeightPx * relativeHeight / CAST.figureHeightPx);
   }
   private visibleLocker():boolean{
     if(!this.model.operation?.departed||this.model.operation.medkits)return false;
@@ -249,7 +355,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     if(!marker?.exact||!(id.startsWith('hide.')||(id==='hidzu'&&ep.operation.publicAuthorized)))return;
     // A known entrance is not a safe route. A click steers physically to its
     // ground point; collision, patrols and the player's next input still apply.
-    this.destination={...marker.position};this.destinationStopRadius=.2;
+    this.moveTo(marker.position, .2, true);
   }
   private blockedMovement():void{
     this.destination=null;
@@ -365,7 +471,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
         { id: 'ambience.apartment', ...OPERATION_ANCHORS.safehouse, radius: 3 },
       ],
     });
-    if(this.runtime.isMovementPaused()){this.present(false);return;}
+    if(this.runtime.isMovementPaused()){this.patrolMoving=false;this.present(false);return;}
 
     const x=Number(this.controls.D.isDown||this.controls.RIGHT.isDown)-Number(this.controls.A.isDown||this.controls.LEFT.isDown);
     const y=Number(this.controls.S.isDown||this.controls.DOWN.isDown)-Number(this.controls.W.isDown||this.controls.UP.isDown);
@@ -396,19 +502,40 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     this.checkpointMs+=delta;
     if(this.checkpointMs>150||this.lastFeedback!==this.model.feedback){this.publish();this.checkpointMs=0;}
   }
-  private pose(sprite:Phaser.GameObjects.Sprite,p:WorldPoint,f:WorldPoint,row:number,walking:boolean,index:number):void{
-    const ground = this.project(p);
-    if (sprite.x !== ground.x || sprite.y !== ground.y) sprite.setTint(actorLightTint(ground));
-    sprite.setPosition(ground.x, ground.y).setDepth(ground.y);
-    const d={x:this.project(f).x-this.manifest.origin.x,y:this.project(f).y-this.manifest.origin.y};
-    const col=d.y>=0?(d.x<0?0:1):(d.x<0?2:3);
-    const frame=row+col+(walking&&Math.floor(this.model.elapsed*5)%2===1?4:0);if(sprite.texture.key!==HIDZU_CONTACT_ACTOR_MANIFEST.textureKey)sprite.setFrame(frame);
-    if(sprite.texture.key===HIDZU_CONTACT_ACTOR_MANIFEST.textureKey){
-      const frameIndex=(sprite===this.lira?0:8)+col;
-      const bounds=this.contactFrames[frameIndex];
-      sprite.setFrame(frameIndex).setOrigin(bounds.originX,1).setScale(this.manifest.humanHeightPx * .94 / bounds.height);
+  private walkingDirection(facing: WorldPoint): Facing {
+    const p = this.project(facing);
+    return frameDirection(p.x - this.manifest.origin.x, p.y - this.manifest.origin.y);
+  }
+
+  private idleDirection(id: IdleNpc, foot: WorldPoint): Facing {
+    const look = IDLE_LOOKS[id];
+    const beat = Math.floor((this.model.elapsed + look.offset) / look.seconds);
+    let target = LOOK_ANGLE[look.directions[beat % look.directions.length]];
+    if (look.social && operationNear(this.model.position, foot, 2.4)) {
+      const hero = this.project(this.model.position), npc = this.project(foot);
+      // Keep the last glance when the two foot anchors coincide.
+      target = Math.hypot(hero.x - npc.x, hero.y - npc.y) < 1
+        ? this.lookAngles.get(id) ?? target : Math.atan2(hero.y - npc.y, hero.x - npc.x);
     }
-    this.shadows[index]?.setPosition(ground.x,ground.y-1).setDepth(ground.y-.1);
+    const previous = this.lookAngles.get(id) ?? target;
+    const dt = Math.min(this.game.loop.delta, 50) / 1000;
+    const angle = this.reducedMotion ? target : Phaser.Math.Angle.RotateTo(previous, target, 6 * dt);
+    this.lookAngles.set(id, angle);
+    return frameDirection(Math.cos(angle), Math.sin(angle));
+  }
+
+  private pose(sprite: Phaser.GameObjects.Sprite, p: WorldPoint, direction: Facing, walking: boolean, index: number): void {
+    const ground = this.project(p);
+    const row = walking ? WALK_ROWS[Math.floor(this.model.elapsed * 7.2) % WALK_ROWS.length] : 0;
+    const frame = Number(sprite.texture.firstFrame) + row * 4 + direction;
+    if (Number(sprite.frame.name) !== frame) sprite.setFrame(frame);
+    const breath = walking || this.reducedMotion ? 0
+      : .009 * Math.sin(this.time.now * (.0017 + index * .00008) + index * 2.1);
+    const lift = row && !this.reducedMotion ? 1.2 : 0;
+    if (sprite.x !== ground.x || sprite.depth !== ground.y) sprite.setTint(actorLightTint(ground));
+    sprite.setPosition(ground.x, ground.y - lift).setDepth(ground.y);
+    sprite.scaleY = sprite.scaleX * (1 + breath);
+    this.shadows[index].setPosition(ground.x, ground.y - 1).setDepth(ground.y - .1);
   }
 
   private presentRegistry(observing: boolean, uk: boolean, ended: boolean): void {
@@ -444,18 +571,19 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     const currentRun=this.runtime.getRun();
     const ending=currentRun?level0EndingOf(currentRun):null;
     this.presentEndingCamera(ending);
-    this.pose(this.hero,this.model.position,this.model.facing,0,moving,0);
+    this.pose(this.hero, this.model.position, this.walkingDirection(this.model.facing), moving, 0);
     const rimOffset = this.dpr / this.cameras.main.zoom;
     this.heroRim.setFrame(this.hero.frame.name).setPosition(this.hero.x - .75 * rimOffset, this.hero.y - .65 * rimOffset)
-      .setDepth(this.hero.depth - .025);
+      .setScale(this.hero.scaleX, this.hero.scaleY).setDepth(this.hero.depth - .025);
     const guard=episodeGuardPose(this.model);
-    this.pose(this.patrol,guard.position,guard.facing,8,this.patrolMoving,1);
-    this.pose(this.fixedGuard,EPISODE_SECURITY,AUGUST_POST.publicFacing,8,false,2);
-    this.pose(this.civilian,EPISODE_CONTACT,{x:-1,y:-1},16,false,3);
-    this.transit.forEach((actor,i)=>this.pose(actor,EPISODE_TRANSIT[i],i?{x:-1,y:-1}:{x:1,y:0},16,false,4+i));
+    this.pose(this.patrol, guard.position, this.walkingDirection(guard.facing), this.patrolMoving, 1);
+    this.pose(this.fixedGuard, EPISODE_SECURITY, this.idleDirection('gate', EPISODE_SECURITY), false, 2);
+    this.pose(this.civilian, EPISODE_CONTACT, this.idleDirection('ban', EPISODE_CONTACT), false, 3);
+    this.pose(this.transit[0], EPISODE_TRANSIT[0], this.idleDirection('commuter', EPISODE_TRANSIT[0]), false, 4);
+    this.pose(this.transit[1], EPISODE_TRANSIT[1], this.idleDirection('naila', EPISODE_TRANSIT[1]), false, 5);
     this.lira.setVisible(Boolean(this.model.operation));
-    if(this.model.operation)this.pose(this.lira,OPERATION_ANCHORS.lira,{x:1,y:-1},16,false,6);
-    const p=this.project(this.model.position);this.ring.setPosition(p.x,this.hero.y).setDepth(this.hero.depth-.05);
+    if(this.model.operation)this.pose(this.lira,OPERATION_ANCHORS.lira,this.idleDirection('lira', OPERATION_ANCHORS.lira),false,6);
+    const p=this.project(this.model.position);this.ring.setPosition(p.x,p.y).setDepth(this.hero.depth-.05);
     this.orb.setPosition(p.x+15,p.y-this.manifest.humanHeightPx*.75-GEORGE_ORB_FLOAT_PX*this.orbFloat.v*this.dpr/this.cameras.main.zoom).setVisible(this.runtime.isGeorgePresentationVisible());
     const uk=this.runtime.getLocale()==='uk';let label='';
     const observing = this.runtime.isObservationActive() && !ending;
@@ -537,8 +665,24 @@ export class HidzuEpisodeScene extends Phaser.Scene {
         if (this.registryTags.get(marker.id as RegistryActor)?.visible) continue;
         if (observing && (marker.id.startsWith('camera.') || marker.id === 'camera-terminal' || marker.id === 'cache')) continue;
         let label=this.knownLabels.get(marker.id);
-        if(!label){label=new WorldLabel(this,'plain',this.dpr).setDepth(3500).setScale(this.dpr/this.cameras.main.zoom).setLabel(marker.label);this.knownLabels.set(marker.id,label);if(marker.id==='lira'||marker.id==='naila'||marker.id==='brant'||marker.id==='safehouse'||marker.id==='hidzu'||marker.id==='cache'||marker.id.startsWith('hide.'))label.setInteractive({useHandCursor:true}).on('pointerdown',(_pointer:Phaser.Input.Pointer,_x:number,_y:number,event:Phaser.Types.Input.EventData)=>{event.stopPropagation();if(marker.id==='cache')this.approachContact('cache');else this.approachKnownPlace(marker.id);});}
-        const point=this.project(marker.position);
+        const point = this.project(marker.position);
+        if (!label) {
+          label = new WorldLabel(this, 'plain', this.dpr).setDepth(3500).setScale(this.dpr / this.cameras.main.zoom).setLabel(marker.label);
+          this.knownLabels.set(marker.id, label);
+          const { id } = marker;
+          if (id === 'lira' || id === 'naila' || id === 'brant' || id === 'safehouse' ||
+              id === 'hidzu' || id === 'cache' || id.startsWith('hide.')) {
+            label.setInteractive();
+            this.bindStreetTarget(label, marker.position, () => {
+              if (id === 'cache') this.approachContact('cache');
+              else this.approachKnownPlace(id);
+            });
+          }
+        }
+        if (label.input) {
+          label.input.enabled = marker.exact && (marker.id !== 'hidzu' || op.publicAuthorized);
+          this.hoverFeet.set(label, point);
+        }
         // Unlike a contact, the outdoor safehouse is a ground boundary, not a person.
         // Place its label beside the actual interaction point rather than a fictitious head.
         const groundMarker=marker.id==='safehouse'||marker.id==='cache'||marker.id.startsWith('hide.')||(marker.id==='hidzu'&&marker.exact);
@@ -551,7 +695,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
         }
       }
     }
-    const curfew = this.eveningConditions().needleActive;
+    const { needleActive: curfew, serviceGapOpen } = this.eveningConditions();
     this.devices.update(this.model, curfew, this.time.now, this.reducedMotion);
     this.atmosphere.update(this.time.now, curfew);
     const unit = this.dpr / this.cameras.main.zoom;
@@ -571,7 +715,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       :this.runtime.isObservationActive()||operationNear(this.model.position,AUGUST_DISPLAYS[index].near,DISPLAY_NEAR_RADIUS))));
     if(operation){
       const run=this.runtime.getRun()!;
-      // Bilingual displays: game-language lines with a Japanese status line (GDR-UI-009).
+      // The transit board replaces its localized status when the evening closes.
       this.civicDisplays.forEach((display,index)=>{
         const lines=civicDisplayLines(index,run,uk);
         if(index===0){
@@ -579,13 +723,16 @@ export class HidzuEpisodeScene extends Phaser.Scene {
             :run.worldClock.currentMinute>=1440?CIVIC_STATUS_COPY.reconciliation_complete:null;
           if(status){
             lines[1]=status[uk?'uk':'en']+(run.completion.transitValidated?` · ${operationTime(operation.completedMinute??run.worldClock.currentMinute)}`:'');
-            lines[2]=status.ja;
           }
         }
         const pin = AUGUST_DISPLAYS[index].bottom;
         display.setLabel(lines).setLensDisplay(observing);
         const offset = observing ? display.displayWidth / 2 + 14 * unit : 0;
-        display.placeAt(pin.x + (index === 1 ? -offset : offset), pin.y - (observing ? 14 * unit : 0));
+        const leftSide = index === 1 || index === 2;
+        const displayY = observing
+          ? (index === 2 ? pin.y + display.displayHeight + 10 * unit : pin.y - 14 * unit)
+          : pin.y;
+        display.placeAt(pin.x + (leftSide ? -offset : offset), displayY);
       });
       // Constant-size labels can meet at overview zoom. Priority: prompt, step targets, contacts, displays, other places.
       const rank=(id:string)=>targets.includes(id)?1:id==='lira'||id==='naila'||id==='brant'?2:4;
@@ -597,6 +744,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
         ...this.civicDisplays.map(label => ({ label, rank: 3 })),
       ].filter(entry => entry.label.visible).sort((a, b) => a.rank - b.rank).map(entry => entry.label);
       const view = this.cameras.main.worldView;
+      const topEdge = view.top + (observing ? 72 : 12) * unit;
       const active = stack.filter(label => {
         const box = label.occupiedBox();
         if (box.right < view.left || box.left > view.right || box.bottom < view.top || box.top > view.bottom) {
@@ -605,16 +753,17 @@ export class HidzuEpisodeScene extends Phaser.Scene {
         }
         label.x = Phaser.Math.Clamp(label.x, view.left + label.displayWidth / 2 + 4 * unit,
           view.right - label.displayWidth / 2 - 4 * unit);
-        label.y = Phaser.Math.Clamp(label.y, view.top + label.displayHeight / 2 + 4 * unit,
+        label.y = Phaser.Math.Clamp(label.y, topEdge + label.displayHeight / 2,
           view.bottom - label.displayHeight / 2 - 4 * unit);
         return !observing || !this.cullBehindHud(label, view, unit);
       });
-      resolveLabelOverlaps(active, 3 * unit, view.top + (observing ? 60 : 12) * unit);
+      resolveLabelOverlaps(active, 3 * unit, topEdge);
       if (observing) {
         for (const label of active) this.cullBehindHud(label, view, unit);
         this.wiring.finishLeaders(this.civicDisplays, AUGUST_DISPLAYS, unit);
       }
     }
+    this.drawStreetPointer(p, observing, serviceGapOpen);
     for (const layer of this.architecture) layer.update(p, this.manifest.humanHeightPx);
   }
 

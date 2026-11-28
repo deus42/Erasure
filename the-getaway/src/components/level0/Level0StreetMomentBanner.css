@@ -31,7 +31,6 @@
 }
 
 .level0-street-moments__announcement-kicker {
-  grid-row: 1 / 3;
   align-self: start;
   padding-top: calc(var(--hud-u) * 3);
   color: var(--ui-blue);
@@ -43,11 +42,6 @@
 .level0-street-moments__announcement-line {
   color: var(--ui-blue-text);
   font: 400 max(14px, calc(var(--hud-u) * 16)) / 1.35 var(--ui-font);
-}
-
-.level0-street-moments__announcement-japanese {
-  color: var(--ui-muted);
-  font: 400 max(11px, calc(var(--hud-u) * 13)) / 1.3 var(--ui-jp);
 }
 
 .level0-street-moments__caption {

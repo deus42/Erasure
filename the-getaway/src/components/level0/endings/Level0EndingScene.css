@@ -40,12 +40,6 @@
   color: var(--ui-danger);
 }
 
-.level0-ending__japanese {
-  color: var(--ui-muted);
-  font: 400 max(11px, calc(var(--hud-u) * 15)) / 1.3 var(--ui-jp);
-  letter-spacing: 0.1em;
-}
-
 /* The card sits where the dialogue window sits: centred, above the dock. */
 .level0-ending {
   position: absolute;

@@ -48,11 +48,6 @@
   letter-spacing: 0.14em;
 }
 
-.level0-menu__overline [lang='ja'] {
-  font-family: var(--ui-jp);
-  letter-spacing: 0.08em;
-}
-
 .level0-menu__sub {
   max-width: max(280px, calc(var(--hud-u) * 420));
   margin: 0;
@@ -93,7 +88,6 @@
   font: 500 max(13px, calc(var(--hud-u) * 15)) / 1 var(--ui-font);
   letter-spacing: 0.04em;
   text-align: left;
-  cursor: pointer;
 }
 
 .level0-menu .level0-menu__btn--primary {

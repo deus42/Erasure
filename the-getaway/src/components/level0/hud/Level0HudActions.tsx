@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import GeorgeOrb from './GeorgeOrb';
 import './Level0HudActions.css';
 
@@ -20,8 +20,26 @@ interface HudAction {
   icon: ReactNode;
   onClick?: () => void;
   pressed?: boolean;
+  /** Stays usable while the rest of the bar is locked behind a panel. */
+  alwaysEnabled?: boolean;
   testId?: string;
 }
+
+/** Sound preference, shared with the audio engine through this key and event only. */
+export const LEVEL0_AUDIO_MUTED_KEY = 'untagged-audio-muted';
+export const LEVEL0_AUDIO_MUTE_EVENT = 'level0:audio-mute';
+
+const readMuted = (): boolean => {
+  try {
+    return window.localStorage.getItem(LEVEL0_AUDIO_MUTED_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
+const announceMuted = (muted: boolean): void => {
+  window.dispatchEvent(new CustomEvent<boolean>(LEVEL0_AUDIO_MUTE_EVENT, { detail: muted }));
+};
 
 const EyeIcon = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -42,7 +60,18 @@ const MenuIcon = () => (
   </svg>
 );
 
-/** Bottom-centre pill: Observe (O), George (G), Dossier (J) and Menu (Esc). */
+const SoundIcon = ({ muted }: { muted: boolean }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M4 9h4l5-4v14l-5-4H4z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+    {muted ? (
+      <path d="M16 9l5 6 M21 9l-5 6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    ) : (
+      <path d="M16 9.5a3.5 3.5 0 0 1 0 5 M18.5 7a7 7 0 0 1 0 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    )}
+  </svg>
+);
+
+/** Bottom-centre bar: labelled Observe (O), George (G), Dossier (J), Menu (Esc) and Sound (M). */
 const Level0HudActions = ({
   ukrainian,
   disabled,
@@ -52,12 +81,42 @@ const Level0HudActions = ({
   onGeorge,
   onDossier,
 }: Level0HudActionsProps) => {
+  const [muted, setMuted] = useState(readMuted);
+
+  // Tell the audio engine the stored preference once, then on every change.
+  useEffect(() => {
+    announceMuted(muted);
+  }, [muted]);
+
+  const toggleMuted = useCallback(() => {
+    setMuted((current) => {
+      const next = !current;
+      try {
+        window.localStorage.setItem(LEVEL0_AUDIO_MUTED_KEY, next ? '1' : '0');
+      } catch {
+        // Storage can be blocked; the toggle still works for this session.
+      }
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    const handleMuteKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== 'm' && event.code !== 'KeyM') return;
+      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+      const target = event.target instanceof HTMLElement ? event.target : null;
+      if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+      event.preventDefault();
+      toggleMuted();
+    };
+    window.addEventListener('keydown', handleMuteKey);
+    return () => window.removeEventListener('keydown', handleMuteKey);
+  }, [toggleMuted]);
+
   const actions: HudAction[] = [
     {
       id: 'observe',
-      label: observationActive
-        ? ukrainian ? 'Продовжити рух' : 'Resume'
-        : ukrainian ? 'Спостерігати' : 'Observe',
+      label: ukrainian ? 'Огляд' : 'Observe',
       keycap: 'O',
       icon: <EyeIcon />,
       onClick: onObserve,
@@ -66,14 +125,14 @@ const Level0HudActions = ({
     },
     {
       id: 'george',
-      label: ukrainian ? 'Запитати Джорджа' : 'Ask George',
+      label: ukrainian ? 'Джордж' : 'George',
       keycap: 'G',
       icon: <GeorgeOrb className="level0-hud-actions__orb" />,
       onClick: onGeorge,
     },
     {
       id: 'dossier',
-      label: ukrainian ? 'Що я знаю' : 'What I know',
+      label: ukrainian ? 'Досьє' : 'Dossier',
       keycap: 'J',
       icon: <DossierIcon />,
       onClick: onDossier,
@@ -86,6 +145,16 @@ const Level0HudActions = ({
       onClick: onMenu,
       testId: 'level0-menu-open',
     },
+    {
+      id: 'sound',
+      label: muted ? (ukrainian ? 'Вимк.' : 'Muted') : (ukrainian ? 'Звук' : 'Sound'),
+      keycap: 'M',
+      icon: <SoundIcon muted={muted} />,
+      onClick: toggleMuted,
+      pressed: muted,
+      alwaysEnabled: true,
+      testId: 'level0-sound-toggle',
+    },
   ];
   return (
     <nav className="level0-hud-actions" aria-label={ukrainian ? 'Дії' : 'Actions'}>
@@ -93,16 +162,16 @@ const Level0HudActions = ({
         <button
           key={action.id}
           type="button"
-          className="level0-hud-actions__button"
-          title={`${action.label} (${action.keycap})`}
-          aria-label={action.label}
+          className={`level0-hud-actions__button level0-hud-actions__button--${action.id}`}
           aria-pressed={action.pressed}
+          aria-keyshortcuts={action.keycap === 'Esc' ? 'Escape' : action.keycap}
           data-testid={action.testId}
-          disabled={disabled || !action.onClick}
+          disabled={(disabled && !action.alwaysEnabled) || !action.onClick}
           onClick={action.onClick}
         >
           {action.icon}
-          <span className="level0-hud-actions__key" aria-hidden="true">{action.keycap}</span>
+          <span className="level0-hud-actions__label">{action.label}</span>
+          <kbd className="level0-hud-actions__key" aria-hidden="true">{action.keycap}</kbd>
         </button>
       ))}
     </nav>

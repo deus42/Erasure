@@ -172,11 +172,6 @@
   white-space: nowrap;
 }
 
-.level0-character__cover [lang='ja'] {
-  font-family: var(--ui-jp);
-  letter-spacing: 0.04em;
-}
-
 .level0-character__paranoia-top {
   display: flex;
   align-items: baseline;

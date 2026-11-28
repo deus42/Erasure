@@ -7,7 +7,6 @@ import {
   streetStageAt,
   type Level0PaAnnouncement,
 } from '../../game/level0/city/streetMoments';
-import { LEVEL0_STREET_LAST_TRAIN_MINUTE } from '../../game/level0/runtime/worldClock';
 import { localizeLevel0CityCopy } from '../../game/level0/city/routeNames';
 import {
   computeAmbienceGain,
@@ -72,7 +71,7 @@ const Level0StreetMomentBanner = ({ run }: Level0StreetMomentBannerProps) => {
     if (!active) return undefined;
     if (announcedCueRef.current !== active) {
       announcedCueRef.current = active;
-      playLevel0FeedbackCue(active.minute === LEVEL0_STREET_LAST_TRAIN_MINUTE ? 'last-train' : 'street-pa');
+      playLevel0FeedbackCue('street-pa');
     }
     const timer = window.setTimeout(() => {
       setQueue((current) => current.slice(1));
@@ -111,7 +110,6 @@ const Level0StreetMomentBanner = ({ run }: Level0StreetMomentBannerProps) => {
           <span className="level0-street-moments__announcement-line">
             {ukrainian ? active.uk : active.en}
           </span>
-          <span className="level0-street-moments__announcement-japanese" lang="ja">{active.ja}</span>
         </div>
       ) : null}
       {nearbyCaption ? (

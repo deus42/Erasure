@@ -153,7 +153,8 @@ const moveGuard = (from: WorldPoint, to: WorldPoint, dt: number): WorldPoint => 
 };
 
 export const createHidzuEpisode = (operation: HidzuEpisodeState['operation']): HidzuEpisodeState => ({
-  version: HIDZU_EPISODE_VERSION, phase: 'approach', position: { ...EPISODE_SPAWN }, facing: { x: -1, y: 0 },
+  version: HIDZU_EPISODE_VERSION, phase: 'approach', position: { ...EPISODE_SPAWN },
+  facing: { x: .94, y: Math.sqrt(1 - .94 ** 2) },
   progress: { ...INITIAL_PROGRESS, conversation: 'operation' }, suspicion: 0, elapsed: 0,
   contactSpoken: false, gateChecked: false, feedback: 'operation.intro', guardPosition: guardPose(0).position,
   security: {

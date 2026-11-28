@@ -30,14 +30,6 @@ interface EndingButton {
   onClick: () => void;
 }
 
-const JAPANESE: Record<Level0Ending['id'], string> = {
-  midnight: '午前零時',
-  capture: '身元不明',
-  breakdown: '限界',
-  bittersweet: '帳簿締切',
-  success: '照合不一致',
-};
-
 // Block 1, V5 (GDR-MIS-012, GDR-FAIL-002): the evening ends as a scene — a strip
 // with the time, one line from the narrator or a person, George's cause, the closing
 // line of the Untagged concept (§6), Ban's fate and two buttons.
@@ -114,7 +106,6 @@ const Level0EndingScene = ({
       <header className="level0-ending__strip" data-tone={failure ? 'danger' : 'calm'}>
         <span className="level0-ending__time">{time}</span>
         <span className="level0-ending__title" id="level0-ending-title">{title}</span>
-        <span className="level0-ending__japanese" lang="ja">{JAPANESE[ending.id]}</span>
       </header>
 
       <section ref={cardRef} className="level0-ending" role="dialog" aria-modal="true" aria-labelledby="level0-ending-title">

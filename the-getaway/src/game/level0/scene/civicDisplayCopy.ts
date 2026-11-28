@@ -2,8 +2,8 @@ import { operationAdvisories, operationTime } from '../episode/hidzuKnowledge';
 import type { Level0RunState } from '../runtime/types';
 
 /*
- * Block 1, V3 (GDR-UI-009): civic displays speak the game language with a
- * Japanese status line under it, in both languages, as in Tokyo.
+ * Block 1, V3 (GDR-UI-009): civic displays speak the game language only:
+ * a header and a status line, no Japanese (Deus, 2026-11-28).
  */
 export type CivicStatusId =
   | 'evening_services'
@@ -19,19 +19,26 @@ export type CivicStatusId =
   | 'reconciliation_complete'
   | 'cargo_route_verified';
 
-export const CIVIC_STATUS_COPY: Record<CivicStatusId, { en: string; uk: string; ja: string }> = {
-  evening_services: { en: 'Evening services', uk: 'Вечірні рейси', ja: '夜間運行中' },
-  final_service: { en: 'Final service', uk: 'Останній рейс', ja: '最終便' },
-  closed_2200: { en: 'Closed at 22:00', uk: 'Зачинено о 22:00', ja: '22時に受付終了' },
-  access_accepted: { en: 'Access accepted', uk: 'Доступ прийнято', ja: '認証済み' },
-  manual_review: { en: 'Manual review', uk: 'Ручна перевірка', ja: '手動確認中' },
-  remain_in_lane: { en: 'Remain in lane', uk: 'Залишайтеся у смузі', ja: 'レーン内でお待ちください' },
-  deliveries_until_2200: { en: 'Deliveries until 22:00', uk: 'Доставки до 22:00', ja: '配送受付は22時まで' },
-  sector_review: { en: 'Sector review active', uk: 'Діє перевірка сектора', ja: '区域確認中' },
-  follow_verification: { en: 'Follow verification', uk: 'Дотримуйтеся процедури', ja: '確認手順に従ってください' },
-  reconciliation_complete: { en: 'RECONCILIATION COMPLETE', uk: 'ЗВІРКУ ЗАВЕРШЕНО', ja: '照合完了' },
+interface CivicStatusCopy {
+  en: string;
+  uk: string;
+}
+
+const status = (en: string, uk: string): CivicStatusCopy => ({ en, uk });
+
+export const CIVIC_STATUS_COPY: Record<CivicStatusId, CivicStatusCopy> = {
+  evening_services: status('Evening services', 'Вечірні рейси'),
+  final_service: status('Final service', 'Останній рейс'),
+  closed_2200: status('Closed at 22:00', 'Зачинено о 22:00'),
+  access_accepted: status('Access accepted', 'Доступ прийнято'),
+  manual_review: status('Manual review', 'Ручна перевірка'),
+  remain_in_lane: status('Remain in lane', 'Залишайтеся у смузі'),
+  deliveries_until_2200: status('Deliveries until 22:00', 'Доставки до 22:00'),
+  sector_review: status('Sector review active', 'Діє перевірка сектора'),
+  follow_verification: status('Follow verification', 'Дотримуйтеся процедури'),
+  reconciliation_complete: status('RECONCILIATION COMPLETE', 'ЗВІРКУ ЗАВЕРШЕНО'),
   // Shown once the lot 041 discrepancy is logged (the id is kept for the scene).
-  cargo_route_verified: { en: 'LOT 041 · DISCREPANCY LOGGED', uk: 'ПАРТІЯ 041 · РОЗБІЖНІСТЬ ЗАФІКСОВАНО', ja: '照合不一致' },
+  cargo_route_verified: status('LOT 041 · DISCREPANCY LOGGED', 'ПАРТІЯ 041 · РОЗБІЖНІСТЬ ЗАФІКСОВАНО'),
 };
 
 /** The three displays in scene order: transit, delivery verification, HIDZU logistics. */
@@ -52,13 +59,13 @@ const statusFor = (index: number, run: Level0RunState): CivicStatusId => {
   return operationAdvisories(run, false).length ? 'sector_review' : 'follow_verification';
 };
 
-/** Header, game-language status and Japanese status for one display. */
-export const civicDisplayLines = (index: number, run: Level0RunState, uk: boolean): [string, string, string] => {
+/** Header and game-language status for one display. */
+export const civicDisplayLines = (index: number, run: Level0RunState, uk: boolean): string[] => {
   const header = index === 0
     ? `${uk ? 'ТРАНЗИТ' : 'TRANSIT'} · ${operationTime(run.worldClock.currentMinute)}`
     : index === 1
       ? (uk ? 'ПЕРЕВІРКА' : 'VERIFICATION')
       : (uk ? 'HIDZU · ЛОГІСТИКА' : 'HIDZU · LOGISTICS');
-  const status = CIVIC_STATUS_COPY[statusFor(index, run)];
-  return [header, uk ? status.uk : status.en, status.ja];
+  const copy = CIVIC_STATUS_COPY[statusFor(index, run)];
+  return [header, uk ? copy.uk : copy.en];
 };

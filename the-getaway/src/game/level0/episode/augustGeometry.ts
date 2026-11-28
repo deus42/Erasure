@@ -52,8 +52,8 @@ export const AUGUST_FOOTPRINTS = [
 ];
 
 export const AUGUST_ANCHORS = {
-  safehouse: fromPlate(564,553), lira: fromPlate(632,579),
-  naila: fromPlate(428,842), brant: fromPlate(817,437),
+  safehouse: fromPlate(564,553), lira: fromPlate(644,574),
+  naila: fromPlate(446,836), brant: fromPlate(836,450),
   coffee: fromPlate(411,485), shrine: fromPlate(904,287),
   blend: fromPlate(492,872), gate: fromPlate(1171,358),
   camera: fromPlate(1020,307), cache: fromPlate(1095,253),
@@ -75,7 +75,7 @@ export const AUGUST_POST = {
   patrolNear: fromPlate(1112,276), patrolFar: fromPlate(1192,231),
   entryCamera: fromPlate(1224,315), lockerCamera: fromPlate(1179,214),
   droneCenter: fromPlate(1163,259),
-  commuter: fromPlate(375,889),
+  commuter: fromPlate(398,898),
 };
 
 export const onApron = (p: WorldPoint): boolean => isPointInPolygon(p, AUGUST_POST.apron);

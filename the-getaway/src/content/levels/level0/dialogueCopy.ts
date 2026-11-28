@@ -12,7 +12,7 @@ export interface Level0DialogueLine {
 const line = (en: string, uk: string): Level0DialogueLine => ({ en, uk });
 
 export const LEVEL0_DIALOGUE_COPY = {
-  'registry.hero': line('未登録 · UNTAGGED', '未登録 · UNTAGGED'),
+  'registry.hero': line('UNTAGGED', 'UNTAGGED · БЕЗ ЗАПИСУ'),
   'registry.borrowed': line('→ BAN', '→ БАН'),
   'registry.brant': line('Ban · on shift', 'Бан · на зміні'),
   'registry.lira': line('Lira · revoked', 'Ліра · статус анульовано'),
@@ -297,12 +297,12 @@ export const LEVEL0_DIALOGUE_COPY = {
   // George, in his own scenes.
   'george.intro.title': line('Tokyo, 2036. One evening, one district.', 'Токіо, 2036. Один вечір, один квартал.'),
   'george.intro.say.1': line(
-    '“Fourteen months ago someone erased your record. Every camera in Tokyo still sees your face, but there is no name behind it. Lira sewed up your arm last year. This week HIDZU struck her clinic off the recipients list.”',
-    '«Чотирнадцять місяців тому хтось стер твій запис. Камери в Токіо досі бачать твоє обличчя, але імені за ним немає. Торік Ліра зашила тобі руку. Цього тижня HIDZU викреслила її клініку зі списку одержувачів.»'
+    '“Fourteen months ago someone erased your record. Cameras still see your face, but no name. Lira once sewed up your arm; this week HIDZU struck her clinic off its recipients list.”',
+    '«Чотирнадцять місяців тому хтось стер твій запис. Камери бачать обличчя, але не ім’я. Колись Ліра зашила тобі руку, а цього тижня HIDZU викреслила її клініку зі списку одержувачів.»'
   ),
   'george.intro.say.2': line(
-    '“Your safehouse is the street door of the corner building. Lira waits by the crossing. I can tell you what we know. I can’t open doors.”',
-    '«Твій сховок — вуличні двері кутового будинку. Ліра чекає біля переходу. Я скажу, що ми знаємо. Відчиняти двері я не вмію.»'
+    '“Lira waits by the crossing. Curfew starts at 22:00, and at midnight the warehouse closes its ledger. After that it’s too late. Your safehouse is the corner building’s street door.”',
+    '«Ліра чекає біля переходу. О 22:00 комендантська, а опівночі склад закриє відомість — потім уже пізно. Твій сховок — вуличні двері кутового будинку.»'
   ),
   'george.intro.controls': line(
     'Click to move · WASD · E interact · O observe',
@@ -451,8 +451,8 @@ export const LEVEL0_DIALOGUE_COPY = {
   ),
   'reconcile.extract.manifest': line('+ Cold Iron manifest copy', '+ Копія маніфесту Cold Iron'),
   'reconcile.extract.query': line(
-    'Operator query: UNTAGGED · Record erased 14 months ago · reason sealed',
-    'Запит оператора: 未登録 · Запис видалено 14 місяців тому · підстава прихована'
+    'Registry query: record erased 14 months ago · reason sealed',
+    'Запит реєстру: запис видалено 14 місяців тому · підстава прихована'
   ),
   'reconcile.expose': line('Log discrepancy and expose', 'Зафіксувати розбіжність і викрити'),
   'reconcile.other': line('Other safehouse actions', 'Інші дії у сховку'),

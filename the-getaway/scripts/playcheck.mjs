@@ -137,6 +137,11 @@ async function play(browser, route) {
     }
     await page.waitForTimeout(1000);
   }
+  // No Japanese script may render anywhere in the interface (menus, HUD, banners, endings).
+  async function assertNoKanji(where) {
+    const found = await page.evaluate(() => document.body.innerText.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+/gu));
+    assert.equal(found, null, 'Japanese text rendered on ' + where + ': ' + found);
+  }
   async function interact(point, radius = .35) {
     await walk(point, radius);
     await page.keyboard.press('e');
@@ -147,6 +152,7 @@ async function play(browser, route) {
     assert.equal(await page.getByTestId('level0-continue').count(), 0);
     assert.equal(await page.locator('.level0-menu__title').textContent(), 'UNTAGGED');
     if (wave2) await capture('menu-1920-uk');
+    await assertNoKanji('the main menu');
     assert.deepEqual(await page.evaluate(() => [innerWidth, innerHeight, devicePixelRatio]), [width, height, deviceScaleFactor]);
     const newGame = page.getByTestId('level0-new-game');
     assert.match(await newGame.textContent(), values.uk ? /Нова гра/u : /New game/);
@@ -160,6 +166,35 @@ async function play(browser, route) {
     assert.equal(await page.getByTestId('level0-clock').textContent(), '20:30');
     await answer('begin');
     if (wave2) await capture('start-1920-uk');
+    await assertNoKanji('the street');
+    // A clear street shows no observation pill; the clock says why time runs.
+    assert.equal(await page.getByTestId('level0-observation-status').count(), 0, 'The clear street must not show an observation pill');
+    assert.match(await page.getByTestId('level0-countdown').textContent(), values.uk ? /Дедлайн 24:00 · 3 г 30 хв/u : /Deadline 24:00 · 3h 30m/);
+    assert.equal(await page.getByTestId('level0-next-event').textContent(), values.uk ? 'Комендантська о 22:00' : 'Curfew at 22:00');
+    // The action bar is labelled, has no OS tooltips and clears the hero card and the map.
+    const bar = await page.evaluate(() => {
+      const box = selector => document.querySelector(selector).getBoundingClientRect();
+      const buttons = [...document.querySelectorAll('.level0-hud-actions__button')];
+      return {
+        labels: buttons.map(button => button.querySelector('.level0-hud-actions__label').textContent + ' ' + button.querySelector('.level0-hud-actions__key').textContent),
+        titled: buttons.filter(button => button.hasAttribute('title')).length,
+        bar: box('.level0-hud-actions'), hero: box('.level0-hud-hero'), map: box('.level0-hud-map'),
+      };
+    });
+    assert.deepEqual(bar.labels, values.uk
+      ? ['Огляд O', 'Джордж G', 'Досьє J', 'Меню Esc', 'Звук M']
+      : ['Observe O', 'George G', 'Dossier J', 'Menu Esc', 'Sound M']);
+    assert.equal(bar.titled, 0, 'Action buttons must not carry native title tooltips');
+    assert.ok(bar.bar.left >= bar.hero.right + 8 && bar.bar.right <= bar.map.left - 8,
+      'The action bar collides with the hero card or the map: ' + JSON.stringify(bar));
+    // M mutes and unmutes, and the choice persists.
+    const sound = page.getByTestId('level0-sound-toggle');
+    await page.keyboard.press('m');
+    assert.match(await sound.textContent(), values.uk ? /Вимк\./u : /Muted/);
+    assert.equal(await page.evaluate(() => localStorage.getItem('untagged-audio-muted')), '1');
+    await page.keyboard.press('m');
+    assert.match(await sound.textContent(), values.uk ? /Звук/u : /Sound/);
+    assert.equal(await page.evaluate(() => localStorage.getItem('untagged-audio-muted')), '0');
     if (proofDir && desktopEN && route === 'public') {
       await capture('start-1920');
       await captureObservation('obs-street-1920');
@@ -175,6 +210,14 @@ async function play(browser, route) {
     await answer('consult');
     await answer('leave');
     await page.waitForFunction(() => window.__level0Scene?.model.operation.departed);
+    // The 21:00 stage boundary arrives as a banner that never pauses the evening or takes input.
+    const stageBanner = page.getByTestId('level0-stage-moment');
+    if (await stageBanner.waitFor({ timeout: 3000 }).then(() => true, () => false)) {
+      const owners = await page.evaluate(() => window.__level0Scene.runtime.getRun().worldClock.pauseOwners);
+      assert.ok(!owners.includes('stage'), 'The stage banner must not pause the evening: ' + owners);
+      assert.equal(await page.locator('.level0-stage-moment__dim').count(), 0);
+      await assertNoKanji('the stage banner');
+    }
     const baselineKey = 'the-getaway-level0-august-attempt-baseline-v3';
     const baseline = await page.evaluate(key => JSON.parse(localStorage.getItem(key))?.payload, baselineKey);
     const contact = service ? 'naila' : 'brant';
@@ -221,11 +264,19 @@ async function play(browser, route) {
       const badge = page.locator('[data-identity="signed_in"]');
       await badge.waitFor();
       assert.equal(await badge.textContent(), values.uk ? 'У ЖУРНАЛІ: БАН' : 'LOGGED AS: BAN');
-      const identityBox = await badge.boundingBox();
-      const statusBox = await page.getByTestId('level0-observation-status').boundingBox();
-      assert.ok(identityBox && statusBox && identityBox.y >= statusBox.y + statusBox.height &&
-        Math.abs(identityBox.x + identityBox.width - statusBox.x - statusBox.width) < 1,
-        'Identity must sit directly below the observation pill and share its right edge');
+      // The badge sits in the top-right corner, directly under the observation pill when one shows.
+      const corner = await page.evaluate(() => {
+        const box = selector => document.querySelector(selector)?.getBoundingClientRect() ?? null;
+        const gutter = parseFloat(getComputedStyle(document.querySelector('.level0-runtime__topright')).right);
+        return { identity: box('[data-testid="level0-identity"]'), status: box('[data-testid="level0-observation-status"]'),
+          gutter, width: innerWidth };
+      });
+      const { identity, status } = corner;
+      assert.ok(identity && Math.abs(corner.width - corner.gutter - identity.right) < 1,
+        'Identity must share the top-right edge: ' + JSON.stringify(corner));
+      assert.ok(status ? identity.top >= status.bottom && Math.abs(identity.right - status.right) < 1
+        : Math.abs(identity.top - corner.gutter) < 1,
+        'Identity must sit at the corner or directly below the observation pill: ' + JSON.stringify(corner));
     }
     if (cleanPublic || service) {
       at('loop the logistics cameras');
@@ -373,6 +424,7 @@ async function play(browser, route) {
         : ["Ban's name is in the gate log. His next delivery is still on the board.", "Ім'я Бана є в журналі поста. Наступна доставка досі за ним."];
     assert.equal(await page.getByTestId('level0-ending-ban').textContent(), banLine[values.uk ? 1 : 0]);
     if (wave2) await capture('ending-success-1920-uk');
+    await assertNoKanji('the ending');
     at('restart at the first consultation');
     await click('level0-ending-end');
     await click('level0-restart-attempt-menu');

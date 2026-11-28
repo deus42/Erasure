@@ -55,19 +55,14 @@
   white-space: nowrap;
 }
 
-.level0-hud-hero__cover [lang='ja'] {
-  font-family: var(--ui-jp);
-  letter-spacing: 0.06em;
-}
-
 .level0-hud-hero__cover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--ui-muted-strong);
-  font: 500 max(11px, calc(var(--hud-u) * 11)) / 1.1 var(--ui-mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  /* A plain-words explanation of UNTAGGED, so the sentence face, not the mono caps. */
+  font: 500 max(12px, calc(var(--hud-u) * 13)) / 1.1 var(--ui-font);
+  letter-spacing: 0.01em;
 }
 
 .level0-hud-hero__paranoia {
