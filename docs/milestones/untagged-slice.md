@@ -72,11 +72,11 @@ The cold glossy H3 (`H3-balanced.png`) is no longer the mood reference.
    - Layout: time and stage top-left; goal top-centre; observation status top-right; portrait and Paranoia bottom-left; compact buttons bottom-centre; minimap bottom-right.
    - Place labels show only on hover, up close, or in Observation, as thin callouts.
 3. [x] **Pacing from 20:30.** Accepted by Deus 2026-11-23 («Прийняти») from `https://untagged.exmachina/review/2026-11-23-evening/`; the service gap opens at 21:00 with the terminal. Lira (15 min) plus one contact (15 min) lead straight into the 21:00 window. The timetable matches the code: the patrol, and the stop queue.
-4. [ ] **Automation against living eyes** (what 未登録 / UNTAGGED means).
+4. [ ] **Automation against living eyes** — mechanics accepted by Deus 2026-11-28 («Прийняти», with step 5); the registry tags land with step 6 (brief 3). (what 未登録 / UNTAGGED means).
    - In Observation and under cameras, people show a registry tag («Бан · на зміні», «Ліра · статус анульовано»), and the hero shows 未登録 / UNTAGGED.
    - Cameras see a silhouette without a tag. They raise suspicion more slowly in the open, but react at once to tampering with a tagged object such as the locker or the box.
    - Guards react hard to an empty tag up close. The public post can be passed openly only under a borrowed name.
-5. [ ] **Borrowed name and the trace in the log.**
+5. [x] **Borrowed name and the trace in the log.** Accepted by Deus 2026-11-28 («Прийняти») from `https://untagged.exmachina/review/2026-11-28-ban/`.
    - Passing as Ban shows `У ЖУРНАЛІ: БАН` in the HUD.
    - If a camera records the box leaving under his entry, the player sees `Слід прив'язано до Бана` and chooses in the yard:
      - run and let Ban take the blame, or
@@ -142,6 +142,7 @@ A legal check of the title and of the art sources comes before any public releas
 | 2026-11-23 | The light HUD is accepted from the live build | «Прийняти» |
 | 2026-11-23 | Codex executes again; Claude coordinates and writes briefs | «продовжуй і віддавай кодексу в роботу» |
 | 2026-11-23 | The evening from 20:30 and fair stealth with three-state Paranoia are accepted from the live build | «Прийняти» |
+| 2026-11-28 | The borrowed name, the trace in the log, the wipe, machines versus living eyes and Ban's fate are accepted from the live build | «Прийняти» |
 | 2026-11-23 | Lead call: the service gap opens at 21:00 with the terminal (not 21:30), and the stealth blind window is 9 s so it covers the whole crossing at every Paranoia state | Lead decision after Codex's blocked receipt |
 
 ## Progress log
@@ -219,4 +220,15 @@ Step 1 frames (Codex T12):
     - Codex had made every guard sighting count as exposure (+6/s), including walking openly and the public check. Exposure again counts only breaches the network reports (restricted yard without authorization, with the medkits, or at the latch), at the new +6/s.
   - Known: one sloppy chase plus one interception gives 68 (Tense), 2 short of On the edge; the unaided camera loop costs +5 but no longer sends a guard to the terminal (brief 2 restores a tamper reaction).
 - Deus accepted the evening pacing and fair stealth («Прийняти»). Steps 3 and 8 are ticked. Next is Codex brief 2: the borrowed name, camera-versus-guard asymmetry, the log wipe and Ban's fate (steps 4 and 5).
+
+### 2026-11-28
+
+- Committed the evening step as `8060a979` («Commit the working tree changes»). Lint now skips the local `output/` folder, where a stale symlink into a removed Codex skill broke `eslint .`.
+- **Codex brief 2 started** (steps 4 and 5 mechanics): `output/handoff/2026-11-23-claude-to-codex-borrowed-name.md`. Until its receipt, Codex owns the paths listed there.
+- **Brief 2 done** (receipt in the brief). The public post asks for a registered name and passes only «Записатися під іменем Бана»; a live camera that sees the latch or the case for 0.8 s binds the trace to Ban; the wipe takes 2.5 s with Naila's clue or Terminal Craft, or 4.5 s, +12 Paranoia and 5 min without, then loops the cameras for 10 s; cameras flag an untagged silhouette in 4.45 s and tampering in 0.8 s; a guard intercepts an empty tag up close in 1.4 s; the ending names Ban's fate. Service crossing margin 3.90 s at Calm and 1.89 s On the edge. Episode version `hidzu-evening-2026-11-28`.
+  - Lead re-ran lint, build and all five play-checks (four routes at 1920 EN, public at 1280 DPR 2 UK): green.
+  - Open for the gate: after a wipe, later theft footage alerts security but does not rebind the trace to Ban (as the design's state machine reads).
+  - Lead fix: the trace line showed twice (street cue and George's toast); the street cue no longer repeats it.
+  - Published `https://untagged.exmachina/review/2026-11-28-ban/` with before (`8060a979`, run from a scratch worktree) and after frames; waiting for Deus.
+- Deus accepted the borrowed name and the trace («Прийняти»). Step 5 is ticked; step 4's mechanics are in, its registry tags go to brief 3 with the Observation lens (step 6).
 

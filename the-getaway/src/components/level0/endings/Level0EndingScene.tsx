@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { dialogueLine, type Level0DialogueLineId } from '../../../content/levels/level0/dialogueCopy';
 import { LEVEL0_DIALOGUE_PORTRAITS } from '../../../game/level0/episode/dialogueView';
-import type { Level0Ending } from '../../../game/level0/episode/endings';
+import { level0EveningSummary, type Level0Ending } from '../../../game/level0/episode/endings';
 import type { Level0RunState } from '../../../game/level0/runtime/types';
 import GeorgeOrb from '../hud/GeorgeOrb';
 import { HidzuIncidentReport } from '../HidzuIncidentReport';
@@ -31,15 +31,16 @@ interface EndingButton {
 }
 
 const JAPANESE: Record<Level0Ending['id'], string> = {
-  midnight: '照合完了',
-  capture: '確認済み',
+  midnight: '午前零時',
+  capture: '身元不明',
   breakdown: '限界',
-  bittersweet: '運行終了',
-  success: '認証済み',
+  bittersweet: '帳簿締切',
+  success: '照合不一致',
 };
 
 // Block 1, V5 (GDR-MIS-012, GDR-FAIL-002): the evening ends as a scene — a strip
-// with the time, one line from the narrator or a person, George's cause, two buttons.
+// with the time, one line from the narrator or a person, George's cause, the closing
+// line of the Untagged concept (§6), Ban's fate and two buttons.
 const Level0EndingScene = ({
   run, ending, ukrainian, departureTime, onRestart, onNewGame, onMenu, onEndDemo, onStay,
 }: Level0EndingSceneProps) => {
@@ -139,6 +140,8 @@ const Level0EndingScene = ({
           </div>
         </div>
 
+        <p className="level0-ending__line" data-testid="level0-ending-line">{say(`ending.${ending.id}.line`)}</p>
+        <p className="level0-ending__ban" data-testid="level0-ending-ban">{say(level0EveningSummary(run).banLine)}</p>
         {summary ? <p className="level0-ending__summary" data-testid="level0-ending-summary">{summary}</p> : null}
 
         <div className="level0-ending__actions">

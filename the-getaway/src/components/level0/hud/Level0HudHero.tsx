@@ -5,7 +5,6 @@ import type { Level0ParanoiaTier } from '../../../game/level0/rpg/types';
 import type { Level0RunState } from '../../../game/level0/runtime/types';
 import {
   LEVEL0_PARANOIA_TIER_COPY,
-  describeLevel0Cover,
   localizeLevel0Copy,
 } from '../level0RpgCopy';
 import './Level0HudHero.css';
@@ -59,7 +58,7 @@ export interface Level0HudHeroProps {
   onCharacter: () => void;
 }
 
-/** Bottom-left card: portrait, cover and Paranoia. The whole card opens the Character screen (C). */
+/** Bottom-left card: portrait, registry status and Paranoia. The whole card opens the Character screen (C). */
 const Level0HudHero = ({ run, tier, ukrainian, disabled, characterRef, onCharacter }: Level0HudHeroProps) => {
   const tierLabel = localizeLevel0Copy(LEVEL0_PARANOIA_TIER_COPY[tier], ukrainian);
   const hint = NEXT_THRESHOLD_HINT[tier];
@@ -75,8 +74,8 @@ const Level0HudHero = ({ run, tier, ukrainian, disabled, characterRef, onCharact
     >
       <img className="level0-hud-hero__portrait" src={HIDZU_EPISODE_ACTOR_MANIFEST.portrait} alt="" />
       <span className="level0-hud-hero__body">
-        <span className="level0-hud-hero__name">{describeLevel0Cover(run.identity.coverId, ukrainian)}</span>
-        <span className="level0-hud-hero__cover">{ukrainian ? 'Легенда · Токіо' : 'Cover · Tokyo'}</span>
+        <span className="level0-hud-hero__name">UNTAGGED</span>
+        <span className="level0-hud-hero__cover"><span lang="ja">未登録</span> · {ukrainian ? 'Токіо' : 'Tokyo'}</span>
         <span className="level0-hud-hero__paranoia" data-paranoia-tier={tier}>
           <span className="level0-hud-hero__paranoia-head">
             <span>{ukrainian ? 'Параноя' : 'Paranoia'}</span>

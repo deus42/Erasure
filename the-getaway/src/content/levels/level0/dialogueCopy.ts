@@ -12,6 +12,20 @@ export interface Level0DialogueLine {
 const line = (en: string, uk: string): Level0DialogueLine => ({ en, uk });
 
 export const LEVEL0_DIALOGUE_COPY = {
+  'registry.hero': line('未登録 · UNTAGGED', '未登録 · UNTAGGED'),
+  'registry.borrowed': line('→ BAN', '→ БАН'),
+  'registry.brant': line('Ban · on shift', 'Бан · на зміні'),
+  'registry.lira': line('Lira · revoked', 'Ліра · статус анульовано'),
+  'registry.naila': line('Naila · contractor', 'Найла · підрядник'),
+  'registry.security': line('HIDZU · security', 'HIDZU · охорона'),
+  'registry.commuter': line('Indexed', 'Реєстр · ОК'),
+  'registry.firstTag': line('The camera sees your face, but all it has for a name is UNTAGGED.', 'Камера бачить твоє обличчя, а замість імені в неї лише UNTAGGED.'),
+  'observation.camera': line('Camera 01', 'Камера 01'),
+  'observation.terminal': line('Terminal', 'Термінал'),
+  'observation.log': line('Gate · Log', 'Пост · Журнал'),
+  'observation.locker': line('Locker · Lot 041', 'Шафка · Партія 041'),
+  'observation.apron': line('Loading apron', 'Вантажний двір'),
+  'observation.blind': line('9s blind', '9 с сліпого вікна'),
   // Names and object plates.
   'name.lira': line('Lira', 'Ліра'),
   'name.naila': line('Naila', 'Найла'),
@@ -35,12 +49,16 @@ export const LEVEL0_DIALOGUE_COPY = {
     'Вона складає аптечний чек у паперового журавлика й лишає його на поруччі для дощу.'
   ),
   'lira.first.say': line(
-    '“They took the clinic’s medicine and gave us a receipt. HIDZU calls that compliance.”',
-    '«Вони забрали ліки клініки й дали нам чек. HIDZU називає це дотриманням правил.»'
+    '“They struck the clinic off the recipients list and kept our insulin. HIDZU calls that compliance.”',
+    '«Нас викреслили зі списку одержувачів, а наш інсулін лишили собі. HIDZU називає це дотриманням правил.»'
+  ),
+  'lira.request.say': line(
+    '“Eleven people need that insulin tonight. Bring it back and find out where the warehouse says it went.”',
+    '«Одинадцятьом людям сьогодні потрібен інсулін. Принеси його й дізнайся, куди він подівся за документами.»'
   ),
   'lira.answer.stakes.read': line('“Why can’t the clinic just appeal?”', '«Чому клініка просто не оскаржить?»'),
   'lira.answer.stakes.ask': line('“Tell me what happened.”', '«Розкажи, що сталося.»'),
-  'lira.answer.accept': line('“I’ll bring them back.”', '«Я їх поверну.»'),
+  'lira.answer.accept': line('“I’ll bring it back.”', '«Я його поверну.»'),
   'lira.answer.leave': line('“Not tonight.”', '«Не сьогодні.»'),
   'lira.stakes.say': line(
     '“An appeal needs a recognized clinic. We stopped being recognized on Tuesday. The patients didn’t get the memo.”',
@@ -51,16 +69,12 @@ export const LEVEL0_DIALOGUE_COPY = {
     'Вона просить не для себе. Вона просить для своїх пацієнтів.'
   ),
   'lira.accept.say.1': line(
-    '“The medkits are in a service locker behind the delivery checkpoint. The gate takes couriers between nine and ten, if they carry Ban’s slip. After ten there’s the service side, if you know where the fence forgets it’s a fence.”',
-    '«Аптечки в сервісній шафі за пунктом перевірки доставок. Пост пропускає кур’єрів з дев’ятої до десятої — якщо в них накладна Бана. Після десятої лишається сервісний бік — якщо знаєш, де паркан забуває, що він паркан.»'
+    '“The insulin is in a locker behind the delivery post. From nine both ways in are open: the post takes deliveries until ten, the service gap stays open until midnight.”',
+    '«Інсулін у шафці за постом доставок. З дев’ятої відкриті обидва шляхи: пост приймає доставки до десятої, службовий прохід відкритий до півночі.»'
   ),
   'lira.accept.say.2': line(
-    '“Ban knows the slips. Naila knows the cameras. You need one of them. I’m not sending you in blind.”',
-    '«Бан знає накладні. Найла знає камери. Тобі потрібен хтось із них. Я не пошлю тебе наосліп.»'
-  ),
-  'lira.accept.say.3': line(
-    '“Bring the case to me and you get a seat on the cargo route to Miami. Cargo doesn’t get asked questions. Validate it before midnight, while the route still believes in you.”',
-    '«Принеси ящик мені — і матимеш місце на вантажному маршруті до Маямі. Вантаж ніхто не розпитує. Підтверди пропуск до півночі, поки маршрут ще в тебе вірить.»'
+    '“Ban can lend you his name at the gate. If they film you carrying the box out, he loses his next delivery. Naila knows a way around the gate.”',
+    '«Бан дозволить назватися ним на посту. Якщо камера побачить тебе з коробкою на виході, наступну доставку віддадуть іншому. Найла знає, як обійти пост.»'
   ),
   'lira.accept.outcome': line(
     'Lira nods once, the way people sign forms they intend to keep.',
@@ -74,23 +88,23 @@ export const LEVEL0_DIALOGUE_COPY = {
     'Журавлик досі на поруччі. Краї вже розмокли.'
   ),
   'lira.return.say': line(
-    '“The locker is still behind the checkpoint. Midnight is still at midnight.”',
-    '«Шафа досі за пунктом перевірки. Північ досі опівночі.»'
+    '“The locker is still behind the post. Midnight is still at midnight.”',
+    '«Шафка досі за постом. Північ досі опівночі.»'
   ),
   'lira.answer.onway': line('“On my way.”', '«Уже йду.»'),
   'lira.handoff.gesture': line(
-    'She counts the medkits twice, the way you count stairs in the dark.',
-    'Вона двічі перераховує аптечки — так рахують сходинки в темряві.'
+    'She checks the number on the seal against her receipt twice, the way you count stairs in the dark.',
+    'Вона двічі звіряє номер на пломбі зі своєю квитанцією — так рахують сходинки в темряві.'
   ),
   'lira.handoff.say': line(
-    '“Eleven people get their medicine tonight. HIDZU will call it a discrepancy.”',
-    '«Одинадцятеро людей отримають ліки сьогодні. HIDZU назве це розбіжністю.»'
+    '“Eleven people get their insulin tonight. HIDZU will call it a discrepancy.”',
+    '«Одинадцятеро людей отримають інсулін сьогодні. HIDZU назве це розбіжністю.»'
   ),
-  'lira.answer.handoff': line('“They’re yours.”', '«Вони твої.»'),
+  'lira.answer.handoff': line('“It’s yours.”', '«Це ваше.»'),
   'lira.answer.nothere': line('“Not here.”', '«Не тут.»'),
   'lira.after.say': line(
-    '“Here’s your credential. Validate it at your terminal before midnight. After that the route forgets you were ever cargo.”',
-    '«Ось твій пропуск. Підтверди його у своєму терміналі до півночі. Після цього маршрут забуде, що ти взагалі був вантажем.»'
+    '“Lot 041, seal intact. Take my receipt. Match the lot number before they close the books.”',
+    '«Партія 041, пломба ціла. Тримай квитанцію. Звір номер партії, поки відомість відкрита.»'
   ),
   // Lira's second line at the handoff, by how the evening went (V5 §4, GDR-MIS-014).
   'lira.debrief.clean': line(
@@ -98,12 +112,12 @@ export const LEVEL0_DIALOGUE_COPY = {
     '«Усі. І тебе ніхто не бачив. Це найкраще, що я сьогодні можу про когось сказати.»'
   ),
   'lira.debrief.chase': line(
-    '“You brought them back. You also brought half of HIDZU’s attention. Don’t bring it here twice.”',
-    '«Ти їх приніс. А ще приніс половину уваги HIDZU. Не приводь її сюди вдруге.»'
+    '“You brought half of HIDZU’s attention with it. Don’t bring that here twice.”',
+    '«А з нею ти привів половину уваги HIDZU. Не приводь її сюди вдруге.»'
   ),
   'lira.debrief.coldiron': line(
-    '“Medicine is why I sent you. This might be why they wanted us quiet. Keep it somewhere that isn’t you.”',
-    '«Я послала тебе по ліки. А це, можливо, причина, чому вони хотіли нашого мовчання. Тримай це десь, але не при собі.»'
+    '“That manifest isn’t medicine. It may be why they wanted us quiet. Keep it at the safehouse, not on you.”',
+    '«Цей маніфест — не ліки. Можливо, через нього нас і хотіли змусити мовчати. Тримай його в сховку, не при собі.»'
   ),
 
   // Naila.
@@ -118,12 +132,12 @@ export const LEVEL0_DIALOGUE_COPY = {
   'naila.answer.consult': line('“What do I need to know?”', '«Що мені треба знати?»'),
   'naila.answer.leave': line('“Another time.”', '«Іншим разом.»'),
   'naila.consult.say.1': line(
-    '“Their cameras don’t look for faces. They look for people who look like they’re thinking. The logistics cameras share one feed terminal by the service wall. Take my map home, learn it, and you can loop them once.”',
-    '«Їхні камери не шукають облич. Вони шукають людей, які мають вигляд, ніби про щось думають. Камери логістики сидять на одному терміналі біля сервісної стіни. Візьми мою схему додому, вивчи — і зможеш один раз їх зациклити.»'
+    '“The terminal is behind the booth. My map gets you into the feed in two seconds.”',
+    '«Термінал за будкою. З моєю схемою вистачить двох секунд, щоб зациклити камери.»'
   ),
   'naila.consult.say.2': line(
-    '“After ten the near end of the service screen opens. Go around it, keep to the sheltered side, then the east building. Let the patrol turn away before you touch the latch.”',
-    '«Після десятої ближній край сервісної огорожі відчиняється. Обійди його, тримайся укритого боку, потім східної будівлі. Дай патрулю відвернутися, перш ніж торкатися засувки.»'
+    '“The gap opens at nine. Watch for the patrol to turn away from the locker.”',
+    '«Прохід відкривають о дев’ятій. Дочекайся, поки патруль відвернеться від шафки.»'
   ),
   'naila.consult.say.3': line(
     '“There’s a manifest beside the locker. If it says accelerators and verifier modules for Cold Iron, it isn’t medicine. Reading is free. Copying costs nerve.”',
@@ -143,30 +157,30 @@ export const LEVEL0_DIALOGUE_COPY = {
     'Він спирається на візок із коробками, на яких «КРИХКЕ» написано трьома мовами, і жодна з них не його.'
   ),
   'brant.first.say': line(
-    '“You look like someone who needs a delivery to exist.”',
-    '«Ти схожий на людину, якій треба, щоб якась доставка існувала.»'
+    '“No tag over your head. The gate won’t know what to call you.”',
+    '«Над тобою жодної мітки. На посту не знатимуть, як тебе записати.»'
   ),
   'brant.answer.consult': line('“How does a delivery get in?”', '«Як доставка потрапляє всередину?»'),
   'brant.answer.leave': line('“Not now.”', '«Не зараз.»'),
   'brant.consult.say.1': line(
-    '“Between nine and ten they let in anything with a slip. After ten they don’t let in the rain.”',
-    '«З дев’ятої до десятої пропускають усе, що має накладну. Після десятої не пускають навіть дощ.»'
+    '“Between nine and ten they let in anything with a registered name. After ten they don’t let in the rain.”',
+    '«З дев’ятої до десятої пропускають усе, що має ім’я з реєстру. Після десятої не пускають навіть дощ.»'
   ),
   'brant.consult.say.2': line(
-    '“Say you’re collecting a held delivery. Then wait in the lane like you’ve done it a hundred times. Bored people get waved through.”',
-    '«Скажи, що забираєш затриману доставку. Потім чекай у смузі так, ніби робиш це всоте. Знудьгованих пропускають.»'
+    '“Give them my name. Say you’re collecting a held delivery, then wait in the lane like you’ve done it a hundred times. Bored people get waved through.”',
+    '«Назвися мною. Скажи, що забираєш затриману доставку, і чекай у смузі так, ніби робиш це всоте. Знудьгованих пропускають.»'
   ),
   'brant.consult.say.3': line(
-    '“That gets you into the yard. It doesn’t get you the medicine. Nobody signs for that.”',
-    '«Так ти потрапиш у двір. Ліків тобі так ніхто не видасть. За таке ніхто не розписується.»'
+    '“My name gets you into the yard. If a camera sees you carry anything out, it’s my next delivery they cancel.”',
+    '«Моє ім’я пропустить тебе у двір. Якщо камера побачить, що ти щось виносиш, наступну доставку скасують мені.»'
   ),
   'brant.consult.outcome': line(
-    'He tears a slip off his pad and hands it over like a train ticket.',
-    'Він відриває накладну з блокнота й простягає її, як квиток на потяг.'
+    'He tears a slip with his name on it off his pad and hands it over like a train ticket.',
+    'Він відриває з блокнота накладну зі своїм іменем і простягає її, як квиток на потяг.'
   ),
   'brant.return.say': line(
-    '“Slip’s good until ten. After that it’s just paper.”',
-    '«Накладна дійсна до десятої. Потім це просто папір.»'
+    '“Slip’s good until ten. After that it’s just paper with my name on it.”',
+    '«Накладна дійсна до десятої. Потім це просто папірець із моїм іменем.»'
   ),
   'brant.answer.gotit': line('“Got it.”', '«Зрозумів.»'),
   'brant.closed.say': line('“Last load’s out. So am I.”', '«Останню доставку вивезено. Я теж іду.»'),
@@ -181,12 +195,12 @@ export const LEVEL0_DIALOGUE_COPY = {
     '«Пішохідна смуга. Не зупиняйтеся. Зупинка схожа на роздуми. Доставки — з дев’ятої.»'
   ),
   'gate.answer.moveon': line('“Moving on.”', '«Іду далі.»'),
-  'gate.open.say': line('“Slip.”', '«Накладна.»'),
-  'gate.answer.enter': line('“Held delivery, for collection.”', '«Затримана доставка, на видачу.»'),
+  'gate.open.say': line('“UNTAGGED? I need a registered name.”', '«UNTAGGED? Мені потрібне ім’я з реєстру.»'),
+  'gate.answer.enter': line('Sign in as Ban', 'Записатися під іменем Бана'),
   'gate.answer.wrong': line('“Wrong gate.”', '«Не той пост.»'),
   'gate.enter.outcome': line(
-    'He reads your slip the way people read the weather. The barrier lifts with a small sigh.',
-    'Він читає накладну так, як читають прогноз погоди. Шлагбаум піднімається з тихим зітханням.'
+    'He enters Ban’s name in the gate log and raises the barrier.',
+    'Він записує ім’я Бана в журнал і піднімає шлагбаум.'
   ),
   'gate.closed.say': line(
     '“Processing closed at ten. After ten I’m not a door. I’m a wall.”',
@@ -200,8 +214,8 @@ export const LEVEL0_DIALOGUE_COPY = {
     'На її парасолі QR-код. Він сканує тебе раніше, ніж вона.'
   ),
   'interception.say.case': line(
-    '“Stop. That case belongs to an ongoing verification.”',
-    '«Стійте. Цей ящик належить до перевірки, що триває.»'
+    '“Stop. That box belongs to an ongoing verification.”',
+    '«Стійте. Ця коробка належить до перевірки, що триває.»'
   ),
   'interception.say.plain': line('“Stop. Your evening is being verified.”', '«Стійте. Ваш вечір перевіряють.»'),
   'interception.answer.talk': line('“I’m expected. You can call them and ask.”', '«Мене чекають. Можете подзвонити й спитати.»'),
@@ -213,7 +227,7 @@ export const LEVEL0_DIALOGUE_COPY = {
   ),
   'interception.escape.george': line(
     'She’ll remember your face. Talking won’t work twice. Find cover in the next eight seconds.',
-    'Вона запам’ятає ваше обличчя. Удруге розмова не спрацює. Знайдіть укриття протягом восьми секунд.'
+    'Вона запам’ятає твоє обличчя. Удруге розмова не спрацює. Знайди укриття за вісім секунд.'
   ),
 
   // Objects, in HIDZU's voice.
@@ -238,13 +252,26 @@ export const LEVEL0_DIALOGUE_COPY = {
   'manifest.answer.copy': line('Copy it.', 'Скопіювати.'),
   'manifest.answer.leave': line('Leave it.', 'Залишити.'),
   'camera.early.say': line(
-    'Maintenance window opens at 22:00. Have a verified evening.',
-    'Вікно обслуговування відкривається о 22:00. Гарного перевіреного вечора.'
+    'Maintenance window opens at 21:00. Have a verified evening.',
+    'Вікно обслуговування відкривається о 21:00. Гарного перевіреного вечора.'
   ),
   'camera.say': line(
     'Feed status: nominal. Loop requests are not a supported feature.',
     'Стан потоку: штатний. Зациклення не є підтримуваною функцією.'
   ),
+  'camera.answer.wipe': line('Wipe gate footage', 'Стерти відеозапис із журналу'),
+  'identity.signed': line('LOGGED AS: BAN', 'У ЖУРНАЛІ: БАН'),
+  'identity.traced': line('TRACE ON BAN', 'СЛІД НА БАНІ'),
+  'identity.wiped': line('LOG WIPED', 'ЖУРНАЛ ОЧИЩЕНО'),
+  'identity.trace.cue': line("Trace bound to Ban. Leave, or wipe the footage at the terminal.", "Слід прив'язано до Бана. Ідіть або зітріть відеозапис на терміналі."),
+  'identity.trace.locker': line(
+    'Take the box, then leave or wipe the footage at the terminal',
+    'Заберіть коробку, потім ідіть або зітріть відеозапис на терміналі'
+  ),
+  'identity.trace.choice': line('Leave, or wipe the footage at the terminal', 'Ідіть або зітріть відеозапис на терміналі'),
+  'ending.ban.traced': line("Ban's next delivery has been reassigned. They have the footage and his name.", "Наступну доставку Бана віддали іншому. У них є відео та його ім'я."),
+  'ending.ban.logged': line("Ban's name is in the gate log. His next delivery is still on the board.", "Ім'я Бана є в журналі поста. Наступна доставка досі за ним."),
+  'ending.ban.unused': line("Ban's name never went in the gate log for this lot. He keeps his next delivery.", "У журналі поста немає підпису Бана за цю партію. Наступна доставка за ним."),
   'camera.answer.loop': line('Loop the cameras.', 'Зациклити камери.'),
   'camera.answer.leave': line('Step away.', 'Відійти.'),
   'coffee.say': line('HOT. SWEET. VERIFIED.', 'ГАРЯЧЕ. СОЛОДКЕ. ПЕРЕВІРЕНЕ.'),
@@ -268,14 +295,14 @@ export const LEVEL0_DIALOGUE_COPY = {
   'departure.answer.notyet': line('Not yet.', 'Ще ні.'),
 
   // George, in his own scenes.
-  'george.intro.title': line('Tokyo. One evening left.', 'Токіо. Залишився один вечір.'),
+  'george.intro.title': line('Tokyo, 2036. One evening, one district.', 'Токіо, 2036. Один вечір, один квартал.'),
   'george.intro.say.1': line(
-    '“Your father went into the Cold Iron investigation and didn’t come out. The next lead is in Miami. Lira can get you there if you help her tonight.”',
-    '«Ваш батько пішов у розслідування Cold Iron і не повернувся. Наступний слід — у Маямі. Ліра може вас туди переправити, якщо ви допоможете їй сьогодні.»'
+    '“Fourteen months ago someone erased your record. Every camera in Tokyo still sees your face, but there is no name behind it. Lira sewed up your arm last year. This week HIDZU struck her clinic off the recipients list.”',
+    '«Чотирнадцять місяців тому хтось стер твій запис. Камери в Токіо досі бачать твоє обличчя, але імені за ним немає. Торік Ліра зашила тобі руку. Цього тижня HIDZU викреслила її клініку зі списку одержувачів.»'
   ),
   'george.intro.say.2': line(
-    '“Your safehouse is the corner building’s street door. Lira waits by the crossing. I can tell you what we know. I can’t open doors.”',
-    '«Ваш сховок — вуличні двері кутового будинку. Ліра чекає біля переходу. Я скажу, що ми знаємо. Відчиняти двері я не вмію.»'
+    '“Your safehouse is the street door of the corner building. Lira waits by the crossing. I can tell you what we know. I can’t open doors.”',
+    '«Твій сховок — вуличні двері кутового будинку. Ліра чекає біля переходу. Я скажу, що ми знаємо. Відчиняти двері я не вмію.»'
   ),
   'george.intro.controls': line(
     'Click to move · WASD · E interact · O observe',
@@ -292,11 +319,10 @@ export const LEVEL0_DIALOGUE_COPY = {
   // Locked-answer reasons and cost words for the window (V4a).
   'locked.watched': line('Not while watched', 'Не під наглядом'),
   'locked.pursuit': line('Lose the pursuit first', 'Спершу відірвіться від погоні'),
-  'locked.noslip': line('No delivery slip', 'Немає накладної'),
+  'locked.noslip': line('Ask Ban for his protocol', 'Дізнайтеся протокол у Бана'),
   'locked.once': line('Only works once', 'Двічі не спрацює'),
   'locked.asked': line('Already asked', 'Уже питали'),
   'locked.nomap': line('Needs Naila’s camera map', 'Потрібна схема Найли'),
-  'locked.after22': line('After 22:00', 'Після 22:00'),
   'locked.queueclosed': line('Queue closed', 'Черга розійшлася'),
   'locked.suspicion': line('Shake the suspicion first', 'Спершу позбудьтеся підозри'),
   'locked.lirafirst': line('Talk to Lira first', 'Спершу поговоріть із Лірою'),
@@ -307,7 +333,7 @@ export const LEVEL0_DIALOGUE_COPY = {
   'locked.studymap': line('Study Naila’s map at the safehouse', 'Вивчіть схему Найли в сховку'),
   'locked.late': line('Too late tonight', 'Сьогодні вже пізно'),
   'check.no': line('no', 'немає'),
-  'check.slip': line('Ban’s slip', 'Накладна Бана'),
+  'check.slip': line('Ban’s delivery protocol', 'Протокол доставки Бана'),
   'check.warning': line('Naila’s warning', 'Попередження Найли'),
   'hint.lit': line('lit', 'активна'),
   'hint.locked': line('dimmed', 'згасла'),
@@ -317,60 +343,84 @@ export const LEVEL0_DIALOGUE_COPY = {
   'cost.capture': line('Capture', 'Затримання'),
 
   // Endings of the evening (V5 §4): strips, narrator, people, George, buttons, summary.
-  'ending.midnight.title': line('Reconciliation complete', 'Звірку завершено'),
+  'ending.midnight.title': line('Midnight', 'Північ'),
   'ending.midnight.narrator': line(
-    'The board at the stop changes its mind about tonight. The last bus doesn’t wait for anyone.',
-    'Табло на зупинці передумало щодо цього вечора. Останній автобус нікого не чекає.'
+    'The yard lights go off one by one. Somewhere a clerk closes the ledger and goes home.',
+    'Ліхтарі у дворі гаснуть один за одним. Десь черговий закриває відомість і йде додому.'
   ),
   'ending.midnight.george.locker': line(
-    '“Midnight came before the medkits left the locker. The route closed on schedule. Schedules are the one thing here that never lie.”',
-    '«Північ настала раніше, ніж аптечки покинули шафу. Маршрут закрився за розкладом. Розклад — єдине, що тут ніколи не бреше.»'
+    '“Midnight came with the box still in the locker. The ledger closed on schedule. Schedules are the one thing here that never lie.”',
+    '«Північ настала, а коробка ще в шафці. Відомість закрили за розкладом. Розклад — єдине, що тут ніколи не бреше.»'
   ),
   'ending.midnight.george.hands': line(
-    '“Midnight came with the medkits still in your hands. Lira never got them, and the route closed.”',
-    '«Північ настала, а аптечки були ще у ваших руках. Ліра їх так і не отримала, і маршрут закрився.»'
+    '“Midnight came with the box still in your hands. Lira never got it.”',
+    '«Північ настала, а коробка досі у твоїх руках. Ліра її так і не отримала.»'
   ),
-  'ending.capture.title': line('Verified', 'Перевірено'),
+  'ending.capture.title': line('Detained', 'Затримано'),
   'ending.capture.gesture': line(
-    'She reads your name off her screen, politely, as if it were good news.',
-    'Вона ввічливо читає ваше ім’я з екрана, ніби це добра новина.'
+    'She reads the empty name field on her screen twice, as if it might fill itself in.',
+    'Вона двічі перечитує порожню графу імені на екрані, ніби та може заповнитися сама.'
   ),
-  'ending.capture.say': line('“Thank you for being verifiable.”', '«Дякуємо, що вас можна перевірити.»'),
+  'ending.capture.say': line(
+    '“No name. That’s all right. We have your face.”',
+    '«Імені немає. Нічого. У нас є ваше обличчя.»'
+  ),
   'ending.capture.george.second': line(
     '“She remembered your face from the first time. A second breakaway had nowhere to go.”',
-    '«Вона запам’ятала ваше обличчя з першого разу. Другому ривку не було куди вести.»'
+    '«Вона запам’ятала твоє обличчя з першого разу. Другому ривку не було куди вести.»'
   ),
   'ending.capture.george.other': line(
     '“Security closed in before you found cover. That is what ended it.”',
-    '«Охорона підійшла раніше, ніж ви знайшли укриття. Саме це все й закінчило.»'
+    '«Охорона підійшла раніше, ніж ти знайшов укриття. Саме це все й закінчило.»'
   ),
   'ending.capture.report': line('What they saw', 'Що вони бачили'),
   'ending.breakdown.title': line('Breakdown', 'Зрив'),
   'ending.breakdown.narrator': line(
-    'You sit down on the bench at the stop and wait to be found. It is the first time all evening you have stopped.',
-    'Ви сідаєте на лаву зупинки й чекаєте, поки вас знайдуть. Уперше за весь вечір ви зупинилися.'
+    'The stop is still lit. The queue has gone home. Nobody is looking at you, and it doesn’t help.',
+    'Зупинка ще світиться. Черга розійшлася. Ніхто на тебе не дивиться, і це не допомагає.'
   ),
   'ending.breakdown.george': line(
-    '“Paranoia reached its limit. You stopped running before anyone stopped you. Find cover sooner next time, or rest at the safehouse before it climbs.”',
-    '«Параноя досягла межі. Ви зупинилися раніше, ніж вас зупинили. Наступного разу шукайте укриття раніше або відпочиньте у сховку, поки вона не виросла.»'
+    '“Paranoia hit its limit before anyone stopped you. Next time find cover sooner, or rest at the safehouse before it climbs.”',
+    '«Параноя дійшла межі раніше, ніж тебе хтось зупинив. Наступного разу ховайся раніше або відпочинь у сховку, поки вона не виросла.»'
   ),
-  'ending.bittersweet.title': line('Route closed', 'Маршрут закрито'),
+  'ending.bittersweet.title': line('Ledger closed', 'Відомість закрито'),
   'ending.bittersweet.gesture': line(
-    'She is holding your unvalidated credential the way people hold a receipt for something that already broke.',
-    'Вона тримає твій непідтверджений пропуск так, як тримають чек за річ, що вже зламалася.'
+    'She checks the number on the box against the receipt you never used.',
+    'Вона звіряє номер на коробці з квитанцією, яку ти так і не використав.'
   ),
   'ending.bittersweet.say': line(
-    '“The medicine made it. You didn’t. Around here that counts as a good night.”',
-    '«Ліки дійшли. Ти — ні. Тут це вважається добрим вечором.»'
+    '“The medicine made it. The record didn’t. Tomorrow the warehouse will certify the next lot the same way.”',
+    '«Ліки дійшли. Запис — ні. Завтра склад так само засвідчить наступну партію.»'
   ),
   'ending.bittersweet.george': line(
-    '“The medkits reached the clinic. The credential wasn’t validated before midnight, so the route forgot you.”',
-    '«Аптечки дісталися клініки. Пропуск не підтвердили до півночі, тож маршрут вас забув.»'
+    '“The insulin reached the clinic. Nobody matched the extract before midnight, so the warehouse still signs for itself.”',
+    '«Інсулін дійшов до клініки. Витяг до півночі ніхто не звірив, тож склад і далі сам за себе розписується.»'
   ),
-  'ending.success.title': line('The medicine is at the clinic. You are on the route.', 'Ліки в клініці. Ви — на маршруті.'),
+  'ending.success.title': line('Lot 041 exposed', 'Партію 041 викрито'),
   'ending.success.george': line(
-    '“The route believes in you until six. I’d leave before it changes its mind.”',
-    '«Маршрут вірить у вас до шостої. Я б поїхав раніше, ніж він передумає.»'
+    '“Two records, one lot. That’s the first thing in this district HIDZU can’t certify away.”',
+    '«Два записи, одна партія. Це перше в цьому кварталі, що HIDZU не зможе просто списати.»'
+  ),
+  // The line each ending closes on (docs/concept/untagged.md §6); the evening summary repeats it.
+  'ending.success.line': line(
+    'Lira has lot 041. The warehouse certified its destruction. Starting tomorrow, it takes two signatures to release a shipment.',
+    'Партія 041 у Ліри. Склад засвідчив її знищення. Із завтрашнього дня кожна видача потребує другого підпису.'
+  ),
+  'ending.bittersweet.line': line(
+    'Lira has the insulin. The ledger closed before you could match the number.',
+    'Інсулін у Ліри. Відомість закрили, перш ніж ти встиг звірити номер.'
+  ),
+  'ending.midnight.line': line(
+    'Midnight. Eleven patients are still waiting for their insulin.',
+    'Північ. Одинадцятеро пацієнтів досі чекають на інсулін.'
+  ),
+  'ending.capture.line': line(
+    'The guard recognised your face. The name field on the arrest report is blank.',
+    'Охоронець упізнав тебе. Графа «Ім’я» у протоколі затримання порожня.'
+  ),
+  'ending.breakdown.line': line(
+    'You sit down on the bench. George keeps talking. You can’t get up.',
+    'Ти сідаєш на лавку. Джордж далі щось говорить. Підвестися вже несила.'
   ),
   'ending.button.restart': line('Restart from departure', 'Заново з виходу'),
   'ending.button.newgame': line('New game', 'Нова гра'),
@@ -386,6 +436,27 @@ export const LEVEL0_DIALOGUE_COPY = {
   'summary.interception.genitive': line('interceptions', 'перехоплень'),
   'summary.coldiron.copy': line('Cold Iron copy', 'копія Cold Iron'),
   'summary.coldiron.seen': line('Cold Iron seen', 'Cold Iron побачено'),
+
+  // Safehouse reconciliation (slice step 7): Lira's receipt against the warehouse extract.
+  'reconcile.title': line('Reconciliation · Lot 041', 'Звірка · Партія 041'),
+  'reconcile.receipt.kicker': line('Clinic receipt', 'Квитанція клініки'),
+  'reconcile.receipt.lot': line('Lot 041 · Insulin', 'Партія 041 · Інсулін'),
+  'reconcile.receipt.detail': line('Seal intact · Delivered to Lira’s clinic', 'Пломба ціла · Передано в клініку Ліри'),
+  'reconcile.receipt.sign': line('Received · Lira, clinic', 'Отримала · Ліра, клініка'),
+  'reconcile.extract.kicker': line('HIDZU warehouse extract', 'Витяг зі складу HIDZU'),
+  'reconcile.extract.lot': line('Lot 041 · Destroyed', 'Партія 041 · Знищено'),
+  'reconcile.extract.text': line(
+    'HIDZU warehouse manifest extract · Insulin · Lot 041. Lot destroyed. Certified by the HIDZU warehouse.',
+    'Витяг зі складського маніфесту HIDZU · Інсулін · Партія 041. Партію знищено. Засвідчив склад HIDZU.'
+  ),
+  'reconcile.extract.manifest': line('+ Cold Iron manifest copy', '+ Копія маніфесту Cold Iron'),
+  'reconcile.extract.query': line(
+    'Operator query: UNTAGGED · Record erased 14 months ago · reason sealed',
+    'Запит оператора: 未登録 · Запис видалено 14 місяців тому · підстава прихована'
+  ),
+  'reconcile.expose': line('Log discrepancy and expose', 'Зафіксувати розбіжність і викрити'),
+  'reconcile.other': line('Other safehouse actions', 'Інші дії у сховку'),
+  'reconcile.leave': line('Return to the street', 'Повернутися на вулицю'),
 
   // Object panels and summaries that show data (V4a).
   'dossier.answer.feed': line('Read the civic feed.', 'Читати міську стрічку.'),

@@ -1,0 +1,40 @@
+/* The known-places schematic shared by the HUD minimap and the dossier (GDR-UI-003): places and cameras, no routes. */
+.level0-district-map {
+  display: block;
+}
+
+.level0-district-map__pavement {
+  fill: color-mix(in srgb, var(--ui-blue) 9%, var(--ui-bg));
+}
+
+.level0-district-map__building {
+  fill: color-mix(in srgb, var(--ui-blue) 20%, var(--ui-bg));
+  stroke: color-mix(in srgb, var(--ui-blue) 38%, transparent);
+}
+
+.level0-district-map__place {
+  fill: var(--ui-text);
+}
+
+.level0-district-map__place.is-target {
+  fill: var(--ui-amber);
+}
+
+.level0-district-map__area {
+  fill: none;
+  stroke: var(--ui-muted);
+}
+
+.level0-district-map__camera {
+  fill: var(--ui-muted);
+}
+
+.level0-district-map__label {
+  fill: var(--ui-muted);
+  font-family: var(--ui-mono);
+}
+
+.level0-district-map__hero {
+  fill: none;
+  stroke: var(--ui-text);
+}

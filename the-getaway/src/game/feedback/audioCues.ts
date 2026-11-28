@@ -1,128 +1,82 @@
 export type Level0FeedbackCue =
-  | 'pickup'
-  | 'objective'
-  | 'invalid'
-  | 'curfew'
-  | 'paranoia'
-  | 'recovery'
-  | 'mission'
-  | 'street-pa'
-  | 'last-train'
-  | 'grounding';
+  | 'pickup' | 'objective' | 'invalid' | 'curfew' | 'paranoia' | 'recovery'
+  | 'mission' | 'street-pa' | 'last-train' | 'grounding';
 
-type AudioContextConstructor = typeof AudioContext;
+const SAMPLES = [
+  'rain-street', 'drone-hum', 'footstep-wet-1', 'footstep-wet-2', 'footstep-wet-3',
+  'latch-tick', 'latch-open', 'alert-camera', 'stage-chime',
+] as const;
+export type Level0Sample = typeof SAMPLES[number];
 
-const CUE_THROTTLE_MS = 160;
+let context: AudioContext | null = null;
+const buffers = new Map<Level0Sample, AudioBuffer>();
+let listening = false;
 
-const cueProfiles: Record<Level0FeedbackCue, { frequency: number; durationMs: number; volume: number }> = {
-  pickup: { frequency: 660, durationMs: 75, volume: 0.035 },
-  objective: { frequency: 880, durationMs: 95, volume: 0.04 },
-  invalid: { frequency: 180, durationMs: 110, volume: 0.045 },
-  curfew: { frequency: 260, durationMs: 140, volume: 0.04 },
-  paranoia: { frequency: 120, durationMs: 180, volume: 0.05 },
-  recovery: { frequency: 520, durationMs: 130, volume: 0.035 },
-  mission: { frequency: 740, durationMs: 170, volume: 0.045 },
-  // GET-214 street cues are provisional trial tones under OPEN-AUD-001.
-  'street-pa': { frequency: 620, durationMs: 190, volume: 0.04 },
-  'last-train': { frequency: 840, durationMs: 240, volume: 0.045 },
-  grounding: { frequency: 330, durationMs: 210, volume: 0.035 },
-};
+export function getLevel0AudioContext(): AudioContext | null {
+  return context;
+}
 
-let audioContext: AudioContext | null = null;
-let unlockListenersInstalled = false;
-let audioUnlocked = false;
-const lastCueAt: Partial<Record<Level0FeedbackCue, number>> = {};
+export function getLevel0Sample(id: Level0Sample): AudioBuffer | undefined {
+  return buffers.get(id);
+}
 
-const getAudioContextConstructor = (): AudioContextConstructor | null => {
-  if (typeof window === 'undefined') {
-    return null;
+async function loadSample(audio: AudioContext, id: Level0Sample): Promise<void> {
+  try {
+    const response = await fetch('/audio/level0/' + id + '.mp3');
+    if (response.ok) buffers.set(id, await audio.decodeAudioData(await response.arrayBuffer()));
+  } catch {
+    // Audio is optional when the browser denies playback or the asset is unavailable.
   }
+}
 
-  return window.AudioContext ?? null;
-};
-
-const getAudioContext = (): AudioContext | null => {
-  const AudioContextImpl = getAudioContextConstructor();
-  if (!AudioContextImpl) {
-    return null;
-  }
-
-  audioContext ??= new AudioContextImpl();
-  return audioContext;
-};
-
-// Shared context for continuous Level 0 sources (threshold ambience), so cues
-// and ambience ride one AudioContext and one unlock gesture.
-export const getLevel0AudioContext = (): AudioContext | null => getAudioContext();
-
-const unlockAudio = () => {
-  const context = getAudioContext();
-  if (!context) {
-    return;
-  }
-
-  void context.resume().then(() => {
-    audioUnlocked = true;
-  }).catch(() => {
-    audioUnlocked = false;
-  });
-};
-
-export const primeLevel0AudioCues = (): void => {
-  if (typeof window === 'undefined' || unlockListenersInstalled) {
-    return;
-  }
-
-  unlockListenersInstalled = true;
-  const listenerOptions: AddEventListenerOptions = { once: true, passive: true };
-  window.addEventListener('pointerdown', unlockAudio, listenerOptions);
-  window.addEventListener('keydown', unlockAudio, listenerOptions);
-};
-
-export const playLevel0FeedbackCue = (cue: Level0FeedbackCue): void => {
-  if (typeof window === 'undefined') {
-    return;
-  }
-
-  primeLevel0AudioCues();
-
-  const now = Date.now();
-  if (now - (lastCueAt[cue] ?? 0) < CUE_THROTTLE_MS) {
-    return;
-  }
-  lastCueAt[cue] = now;
-
-  const context = getAudioContext();
-  if (!context) {
-    return;
-  }
-
-  if (context.state === 'suspended') {
-    unlockAudio();
-    if (!audioUnlocked) {
-      return;
+function unlockAudio(): void {
+  if (!window.AudioContext) return;
+  try {
+    if (!context) {
+      context = new AudioContext();
+      for (const id of SAMPLES) void loadSample(context, id);
     }
+    if (context.state !== 'running') void context.resume().catch(() => {});
+  } catch {
+    // Keep the next genuine gesture eligible to unlock playback.
   }
+}
 
-  const profile = cueProfiles[cue];
-  const oscillator = context.createOscillator();
+// One shared context and one gesture handler per page, including after Restart.
+export function primeLevel0AudioCues(): void {
+  if (typeof window === 'undefined' || listening) return;
+  listening = true;
+  window.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
+  window.addEventListener('keydown', unlockAudio, { capture: true, passive: true });
+  if (navigator.userActivation?.hasBeenActive) unlockAudio();
+}
+
+export function playLevel0Sample(id: Level0Sample, volume: number): void {
+  const buffer = buffers.get(id);
+  if (!context || context.state !== 'running' || !buffer) return;
+  const source = context.createBufferSource();
   const gain = context.createGain();
-  const startAt = context.currentTime;
-  const endAt = startAt + profile.durationMs / 1000;
+  source.buffer = buffer;
+  gain.gain.value = volume;
+  source.connect(gain).connect(context.destination);
+  source.onended = () => {
+    source.disconnect();
+    gain.disconnect();
+  };
+  source.start();
+}
 
-  oscillator.type = cue === 'paranoia' || cue === 'invalid' ? 'sawtooth' : 'sine';
-  oscillator.frequency.setValueAtTime(profile.frequency, startAt);
-  oscillator.frequency.exponentialRampToValueAtTime(
-    Math.max(80, profile.frequency * 0.72),
-    endAt
-  );
-
-  gain.gain.setValueAtTime(0.0001, startAt);
-  gain.gain.exponentialRampToValueAtTime(profile.volume, startAt + 0.012);
-  gain.gain.exponentialRampToValueAtTime(0.0001, endAt);
-
-  oscillator.connect(gain);
-  gain.connect(context.destination);
-  oscillator.start(startAt);
-  oscillator.stop(endAt);
+const feedbackSamples: Record<Level0FeedbackCue, Level0Sample> = {
+  pickup: 'latch-open', objective: 'stage-chime', invalid: 'alert-camera', curfew: 'stage-chime',
+  paranoia: 'alert-camera', recovery: 'stage-chime', mission: 'stage-chime', grounding: 'stage-chime',
+  'street-pa': 'stage-chime', 'last-train': 'stage-chime',
 };
+const lastCueAt = new Map<Level0FeedbackCue, number>();
+
+export function playLevel0FeedbackCue(cue: Level0FeedbackCue): void {
+  primeLevel0AudioCues();
+  const now = performance.now();
+  if (now - (lastCueAt.get(cue) ?? -Infinity) < 160) return;
+  lastCueAt.set(cue, now);
+  playLevel0Sample(feedbackSamples[cue], .30);
+}

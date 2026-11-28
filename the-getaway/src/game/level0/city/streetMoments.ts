@@ -74,8 +74,8 @@ export const LEVEL0_STREET_MOMENT_CONTENT: Record<StreetMomentId, StreetMomentCo
     boundaryMinute: LEVEL0_STREET_LAST_TRAIN_MINUTE,
     cueId: 'cue.street.last_train',
     announcement: {
-      en: 'Final service: the last train is leaving Transit Road. Transit access closes at midnight.',
-      uk: 'Останній рейс: останній потяг відходить із Транзитної дороги. Транзитний доступ закривається опівночі.',
+      en: 'Final service: the last train is leaving Transit Road. The warehouse ledger closes at midnight.',
+      uk: 'Останній рейс: останній потяг відходить із Транзитної дороги. Складська відомість закривається опівночі.',
     },
     subtitle: {
       en: 'Last-train chime and final call',
@@ -249,7 +249,7 @@ export const LEVEL0_STAGE_MOMENTS: ReadonlyArray<Level0StageMoment> = [
     name: { en: 'Last train', uk: 'Останній потяг' },
     japanese: '終電が発車します',
     chips: [
-      { text: { en: 'Route closes at 24:00', uk: 'Маршрут закриється о 24:00' }, tone: 'red', when: 'always' },
+      { text: { en: 'Ledger closes at 24:00', uk: 'Відомість закриють о 24:00' }, tone: 'red', when: 'always' },
     ],
   },
 ];
@@ -269,8 +269,8 @@ export const LEVEL0_PA_SCHEDULE: ReadonlyArray<Level0PaAnnouncement> = [
   { minute: EVENING.curfew, en: 'Curfew is now in effect.', uk: 'Комендантська година діє.', ja: '夜間外出制限が始まりました。' },
   { minute: 23 * 60, en: 'The final service departs in 30 minutes.', uk: 'Останній потяг відправляється за 30 хвилин.', ja: '終電の発車まであと30分です。' },
   { minute: 23 * 60 + 20, en: 'The final service departs in 10 minutes.', uk: 'Останній потяг відправляється за 10 хвилин.', ja: '終電の発車まであと10分です。' },
-  { minute: EVENING.lastTrain, en: 'The final service is departing. Route reconciliation at midnight.', uk: 'Останній потяг відправляється. Звірка маршрутів опівночі.', ja: '終電が発車します。ルート照合は午前0時です。' },
-  { minute: 23 * 60 + 50, en: 'Route reconciliation in 10 minutes.', uk: 'Звірка маршрутів за 10 хвилин.', ja: 'ルート照合まであと10分です。' },
+  { minute: EVENING.lastTrain, en: 'The final service is departing. Ledger reconciliation at midnight.', uk: 'Останній потяг відправляється. Звірка відомостей опівночі.', ja: '終電が発車します。台帳照合は午前0時です。' },
+  { minute: 23 * 60 + 50, en: 'Ledger reconciliation in 10 minutes.', uk: 'Звірка відомостей за 10 хвилин.', ja: '台帳照合まであと10分です。' },
 ];
 
 export interface Level0GeorgeStageLine {
@@ -288,7 +288,7 @@ export const LEVEL0_GEORGE_STAGE_LINES: ReadonlyArray<Level0GeorgeStageLine> = [
   { minute: EVENING.curfew, when: 'outside-safehouse', text: { en: "We're outside after curfew. That's +10, and the drone is up.", uk: 'Ми надворі після комендантської. Це +10, і дрон уже в небі.' } },
   { minute: 23 * 60, when: 'always', text: { en: 'Thirty minutes to the last train.', uk: 'Тридцять хвилин до останнього потяга.' } },
   { minute: 23 * 60 + 20, when: 'always', text: { en: 'Ten minutes to the last train. After that the stop is a bench with cameras.', uk: 'Десять хвилин до останнього потяга. Потім зупинка — це лавка з камерами.' } },
-  { minute: 23 * 60 + 50, when: 'always', text: { en: 'Ten minutes. The route closes at midnight, with or without us.', uk: 'Десять хвилин. Маршрут закриється опівночі — з нами чи без нас.' } },
+  { minute: 23 * 60 + 50, when: 'always', text: { en: 'Ten minutes. The ledger closes at midnight, with or without us.', uk: 'Десять хвилин. Відомість закриють опівночі — з нами чи без нас.' } },
 ];
 
 // Replaces the 22:00 line when curfew began inside an action (F0 §5).

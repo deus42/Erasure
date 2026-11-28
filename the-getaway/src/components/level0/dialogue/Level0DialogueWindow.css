@@ -79,6 +79,40 @@
   min-height: 0;
 }
 
+/* The dossier: facts on the left scroll on their own; the map and timetable hold the right column. */
+.level0-dialogue[data-speaker='dossier'] {
+  width: min(calc(var(--hud-u) * 1240), calc(100vw - 32px));
+  max-height: min(80vh, calc(100vh - 2 * var(--hud-gutter) - 96px));
+}
+
+.level0-dialogue__main--aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  column-gap: calc(var(--hud-u) * 28);
+}
+
+.level0-dialogue__main--aside > * {
+  grid-column: 1 / -1;
+}
+
+.level0-dialogue__main--aside > .level0-dialogue__lines {
+  grid-column: 1;
+  grid-row: 2;
+  align-content: start;
+}
+
+.level0-dialogue__main--aside > .level0-dialogue__aside {
+  grid-column: 2;
+  grid-row: 2;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.level0-dialogue__main--aside > .level0-dialogue__answers {
+  grid-row: 3;
+}
+
 /* Long data (the dossier, the feed) scrolls inside; the answers stay in view. */
 .level0-dialogue__main > * {
   flex: none;

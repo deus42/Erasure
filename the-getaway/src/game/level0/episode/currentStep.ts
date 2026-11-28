@@ -1,3 +1,5 @@
+import { LEVEL0_DIALOGUE_COPY } from '../../../content/levels/level0/dialogueCopy';
+import { isHidzuRestrictedPoint } from './hidzuNetwork';
 import { resolveLevel0StageCopy, type Level0StageCopy } from '../city/streetMoments';
 import type { Level0RunState } from '../runtime/types';
 import { EVENING, level0Available, level0ContactPassed } from './eveningTimetable';
@@ -42,7 +44,7 @@ const ROWS = {
   noContactLeft: {
     number: 2,
     title: { en: 'No way in tonight', uk: 'Сьогодні шляху всередину немає' },
-    hint: { en: 'Neither contact is left. The route closes at midnight.', uk: 'Жодного контакту не лишилося. Маршрут закриється опівночі.' },
+    hint: { en: 'Neither contact is left. The ledger closes at midnight.', uk: 'Жодного контакту не лишилося. Відомість закриють опівночі.' },
     targets: [],
   },
   gateCheck: {
@@ -53,8 +55,8 @@ const ROWS = {
   },
   recoverCase: {
     number: 3,
-    title: { en: 'Recover the medkit case', uk: 'Заберіть кейс з аптечками' },
-    hint: { en: 'Delivery access is valid until you leave the restricted zone', uk: 'Допуск діє до виходу із закритої зони' },
+    title: { en: 'Take the insulin box from the locker', uk: 'Заберіть коробку з інсуліном із шафки' },
+    hint: { en: 'Ban’s name holds until you leave the yard.', uk: 'Ім’я Бана діє, доки ви не вийдете з двору.' },
     targets: ['hidzu'],
   },
   serviceSide: {
@@ -75,22 +77,34 @@ const ROWS = {
     hint: { en: 'You need Naila’s map to cross.', uk: 'Для переходу потрібна схема Найли.' },
     targets: ['hidzu'],
   },
+  tracedAtLocker: {
+    number: 3,
+    title: LEVEL0_DIALOGUE_COPY['identity.trace.locker'],
+    hint: { en: '', uk: '' },
+    targets: ['hidzu'],
+  },
+  traceChoice: {
+    number: 4,
+    title: LEVEL0_DIALOGUE_COPY['identity.trace.choice'],
+    hint: { en: '', uk: '' },
+    targets: [],
+  },
   bringCase: {
     number: 4,
-    title: { en: 'Bring the case to Lira', uk: 'Віднесіть кейс Лірі' },
+    title: { en: 'Bring the box to Lira', uk: 'Віднесіть коробку Лірі' },
     hint: { en: 'Stay out of sight on the way back.', uk: 'Тримайтеся поза увагою дорогою назад.' },
     targets: ['lira'],
   },
   validateRoute: {
     number: 5,
-    title: { en: 'Validate the route before midnight', uk: 'Підтвердьте маршрут до півночі' },
-    hint: { en: 'At the safehouse terminal.', uk: 'На терміналі в сховку.' },
+    title: { en: 'Match lot 041 at the safehouse before midnight', uk: 'Звірте партію 041 у сховку до півночі' },
+    hint: { en: 'Lira’s receipt against the warehouse extract.', uk: 'Квитанція Ліри проти витягу складу.' },
     targets: ['safehouse'],
   },
-  // After validation the debrief takes over; the title is the operation's existing completion line.
+  // After the discrepancy is logged the success ending takes over.
   complete: {
     number: 5,
-    title: { en: 'Passage secured · Tokyo operation complete', uk: 'Транзит підтверджено · операцію завершено' },
+    title: { en: 'Lot 041 exposed · discrepancy logged', uk: 'Партію 041 викрито · розбіжність зафіксовано' },
     hint: { en: '', uk: '' },
     targets: [],
   },
@@ -103,6 +117,9 @@ const selectRow = (run: Level0RunState): StepRow => {
   const naila = level0ContactPassed(run, 'naila');
 
   if (!op?.accepted) return ROWS.meetLira;
+  if (op.borrowedNameState === 'traced_to_ban' && isHidzuRestrictedPoint(run.player.position)) {
+    return op.medkits ? ROWS.traceChoice : ROWS.tracedAtLocker;
+  }
   if (!op.medkits) {
     if (op.publicAuthorized) return ROWS.recoverCase;
     if (courier && level0Available('route.public_check', minute)) return ROWS.gateCheck;

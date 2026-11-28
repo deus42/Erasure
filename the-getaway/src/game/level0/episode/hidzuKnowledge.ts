@@ -2,7 +2,8 @@ import { AUGUST_POST } from './augustGeometry';
 import type { Level0RunState } from '../runtime/types';
 import type { WorldPoint } from '../layout/types';
 import { describeLevel0Fact, describeLevel0Source } from '../../../components/level0/level0RpgCopy';
-import { OPERATION_ANCHORS, OPERATION_HIDING_ENTRANCES, operationBeat, operationNear, operationInteractionRadius } from './hidzuOperation';
+import { OPERATION_ANCHORS, OPERATION_HIDING_ENTRANCES, operationNear, operationInteractionRadius } from './hidzuOperation';
+import { currentStep } from './currentStep';
 import { LOGISTICS_CAMERAS, isHidzuRestrictedPoint } from './hidzuNetwork';
 
 export const operationTime=(minute:number):string=>`${Math.floor(minute/60)%24}:${String(Math.floor(minute)%60).padStart(2,'0')}`;
@@ -13,7 +14,7 @@ const PUBLIC_NOTICES:PublicNotice[]=[
  {id:'feed.curfew',family:'CIVIC',copy:{en:'Public delivery processing closes at 22:00. Remain in the marked lane until verification finishes.',uk:'Публічний прийом доставок закривається о 22:00. Залишайтеся в позначеній смузі до завершення перевірки.'}},
  {id:'feed.sentiment',family:'CURATED',copy:{en:'Selected resident comment: “Queues are shorter when everyone has their documents ready.” Responses are curated by the civic office.',uk:'Відібраний відгук мешканця: «Черги коротші, коли всі підготували документи». Відгуки добирає міська служба.'}},
  {id:'feed.suppressed',family:'MODERATION',copy:{en:'This submission is unavailable following an identity-compliance review. No public appeal thread is open.',uk:'Цей допис недоступний після перевірки відповідності ідентичності. Публічне обговорення оскарження закрите.'}},
- {id:'feed.transit',family:'TRANSIT',copy:{en:'Outbound cargo credentials require terminal validation. Nightly reconciliation closes processing at 24:00.',uk:'Пропуски на вихідні вантажні маршрути потребують підтвердження в терміналі. Нічна звірка закриває обробку о 24:00.'}},
+ {id:'feed.ledger',family:'LEDGER',copy:{en:'Nightly warehouse reconciliation closes the ledger at 24:00. Certified write-offs are final.',uk:'Нічна звірка складу закриває відомість о 24:00. Засвідчені списання остаточні.'}},
 ];
 const ADVISORIES:Record<string,Copy>={
  'camera.loop':{en:'HIDZU logistics sector: camera-feed integrity is under review.',uk:'Логістичний сектор HIDZU: перевірка цілісності відеопотоку.'},
@@ -31,7 +32,7 @@ export function operationAdvisories(run:Level0RunState,uk:boolean):string[]{
  }).slice(0,3).map(event=>ADVISORIES[event.id][uk?'uk':'en']);
 }
 export function operationFeed(run:Level0RunState,uk:boolean):string[]{
- const labels:Record<string,string>={HIDZU:'HIDZU',CIVIC:uk?'МІСЬКЕ ОГОЛОШЕННЯ':'CIVIC NOTICE',CURATED:uk?'ВІДІБРАНИЙ ВІДГУК':'CURATED SENTIMENT',MODERATION:uk?'МОДЕРАЦІЯ':'SUPPRESSION',TRANSIT:uk?'ТРАНЗИТ':'TRANSIT'};
+ const labels:Record<string,string>={HIDZU:'HIDZU',CIVIC:uk?'МІСЬКЕ ОГОЛОШЕННЯ':'CIVIC NOTICE',CURATED:uk?'ВІДІБРАНИЙ ВІДГУК':'CURATED SENTIMENT',MODERATION:uk?'МОДЕРАЦІЯ':'SUPPRESSION',LEDGER:uk?'ВІДОМІСТЬ':'LEDGER'};
  return [...PUBLIC_NOTICES.map(entry=>`${labels[entry.family]} · ${entry.copy[uk?'uk':'en']}`),...operationAdvisories(run,uk)];
 }
 export interface KnownMarker {id:string;label:string;position:WorldPoint;exact:boolean}
@@ -50,17 +51,17 @@ export function operationKnownMarkers(run:Level0RunState,uk:boolean):KnownMarker
  return markers;
 }
 const TIMELINE:Record<string,Copy>={
- 'mission.accepted':{en:'Accepted Lira’s offer',uk:'Прийнято пропозицію Ліри'},'mission.departed':{en:'Operation departure confirmed',uk:'Підтверджено вихід на операцію'},
+ 'mission.accepted':{en:'Accepted Lira’s request',uk:'Прийнято прохання Ліри'},'mission.departed':{en:'Operation departure confirmed',uk:'Підтверджено вихід на операцію'},
  'contact.naila':{en:'Consulted Naila',uk:'Розмова з Найлою'},'contact.brant':{en:'Consulted Ban',uk:'Розмова з Баном'},
  'route.public':{en:'Public delivery access accepted',uk:'Прийнято публічний доступ доставки'},'route.service':{en:'Entered the service side',uk:'Вхід сервісним обходом'},
  'manifest.recognized':{en:'Recognized the Cold Iron shipment',uk:'Розпізнано партію Cold Iron'},'manifest.studied':{en:'Studied the manifest',uk:'Вивчено накладну'},'manifest.copied':{en:'Copied the manifest',uk:'Скопійовано накладну'},
- 'medkits.secured':{en:'Recovered the medkits',uk:'Забрано аптечки'},'medkits.returned':{en:'Handed medkits to Lira; credential issued',uk:'Аптечки передано Лірі; пропуск видано'},'transit.validated':{en:'Outbound credential validated',uk:'Підтверджено транзитний пропуск'},
+ 'medkits.secured':{en:'Took the insulin box',uk:'Забрано коробку з інсуліном'},'medkits.returned':{en:'Box handed to Lira; receipt for lot 041',uk:'Коробку передано Лірі; квитанція на партію 041'},'transit.validated':{en:'Discrepancy logged; lot 041 exposed',uk:'Розбіжність зафіксовано; партію 041 викрито'},
  'interception':{en:'Intercepted by security',uk:'Перехоплено охороною'},'interception.escape':{en:'Costed physical breakaway',uk:'Фізичний відрив із заявленою ціною'},'recovery.hide':{en:'Recovered to Clear in cover',uk:'Увагу скинуто в укритті'},'recovery.blend':{en:'Recovered to Clear in the queue',uk:'Увагу скинуто в черзі'},
  'camera.loop':{en:'Used the logistics camera loop',uk:'Використано цикл камер логістики'},
 };
 export function operationDossier(run:Level0RunState,uk:boolean):string[]{
  const t=(en:string,ua:string)=>uk?ua:en;
- const lines=[t('OBJECTIVE · ','ЗАВДАННЯ · ')+operationBeat(run,uk),t('PEOPLE · ','ЛЮДИ · ')+(['lira','naila','brant'] as const).map(id=>`${id==='lira'?t('Lira','Ліра'):id==='naila'?t('Naila','Найла'):t('Ban','Бан')}: ${run.contacts[id].consulted?t('consulted','розмовляли'):t('not consulted','не розмовляли')}`).join('; '),t('KNOWN PLACES · ','ВІДОМІ МІСЦЯ · ')+operationKnownMarkers(run,uk).map(marker=>marker.label+(marker.exact?'':t(' (district only)',' (лише район)'))).join(', '),t('FACTS AND SOURCES','ФАКТИ ТА ДЖЕРЕЛА')];
+ const lines=[t('OBJECTIVE · ','ЗАВДАННЯ · ')+currentStep(run,uk).title,t('PEOPLE · ','ЛЮДИ · ')+(['lira','naila','brant'] as const).map(id=>`${id==='lira'?t('Lira','Ліра'):id==='naila'?t('Naila','Найла'):t('Ban','Бан')}: ${run.contacts[id].consulted?t('consulted','розмовляли'):t('not consulted','не розмовляли')}`).join('; '),t('KNOWN PLACES · ','ВІДОМІ МІСЦЯ · ')+operationKnownMarkers(run,uk).map(marker=>marker.label+(marker.exact?'':t(' (district only)',' (лише район)'))).join(', '),t('FACTS AND SOURCES','ФАКТИ ТА ДЖЕРЕЛА')];
  for(const known of Object.values(run.facts.known))lines.push(`${describeLevel0Fact(known.factId,uk)} — ${known.acquisitionIds.map(source=>describeLevel0Source(source,uk)).join(', ')}`);
  for(const research of run.rpg.researchEvents)lines.push(t('Used in research: ','Використано в дослідженні: ')+describeLevel0Fact(research.consumedFactId,uk));
  lines.push(t('TIMELINE','ХРОНОЛОГІЯ'));
@@ -79,17 +80,17 @@ export function operationNextAction(run:Level0RunState,uk:boolean):string {
    ?t('Out of sight, but outside a hiding position. Move to Screen cover beside the wall, then stay unobserved until Clear. O pauses recovery.','Вас не видно, але ви поза місцем укриття. Підійдіть до мітки «Укриття біля огорожі» й залишайтеся непомітними до зняття підозри. O зупиняє відновлення.')
   :t('Break sight behind the low service screen. O identifies discovered cover positions. Go around the crossing end, turn onto the side away from the watchers and stay until Clear; O pauses recovery.','Сховайтеся за низькою сервісною огорожею. O показує відкриті позиції укриття. Обійдіть її край біля переходу, зверніть на бік, закритий від нагляду, й залишайтеся до зняття підозри; O зупиняє відновлення.');
  if(!op.accepted)return t('Lira waits beside the starting crossing. Walk close and press E. O shows known places.','Ліра чекає біля початкового переходу. Підійдіть і натисніть E. O показує відомі місця.');
- if(!op.departed)return t('Return to the crossing where you began. Press E at Safehouse, review departure and confirm. O shows its location.','Поверніться до переходу, де почали. Натисніть E біля сховку, перевірте готовність і підтвердьте вихід. O показує його місце.');
+ if(!op.departed)return t('Talk to Ban or Naila. The first conversation records your restart point. O shows where they are.','Поговоріть із Баном або Найлою. Перша розмова зафіксує точку перезапуску. O показує, де вони.');
  if(!op.medkits&&run.hidzuEpisode&&operationNear(run.hidzuEpisode.position,OPERATION_ANCHORS.cache,operationInteractionRadius('cache')))return run.surveillance.directlyObserved
   ?op.publicAuthorized?t('Locker watched. Remain at the latch until the patrol and camera turn away. O pauses them too; resume to wait.','Шафа під наглядом. Залишайтеся біля засувки, доки патруль та камера не відвернуться. O також зупиняє їх; відновіть час, щоб зачекати.')
    :t('Locker watched. Move behind cover and approach when the patrol and camera turn away. O pauses them too.','Шафа під наглядом. Відійдіть в укриття й підійдіть, коли патруль та камера відвернуться. O також зупиняє їх.')
-  :t('Locker clear. Press E, then Open locker · six seconds. Moving or E cancels an unfinished opening.','Шафа поза наглядом. Натисніть E, потім «Відкрити шафу · шість секунд». Рух або E скасовує незавершене відкриття.');
- if(!op.medkits&&run.hidzuEpisode&&isHidzuRestrictedPoint(run.hidzuEpisode.position))return t('Find the service locker beside HIDZU. Wait for the patrol to turn away, approach the latch and press E. Start unobserved; opening takes six live seconds. Being seen can bring security.','Знайдіть сервісну шафу біля HIDZU. Дочекайтеся розвороту патруля, підійдіть до засувки й натисніть E. Починайте без спостереження; відкриття триває шість секунд. Якщо вас помітять, прийде охорона.');
- if(!op.medkits&&op.publicAuthorized)return t('Delivery cover accepted. Cross the open barrier at the marked HIDZU delivery yard. Click its ground label to walk there. Keep clear of the patrol.','Легенду доставки прийнято. Перетніть відкритий шлагбаум до позначеного двору доставок HIDZU. Натисніть його назву біля землі, щоб підійти. Уникайте поля зору патруля.');
+  :t('Locker clear. Press E, choose Work the latch and hold still. Moving or E cancels an unfinished opening.','Шафка поза наглядом. Натисніть E, оберіть «Відкрити засувку» і стійте на місці. Рух або E скасовує незавершене відкриття.');
+ if(!op.medkits&&run.hidzuEpisode&&isHidzuRestrictedPoint(run.hidzuEpisode.position))return t('Find the service locker beside HIDZU. Wait for the patrol to turn away, approach the latch and press E. Start unobserved; the latch takes a few live seconds, longer when Paranoia is high. Being seen can bring security.','Знайдіть сервісну шафку біля HIDZU. Дочекайтеся розвороту патруля, підійдіть до засувки й натисніть E. Починайте без спостереження; засувка займає кілька секунд, за високої параної довше. Якщо вас помітять, прийде охорона.');
+ if(!op.medkits&&op.publicAuthorized)return t('You are in the gate log as Ban. Cross the open barrier to the marked HIDZU delivery yard. Click its ground label to walk there. Keep clear of the patrol.','Ви в журналі поста як Бан. Перетніть відкритий шлагбаум до позначеного двору доставок HIDZU. Натисніть його назву біля землі, щоб підійти. Уникайте поля зору патруля.');
  if(!op.medkits)return run.worldClock.curfewActive
   ?t('Public processing is closed. The service side needs Naila’s camera map. Wait behind cover, not in the light.','Публічний прийом закритий. Для службового боку потрібна схема камер Найли. Чекайте в укритті, а не на світлі.')
-  :t('From 21:00 the checkpoint takes deliveries: press E there with Ban’s protocol. After 22:00 the service side opens with Naila’s map.','З 21:00 пост приймає доставки: натисніть там E, маючи протокол Бана. Після 22:00 службовий бік відчиняється зі схемою Найли.');
- if(!run.completion.medkitsReturned)return t('Bring the case to Lira at the starting crossing. Press E and explicitly hand it over.','Поверніть ящик Лірі біля початкового переходу. Натисніть E та передайте аптечки.');
- if(!run.completion.transitValidated)return t('At the safehouse door, press E and validate Lira’s credential before midnight.','Біля дверей сховку натисніть E і підтвердьте пропуск Ліри до півночі.');
- return t('Passage is secured. Review the outcome, continue exploring or end the demo.','Транзит підтверджено. Перегляньте підсумок, продовжте дослідження або завершіть демо.');
+  :t('From 21:00 both ways in are open: the post takes Ban’s name until 22:00, and the service gap needs Naila’s map.','З 21:00 відкриті обидва шляхи: пост приймає ім’я Бана до 22:00, а для службового проходу потрібна схема Найли.');
+ if(!run.completion.medkitsReturned)return t('Bring the box to Lira at the starting crossing. Press E and hand it over.','Віднесіть коробку Лірі біля початкового переходу. Натисніть E і передайте її.');
+ if(!run.completion.transitValidated)return t('At the safehouse door, press E and match Lira’s receipt against the warehouse extract before midnight.','Біля дверей сховку натисніть E і звірте квитанцію Ліри з витягом складу до півночі.');
+ return t('Lot 041 is exposed. Review the outcome, keep exploring or end the demo.','Партію 041 викрито. Перегляньте підсумок, продовжте дослідження або завершіть демо.');
 }

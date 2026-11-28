@@ -91,7 +91,13 @@ export const resolveLabelOverlaps = (labels: readonly StackableLabel[], gap: num
 };
 
 /** Plain labels turn amber with a chevron when they mark the current step's target. */
-export type WorldLabelKind = 'plain' | 'prompt' | 'display';
+export type WorldLabelKind = 'plain' | 'prompt' | 'display' | 'registry' | 'node';
+export type RegistryTone = 'valid' | 'empty' | 'revoked';
+const REGISTRY_INK = {
+  valid: { border: 0x759faf, text: '#d2e4e9' },
+  empty: { border: 0xc1e7ec, text: '#def4f6' },
+  revoked: { border: 0xd98970, text: '#ffc0a0' },
+} as const;
 
 const PAD_X = 10;
 const PAD_Y = 5;
@@ -112,13 +118,15 @@ export class WorldLabel extends Phaser.GameObjects.Container {
   private readonly lines: Phaser.GameObjects.Text[];
   private readonly key: Phaser.GameObjects.Text | null;
   private readonly chevron: Phaser.GameObjects.Graphics | null;
+  private readonly suffix: Phaser.GameObjects.Text | null;
+  private lensDisplay = false;
   private content = '';
   private target = false;
   private markerOnly = false;
   private boxWidth = 0;
   private boxHeight = 0;
 
-  constructor(scene: Phaser.Scene, kind: WorldLabelKind, resolution: number) {
+  constructor(scene: Phaser.Scene, kind: WorldLabelKind, resolution: number, private readonly tone: RegistryTone = 'valid') {
     super(scene, 0, 0);
     this.kind = kind;
     this.box = scene.add.graphics();
@@ -130,6 +138,12 @@ export class WorldLabel extends Phaser.GameObjects.Container {
         text({ fontFamily: WORLD_FONT_MONO, fontSize: '14px', fontStyle: '500', color: WORLD_LABEL_COLOR.text }),
         text({ fontFamily: WORLD_FONT_JP, fontSize: '12px', color: WORLD_LABEL_COLOR.muted }),
       ];
+    } else if (kind === 'registry' || kind === 'node') {
+      this.lines = [text({
+        fontFamily: WORLD_FONT_MONO, fontSize: kind === 'registry' ? '13px' : '12px',
+        color: kind === 'node' ? '#bfe7ef' : REGISTRY_INK[tone].text,
+        stroke: '#09131a', strokeThickness: 2,
+      })];
     } else {
       this.lines = [text({ fontFamily: WORLD_FONT_MONO, fontSize: '14px', fontStyle: '500', color: WORLD_LABEL_COLOR.text })];
     }
@@ -137,7 +151,11 @@ export class WorldLabel extends Phaser.GameObjects.Container {
       ? text({ fontFamily: WORLD_FONT_MONO, fontSize: '11px', fontStyle: '500', color: WORLD_LABEL_COLOR.muted })
       : null;
     this.chevron = kind === 'plain' ? scene.add.graphics() : null;
+    this.suffix = tone === 'empty'
+      ? text({ fontFamily: WORLD_FONT_MONO, fontSize: '12px', color: WORLD_LABEL_COLOR.amber }).setVisible(false)
+      : null;
     this.add([this.box, ...(this.chevron ? [this.chevron] : []), ...(this.key ? [this.key] : []), ...this.lines]);
+    if (this.suffix) this.add(this.suffix);
     scene.add.existing(this);
   }
 
@@ -159,10 +177,28 @@ export class WorldLabel extends Phaser.GameObjects.Container {
       const { key, text } = parsePrompt(joined);
       this.key!.setText(key ?? '').setVisible(Boolean(key));
       this.lines[0].setText(text);
+    } else if (this.kind === 'registry' || this.kind === 'node') {
+      this.lines[0].setText(joined);
     } else {
       this.lines[0].setText(joined).setColor(target ? WORLD_LABEL_COLOR.amber : WORLD_LABEL_COLOR.text);
     }
     this.layout();
+    return this;
+  }
+
+  setSuffix(value: string): this {
+    if (this.suffix && this.suffix.text !== value) {
+      this.suffix.setText(value).setVisible(Boolean(value));
+      this.layout();
+    }
+    return this;
+  }
+
+  setLensDisplay(active: boolean): this {
+    if (this.lensDisplay !== active) {
+      this.lensDisplay = active;
+      this.layout();
+    }
     return this;
   }
 
@@ -206,20 +242,28 @@ export class WorldLabel extends Phaser.GameObjects.Container {
       height = this.lines[0].height;
     }
     const keyWidth = this.key?.visible ? this.key.width + KEY_PAD_X * 2 + KEY_GAP : 0;
-    this.boxWidth = Math.ceil(width + keyWidth + PAD_X * 2);
-    this.boxHeight = Math.ceil(height + PAD_Y * 2);
+    const compact = this.kind === 'registry' || this.kind === 'node';
+    const padX = compact ? 6 : PAD_X;
+    const padY = compact ? 2 : PAD_Y;
+    const suffixWidth = this.suffix?.visible ? this.suffix.width + 5 : 0;
+    this.boxWidth = Math.ceil(width + keyWidth + suffixWidth + padX * 2);
+    this.boxHeight = Math.ceil(height + padY * 2);
     const left = -this.boxWidth / 2;
     const top = -this.boxHeight / 2;
 
     const border = this.target ? WORLD_LABEL_COLOR.amberLine : WORLD_LABEL_COLOR.line;
     const borderAlpha = this.target ? WORLD_LABEL_COLOR.amberLineAlpha : WORLD_LABEL_COLOR.lineAlpha;
-    this.box.clear()
-      .fillStyle(WORLD_LABEL_COLOR.background, WORLD_LABEL_COLOR.backgroundAlpha)
-      .fillRoundedRect(left, top, this.boxWidth, this.boxHeight, RADIUS)
-      .lineStyle(1, border, borderAlpha)
-      .strokeRoundedRect(left + 0.5, top + 0.5, this.boxWidth - 1, this.boxHeight - 1, RADIUS);
+    this.box.clear();
+    if (compact || this.lensDisplay) {
+      this.drawLensFrame(left, top);
+    } else {
+      this.box.fillStyle(WORLD_LABEL_COLOR.background, WORLD_LABEL_COLOR.backgroundAlpha)
+        .fillRoundedRect(left, top, this.boxWidth, this.boxHeight, RADIUS)
+        .lineStyle(1, border, borderAlpha)
+        .strokeRoundedRect(left + 0.5, top + 0.5, this.boxWidth - 1, this.boxHeight - 1, RADIUS);
+    }
 
-    let x = left + PAD_X;
+    let x = left + padX;
     if (this.key?.visible) {
       const keyBoxWidth = this.key.width + KEY_PAD_X * 2;
       const keyBoxHeight = this.key.height + KEY_PAD_Y * 2;
@@ -228,12 +272,13 @@ export class WorldLabel extends Phaser.GameObjects.Container {
       this.key.setPosition(x + KEY_PAD_X, -this.key.height / 2);
       x += keyBoxWidth + KEY_GAP;
     }
-    let y = top + PAD_Y;
+    let y = top + padY;
     for (const line of this.lines) {
       line.setPosition(x, y);
       if (line.visible && line.text) y += line.height + DISPLAY_LINE_GAP;
     }
     if (this.kind !== 'display') this.lines[0].setY(-this.lines[0].height / 2);
+    if (this.suffix?.visible) this.suffix.setPosition(x + width + 5, -this.suffix.height / 2);
 
     this.chevron?.clear();
     if (this.chevron && this.target) {
@@ -248,6 +293,30 @@ export class WorldLabel extends Phaser.GameObjects.Container {
     }
     this.setSize(this.boxWidth, this.boxHeight);
     if (this.input?.hitArea instanceof Phaser.Geom.Rectangle) this.input.hitArea.setTo(0, 0, this.boxWidth, this.boxHeight);
+  }
+
+  private drawLensFrame(left: number, top: number): void {
+    const right = -left, bottom = -top;
+    this.box.fillStyle(WORLD_LABEL_COLOR.background, this.kind === 'display' ? 0.64 : 0.48)
+      .fillRect(left, top, this.boxWidth, this.boxHeight);
+    if (this.kind === 'node') return;
+    this.box.lineStyle(1, REGISTRY_INK[this.tone].border, 0.85);
+    if (this.tone === 'revoked') {
+      for (let x = left; x < right; x += 8) {
+        this.box.lineBetween(x, top, Math.min(x + 4, right), top)
+          .lineBetween(x, bottom, Math.min(x + 4, right), bottom);
+      }
+      this.box.lineBetween(left, top, left, bottom).lineBetween(right, top, right, bottom);
+    } else if (this.lensDisplay || this.tone === 'empty') {
+      for (const side of [-1, 1]) {
+        for (const edge of [-1, 1]) {
+          const x = side * right, y = edge * bottom;
+          this.box.lineBetween(x, y, x - side * 7, y).lineBetween(x, y, x, y - edge * 5);
+        }
+      }
+    } else {
+      this.box.strokeRect(left, top, this.boxWidth, this.boxHeight);
+    }
   }
 
   /** A distant target: the chevron fills the whole label, so it stays clickable and stackable. */

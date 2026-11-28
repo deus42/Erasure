@@ -155,6 +155,22 @@
   line-height: 1.45;
 }
 
+.level0-ending__line {
+  padding-top: max(10px, calc(var(--hud-u) * 14));
+  border-top: 1px solid var(--ui-line);
+  color: var(--ui-text);
+  font-size: max(16px, calc(var(--hud-u) * 23));
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.level0-ending__ban {
+  color: var(--ui-text-soft);
+  font-size: max(13px, calc(var(--hud-u) * 16));
+  line-height: 1.4;
+}
+
 .level0-ending__summary {
   color: var(--ui-muted);
   font: 500 max(11px, calc(var(--hud-u) * 14)) / 1.4 var(--ui-mono);

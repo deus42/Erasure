@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { CHARACTER_SPRITE_MANIFEST_BY_ID, HIDZU_EPISODE_ACTOR_MANIFEST } from '../../content/characters/spriteManifest';
-import { LEVEL0_COVER_CATALOG } from '../../game/level0/rpg/creation';
 import {
   LEVEL0_ABILITY_CATALOG,
   PARANOIA_FLOORS,
@@ -47,7 +46,7 @@ const PARANOIA_ZONES = [
 
 const LEFT_COLUMN_FACTS = 3;
 
-// Block 1, V2c: the Profile sheet — cover, Paranoia and facts on the left; abilities, research and facts as tabs on the right.
+// Block 1, V2c: the Profile sheet — registry status, Paranoia and facts on the left; abilities, research and facts as tabs on the right.
 const Level0CharacterPanel = ({
   run,
   ukrainian,
@@ -57,7 +56,6 @@ const Level0CharacterPanel = ({
   const dialogRef = useRef<HTMLElement>(null);
   const [tab, setTab] = useState<CharacterTab>('abilities');
   const portrait = run.hidzuEpisode ? HIDZU_EPISODE_ACTOR_MANIFEST.portrait : CHARACTER_SPRITE_MANIFEST_BY_ID[run.identity.appearancePresetId]?.portrait.path;
-  const cover = LEVEL0_COVER_CATALOG[run.identity.coverId];
   const tier = deriveLevel0ParanoiaTier(run.paranoia);
   const tierLabel = localizeLevel0Copy(LEVEL0_PARANOIA_TIER_COPY[tier], ukrainian);
   const knownFacts = Object.values(run.facts.known);
@@ -162,7 +160,7 @@ const Level0CharacterPanel = ({
         <header className="level0-character__head">
           <div className="level0-character__heading">
             <h2 id="level0-character-title">{t('Profile', 'Профіль')}</h2>
-            <p>{t('Cover · Abilities · Research · Facts', 'Прикриття · Здібності · Дослідження · Факти')}</p>
+            <p>{t('Registry · Abilities · Research · Facts', 'Реєстр · Здібності · Дослідження · Факти')}</p>
           </div>
           <div className="level0-character__head-actions">
             <button type="button" className="level0-character__btn" aria-pressed="true">
@@ -199,9 +197,13 @@ const Level0CharacterPanel = ({
                 </div>
               ) : null}
               <div className="level0-character__ident-text">
-                <span className="level0-character__cap">{t('Cover', 'Прикриття')}</span>
-                <strong className="level0-character__cover">{localizeLevel0Copy(cover.localizedName, ukrainian)}</strong>
-                <p className="level0-character__small">{localizeLevel0Copy(cover.localizedFiction, ukrainian)}</p>
+                <span className="level0-character__cap">{t('Registry status', 'Статус реєстру')}</span>
+                <strong className="level0-character__cover" data-testid="level0-character-registry">
+                  <span lang="ja">未登録</span> · UNTAGGED
+                </strong>
+                <p className="level0-character__small">
+                  {t('Record erased 14 months ago · reason sealed', 'Запис видалено 14 місяців тому · підстава прихована')}
+                </p>
               </div>
             </section>
 

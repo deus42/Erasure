@@ -1,5 +1,7 @@
 import Phaser from 'phaser';
-import { AUGUST_OCCLUDERS } from '../episode/augustGeometry';
+import { AUGUST_ANCHORS, AUGUST_OCCLUDERS, AUGUST_POST, toPlate } from '../episode/augustGeometry';
+import { LOGISTICS_CAMERAS, logisticsCameraPoses } from '../episode/hidzuNetwork';
+import type { HidzuEpisodeState } from '../episode/hidzuEpisode';
 import type { WorldPoint } from '../layout/types';
 import { isPointInPolygon } from '../layout/validator';
 
@@ -59,13 +61,119 @@ export function contactShadow(scene: Phaser.Scene): Phaser.GameObjects.Image {
   return scene.add.image(0, 0, key).setDisplaySize(29, 10);
 }
 
-// A low steel case sits against the service wall. Its latch faces the apron.
-export function drawServiceLocker(scene: Phaser.Scene, base: WorldPoint): void {
-  const casework = scene.add.graphics().setPosition(base.x, base.y).setDepth(base.y);
-  casework.fillStyle(0x091218, .4).fillEllipse(1, 0, 29, 9);
-  casework.fillStyle(0x263238).fillPoints([{x:-12,y:-23},{x:4,y:-16},{x:4,y:3},{x:-12,y:-4}], true);
-  casework.fillStyle(0x19252c).fillPoints([{x:4,y:-16},{x:14,y:-22},{x:14,y:-3},{x:4,y:3}], true);
-  casework.fillStyle(0x425157).fillPoints([{x:-12,y:-23},{x:-2,y:-29},{x:14,y:-22},{x:4,y:-16}], true);
-  casework.lineStyle(1, 0x677573, .8).lineBetween(-10, -19, 2, -14);
-  casework.fillStyle(0xb9a887).fillRect(-2, -12, 3, 3);
+const PROP_SCALE = 0.5;
+const PROP_IDS = ['terminal', 'locker', 'drone', 'camera'] as const;
+export function preloadAugustProps(scene: Phaser.Scene): void {
+  for (const id of PROP_IDS) scene.load.image('august:' + id, '/environment/august/props/' + id + '.png');
+}
+
+// Pins in half-size plate pixels, measured on the trimmed 2× art.
+const terminal = toPlate(AUGUST_ANCHORS.camera);
+const locker = toPlate(AUGUST_POST.lockerBase);
+export const terminalScreen = { x: terminal.x - 3.5, y: terminal.y - 35.5 };
+export const lockerLatch = { x: locker.x + 8.5, y: locker.y - 30 };
+export function cameraMount(position: WorldPoint, facing: WorldPoint) {
+  const ground = toPlate(position);
+  const flip = toPlate(facing).x > toPlate({ x: 0, y: 0 }).x;
+  const x = ground.x, y = ground.y - 57;
+  // Mount stays on its bracket. Only the housing and its lens turn.
+  return { x, y, flip, lens: { x: x + (flip ? 17 : -17), y: y - 4 } };
+}
+
+export function softLight(scene: Phaser.Scene, x: number, y: number, width: number, height: number,
+  color: number, alpha: number, depth: number): Phaser.GameObjects.Image {
+  const key = 'august:glow:' + color;
+  if (!scene.textures.exists(key)) {
+    const texture = scene.textures.createCanvas(key, 96, 96)!;
+    const ctx = texture.context;
+    const rgb = [(color >> 16) & 255, (color >> 8) & 255, color & 255].join(',');
+    const gradient = ctx.createRadialGradient(48, 48, 0, 48, 48, 48);
+    for (const [stop, opacity] of [[0, 1], [.16, .76], [.40, .34], [.72, .075], [1, 0]]) {
+      gradient.addColorStop(stop, 'rgba(' + rgb + ',' + opacity + ')');
+    }
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 96, 96);
+    texture.refresh();
+  }
+  return scene.add.image(x, y, key).setDisplaySize(width, height).setDepth(depth)
+    .setAlpha(alpha).setBlendMode(Phaser.BlendModes.ADD);
+}
+
+function scannerTexture(scene: Phaser.Scene): string {
+  const key = 'august:scanner';
+  if (scene.textures.exists(key)) return key;
+  const texture = scene.textures.createCanvas(key, 96, 128)!;
+  const ctx = texture.context;
+  // Each scan line widens towards the road. A soft optical edge survives zoom.
+  for (let y = 0; y < 128; y++) {
+    const t = y / 128, radius = 1 + 47 * t;
+    const gradient = ctx.createLinearGradient(48 - radius, 0, 48 + radius, 0);
+    const density = (.92 - .68 * t) * Math.min(1, (1 - t) * 13);
+    for (const [edge, opacity] of [[0, 0], [.17, .62], [.5, 1], [.83, .62], [1, 0]]) {
+      gradient.addColorStop(edge, 'rgba(255,255,255,' + density * opacity + ')');
+    }
+    ctx.fillStyle = gradient;
+    ctx.fillRect(48 - radius, y, radius * 2, 1);
+  }
+  texture.refresh();
+  return key;
+}
+
+export function createAugustDevices(scene: Phaser.Scene) {
+  const prop = (id: typeof PROP_IDS[number], p: WorldPoint) =>
+    scene.add.image(p.x, p.y, 'august:' + id).setOrigin(.5, 1).setScale(PROP_SCALE).setDepth(p.y);
+  const shadow = (p: WorldPoint, width: number, height: number) =>
+    contactShadow(scene).setDisplaySize(width, height).setPosition(p.x, p.y).setDepth(p.y - .1);
+  const led = (pin: WorldPoint, size: number, depth: number) =>
+    softLight(scene, pin.x, pin.y, size, size, 0xffffff, .7, depth + .02);
+  shadow(terminal, 26, 7);
+  shadow(locker, 45, 13);
+  prop('terminal', terminal);
+  prop('locker', locker);
+  const screen = led(terminalScreen, 8, terminal.y).setDisplaySize(8, 6).setAngle(18);
+  const latch = led(lockerLatch, 5, locker.y).setTint(0xffbd60);
+  const cameras = LOGISTICS_CAMERAS.map(camera => {
+    const ground = toPlate(camera.position);
+    // The front camera sits on the street face of the painted fence.
+    const depth = ground.y + 14;
+    return { body: prop('camera', ground).setOrigin(.82, .75).setDepth(depth), eye: led(ground, 5, depth) };
+  });
+  const drone = prop('drone', toPlate(AUGUST_POST.droneCenter)).setOrigin(.5);
+  const droneShadow = shadow(toPlate(AUGUST_POST.droneCenter), 43, 12);
+  const eye = led(terminal, 8, 0);
+  const beam = scene.add.image(0, 0, scannerTexture(scene)).setOrigin(.5, 0).setBlendMode(Phaser.BlendModes.ADD);
+  const pool = softLight(scene, 0, 0, 37, 10, 0xffffff, .17, 0);
+  const flight = [drone, droneShadow, eye, beam, pool];
+  return {
+    update(model: HidzuEpisodeState, curfew: boolean, time: number, reducedMotion: boolean) {
+      const { operation, elapsed } = model;
+      const pulse = reducedMotion ? .9 : .78 + .22 * Math.cos(time / 240);
+      const looped = operation.cameraUntil > elapsed;
+      const traced = operation.borrowedNameState === 'traced_to_ban';
+      screen.setTint(traced ? 0xff3e40 : 0x78e8ea)
+        .setAlpha(traced ? pulse : looped || operation.cameraHistory === 'unused' ? .72 : .17);
+      latch.setAlpha(model.progress.extractionSeconds === null ? .18 : pulse);
+      const poses = logisticsCameraPoses(elapsed);
+      poses.forEach(({ position, facing }, index) => {
+        const { x, y, lens, flip } = cameraMount(position, facing);
+        const { body, eye } = cameras[index];
+        body.setFlipX(flip).setOrigin(flip ? .18 : .82, .75).setPosition(x, y);
+        eye.setPosition(lens.x, lens.y).setTint(looped ? 0x59ddef : 0xff844e).setAlpha(looped ? .55 : .88);
+      });
+      for (const part of flight) part.setVisible(curfew);
+      if (!curfew) return;
+      const foot = toPlate(operation.network.needlePosition);
+      const bob = reducedMotion ? 0 : 2.5 * Math.sin(time / 610);
+      drone.setPosition(foot.x, foot.y - 46 + bob).setDepth(foot.y + 1);
+      droneShadow.setPosition(foot.x, foot.y).setDepth(foot.y - .1).setAlpha(.79 - bob * .025);
+      const color = operation.network.needleMode === 'verify' ? 0xff4941 : 0xffc47b;
+      const lens = { x: drone.x - 10.5, y: drone.y + 10.5 };
+      const dx = -13 + (reducedMotion ? 0 : 4 * Math.sin(time / 1600));
+      const dy = foot.y - lens.y;
+      eye.setPosition(lens.x, lens.y).setDepth(drone.depth + .02).setTint(color).setAlpha(pulse);
+      beam.setPosition(lens.x, lens.y).setDepth(drone.depth - .02).setTint(color)
+        .setDisplaySize(34, Math.hypot(dx, dy)).setRotation(Math.atan2(-dx, dy)).setAlpha(.46);
+      pool.setPosition(lens.x + dx, foot.y).setDepth(foot.y - .08).setTint(color);
+    },
+  };
 }

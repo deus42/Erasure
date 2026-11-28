@@ -1,6 +1,6 @@
 import { currentStep } from './currentStep';
 import { isHidzuRestrictedPoint } from './hidzuNetwork';
-import { LATCH_SECONDS, cameraAccessSeconds } from './hidzuEpisode';
+import { LATCH_SECONDS, terminalAccessSeconds, UNAIDED_WIPE_MINUTES } from './hidzuEpisode';
 import { PARANOIA_CHANGE } from '../rpg/paranoia';
 /** V4c: authored state-selected dialogue nodes. Rendering stays in Level0DialogueView.
  * Effects are the existing atomic operation commands; the graph does not duplicate
@@ -19,7 +19,7 @@ import type { Level0RunState } from '../runtime/types';
 import { LEVEL0_GROUNDING_ACTIONS } from '../city/grounding';
 import { EVENING_COST, LEVEL0_EVENING_TIMETABLE, level0Available, level0ContactPassed } from './eveningTimetable';
 import { operationDossier, operationFeed, operationNextAction } from './hidzuKnowledge';
-import { canPhysicallyEscape, hasLitAbility, operationBeat, operationTier } from './hidzuOperation';
+import { canPhysicallyEscape, guardWatchesTerminal, knowsCameraTerminal, hasLitAbility, operationTier } from './hidzuOperation';
 
 import type { HidzuOperation, OperationNode } from './hidzuOperation';
 import type { Level0DialogueAnswer, Level0DialogueCheck, Level0DialogueCost, Level0DialogueView } from './dialogueView';
@@ -136,9 +136,7 @@ const accept = option('accept', (c) => ({
   text: c.say('lira.answer.accept'), cost: contactCost(c.run),
   locked: level0Available('contact.lira', c.run.worldClock.currentMinute) ? undefined : c.say('locked.late'),
   reply: {
-    lines: [c.uk ? '«Аптечки в шафі за постом. З дев’ятої до десятої там приймають накладну Бана. Службовий прохід відкритий з дев’ятої до півночі.»'
-      : '“The medkits are in the locker behind the post. They take Ban’s slip from nine to ten. The service gap stays open from nine until midnight.”',
-      c.say('lira.accept.say.2'), c.say('lira.accept.say.3')],
+    lines: [c.say('lira.accept.say.1'), c.say('lira.accept.say.2')],
     outcome: c.say('lira.accept.outcome'), continueText: c.say('lira.answer.onway'),
   },
 }));
@@ -162,10 +160,7 @@ const contactDialogue = (id: 'naila' | 'brant'): Level0Dialogue => {
     { id: `${id}.consulted`, when: (c) => c.run.contacts[id].consulted && c.lastAnswer === 'consult',
       body: (c) => ({ ...person(c, id, name), outcome: c.say(`${id}.consult.outcome`),
         lines: id === 'naila'
-          ? [c.uk ? '«Термінал за будкою. З моєю схемою вистачить двох секунд, щоб зациклити камери.»'
-              : '“The terminal is behind the booth. My map gets you into the feed in two seconds.”',
-            c.uk ? '«Прохід відкривають о дев’ятій. Дочекайся, поки патруль відвернеться від шафи.»'
-              : '“The gap opens at nine. Watch for the patrol to turn away from the locker.”', c.say('naila.consult.say.3')]
+          ? [c.say('naila.consult.say.1'), c.say('naila.consult.say.2'), c.say('naila.consult.say.3')]
           : [c.say('brant.consult.say.1'), c.say('brant.consult.say.2'), c.say('brant.consult.say.3')] }),
       options: [consult, thanks] },
     { id: `${id}.return`, when: (c) => c.run.contacts[id].consulted,
@@ -217,7 +212,7 @@ export const LEVEL0_DIALOGUES: readonly Level0Dialogue[] = [
     { id: 'lira.return', when: (c) => c.op.accepted,
       body: (c) => ({ ...liraBase(c), gesture: c.say('lira.return.gesture'), lines: [c.say('lira.return.say')] }),
       options: [stakes, leave('lira.answer.onway')] },
-    { id: 'lira.first', body: (c) => ({ ...liraBase(c), gesture: c.say('lira.first.gesture'), lines: [c.say('lira.first.say')] }),
+    { id: 'lira.first', body: (c) => ({ ...liraBase(c), gesture: c.say('lira.first.gesture'), lines: [c.say('lira.first.say'), c.say('lira.request.say')] }),
       options: [stakes, accept, liraLeave] },
   ] },
   contactDialogue('naila'), contactDialogue('brant'),
@@ -273,15 +268,24 @@ export const LEVEL0_DIALOGUES: readonly Level0Dialogue[] = [
     lines: [level0Available('terminal.camera_loop', c.run.worldClock.currentMinute) ? c.say('camera.say')
       : (c.uk ? 'Термінал доступний з 21:00.' : 'Terminal opens at 21:00.')] }),
     options: [option('loop', (c) => {
-      const withClue = level0ContactPassed(c.run, 'naila');
+      const withClue = knowsCameraTerminal(c.run);
       return {
         text: c.say('camera.answer.loop'),
-        cost: { seconds: cameraAccessSeconds(withClue), ...(withClue ? {} : { paranoia: PARANOIA_CHANGE.unaidedLoop }) },
+        cost: { seconds: terminalAccessSeconds('loop', withClue), ...(withClue ? {} : { paranoia: PARANOIA_CHANGE.unaidedLoop }) },
         locked: firstLocked(!level0Available('terminal.camera_loop', c.run.worldClock.currentMinute) &&
           (c.uk ? 'Доступ з 21:00' : 'Available from 21:00'), c.op.cameraHistory !== 'unused' && c.say('locked.once'),
           !c.op.departed && c.say('locked.departfirst'), watched(c)),
       };
-    }), leave('camera.answer.leave')],
+    }), option('wipe', (c) => {
+      const withClue = knowsCameraTerminal(c.run);
+      return {
+        text: c.say('camera.answer.wipe'),
+        cost: { seconds: terminalAccessSeconds('wipe', withClue), ...(withClue ? {} : { paranoia: PARANOIA_CHANGE.unaidedWipe, minutes: UNAIDED_WIPE_MINUTES }) },
+        locked: firstLocked(!level0Available('terminal.camera_loop', c.run.worldClock.currentMinute) && (c.uk ? 'Доступ з 21:00' : 'Available from 21:00'),
+          c.run.surveillance.level === 'pursuit' && c.say('locked.pursuit'), c.run.surveillance.level === 'suspicious' && c.say('locked.suspicion'),
+          guardWatchesTerminal(c.run.hidzuEpisode!) && c.say('locked.watched')),
+      };
+    }, { visible: (c) => c.op.borrowedNameState === 'traced_to_ban' }), leave('camera.answer.leave')],
   }] },
   groundingDialogue('coffee'), groundingDialogue('shrine'),
   { id: 'blend', nodes: [{ id: 'blend.queue', body: (c) => ({ ...object(c, 'blend', 'plate.blend'), lines: [c.say('blend.say')] }),
@@ -302,7 +306,7 @@ export const LEVEL0_DIALOGUES: readonly Level0Dialogue[] = [
     options: [option('dossier', (c) => ({ text: c.say('feed.answer.back') }))],
   }] },
   { id: 'george', nodes: [{ id: 'george.ask', body: (c) => ({ kind: 'george', speakerId: 'george', name: c.say('name.george'),
-    lines: [c.say('george.ask.open'), operationBeat(c.run, c.uk), georgeNextAction(c), c.say('george.ask.close')].filter(Boolean) }),
+    lines: [c.say('george.ask.open'), currentStep(c.run, c.uk).title, georgeNextAction(c), c.say('george.ask.close')].filter(Boolean) }),
     options: [option('dossier', (c) => ({ text: c.say('george.ask.answer.dossier') })), leave('george.ask.answer.thanks')],
   }] },
 ];

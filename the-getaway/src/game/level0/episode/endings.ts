@@ -58,6 +58,7 @@ export interface Level0EveningSummary {
   contacts: Array<'naila' | 'brant'>;
   peakTier: Level0ParanoiaTier;
   interceptions: number;
+  banLine: 'ending.ban.traced' | 'ending.ban.logged' | 'ending.ban.unused';
   coldIron: 'copy' | 'seen' | null;
 }
 
@@ -72,6 +73,8 @@ export const level0EveningSummary = (run: Level0RunState): Level0EveningSummary 
     contacts: (['naila', 'brant'] as const).filter((id) => run.contacts[id].consulted),
     peakTier: deriveLevel0ParanoiaTier(Math.max(op?.peakParanoia ?? 0, run.paranoia)),
     interceptions: op?.interceptions ?? 0,
+    banLine: op?.borrowedNameState === 'traced_to_ban' ? 'ending.ban.traced'
+      : !op || op.borrowedNameState === 'unused' ? 'ending.ban.unused' : 'ending.ban.logged',
     coldIron: op?.evidence === 'manifest_copied' ? 'copy' : op?.evidence === 'manifest_recognized' ? 'seen' : null,
   };
 };

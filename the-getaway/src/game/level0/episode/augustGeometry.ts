@@ -52,7 +52,7 @@ export const AUGUST_FOOTPRINTS = [
 ];
 
 export const AUGUST_ANCHORS = {
-  safehouse: fromPlate(564,553), lira: fromPlate(645,594),
+  safehouse: fromPlate(564,553), lira: fromPlate(632,579),
   naila: fromPlate(428,842), brant: fromPlate(817,437),
   coffee: fromPlate(411,485), shrine: fromPlate(904,287),
   blend: fromPlate(492,872), gate: fromPlate(1171,358),
@@ -104,6 +104,7 @@ export const AUGUST_OCCLUDERS = [
   occluder('cafe-awning', [[519,539],[843,390]], [518,365],[839,260],[845,320],[716,390],[527,458]),
   occluder('cafe-tree', [[665,452],[832,369]], [665,278],[708,213],[764,193],[813,217],[829,283],[802,334],[769,346],[752,425],[739,439],[735,351],[693,350]),
   occluder('guard-booth', [[986,273],[1037,299]], [985,203],[1024,181],[1078,198],[1072,277],[1037,298],[986,277]),
+  occluder('blue-kiosk', [[1096,309],[1138,326]], [1094,233],[1127,219],[1169,234],[1164,240],[1164,311],[1138,326],[1096,309],[1097,239],[1094,237]),
   occluder('hidzu-fence', [[1221,326],[1586,122]], [1219,249],[1586,48],[1586,123],[1220,327]),
   occluder('front-right', [[1291,722],[1586,890]], [1331,327],[1586,169],[1586,899],[1291,744],[1294,647],[1315,609]),
 ];

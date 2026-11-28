@@ -6,6 +6,8 @@ import { HidzuEpisodeInteraction } from './HidzuEpisodeInteraction';
 import { currentStep, describeLevel0ActionCost } from '../../game/level0/episode/currentStep';
 import { EVENING_COST } from '../../game/level0/episode/eveningTimetable';
 import { EPISODE_COPY } from '../../game/level0/episode/hidzuEpisode';
+import { watchedReason } from '../../game/level0/episode/dialogueGraph';
+import { dialogueLine } from '../../content/levels/level0/dialogueCopy';
 import { setHidzuEpisodeState } from '../../store/level0RuntimeSlice';
 import {
   useCallback,
@@ -20,10 +22,7 @@ import { LEVEL0_ACTIVE_LAYOUT_CONTRACT } from '../../content/levels/level0/layou
 import { resolveGet204CityStartPosition } from '../../game/level0/art/get204City';
 import { deriveLevel0ParanoiaTier } from '../../game/level0/rpg/gates';
 import { LEVEL0_RESEARCH_CATALOG } from '../../game/level0/rpg/research';
-import type {
-  Level0CoverId,
-  Level0ResearchOptionId,
-} from '../../game/level0/rpg/types';
+import type { Level0ResearchOptionId } from '../../game/level0/rpg/types';
 import { shouldAdvanceLevel0Clock } from '../../game/level0/runtime/clockEligibility';
 import {
   LEVEL0_ATTEMPT_BASELINE_KEY,
@@ -39,10 +38,7 @@ import {
   evaluateSafehouseAction,
 } from '../../game/level0/runtime/safehouse';
 import { getGeorgeThresholdLine } from '../../game/level0/city/georgeThresholdLines';
-import type {
-  Level0RunState,
-  PauseOwner,
-} from '../../game/level0/runtime/types';
+import type { PauseOwner } from '../../game/level0/runtime/types';
 import type { AppDispatch, RootState } from '../../store';
 import { store } from '../../store';
 import {
@@ -62,16 +58,17 @@ import {
 } from '../../store/level0RuntimeSlice';
 import { setLocale } from '../../store/settingsSlice';
 import Level0CharacterPanel from './Level0CharacterPanel';
-import Level0CoverSelect from './Level0CoverSelect';
 import Level0GameCanvas from './Level0GameCanvas';
 import Level0HudActions from './hud/Level0HudActions';
 import Level0HudGeorge from './hud/Level0HudGeorge';
 import Level0HudGoal from './hud/Level0HudGoal';
 import Level0HudHero from './hud/Level0HudHero';
 import Level0HudMap from './hud/Level0HudMap';
+import Level0HudIdentity from './hud/Level0HudIdentity';
 import Level0HudStatus from './hud/Level0HudStatus';
 import Level0MainMenu, { type Level0MainMenuSave } from './hud/Level0MainMenu';
 import Level0SafehouseScreen, { type Level0SafehouseAction } from './hud/Level0SafehouseScreen';
+import Level0ReconciliationPanel from './hud/Level0ReconciliationPanel';
 import { getSafehouseChoices } from '../../game/level0/episode/hidzuOperationDialogue';
 import Level0ParanoiaVignette from './hud/Level0ParanoiaVignette';
 import Level0StageMoment from './hud/Level0StageMoment';
@@ -80,7 +77,6 @@ import { useEveningCrossings } from './hud/useEveningCrossings';
 import {
   LEVEL0_PARANOIA_TIER_COPY,
   LEVEL0_RESEARCH_COPY,
-  describeLevel0Cover,
   describeLevel0ParanoiaEvent,
   localizeLevel0Copy,
   type Level0LocalizedCopy,
@@ -117,17 +113,17 @@ const readEntryState = (): Level0EntryState => {
   };
 };
 
-// What the menu shows on Continue and Restart (V2c): the save's clock and cover, the departure time.
+// What the menu shows on Continue and Restart (V2c): the save's clock and the departure time.
 const readMenuSaves = (
   entry: Level0EntryState
-): { autosave: { minute: number; coverId: Level0RunState['identity']['coverId'] } | null; departureMinute: number | null } => {
+): { autosave: { minute: number } | null; departureMinute: number | null } => {
   const storage = getStorage();
   if (!storage) return { autosave: null, departureMinute: null };
   const autosave = entry.compatibleAutosave ? readLevel0Autosave(storage) : null;
   const baseline = entry.hasAttemptBaseline ? readLevel0OperationAttemptBaseline(storage) : null;
   return {
     autosave: autosave?.status === 'compatible'
-      ? { minute: autosave.envelope.payload.worldClock.currentMinute, coverId: autosave.envelope.payload.identity.coverId }
+      ? { minute: autosave.envelope.payload.worldClock.currentMinute }
       : null,
     departureMinute: baseline?.status === 'compatible' ? baseline.envelope.payload.worldClock.currentMinute : null,
   };
@@ -194,8 +190,8 @@ const FEEDBACK_COPY: Record<string, Level0LocalizedCopy> = {
     uk: 'Цю ціль ще не виявлено.',
   },
   'interaction.preview.terminal.outbound_transit': {
-    en: 'Outbound transit terminal responds. Departure schedules remain visible.',
-    uk: 'Термінал виїзного транзиту відповідає. Розклад відправлень доступний.',
+    en: 'The safehouse terminal responds. The warehouse ledger stays open until midnight.',
+    uk: 'Термінал у сховку відповідає. Складська відомість відкрита до півночі.',
   },
   'interaction.wrong_owner': {
     en: 'That target is not controlled by the world interaction layer.',
@@ -255,6 +251,26 @@ const FEEDBACK_COPY: Record<string, Level0LocalizedCopy> = {
   },
 };
 
+// Operation feedback lines whose wording predates Untagged; the shell shows these instead.
+const UNTAGGED_FEEDBACK_COPY: Record<string, Level0LocalizedCopy> = {
+  'operation.intro': {
+    en: 'George: Lira is beside the crossing. Hear her out before you go near HIDZU.',
+    uk: 'George: Ліра біля переходу. Вислухайте її, перш ніж іти до HIDZU.',
+  },
+  'operation.transit': {
+    en: 'George: Lira gave you her receipt for lot 041. Match it against the warehouse extract at the safehouse before midnight.',
+    uk: 'George: Ліра віддала квитанцію на партію 041. Звір її з витягом складу в сховку до півночі.',
+  },
+  'operation.complete': {
+    en: 'George: Lot 041 is in Lira’s clinic and destroyed in the warehouse ledger. The discrepancy is logged.',
+    uk: 'George: Партія 041 у клініці Ліри й знищена у складській відомості. Розбіжність зафіксовано.',
+  },
+  'operation.public': {
+    en: 'Security: Signed in as Ban. Entry does not authorize removal of seized goods.',
+    uk: 'Охорона: Записано як Бан. Вхід не дозволяє забирати конфісковане.',
+  },
+};
+
 const IDLE_FEEDBACK_COPY: Level0LocalizedCopy = {
   en: 'Click a destination or use WASD. E interacts. O pauses for observation.',
   uk: 'Клацніть ціль або використовуйте WASD. E — взаємодія. O — пауза для спостереження.',
@@ -284,12 +300,12 @@ const Level0RuntimeShell = () => {
     [entryState, menuOpen]
   );
   const [sceneReady, setSceneReady] = useState(false);
-  const [coverSelectOpen, setCoverSelectOpen] = useState(false);
+  // The safehouse opens on the reconciliation once Lira's receipt is in hand; this hides it for the other actions.
+  const [reconcileSetAside, setReconcileSetAside] = useState(false);
   const [characterOpen, setCharacterOpen] = useState(false);
   const [compactHud, setCompactHud] = useState(isCompactHud);
   const [pendingSafehouseAction, setPendingSafehouseAction] = useState<PendingSafehouseAction | null>(null);
   const newGameTriggerRef = useRef<HTMLButtonElement>(null);
-  const coverSelectWasOpenRef = useRef(false);
   const characterTriggerRef = useRef<HTMLButtonElement>(null);
   const characterWasOpenRef = useRef(false);
   const run = runtime.run;
@@ -309,7 +325,9 @@ const Level0RuntimeShell = () => {
       : { ...current, compatibleAutosave: true });
   }, []);
 
-  const initializeNewRun = useCallback((coverId: Level0CoverId) => {
+  // Untagged starts straight in the 20:30 street. The hero keeps the one internal cover id for save compatibility.
+  const startNewGame = useCallback(() => {
+    const coverId = 'cover.neighbor';
     const storage = getStorage();
     if (storage) {
       clearLevel0Persistence(storage);
@@ -331,7 +349,6 @@ const Level0RuntimeShell = () => {
       }
     }
     dispatch(initializeHidzuOperation());
-    setCoverSelectOpen(false);
     setCharacterOpen(false);
     setMenuOpen(false);
     setEntryState({
@@ -343,21 +360,10 @@ const Level0RuntimeShell = () => {
     if (storage && nextRun) writeLevel0Autosave(storage, nextRun);
   }, [dispatch]);
 
-  const startNewGame = useCallback(() => {
-    setCoverSelectOpen(true);
-    setMenuOpen(false);
-  }, []);
-
-  const cancelCoverSelect = useCallback(() => {
-    setCoverSelectOpen(false);
-    setMenuOpen(true);
-  }, []);
-
   const continueGame = useCallback(() => {
     if (run) {
       if(run.completion.transitValidated && run.hidzuEpisode?.phase==='complete')dispatch(openHidzuOperation('debrief'));
       dispatch(releaseLevel0Pause('menu'));
-      setCoverSelectOpen(false);
       setMenuOpen(false);
       return;
     }
@@ -374,7 +380,6 @@ const Level0RuntimeShell = () => {
     }
     dispatch(hydrateLevel0Run(result.envelope.payload));
     if(result.envelope.payload.completion.transitValidated && result.envelope.payload.hidzuEpisode?.phase==='complete')dispatch(openHidzuOperation('debrief'));
-    setCoverSelectOpen(false);
     setMenuOpen(false);
   }, [dispatch, run]);
 
@@ -388,7 +393,6 @@ const Level0RuntimeShell = () => {
     if (
       !run ||
       menuOpen ||
-      coverSelectOpen ||
       characterOpen ||
       pendingSafehouseAction ||
       terminalMission
@@ -399,7 +403,6 @@ const Level0RuntimeShell = () => {
     dispatch(setLevel0Feedback(observationActive ? 'observation.closed' : 'observation.opened'));
   }, [
     characterOpen,
-    coverSelectOpen,
     dispatch,
     menuOpen,
     observationActive,
@@ -530,7 +533,6 @@ const Level0RuntimeShell = () => {
     }
     dispatch(restartAttempt(result.envelope.payload));
     setCharacterOpen(false);
-    setCoverSelectOpen(false);
     setMenuOpen(false);
     setEntryState((current) => ({
       ...current,
@@ -581,16 +583,6 @@ const Level0RuntimeShell = () => {
       delete document.documentElement.dataset.visualStyle;
     };
   }, []);
-
-  useEffect(() => {
-    if (coverSelectOpen) {
-      coverSelectWasOpenRef.current = true;
-      return;
-    }
-    if (!coverSelectWasOpenRef.current) return;
-    coverSelectWasOpenRef.current = false;
-    newGameTriggerRef.current?.focus();
-  }, [coverSelectOpen]);
 
   useEffect(() => {
     if (characterOpen) {
@@ -648,15 +640,14 @@ const Level0RuntimeShell = () => {
   }, [characterOpen, openCharacter]);
 
   useEffect(() => {
-    if (!hasRun && !coverSelectOpen) return undefined;
+    if (!hasRun) return undefined;
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       if (store.getState().level0Runtime.run?.hidzuEpisode?.progress?.conversation) {
         event.preventDefault(); window.dispatchEvent(new CustomEvent(OPERATION_CHOICE, {detail: 'leave'})); return;
       }
       event.preventDefault();
-      if (coverSelectOpen) cancelCoverSelect();
-      else if (characterOpen) closeCharacter();
+      if (characterOpen) closeCharacter();
       else if (pendingSafehouseAction) closeSafehouseConfirmation();
       else if (menuOpen) continueGame();
       else openMenu();
@@ -664,12 +655,10 @@ const Level0RuntimeShell = () => {
     window.addEventListener('keydown', handleEscape);
     return () => window.removeEventListener('keydown', handleEscape);
   }, [
-    cancelCoverSelect,
     characterOpen,
     closeCharacter,
     closeSafehouseConfirmation,
     continueGame,
-    coverSelectOpen,
     hasRun,
     menuOpen,
     openMenu,
@@ -700,7 +689,7 @@ const Level0RuntimeShell = () => {
   }, []);
 
   // Stage moments wait for every other overlay and for the scene (F0 §5).
-  const eveningBlocked = !sceneReady || menuOpen || coverSelectOpen || characterOpen ||
+  const eveningBlocked = !sceneReady || menuOpen || characterOpen ||
     pendingSafehouseAction !== null ||
     (run?.worldClock.pauseOwners.some((owner) => owner !== 'stage') ?? true);
   const { activeMoment, completeMoment, georgeLine } = useEveningCrossings(run, eveningBlocked);
@@ -725,6 +714,12 @@ const Level0RuntimeShell = () => {
     dispatch(level0StageMomentClosed());
     completeMoment();
   }, [completeMoment, dispatch]);
+
+  // Each visit to the safehouse opens on the reconciliation again.
+  const safehouseNodeOpen = run?.hidzuEpisode?.operation?.node === 'safehouse';
+  useEffect(() => {
+    if (!safehouseNodeOpen) setReconcileSetAside(false);
+  }, [safehouseNodeOpen]);
 
   const clockEventSignature = runtime.clockEventIds.join('|');
   useEffect(() => {
@@ -755,26 +750,14 @@ const Level0RuntimeShell = () => {
       })
       .join(' · ')
     : runtime.feedbackId
-      ? localizeLevel0Copy(EPISODE_COPY[runtime.feedbackId] ?? FEEDBACK_COPY[runtime.feedbackId] ?? GENERIC_FEEDBACK_COPY, ukrainian)
+      ? localizeLevel0Copy(UNTAGGED_FEEDBACK_COPY[runtime.feedbackId] ?? EPISODE_COPY[runtime.feedbackId] ?? FEEDBACK_COPY[runtime.feedbackId] ?? GENERIC_FEEDBACK_COPY, ukrainian)
       : localizeLevel0Copy(IDLE_FEEDBACK_COPY, ukrainian);
-
-  if (coverSelectOpen) {
-    return (
-      <>
-        <Level0CoverSelect
-          ukrainian={ukrainian}
-          onCancel={cancelCoverSelect}
-          onConfirm={initializeNewRun}
-        />
-      </>
-    );
-  }
 
   if (!run || menuOpen) {
     const menuSave: Level0MainMenuSave | null = run
-      ? { time: formatWorldTime(run.worldClock.currentMinute), cover: describeLevel0Cover(run.identity.coverId, ukrainian) }
+      ? { time: formatWorldTime(run.worldClock.currentMinute) }
       : menuSaves?.autosave
-        ? { time: formatWorldTime(menuSaves.autosave.minute), cover: describeLevel0Cover(menuSaves.autosave.coverId, ukrainian) }
+        ? { time: formatWorldTime(menuSaves.autosave.minute) }
         : null;
     const departureMinute = entryState.hasAttemptBaseline ? menuSaves?.departureMinute ?? null : null;
     return (
@@ -836,6 +819,13 @@ const Level0RuntimeShell = () => {
   // Under an ending scene the dock drops George's evening line: it belongs to the evening that just ended.
   const endingSceneShown = endingOpen || (ending?.id === 'success' && Boolean(run.hidzuEpisode?.progress?.conversation));
   const safehouseOpen = !endingOpen && run.hidzuEpisode?.operation?.node === 'safehouse';
+  // Slice step 7: with Lira's receipt in hand, the safehouse opens on the lot 041 reconciliation.
+  const reconciling = safehouseOpen && run.completion.medkitsReturned && !run.completion.transitValidated && !reconcileSetAside;
+  const operationChoices = safehouseOpen ? getSafehouseChoices(run, ukrainian) : [];
+  const validateChoice = operationChoices.find((choice) => choice.id === 'validate');
+  const reconcileBlockedReason = pendingSafehouseAction !== null || validateChoice?.disabled
+    ? watchedReason(run, ukrainian) ?? (ukrainian ? 'Зараз недоступно' : 'Not available right now')
+    : null;
   const safehouseTimeActions: Level0SafehouseAction[] = safehouseOpen
     ? [
         ...safehouseActions
@@ -866,15 +856,23 @@ const Level0RuntimeShell = () => {
         }),
       ]
     : [];
-  const safehouseChoices: Level0SafehouseAction[] = safehouseOpen
-    ? getSafehouseChoices(run, ukrainian).map((choice) => ({
+  const safehouseChoices: Level0SafehouseAction[] = operationChoices.map((choice) => choice.id === 'validate'
+    // The reconciliation itself happens on its own screen; this row brings it back.
+    ? {
+        key: 'reconcile',
+        testId: 'safehouse-choice-reconcile',
+        label: dialogueLine('reconcile.title', ukrainian),
+        detail: run.completion.medkitsReturned ? undefined : ukrainian ? 'Потрібна квитанція Ліри' : 'Needs Lira’s receipt',
+        disabled: !run.completion.medkitsReturned || pendingSafehouseAction !== null,
+        onClick: () => setReconcileSetAside(false),
+      }
+    : {
         key: choice.id,
         testId: `safehouse-choice-${choice.id}`,
         label: choice.label,
         disabled: Boolean(choice.disabled) || pendingSafehouseAction !== null,
         onClick: () => window.dispatchEvent(new CustomEvent(OPERATION_CHOICE, { detail: choice.id })),
-      }))
-    : [];
+      });
 
   return (
     <main
@@ -901,18 +899,22 @@ const Level0RuntimeShell = () => {
           <Level0TimeBar minute={run.worldClock.currentMinute} ukrainian={ukrainian} />
           <Level0HudGoal step={step} ukrainian={ukrainian} observationActive={observationActive} />
           <Level0HudStatus surveillance={run.surveillance} ukrainian={ukrainian} />
+          <Level0HudIdentity state={run.hidzuEpisode?.operation.borrowedNameState ?? 'unused'} ukrainian={ukrainian} />
         </header>
 
         <section className="level0-runtime__hud" data-testid="level0-hud">
-          <Level0HudGeorge
-            ukrainian={ukrainian}
-            minute={run.worldClock.currentMinute}
-            tier={paranoiaTier}
-            surveillance={run.surveillance}
-            stageLine={endingSceneShown ? null : georgeLineArrival.line}
-            stageLineArrivedAt={georgeLineArrival.at}
-            fallbackLine={feedbackCopy}
-          />
+          {/* The evening's lines stay behind an ending scene: George speaks inside the scene itself. */}
+          {endingSceneShown ? null : (
+            <Level0HudGeorge
+              ukrainian={ukrainian}
+              minute={run.worldClock.currentMinute}
+              tier={paranoiaTier}
+              surveillance={run.surveillance}
+              stageLine={georgeLineArrival.line}
+              stageLineArrivedAt={georgeLineArrival.at}
+              fallbackLine={feedbackCopy}
+            />
+          )}
           <Level0HudHero
             run={run}
             tier={paranoiaTier}
@@ -943,7 +945,18 @@ const Level0RuntimeShell = () => {
         />
       ) : null}
 
-      {safehouseOpen ? (
+      {reconciling ? (
+        <Level0ReconciliationPanel
+          ukrainian={ukrainian}
+          clock={formatWorldTime(run.worldClock.currentMinute)}
+          tierLabel={localizeLevel0Copy(LEVEL0_PARANOIA_TIER_COPY[paranoiaTier], ukrainian)}
+          manifestCopied={run.hidzuEpisode?.operation?.evidence === 'manifest_copied'}
+          blockedReason={reconcileBlockedReason}
+          onExpose={() => sendOperationChoice('validate')}
+          onOtherActions={() => setReconcileSetAside(true)}
+          onLeave={() => sendOperationChoice('leave')}
+        />
+      ) : safehouseOpen ? (
         <Level0SafehouseScreen
           ukrainian={ukrainian}
           clock={formatWorldTime(run.worldClock.currentMinute)}

@@ -1,4 +1,4 @@
-import { getLevel0AudioContext, primeLevel0AudioCues } from '../../feedback/audioCues';
+import { getLevel0AudioContext, getLevel0Sample, primeLevel0AudioCues } from '../../feedback/audioCues';
 import type { Level0CityCopy } from '../city/routeNames';
 import type { StreetStage } from '../city/streetMoments';
 
@@ -179,11 +179,22 @@ const buildEmitterVoice = (
   return { input, gain, pan, sources };
 };
 
+type StreetLoopId = 'rain-street' | 'drone-hum';
+
+interface StreetLoop {
+  source: AudioBufferSourceNode;
+  gain: GainNode;
+  pan: StereoPannerNode | null;
+  level: number;
+  balance: number;
+}
+
 export interface AmbienceFrameInput {
   playerX: number;
   playerY: number;
   stage: StreetStage;
   paused: boolean;
+  needle: { x: number; y: number } | null;
   emitters: Array<{ id: AmbienceEmitterId; x: number; y: number; radius: number }>;
 }
 
@@ -195,11 +206,48 @@ export class Level0ThresholdAmbience {
   private voices = new Map<AmbienceEmitterId, EmitterNodes>();
 
   private disposed = false;
+  private loops = new Map<StreetLoopId, StreetLoop>();
+
+  private updateLoop(context: AudioContext, id: StreetLoopId, level: number, balance = 0): void {
+    let loop = this.loops.get(id);
+    if (!loop) {
+      const buffer = getLevel0Sample(id);
+      if (!buffer || !level) return;
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      const gain = context.createGain();
+      gain.gain.value = 0;
+      const pan = id === 'drone-hum' ? context.createStereoPanner() : null;
+      source.connect(gain);
+      if (pan) gain.connect(pan).connect(context.destination);
+      else gain.connect(context.destination);
+      source.start();
+      loop = { source, gain, pan, level: -1, balance: 0 };
+      this.loops.set(id, loop);
+    }
+    if (level !== loop.level) {
+      loop.gain.gain.setTargetAtTime(level, context.currentTime, .16);
+      loop.level = level;
+    }
+    if (balance !== loop.balance) {
+      loop.pan?.pan.setTargetAtTime(balance, context.currentTime, .14);
+      loop.balance = balance;
+    }
+  }
 
   updateFrame(input: AmbienceFrameInput): void {
     if (this.disposed) return;
     const context = this.ensureContext();
     if (!context || context.state !== 'running' || !this.master) return;
+
+    const duck = input.paused ? PAUSED_DUCK : 1;
+    this.updateLoop(context, 'rain-street', .27 * duck);
+    const drone = input.needle;
+    const distance = drone ? Math.hypot(drone.x - input.playerX, drone.y - input.playerY) : Infinity;
+    // Screen-right is the sum of both isometric ground axes.
+    const balance = drone ? Math.max(-1, Math.min(1, (drone.x - input.playerX + drone.y - input.playerY) / 8)) : 0;
+    this.updateLoop(context, 'drone-hum', .40 * Math.max(0, 1 - distance / 10) * duck, balance);
 
     for (const emitter of input.emitters) {
       const definition = LEVEL0_AMBIENCE_EMITTERS[emitter.id];
@@ -227,7 +275,20 @@ export class Level0ThresholdAmbience {
   }
 
   dispose(): void {
+    if (this.disposed) return;
     this.disposed = true;
+    for (const { source, gain, pan } of this.loops.values()) {
+      const now = gain.context.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setTargetAtTime(0, now, .018);
+      source.onended = () => {
+        source.disconnect();
+        gain.disconnect();
+        pan?.disconnect();
+      };
+      source.stop(now + .10);
+    }
+    this.loops.clear();
     for (const voice of this.voices.values()) {
       for (const source of voice.sources) {
         try {

@@ -1,15 +1,25 @@
 import { LEVEL0_DIALOGUE_COPY } from '../../../content/levels/level0/dialogueCopy';
-import { observeHidzuNetwork, type HidzuEveningConditions } from './hidzuNetwork';
+import { INTERCEPTION_RADIUS, observeHidzuNetwork, type HidzuEveningConditions } from './hidzuNetwork';
 import type { WorldPoint } from '../layout/types';
 import { AUGUST_ANCHORS, AUGUST_FOOTPRINTS, AUGUST_POST, AUGUST_STREETS, inAlleyCover, inQueue, onApron } from './augustGeometry';
 import { isPointInPolygon } from '../layout/validator';
 
-export const HIDZU_EPISODE_VERSION = 'hidzu-evening-2026-11-23-v2';
+export const HIDZU_EPISODE_VERSION = 'hidzu-evening-2026-11-28';
 export const LATCH_SECONDS = { calm: 3.5, tense: 4, on_edge: 5.5 } as const;
 export const CAMERA_LOOP_SECONDS = 15;
 export const CAMERA_ACCESS_SECONDS = { withClue: 2, withoutClue: 3.5 } as const;
-export const cameraAccessSeconds = (withClue: boolean): number =>
-  withClue ? CAMERA_ACCESS_SECONDS.withClue : CAMERA_ACCESS_SECONDS.withoutClue;
+export const WIPE_HOLD_SECONDS = { withClue: 2.5, withoutClue: 4.5 } as const;
+export const WIPE_LOOP_SECONDS = 10;
+export const UNAIDED_WIPE_MINUTES = 5;
+export interface TerminalAccess {
+  action: 'loop' | 'wipe';
+  withClue: boolean;
+  seconds: number;
+}
+export const terminalAccessSeconds = (action: TerminalAccess['action'], withClue: boolean): number => {
+  const durations = action === 'wipe' ? WIPE_HOLD_SECONDS : CAMERA_ACCESS_SECONDS;
+  return withClue ? durations.withClue : durations.withoutClue;
+};
 export interface EpisodeProgress {
   historyRecorded: boolean;
   conversation: 'operation' | null;
@@ -64,11 +74,20 @@ const INITIAL_PROGRESS: EpisodeProgress = {
 /** Saves retain consequences, but never reopen a modal or finish an unattended action. */
 export const resumeHidzuEpisode = (state: HidzuEpisodeState): HidzuEpisodeState => {
   const progress = state.progress;
-  const interrupted = progress.extractionSeconds !== null || state.operation?.cameraStartingSeconds != null;
-  return {...state, feedback: interrupted ? 'episode.interrupted' : state.feedback, operation:{...state.operation,cameraStartingSeconds:null,node:state.phase==='captured'?'interception':null}, progress: {
-    ...progress, conversation: state.phase==='captured'?'operation':null, extractionSeconds: null,
-    interruptions: progress.interruptions + Number(interrupted),
-  }};
+  const interrupted = progress.extractionSeconds !== null || state.operation.terminalAccess !== null;
+  const captured = state.phase === 'captured';
+  return {
+    ...state,
+    feedback: interrupted ? 'episode.interrupted' : state.feedback,
+    operation: {
+      ...state.operation, terminalAccess: null, node: captured ? 'interception' : null,
+      network: { ...state.operation.network, cameraExposure: {}, closeGuardSeconds: 0 },
+    },
+    progress: {
+      ...progress, conversation: captured ? 'operation' : null, extractionSeconds: null,
+      interruptions: progress.interruptions + Number(interrupted),
+    },
+  };
 };
 export const EPISODE_SPAWN = AUGUST_ANCHORS.safehouse;
 export const EPISODE_CONTACT = AUGUST_ANCHORS.brant;
@@ -191,40 +210,57 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
       }
     }
   }
-  const humanSees = guardSeesPlayer(p,guard.position,guard.facing) ||
-    guardSeesPlayer(p,EPISODE_SECURITY,AUGUST_POST.publicFacing);
-  const operation={...state.operation};
-  let cameraFeedback: string | null = null;
-  if (operation.cameraStartingSeconds !== null) {
-    if (length > .01) {
-      operation.cameraStartingSeconds = null;
+  const patrolSees = guardSeesPlayer(p, guard.position, guard.facing);
+  const officerSees = guardSeesPlayer(p, EPISODE_SECURITY, AUGUST_POST.publicFacing);
+  const closeGuardSees = (patrolSees && distance(p, guard.position) < INTERCEPTION_RADIUS) ||
+    (officerSees && distance(p, EPISODE_SECURITY) < INTERCEPTION_RADIUS);
+  const humanSees = patrolSees || officerSees;
+  const operation = { ...state.operation };
+  const moving = length > .01;
+  let feedback = state.feedback;
+  if (progress.extractionSeconds !== null && moving) {
+    progress.extractionSeconds = null;
+    progress.interruptions++;
+    feedback = 'episode.interrupted';
+  }
+  const access = operation.terminalAccess;
+  const observation = observeHidzuNetwork({
+    network: operation.network, player: p, dt, elapsed, suspicion: state.suspicion,
+    publicAuthorized: operation.publicAuthorized, emptyTag: operation.borrowedNameState === 'unused',
+    handling: progress.extractionSeconds !== null, medkits: operation.medkits && !conditions.medkitsReturned,
+    usingTerminal: access !== null && !moving, cameraLoopActive: operation.cameraUntil > elapsed,
+    humanSees, closeGuardSees, lastSeen: security.lastSeen, sees: guardSeesPlayer,
+  }, conditions);
+  if (access) {
+    if (moving || (access.action === 'wipe' && (humanSees || observation.suspicion > 0))) {
+      operation.terminalAccess = null;
       progress.interruptions++;
-      cameraFeedback = 'episode.interrupted';
+      feedback = 'episode.interrupted';
     } else {
-      operation.cameraStartingSeconds += dt;
-      if (operation.cameraStartingSeconds >= cameraAccessSeconds(operation.cameraStartClean) - 1e-8) {
-        operation.cameraStartingSeconds = null;
-        operation.cameraHistory = operation.cameraStartClean ? 'clean' : 'traced';
-        operation.cameraUntil = elapsed + CAMERA_LOOP_SECONDS;
-        cameraFeedback = 'operation.camera';
+      const seconds = access.seconds + dt;
+      if (seconds < terminalAccessSeconds(access.action, access.withClue) - 1e-8) {
+        operation.terminalAccess = { ...access, seconds };
+      } else {
+        operation.terminalAccess = null;
+        if (access.action === 'wipe') {
+          operation.borrowedNameState = 'wiped_clean';
+          operation.cameraUntil = elapsed + WIPE_LOOP_SECONDS;
+          feedback = 'operation.wiped';
+        } else {
+          operation.cameraHistory = access.withClue ? 'clean' : 'traced';
+          operation.cameraUntil = elapsed + CAMERA_LOOP_SECONDS;
+          feedback = 'operation.camera';
+        }
       }
     }
   }
-  const observation=observeHidzuNetwork({network:operation.network,player:p,dt,elapsed,suspicion:state.suspicion,publicAuthorized:operation.publicAuthorized,handling:progress.extractionSeconds!==null,medkits:operation.medkits,cameraLoopActive:operation.cameraUntil>elapsed,humanSees,lastSeen:security.lastSeen,sees:(player,observer,facing)=>guardSeesPlayer(player,observer,facing)},conditions);
-  // Exposure (Paranoia per second) counts only breaches the network reports: handling the
-  // latch, or being seen in the restricted yard without authorization or with the medkits.
-  // Walking openly and the public check stay free, so the honest route does not reach Tense.
   operation.network = observation.network;
   const visible = observation.visible;
   let suspicion = observation.suspicion;
-  const noticed=visible&&suspicion>0;
-  let feedback=cameraFeedback??state.feedback;
+  const noticed = observation.noticed;
   if(operation.network.needleMode!==state.operation?.network.needleMode){
     if(operation.network.needleMode==='dispatch')feedback='operation.needle_dispatch';
     if(operation.network.needleMode==='verify')feedback='operation.needle_verify';
-  }
-  if(progress.extractionSeconds!==null&&length>.01){
-    progress.extractionSeconds=null;progress.interruptions++;feedback='episode.interrupted';
   }
   progress.directlyObserved=visible;
   progress.wasDetected=progress.wasDetected||noticed;
@@ -260,8 +296,12 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
   security.facing = guard.facing;
   // GDR-INT-002: observation can raise pressure during a committed action, but
   // interception resolves after its declared result, never instead of it.
-  const committed=state.progress?.extractionSeconds!=null||state.operation?.cameraStartingSeconds!=null||state.operation?.network.verificationSeconds!=null;
-  const intercepted=!committed&&suspicion>65&&visible&&distance(p,guard.position)<1.1&&operation.network.escapeGrace===0;
+  const committed = state.progress.extractionSeconds !== null || access !== null ||
+    state.operation.network.verificationSeconds !== null;
+  const patrolInReach = visible && distance(p, guard.position) < INTERCEPTION_RADIUS;
+  const emptyTagChallenge = onApron(p) && operation.borrowedNameState === 'unused' && closeGuardSees;
+  const intercepted = !committed && suspicion > 65 && (patrolInReach || emptyTagChallenge) &&
+    operation.network.escapeGrace === 0;
   let phase:EpisodePhase=intercepted?'captured':state.phase;
   if(phase==='captured'){
     feedback='episode.captured';progress.extractionSeconds=null;
@@ -271,6 +311,10 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
       phase='return';feedback='episode.cache';progress.extractionSeconds=null;
       operation.medkits=true;
     }
+  }
+  if (operation.borrowedNameState === 'signed_in' && observation.theftCaptured) {
+    operation.borrowedNameState = 'traced_to_ban';
+    if (phase !== 'captured') feedback = 'operation.trace';
   }
   return {...state,operation,position:p,facing:length>.01?velocity:state.facing,elapsed,guardPosition:guard.position,suspicion,phase,feedback,progress,security};
 }
@@ -283,6 +327,8 @@ export const EPISODE_COPY:Record<string,{en:string;uk:string}>={
   'operation.cache_approach':{en:'George: Move up to the locker latch. Click Service locker to approach it; the entrance remains watched.',uk:'George: Підійдіть до засувки шафи. Натисніть «Сервісна шафа», щоб підійти; вхід залишається під наглядом.'},
   'operation.needle_dispatch':{en:'George: Needle is approaching the last reported position. Break its sightline; it does not know an unseen route.',uk:'George: Needle наближається до останнього зафіксованого місця. Розірвіть видимість; непомітного маршруту він не знає.'},
   'operation.needle_verify':{en:'George: Needle is verifying you. Two seconds of direct observation confirms Pursuit. Get behind solid cover.',uk:'George: Needle перевіряє вас. Дві секунди прямої видимості підтвердять переслідування. Сховайтеся за фізичним укриттям.'},
+  'operation.trace': LEVEL0_DIALOGUE_COPY['identity.trace.cue'],
+  'operation.wiped': LEVEL0_DIALOGUE_COPY['identity.wiped'],
   'operation.camera_start':{en:'George: Stay still while the terminal connects. Move or press E to cancel.',uk:'George: Стійте, поки термінал підключається. Рух або E скасує доступ.'},
   'operation.verifying':{en:'Security: Stay in the pedestrian lane for three seconds. Leaving now creates Suspicious; it does not authorize entry.',uk:'Охорона: Залишайтеся в пішохідній смузі три секунди. Вихід зараз створить підозру, але не дасть доступу.'},
   'operation.incomplete':{en:'George: Verification was left incomplete. Security is suspicious. Break observation and reach cover.',uk:'George: Ви залишили перевірку незавершеною. Охорона підозрює вас. Вийдіть з поля зору й дістаньтеся укриття.'},

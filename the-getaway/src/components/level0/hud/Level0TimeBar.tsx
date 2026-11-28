@@ -13,7 +13,7 @@ const COUNTDOWN_LABELS: ReadonlyArray<{ minute: number; label: Level0StageCopy }
   { minute: EVENING.banLeaves, label: { en: 'Ban leaves in', uk: 'Бан піде через' } },
   { minute: EVENING.curfew, label: { en: 'Curfew in', uk: 'Комендантська через' } },
   { minute: EVENING.lastTrain, label: { en: 'Last train in', uk: 'Потяг через' } },
-  { minute: EVENING.ledgerCloses, label: { en: 'Ledger closes in', uk: 'Реєстр закриється через' } },
+  { minute: EVENING.ledgerCloses, label: { en: 'Ledger closes in', uk: 'Відомість закриють через' } },
 ];
 
 const formatEveningClock = (minute: number): string => {

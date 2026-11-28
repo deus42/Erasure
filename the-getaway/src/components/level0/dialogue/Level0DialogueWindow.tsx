@@ -116,7 +116,7 @@ const Level0DialogueWindow = ({ view, ukrainian, minute, onAnswer, aside }: Leve
           </div>
         ) : null}
 
-        <div className="level0-dialogue__main">
+        <div className={aside ? 'level0-dialogue__main level0-dialogue__main--aside' : 'level0-dialogue__main'}>
           {view.kind === 'object' ? (
             <span id="level0-dialogue-name" className="level0-dialogue__plate">{view.name}</span>
           ) : null}
@@ -136,9 +136,9 @@ const Level0DialogueWindow = ({ view, ukrainian, minute, onAnswer, aside }: Leve
             {view.lines.map((text, index) => (
               <p key={index} className={index === 0 ? 'level0-dialogue__say' : 'level0-dialogue__more'}>{text}</p>
             ))}
-            {aside}
             {view.hint ? <p className="level0-dialogue__hint">{view.hint}</p> : null}
           </div>
+          {aside ? <div className="level0-dialogue__aside">{aside}</div> : null}
 
           <ol className="level0-dialogue__answers">
             {view.answers.map((answer) => {

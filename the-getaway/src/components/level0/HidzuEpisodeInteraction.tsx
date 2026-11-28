@@ -1,7 +1,7 @@
 import { EVENING, LEVEL0_EVENING_TIMETABLE } from '../../game/level0/episode/eveningTimetable';
 import { EPISODE_PATROL_CYCLE_SECONDS } from '../../game/level0/episode/hidzuEpisode';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { operationKnownMarkers } from '../../game/level0/episode/hidzuKnowledge';
+import { currentStep } from '../../game/level0/episode/currentStep';
 import { OPERATION_CHOICE } from '../../game/level0/episode/hidzuOperation';
 import type { Level0RunState } from '../../game/level0/runtime/types';
 import {
@@ -10,6 +10,7 @@ import {
   type Level0DialogueView,
 } from '../../game/level0/episode/dialogueView';
 import Level0DialogueWindow from './dialogue/Level0DialogueWindow';
+import Level0DistrictMapSvg from './hud/Level0DistrictMapSvg';
 import './HidzuEpisodeInteraction.css';
 
 const schedule = LEVEL0_EVENING_TIMETABLE;
@@ -21,7 +22,7 @@ const dossierWindows = [
   { ...schedule['route.service_gap'], en: 'Service gap · terminal', uk: 'Службовий прохід · термінал' },
   { ...schedule['needle.active'], en: 'Curfew · Needle', uk: 'Комендантська · Needle' },
   { from: EVENING.lastTrain, en: 'Last train', uk: 'Останній потяг' },
-  { from: EVENING.ledgerCloses, en: 'Ledger closes', uk: 'Реєстр закривається' },
+  { from: EVENING.ledgerCloses, en: 'Ledger closes', uk: 'Відомість закривається' },
   { ...schedule['patrol.cycle_26s'], en: `Patrol · ${EPISODE_PATROL_CYCLE_SECONDS} s`, uk: `Патруль · ${EPISODE_PATROL_CYCLE_SECONDS} с` },
 ];
 
@@ -115,17 +116,11 @@ export function HidzuEpisodeInteraction({ ukrainian, run }: { ukrainian: boolean
     send(id);
   };
 
-  const markers = run && node === 'dossier' ? operationKnownMarkers(run, ukrainian) : [];
-  const map = markers.length > 0 ? (
-    <svg className="hidzu-interaction__map" viewBox="0 0 360 190" width="100%" height="190" role="img" aria-label={ukrainian ? 'Відомі місця; без прокладання маршруту' : 'Known places; no route planning'}>
-      {markers.map((marker) => (
-        <g key={marker.id} transform={`translate(${160 + marker.position.x * 10},${30 + marker.position.y * 6})`}>
-          <circle r={marker.exact ? 3 : 16} fill={marker.exact ? 'currentColor' : 'none'} stroke="currentColor" strokeDasharray={marker.exact ? undefined : '3 3'} />
-          <text x="6" y="-5" fill="currentColor" fontSize="9">{marker.label}</text>
-        </g>
-      ))}
-      {run ? <circle cx={160 + run.player.position.x * 10} cy={30 + run.player.position.y * 6} r="5" fill="none" stroke="currentColor" /> : null}
-    </svg>
+  // The dossier shows the same August block as the minimap, larger, beside the timetable.
+  const map = node === 'dossier' ? (
+    <div className="hidzu-interaction__map">
+      <Level0DistrictMapSvg run={run} ukrainian={ukrainian} targets={currentStep(run, ukrainian).targets} labelSize={13} />
+    </div>
   ) : null;
 
   return (
@@ -136,8 +131,8 @@ export function HidzuEpisodeInteraction({ ukrainian, run }: { ukrainian: boolean
       minute={run?.worldClock.currentMinute ?? 0}
       onAnswer={onAnswer}
       aside={node === 'dossier'
-        ? <div className="hidzu-interaction__dossier"><DossierTimetable minute={run.worldClock.currentMinute} uk={ukrainian} />{map}</div>
-        : map}
+        ? <div className="hidzu-interaction__dossier">{map}<DossierTimetable minute={run.worldClock.currentMinute} uk={ukrainian} /></div>
+        : undefined}
     />
   );
 }

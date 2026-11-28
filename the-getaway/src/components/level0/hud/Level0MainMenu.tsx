@@ -5,7 +5,6 @@ import './Level0MainMenu.css';
 export interface Level0MainMenuSave {
   /** World clock of the save, HH:MM. */
   time: string;
-  cover: string;
 }
 
 export interface Level0MainMenuProps {
@@ -22,7 +21,7 @@ export interface Level0MainMenuProps {
   onToggleLanguage: () => void;
 }
 
-// Block 1, V2c: the May menu card in the v9 look. No world behind it: the game is not mounted yet.
+// The Untagged title card. No world behind it: the game is not mounted yet.
 const Level0MainMenu = ({
   ukrainian,
   save,
@@ -40,12 +39,14 @@ const Level0MainMenu = ({
   >
     <section className="level0-menu__card" aria-labelledby="level0-menu-title">
       <GeorgeOrb className="level0-menu__orb" />
-      <p className="level0-menu__overline">The Getaway · {ukrainian ? 'Рівень 0' : 'Level 0'}</p>
-      <h1 id="level0-menu-title" className="level0-menu__title">Tokyo Escape</h1>
+      <p className="level0-menu__overline">
+        <span lang="ja">未登録</span> · {ukrainian ? 'Токіо 2036' : 'Tokyo 2036'}
+      </p>
+      <h1 id="level0-menu-title" className="level0-menu__title">UNTAGGED</h1>
       <p className="level0-menu__sub">
         {ukrainian
-          ? 'Один вечір. Один квартал. Ліки для Ліри, вихід для тебе.'
-          : 'One evening. One district. Medicine for Lira, a way out for you.'}
+          ? 'Один вечір. Один квартал. Одинадцять пацієнтів і викритий склад.'
+          : 'One evening. One district. Eleven patients and an exposed warehouse.'}
       </p>
       {retiredSave ? (
         <p className="level0-menu__notice" data-testid="retired-save-notice">
@@ -67,7 +68,7 @@ const Level0MainMenu = ({
         {save ? (
           <button type="button" className="level0-menu__btn" data-testid="level0-continue" onClick={onContinue}>
             <span>{ukrainian ? 'Продовжити' : 'Continue'}</span>{' '}
-            <span className="level0-menu__key">{save.time} · {save.cover}</span>
+            <span className="level0-menu__key">{save.time} · UNTAGGED</span>
           </button>
         ) : null}
         {departureTime !== null ? (
@@ -96,7 +97,7 @@ const Level0MainMenu = ({
         <span>
           <b className={ukrainian ? undefined : 'is-current'}>EN</b> · <b className={ukrainian ? 'is-current' : undefined}>УК</b>
         </span>
-        <span>{ukrainian ? 'Альфа · Рівень 0' : 'Alpha · Level 0'}</span>
+        <span>{ukrainian ? 'Альфа · Справа 1' : 'Alpha · Case 1'}</span>
       </footer>
     </section>
     <aside className="level0-menu__civic">

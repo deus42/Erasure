@@ -3,8 +3,8 @@ import { deriveLevel0ParanoiaTier, PARANOIA_FLOORS } from './gates';
 import type { Level0ParanoiaEvent } from './types';
 
 export const PARANOIA_CHANGE = {
-  watchedContact: 10, curfew: 10, exposurePerSecond: 6, pursuit: 20,
-  interception: 30, needleLock: 15, unaidedLoop: 5,
+  watchedContact: 10, curfew: 10, exposurePerSecond: 6, pursuit: 22,
+  interception: 30, needleLock: 15, unaidedLoop: 5, unaidedWipe: 12,
   grounding: -20, rest: -30, cleanEscape: -10,
 } as const;
 

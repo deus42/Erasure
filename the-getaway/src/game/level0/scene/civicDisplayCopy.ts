@@ -15,7 +15,7 @@ export type CivicStatusId =
   | 'deliveries_until_2200'
   | 'sector_review'
   | 'follow_verification'
-  // V5 §4: the transit board at the evening's end; the scene (E1, Astra) shows them.
+  // V5 §4: the stop board at the evening's end; the scene (E1, Astra) shows them.
   | 'reconciliation_complete'
   | 'cargo_route_verified';
 
@@ -30,7 +30,8 @@ export const CIVIC_STATUS_COPY: Record<CivicStatusId, { en: string; uk: string; 
   sector_review: { en: 'Sector review active', uk: 'Діє перевірка сектора', ja: '区域確認中' },
   follow_verification: { en: 'Follow verification', uk: 'Дотримуйтеся процедури', ja: '確認手順に従ってください' },
   reconciliation_complete: { en: 'RECONCILIATION COMPLETE', uk: 'ЗВІРКУ ЗАВЕРШЕНО', ja: '照合完了' },
-  cargo_route_verified: { en: 'CARGO ROUTE · MIAMI · VERIFIED', uk: 'ВАНТАЖНИЙ МАРШРУТ · МАЯМІ · ПІДТВЕРДЖЕНО', ja: '認証済み' },
+  // Shown once the lot 041 discrepancy is logged (the id is kept for the scene).
+  cargo_route_verified: { en: 'LOT 041 · DISCREPANCY LOGGED', uk: 'ПАРТІЯ 041 · РОЗБІЖНІСТЬ ЗАФІКСОВАНО', ja: '照合不一致' },
 };
 
 /** The three displays in scene order: transit, delivery verification, HIDZU logistics. */

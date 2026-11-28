@@ -1,4 +1,3 @@
-import { LEVEL0_COVER_CATALOG } from '../../game/level0/rpg/creation';
 import type {
   Level0AbilityId,
   Level0GateId,
@@ -46,8 +45,8 @@ export const LEVEL0_ABILITY_COPY: Record<Level0AbilityId, {
   'ability.steady_voice': {
     label: { en: 'Steady Voice', uk: 'Рівний голос' },
     description: {
-      en: 'Keep a cover story coherent while scrutiny rises.',
-      uk: 'Тримати легенду цілісною під зростаючою перевіркою.',
+      en: 'Keep a borrowed name steady while scrutiny rises.',
+      uk: 'Тримати чуже ім’я рівно під зростаючою перевіркою.',
     },
   },
   'ability.spot_patterns': {
@@ -103,7 +102,7 @@ export const LEVEL0_GATE_LABELS: Record<Level0GateId, Level0LocalizedCopy> = {
   'gate.camera_trace': { en: 'Camera trace outcome', uk: 'Наслідок трасування камери' },
   'gate.manifest_recognition': { en: 'Recognize the manifest', uk: 'Розпізнати маніфест' },
   'gate.intercept_social': { en: 'Talk through interception', uk: 'Вийти з перехоплення розмовою' },
-  'gate.intercept_composure': { en: 'Hold the cover story', uk: 'Втримати легенду' },
+  'gate.intercept_composure': { en: 'Hold your story', uk: 'Втримати свою версію' },
   'gate.intercept_evasion': { en: 'Escape interception', uk: 'Вирватися з перехоплення' },
   'gate.pursuit_hide': { en: 'Hide during pursuit', uk: 'Сховатися під час переслідування' },
 };
@@ -131,13 +130,13 @@ export const LEVEL0_RESEARCH_COPY: Record<Level0ResearchOptionId, {
 const FACT_COPY: Record<string, Level0LocalizedCopy> = {
   'fact.lira.public_entrance':{en:'Public delivery processing closes at 22:00',uk:'Публічний прийом доставок зачиняється о 22:00'},
   'fact.lira.curfew_service_side':{en:'The service side remains reachable after curfew',uk:'Сервісний бік доступний після комендантської години'},
-  'fact.lira.midnight_deadline':{en:'Return the medicine and validate passage before midnight',uk:'Поверніть ліки та підтвердьте транзит до півночі'},
+  'fact.lira.midnight_deadline':{en:'Bring back the insulin and match lot 041 before midnight',uk:'Поверніть інсулін і звірте партію 041 до півночі'},
   'fact.brant.delivery_window':{en:'Ban confirmed the public delivery window before 22:00',uk:'Бан підтвердив прийом публічних доставок до 22:00'},
-  'fact.transit.credential_issued':{en:'Lira issued an outbound credential',uk:'Ліра видала транзитний пропуск'},
-  'fact.transit.validated':{en:'Outbound passage toward Miami is validated',uk:'Транзит у напрямку Маямі підтверджено'},
-  'fact.lira.stakes':{en:'The clinic lost service access when its identity was revoked',uk:'Клініка втратила доступ до послуг після скасування її ідентичності'},
-  'fact.lira.medkits_seized':{en:'Lira needs the confiscated clinic medkits',uk:'Лірі потрібні конфісковані аптечки для клініки'},
-  'fact.lira.passage_bargain':{en:'Lira can issue passage toward Miami before midnight',uk:'Ліра може видати пропуск до Маямі до півночі'},
+  'fact.transit.credential_issued':{en:'Lira’s clinic receipt for lot 041, seal intact',uk:'Квитанція клініки Ліри на партію 041, пломба ціла'},
+  'fact.transit.validated':{en:'The warehouse certified a delivered lot destroyed: discrepancy logged',uk:'Склад засвідчив знищення доставленої партії: розбіжність зафіксовано'},
+  'fact.lira.stakes':{en:'HIDZU struck Lira’s clinic off the recipients list',uk:'HIDZU викреслила клініку Ліри зі списку одержувачів'},
+  'fact.lira.medkits_seized':{en:'The clinic’s insulin is held in a HIDZU locker',uk:'Інсулін клініки тримають у шафці HIDZU'},
+  'fact.lira.passage_bargain':{en:'Eleven patients need the insulin tonight',uk:'Одинадцятьом пацієнтам сьогодні потрібен інсулін'},
   'fact.brant.service_route':{en:'Ban identified the screened service bypass',uk:'Бан указав сервісний обхід за ширмою'},
   'fact.cache.cold_iron_copied':{en:'A copy of the Cold Iron shipping manifest',uk:'Копія вантажної накладної Cold Iron'},
   'fact.brant.delivery_protocol': {
@@ -172,7 +171,7 @@ const SOURCE_COPY: Record<string, Level0LocalizedCopy> = {
   'dialogue.naila':{en:'Naila’s explanation',uk:'Пояснення Найли'},
   'dialogue.brant':{en:'Ban’s delivery protocol',uk:'Протокол доставок Бана'},
   'terminal.cache_manifest':{en:'Service-locker manifest',uk:'Накладна біля сервісної шафи'},
-  'terminal.outbound_transit':{en:'Outbound terminal',uk:'Транзитний термінал'},
+  'terminal.outbound_transit':{en:'Safehouse terminal',uk:'Термінал у сховку'},
   'contact.naila.pressure':{en:'Exposed contact with Naila',uk:'Незахищений контакт із Найлою'},
   'interception.failed_breakaway':{en:'HIDZU security blocked the repeated breakaway and confirmed custody',uk:'Охорона HIDZU заблокувала повторну втечу та підтвердила затримання'},
   'camera.feed_change':{en:'Detected logistics camera feed alteration',uk:'Виявлена зміна відеопотоку логістики'},
@@ -208,11 +207,6 @@ const humanizeStableId = (value: string): string => value
   .join(' ')
   .replace(/[_-]+/g, ' ')
   .replace(/\b\w/g, (letter) => letter.toUpperCase());
-
-export const describeLevel0Cover = (
-  coverId: keyof typeof LEVEL0_COVER_CATALOG,
-  ukrainian: boolean
-): string => localizeLevel0Copy(LEVEL0_COVER_CATALOG[coverId].localizedName, ukrainian);
 
 export const describeLevel0Ability = (
   abilityId: Level0AbilityId,

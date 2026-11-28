@@ -1,9 +1,10 @@
 import { paranoiaTiersCrossed } from '../rpg/paranoia';
 import { PLAYABLE_PARANOIA_STATES } from '../rpg/types';
 import { onApron } from '../episode/augustGeometry';
+import { LOGISTICS_CAMERAS } from '../episode/hidzuNetwork';
 import { OPERATION_NODES } from '../episode/hidzuOperation';
 import { LEVEL0_LAYOUT_CONTRACT } from '../../../content/levels/level0/layoutContract';
-import { HIDZU_EPISODE_VERSION, LATCH_SECONDS, cameraAccessSeconds, EPISODE_SEARCH_SECONDS, EPISODE_PURSUIT_RECOVERY_SECONDS, EPISODE_PATROL_CYCLE_SECONDS, episodeWalkable, type HidzuEpisodeState } from '../episode/hidzuEpisode';
+import { HIDZU_EPISODE_VERSION, LATCH_SECONDS, terminalAccessSeconds, EPISODE_SEARCH_SECONDS, EPISODE_PURSUIT_RECOVERY_SECONDS, EPISODE_PATROL_CYCLE_SECONDS, episodeWalkable, type HidzuEpisodeState } from '../episode/hidzuEpisode';
 import type { WorldPoint } from '../layout/types';
 import { LEVEL0_COVER_CATALOG, isLevel0CoverId } from '../rpg/creation';
 import {
@@ -532,24 +533,37 @@ const isEpisodeSecurity = (value: unknown): boolean =>
   isFiniteNumber(value.searchRemaining) && value.searchRemaining >= 0 && value.searchRemaining <= EPISODE_SEARCH_SECONDS &&
   isFiniteNumber(value.recoverySeconds) && value.recoverySeconds >= 0 && value.recoverySeconds < EPISODE_PURSUIT_RECOVERY_SECONDS;
 
+const isCameraExposure = (value: unknown): boolean =>
+  isRecord(value) && Object.entries(value).every(([id, time]) =>
+    LOGISTICS_CAMERAS.some(camera => camera.id === id) && isRecord(time) && hasExactKeys(time, ['tamper', 'theft']) &&
+    isFiniteNumber(time.tamper) && isFiniteNumber(time.theft) && time.theft >= 0 && time.theft <= time.tamper);
+
 const isHidzuNetwork = (value: unknown):boolean => isRecord(value) &&
-  hasExactKeys(value,['blending','verificationSeconds','verificationOrigin','verificationState','concern','confirmation','exposureSeconds','witnessedSource','discoveredCameraIds','needlePosition','needleMode','needleTimer','needleVerified','escapeGrace','sightings']) &&
+  hasExactKeys(value,['blending','verificationSeconds','verificationOrigin','verificationState','concern','confirmation','exposureSeconds','cameraExposure','closeGuardSeconds','witnessedSource','discoveredCameraIds','needlePosition','needleMode','needleTimer','needleVerified','escapeGrace','sightings']) &&
   typeof value.blending==='boolean' && (value.verificationSeconds===null || isFiniteNumber(value.verificationSeconds) && value.verificationSeconds>=0 && value.verificationSeconds<3) &&
   (value.verificationOrigin===null || isWorldPoint(value.verificationOrigin)) && ['unused','processing','accepted','manual_review','incomplete'].includes(String(value.verificationState)) &&
-  ['concern','confirmation','exposureSeconds','needleTimer','escapeGrace'].every(key=>isFiniteNumber(value[key]) && Number(value[key])>=0) && Number(value.concern)<=100 &&
+  isCameraExposure(value.cameraExposure) &&
+  ['concern','confirmation','exposureSeconds','closeGuardSeconds','needleTimer','escapeGrace'].every(key=>isFiniteNumber(value[key]) && Number(value[key])>=0) && Number(value.concern)<=100 &&
   (value.witnessedSource===null || isNonEmptyString(value.witnessedSource)) && isUniqueStringArray(value.discoveredCameraIds) &&
   isWorldPoint(value.needlePosition) && ['patrol','dispatch','verify','search'].includes(String(value.needleMode)) && typeof value.needleVerified==='boolean' &&
   Array.isArray(value.sightings) && value.sightings.every(s=>isRecord(s)&&hasExactKeys(s,['position','elapsed','source'])&&isWorldPoint(s.position)&&isFiniteNumber(s.elapsed)&&s.elapsed>=0&&isNonEmptyString(s.source));
 
+const isTerminalAccess = (value: unknown): boolean =>
+  isRecord(value) && hasExactKeys(value, ['action', 'withClue', 'seconds']) &&
+  (value.action === 'loop' || value.action === 'wipe') && typeof value.withClue === 'boolean' &&
+  isFiniteNumber(value.seconds) && value.seconds >= 0 && value.seconds < terminalAccessSeconds(value.action, value.withClue);
+
 const isHidzuOperation = (value: unknown): boolean =>
-  isRecord(value) && hasExactKeys(value, ['network','version','revision','node','accepted','departed','publicAuthorized','medkits','evidence','cameraHistory','cameraUntil','cameraStartingSeconds','cameraStartClean','route','peakNetwork','peakParanoia','interceptions','completedMinute','events']) &&
+  isRecord(value) && hasExactKeys(value, ['untaggedCueShown','network','version','revision','node','accepted','departed','publicAuthorized','medkits','evidence','cameraHistory','cameraUntil','terminalAccess','borrowedNameState','route','peakNetwork','peakParanoia','interceptions','completedMinute','events']) &&
+  typeof value.untaggedCueShown === 'boolean' &&
   isHidzuNetwork(value.network) && value.version === 1 && isIntegerInRange(value.revision,0,Number.MAX_SAFE_INTEGER) &&
   (value.node === null || (OPERATION_NODES as readonly string[]).includes(String(value.node))) &&
   ['accepted','departed','publicAuthorized','medkits'].every(key=>typeof value[key] === 'boolean') &&
   ['unknown','naila_warning','manifest_recognized','manifest_copied'].includes(String(value.evidence)) &&
   ['unused','clean','traced'].includes(String(value.cameraHistory)) &&
   isFiniteNumber(value.cameraUntil) && value.cameraUntil >= 0 &&
-  typeof value.cameraStartClean==='boolean' && (value.cameraStartingSeconds===null || isFiniteNumber(value.cameraStartingSeconds)&&value.cameraStartingSeconds>=0&&value.cameraStartingSeconds<cameraAccessSeconds(value.cameraStartClean)) &&
+  ['unused','signed_in','traced_to_ban','wiped_clean'].includes(String(value.borrowedNameState)) &&
+  (value.terminalAccess === null || isTerminalAccess(value.terminalAccess)) &&
   ['unentered','public','service'].includes(String(value.route)) &&
   ['clear','suspicious','pursuit'].includes(String(value.peakNetwork)) && isIntegerInRange(value.peakParanoia,0,100) &&
   isIntegerInRange(value.interceptions,0,Number.MAX_SAFE_INTEGER) &&
@@ -660,6 +674,11 @@ const decodeEnvelope = <T>(
   }
   if (!hasCurrentContentVersions(parsed.contentVersions)) {
     return { status: 'incompatible', reason: 'content-version' };
+  }
+  // Earlier autosaves and departure baselines predate the first-tag teaching line.
+  const episode = isRecord(parsed.payload) ? parsed.payload.hidzuEpisode : null;
+  if (isRecord(episode) && isRecord(episode.operation) && !('untaggedCueShown' in episode.operation)) {
+    episode.operation.untaggedCueShown = false;
   }
   if (!payloadGuard(parsed.payload)) return { status: 'incompatible', reason: 'payload' };
   return {

@@ -47,39 +47,3 @@
   width: 100%;
   min-height: 0;
 }
-
-.level0-hud-map__pavement {
-  fill: color-mix(in srgb, var(--ui-blue) 9%, var(--ui-bg));
-}
-
-.level0-hud-map__building {
-  fill: color-mix(in srgb, var(--ui-blue) 20%, var(--ui-bg));
-  stroke: color-mix(in srgb, var(--ui-blue) 38%, transparent);
-}
-
-.level0-hud-map__place {
-  fill: var(--ui-text);
-}
-
-.level0-hud-map__place.is-target {
-  fill: var(--ui-amber);
-}
-
-.level0-hud-map__area {
-  fill: none;
-  stroke: var(--ui-muted);
-}
-
-.level0-hud-map__camera {
-  fill: var(--ui-muted);
-}
-
-.level0-hud-map__label {
-  fill: var(--ui-muted);
-  font-family: var(--ui-mono);
-}
-
-.level0-hud-map__hero {
-  fill: none;
-  stroke: var(--ui-text);
-}
