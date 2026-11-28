@@ -20,7 +20,7 @@ assert.ok(['public', 'service', 'both'].includes(values.route), 'Invalid route')
 const points = {
   safehouse: [564, 553], lira: [645, 594], ban: [817, 437], naila: [428, 842],
   crossing: [880, 438], checkpoint: [998, 388],
-  terminal: [1020, 307], publicGate: [1171, 358], publicMouth: [1186, 330], apron: [1190, 295],
+  terminal: [990, 301], publicGate: [1171, 358], publicMouth: [1186, 330], apron: [1190, 295],
   kioskBack: [1147, 273], serviceStaging: [1060, 315], serviceMouth: [1082, 292],
   locker: [1095, 253],
 };
@@ -121,11 +121,13 @@ async function play(browser, route) {
     assert.deepEqual(await page.evaluate(() => [innerWidth, innerHeight, devicePixelRatio]), [width, height, deviceScaleFactor]);
     const newGame = page.getByTestId('level0-new-game');
     assert.match(await newGame.textContent(), values.uk ? /Нова гра/u : /New game/);
+    const start = performance.now();
     await newGame.click();
     await click('level0-cover-select-confirm');
     await page.locator('[data-scene-ready="true"]').waitFor({ timeout: 120000 });
     const plateWidth = await page.evaluate(() => window.__level0Scene.textures.get('episode:world').getSourceImage().width);
     assert.equal(plateWidth, deviceScaleFactor >= 1.5 ? 3172 : 1586);
+    assert.equal(await page.getByTestId('level0-clock').textContent(), '20:30');
     await answer('begin');
     at('accept the job from Lira');
     await interact(points.lira);
@@ -136,35 +138,47 @@ async function play(browser, route) {
     await interact(service ? points.naila : points.ban);
     await answer('consult');
     await answer('leave');
-    at('wait at the safehouse and depart');
-    if (!service) await walk(points.lira);
-    await interact(points.safehouse);
-    const minute = () => page.evaluate(() => window.__level0Scene.runtime.getRun().worldClock.currentMinute);
-    for (let n = 0; await minute() < (service ? 1320 : 1260); n++) {
-      assert.ok(n < 32, 'Clock did not advance');
-      await click('safehouse-wait');
-      await click('safehouse-confirm');
-    }
-    await click('safehouse-choice-departure');
-    await answer('confirm_departure');
-    await page.waitForFunction(() => window.__level0Scene?.model.operation?.departed && !window.__level0Scene.runtime.isMovementPaused() && document.querySelector('[data-scene-ready="true"]'));
-    await walk(points.lira);
+    await page.waitForFunction(() => window.__level0Scene?.model.operation.departed);
+    const baselineKey = 'the-getaway-level0-august-attempt-baseline-v3';
+    const baseline = await page.evaluate(key => JSON.parse(localStorage.getItem(key))?.payload, baselineKey);
+    const contact = service ? 'naila' : 'brant';
+    assert.ok(baseline?.contacts[contact].consulted && baseline.hidzuEpisode.operation.departed);
+    if (service) await walk(points.lira);
     await walk(points.crossing);
     await walk(points.checkpoint);
+
+    at('loop the logistics cameras');
+    await walk(points.terminal, .15);
+    // The booth shelters this side of the terminal. Start on a visible turn so the service crossing can use this loop.
+    if (service) await waitForPatrolTurn();
+    await page.keyboard.press('e');
+    const loop = page.getByTestId('level0-dialogue-answer-loop');
+    assert.ok(await loop.isEnabled(), 'Camera terminal disabled: ' + await loop.textContent());
+    const terminalCost = await loop.textContent();
+    assert.ok(terminalCost.includes(service ? '2 ' : '3.5 '), 'Incorrect terminal cost: ' + terminalCost);
+    await answer('loop');
+    await page.waitForFunction(() => window.__level0Scene.model.operation.cameraHistory !== 'unused');
+    const remaining = await page.evaluate(() => {
+      const { operation, elapsed } = window.__level0Scene.model;
+      return operation.cameraUntil - elapsed;
+    });
+    assert.ok(remaining > 14 && remaining <= 15);
+    if (!service) await page.waitForFunction(() => window.__level0Scene.runtime.getRun().rpg.paranoiaEvents.some(e => e.sourceId === 'camera.loop' && e.amount === 5));
     if (service) {
       at('cross from the alley when the patrol turns toward the truck');
-      await interact(points.terminal);
-      assert.equal(await page.evaluate(() => window.__level0Scene.model.operation.node), 'camera');
-      await answer('leave');
       await walk(points.serviceStaging);
-      await waitForPatrolTurn();
+      const gapOpen = await page.evaluate(() => window.__level0Scene.eveningConditions().serviceGapOpen);
+      assert.ok(gapOpen, 'Service staging must be open on arrival');
+      console.log(route, 'schedule wait at staging: 0.00 s');
       await walk(points.serviceMouth);
+      console.log(route, 'entry from New Game (s)', ((performance.now() - start) / 1000).toFixed(2));
     } else {
       at('present the delivery slip at the public gate');
       await interact(points.publicGate);
       await answer('public_entry');
       await answer('public_entry');
       await walk(points.publicMouth, 0.22, 'mouse');
+      console.log(route, 'entry from New Game (s)', ((performance.now() - start) / 1000).toFixed(2));
       await walk(points.apron);
       await walk(points.kioskBack);
       assert.equal(await page.evaluate(() => window.__level0Scene.model.operation.publicAuthorized), true,
@@ -195,9 +209,11 @@ async function play(browser, route) {
     assert.ok(!framing.signCovered && framing.relativeZoom <= 1.25,
       'A top capsule covers the HIDZU sign, or the zoom is too close: ' + JSON.stringify(framing));
 
-    if (!service) await waitForPatrolTurn();
+    if (!service) await page.waitForFunction(() => !window.__level0Scene.model.progress.directlyObserved);
     await page.keyboard.press('e');
     await answer('extract');
+    const latch = await page.evaluate(() => window.__level0Scene.runtime.getRun().hidzuEpisode.progress.latchDuration);
+    assert.ok([3.5, 4, 5.5].includes(latch));
     await page.waitForFunction(() => window.__level0Scene.model.operation.medkits);
     at('leave the yard');
     if (service) {
@@ -225,6 +241,16 @@ async function play(browser, route) {
     await click('safehouse-choice-validate');
     await page.locator('[data-testid="level0-ending"][data-ending="success"]').waitFor();
     assert.equal(await page.evaluate(() => window.__level0Scene.model.operation.route), route);
+    at('restart at the first consultation');
+    await click('level0-ending-end');
+    await click('level0-restart-attempt-menu');
+    await page.waitForFunction(() => window.__level0Scene?.model.operation.route === 'unentered' &&
+      !window.__level0Scene.runtime.isMovementPaused());
+    const restored = await page.evaluate(() => window.__level0Scene.runtime.getRun());
+    assert.deepEqual(restored.contacts, baseline.contacts);
+    assert.deepEqual(restored.player.position, baseline.player.position);
+    assert.equal(restored.paranoia, baseline.paranoia);
+    assert.ok(Math.abs(restored.worldClock.currentMinute - baseline.createdAtWorldMinute) < 1);
     assert.deepEqual(errors, []);
     console.log(route, 'PASS', values.size, 'DPR', deviceScaleFactor, values.uk ? 'UK' : 'EN');
   } catch (error) {

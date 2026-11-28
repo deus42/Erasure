@@ -1,6 +1,18 @@
 import type { Level0RunState } from '../runtime/types';
-import { deriveLevel0ParanoiaTier } from './gates';
-import type { Level0ParanoiaEvent, Level0ParanoiaTier } from './types';
+import { deriveLevel0ParanoiaTier, PARANOIA_FLOORS } from './gates';
+import type { Level0ParanoiaEvent } from './types';
+
+export const PARANOIA_CHANGE = {
+  watchedContact: 10, curfew: 10, exposurePerSecond: 6, pursuit: 20,
+  interception: 30, needleLock: 15, unaidedLoop: 5,
+  grounding: -20, rest: -30, cleanEscape: -10,
+} as const;
+
+const CITY_RELIEF: Readonly<Partial<Record<string, number>>> = {
+  'grounding.transit-road-vending-coffee': PARANOIA_CHANGE.grounding,
+  'grounding.market-ring-shrine': PARANOIA_CHANGE.grounding,
+  'relief.difficult_escape': PARANOIA_CHANGE.cleanEscape,
+};
 
 export interface Level0ParanoiaEffectInput {
   eventId: string;
@@ -9,16 +21,11 @@ export interface Level0ParanoiaEffectInput {
   feedbackId: string;
 }
 
-const ANNOUNCED_TIERS: Array<Exclude<Level0ParanoiaTier, 'calm' | 'breakdown'>> = [
-  'uneasy',
-  'shaken',
-  'breaking',
-];
-
-const tierFloor: Record<(typeof ANNOUNCED_TIERS)[number], number> = {
-  uneasy: 40,
-  shaken: 70,
-  breaking: 90,
+export const paranoiaTiersCrossed = (before: number, after: number): Level0ParanoiaEvent['newlyEnteredTiers'] => {
+  const crossed: Level0ParanoiaEvent['newlyEnteredTiers'] = [];
+  if (before < PARANOIA_FLOORS.tense && after >= PARANOIA_FLOORS.tense) crossed.push('tense');
+  if (before < PARANOIA_FLOORS.on_edge && after >= PARANOIA_FLOORS.on_edge) crossed.push('on_edge');
+  return crossed;
 };
 
 const withFailurePause = (run: Level0RunState): Level0RunState['worldClock'] => ({
@@ -40,12 +47,12 @@ export const applyLevel0ParanoiaEffect = (
   if (existing || run.mission === 'L0_FAILED' || run.mission === 'L0_COMPLETE') {
     return { run, event: existing ?? null, applied: false };
   }
+  // The episode ledger owns the balance for the two existing city relief actions.
+  const amount = CITY_RELIEF[input.sourceId] ?? input.amount;
   const before = run.paranoia;
-  const after = Math.max(0, Math.min(100, Math.round(before + input.amount)));
+  const after = Math.max(0, Math.min(100, Math.round(before + amount)));
   if (after === before) return { run, event: null, applied: false };
-  const newlyEnteredTiers = input.amount > 0
-    ? ANNOUNCED_TIERS.filter((tier) => before < tierFloor[tier] && after >= tierFloor[tier])
-    : [];
+  const newlyEnteredTiers = paranoiaTiersCrossed(before, after);
   const event: Level0ParanoiaEvent = {
     eventId: input.eventId,
     sourceId: input.sourceId,

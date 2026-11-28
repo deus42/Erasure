@@ -1,16 +1,16 @@
 import { AUGUST_ANCHORS, AUGUST_HIDES } from './augustGeometry';
 import { createNextState } from '@reduxjs/toolkit';
-import { level0Available, level0ContactPassed } from './eveningTimetable';
+import { EVENING_COST, level0Available, level0ContactPassed } from './eveningTimetable';
 import { applyLevel0GroundingAction, applyLevel0DifficultEscapeRelief } from '../city/grounding';
 import { createHidzuNetwork, isHidzuRestrictedPoint, type HidzuNetwork } from './hidzuNetwork';
 import type { Level0RunState } from '../runtime/types';
-import type { Level0AbilityId, Level0GateId } from '../rpg/types';
-import { commitLevel0GateVerdict, LEVEL0_GATE_CATALOG, resolveLevel0Gate, resolveLevel0AbilityState, deriveLevel0ParanoiaTier } from '../rpg/gates';
+import type { Level0AbilityId, Level0GateId, Level0ParanoiaTier } from '../rpg/types';
+import { commitLevel0GateVerdict, LEVEL0_GATE_CATALOG, resolveLevel0Gate, resolveLevel0AbilityState, playableParanoiaState, deriveLevel0ParanoiaTier } from '../rpg/gates';
 import { synchronizeLevel0ResearchState } from '../rpg/research';
 import { applyClockResult } from '../runtime/safehouse';
 import { acquirePauseOwner, releasePauseOwner, jumpWorldClockMinutes } from '../runtime/worldClock';
-import { applyLevel0ParanoiaEffect } from '../rpg/paranoia';
-import { createHidzuEpisode, episodeSightDistance, type HidzuEpisodeState } from './hidzuEpisode';
+import { applyLevel0ParanoiaEffect, PARANOIA_CHANGE } from '../rpg/paranoia';
+import { createHidzuEpisode, LATCH_SECONDS, episodeSightDistance, type HidzuEpisodeState } from './hidzuEpisode';
 import type { WorldPoint } from '../layout/types';
 
 export const OPERATION_CHOICE = 'hidzu-operation:choice';
@@ -111,7 +111,7 @@ function stress(run:Level0RunState,amount:number,source:string):Level0RunState {
 }
 function observedContact(run:Level0RunState,contact:'lira'|'brant'|'naila'):Level0RunState {
   if(!run.surveillance.directlyObserved)return run;
-  return applyLevel0ParanoiaEffect(run,{eventId:`contact.${contact}.observed`,amount:5,
+  return applyLevel0ParanoiaEffect(run,{eventId:`contact.${contact}.observed`,amount:PARANOIA_CHANGE.watchedContact,
     sourceId:run.hidzuEpisode!.operation!.network.witnessedSource??'security.human',feedbackId:`contact.${contact}.observed`}).run;
 }
 function networkStress(run:Level0RunState,id:string,amount:number,sourceId:string):Level0RunState {
@@ -157,7 +157,7 @@ function applyOperationChoice(run: Level0RunState, choice: string): Level0RunSta
       op.accepted=true;next.mission='L0_PREPARATION';next.contacts.lira.consulted=true;
       for(const id of ['fact.lira.medkits_seized','fact.lira.public_entrance','fact.lira.curfew_service_side','fact.lira.midnight_deadline','fact.lira.passage_bargain'])fact(next,id,'lira');
       for(const id of ['contact.naila','contact.brant','site.hidzu'])if(!next.mapKnowledge.discoveredLocationIds.includes(id))next.mapKnowledge.discoveredLocationIds.push(id);
-      record(next,'mission.accepted','Recover clinic medicine for passage before midnight');ep.feedback='operation.prepare';next=advance(observedContact(next,'lira'),15);return close();
+      record(next,'mission.accepted','Recover clinic medicine for passage before midnight');ep.feedback='operation.prepare';next=advance(observedContact(next,'lira'),EVENING_COST.contact);return close();
     }
     if(choice==='handoff'&&op.medkits&&!next.completion.medkitsReturned&&operationClear(next)){
       next.completion.medkitsReturned=true;next.safehouse.transitCredentialState='issued';next.mission='L0_TRANSIT_VALIDATION';
@@ -177,7 +177,7 @@ function applyOperationChoice(run: Level0RunState, choice: string): Level0RunSta
     const gateId=node==='naila'?'gate.naila_opsec':'gate.brant_credibility';
     commitOperationGate(next,gateId);
     record(next,`contact.${node}`,'Consulted');ep.feedback=`operation.${node}`;
-    next=advance(observedContact(next,node),15);
+    next=advance(observedContact(next,node),EVENING_COST.contact);
     return setOperationNode(next,node);
   }
   if(node==='safehouse'){
@@ -194,11 +194,16 @@ function applyOperationChoice(run: Level0RunState, choice: string): Level0RunSta
     op.network.verificationSeconds=null;op.network.verificationOrigin=null;op.network.verificationState='accepted';
     op.publicAuthorized=true;op.route='public';ep.gateChecked=true;
     record(next,'route.public','Ten-minute delivery check accepted');ep.feedback='operation.public';
-    next=advance(next,10);return setOperationNode(next,null);
+    next=advance(next,EVENING_COST.publicCheck);return setOperationNode(next,null);
   }
   if(node==='cache'&&op.departed){
     if(choice==='extract'&&!op.medkits&&operationClear(next)){
-      ep.phase='infiltrate';ep.feedback='episode.extracting';ep.progress={...ep.progress,extractionSeconds:0};record(next,'cache.started','Explicit six-second extraction');return close();
+      const latchDuration = LATCH_SECONDS[playableParanoiaState(next.paranoia)];
+      ep.phase = 'infiltrate';
+      ep.feedback = 'episode.extracting';
+      ep.progress = { ...ep.progress, extractionSeconds: 0, latchDuration };
+      record(next, 'cache.started', `Locker latch, ${latchDuration} seconds`);
+      return close();
     }
     if(choice==='manifest'){fact(next,'fact.cache.manifest_present','manifest');return setOperationNode(next,'manifest');}
   }
@@ -221,10 +226,13 @@ function applyOperationChoice(run: Level0RunState, choice: string): Level0RunSta
   if(node==='blend'&&choice==='blend'&&!next.surveillance.directlyObserved&&!next.worldClock.curfewActive&&hasLitAbility(next,'ability.blend_in')){
     op.network.blending=true;record(next,'context.blend','Waiting credibly in the transit queue');ep.feedback='operation.blending';return close();
   }
-  if(node==='camera'&&choice==='loop'&&level0Available('terminal.camera_loop',next.worldClock.currentMinute)&&level0ContactPassed(next,'naila')&&op.departed&&op.cameraHistory==='unused'&&hasLitAbility(next,'ability.terminal_craft')&&operationClear(next)){
-    commitOperationGate(next,'gate.camera_loop');commitOperationGate(next,'gate.camera_trace');
-    op.cameraStartClean=true;
-    op.cameraStartingSeconds=0;record(next,'camera.started','Three-second live terminal access');ep.feedback='operation.camera_start';return close();
+  if (node === 'camera' && choice === 'loop' && op.departed && op.cameraHistory === 'unused' &&
+      level0Available('terminal.camera_loop', next.worldClock.currentMinute) && operationClear(next)) {
+    op.cameraStartClean = level0ContactPassed(next, 'naila');
+    op.cameraStartingSeconds = 0;
+    record(next, 'camera.started', 'Live terminal access');
+    ep.feedback = 'operation.camera_start';
+    return close();
   }
   if(node==='interception'){
     if(choice==='escape'&&!canPhysicallyEscape(next)){
@@ -239,7 +247,7 @@ function applyOperationChoice(run: Level0RunState, choice: string): Level0RunSta
     }else if(choice==='evade'&&hasLitAbility(next,'ability.slip_away')){
       commitOperationGate(next,'gate.intercept_evasion');record(next,'interception.evasion','Five-minute supported evasion');next=advance(next,5);
     }else if(choice==='escape'){
-      record(next,'interception.escape','Ten minutes and increased Paranoia; escape remains live');next=stress(advance(next,10),20,'interception.escape');
+      record(next,'interception.escape','Ten minutes and increased Paranoia; escape remains live');next=stress(advance(next,10),PARANOIA_CHANGE.interception,'interception.escape');
     }else return run;
     if(next.mission==='L0_FAILED')return next;
     const live=next.hidzuEpisode!;live.phase=live.operation!.medkits?'return':'infiltrate';live.suspicion=65;
@@ -291,13 +299,18 @@ export function syncOperation(run:Level0RunState,episode:HidzuEpisodeState):Leve
     refreshOperationObjectives(next);
     return next;
   }
-  if(op.cameraHistory!=='unused'&&previous?.operation?.cameraHistory==='unused')record(next,'camera.loop',op.cameraHistory);
+  if (op.cameraHistory !== 'unused' && previous?.operation.cameraHistory === 'unused') {
+    record(next, 'camera.loop', op.cameraHistory);
+    if (!op.cameraStartClean) next = stress(next, PARANOIA_CHANGE.unaidedLoop, 'camera.loop');
+  }
+  if (next.mission === 'L0_FAILED') return next;
   if((op.medkits&&!previous?.operation?.medkits)||(ep.phase==='return'&&!op.medkits)){op.medkits=true;next.mission='L0_MEDKITS_SECURED';record(next,'medkits.secured','Case removed from locker');ep.feedback='operation.return';}
   if(op.network.verificationState==='incomplete'&&previous?.operation?.network.verificationState!=='incomplete'){record(next,'verification.incomplete','Left committed verification lane');ep.feedback='operation.incomplete';}
   if(op.network.needleVerified&&!previous?.operation?.network.needleVerified){
-    record(next,'needle.verified','Confirmed local mobile verification');next=networkStress(next,'needle.verified',5,'needle');
+    record(next,'needle.verified','Confirmed local mobile verification');next=networkStress(next,'needle.verified',PARANOIA_CHANGE.needleLock,'needle');
   }
-  if(next.surveillance.level==='pursuit'&&run.surveillance.level!=='pursuit')next=networkStress(next,'pursuit.start',10,op.network.witnessedSource??'security.human');
+  if(next.surveillance.level==='pursuit'&&run.surveillance.level!=='pursuit')next=networkStress(next,'pursuit.start',PARANOIA_CHANGE.pursuit,op.network.witnessedSource??'security.human');
+  if (next.mission === 'L0_FAILED') return next;
   if(op.medkits&&ep.progress?.directlyObserved&&(!previous?.operation?.medkits||op.network.sightings.length>(previous?.operation?.network.sightings.length??0))&&!op.events.some(event=>event.id==='cache.witnessed'))record(next,'cache.witnessed','Protected shipment observed outside its locker');
   if (next.worldClock.curfewActive && op.network.blending) {
     op.network = { ...op.network, blending: false };
@@ -309,7 +322,7 @@ export function syncOperation(run:Level0RunState,episode:HidzuEpisodeState):Leve
   op.peakParanoia=Math.max(op.peakParanoia,next.paranoia);
   if(ep.phase==='captured'&&previous?.phase!=='captured'){
     op.interceptions++;ep.feedback='operation.interception';record(next,'interception','Security reached the protagonist');
-    next=networkStress(next,'interception.start',10,'security.human');op.peakParanoia=Math.max(op.peakParanoia,next.paranoia);
+    next=networkStress(next,'interception.start',PARANOIA_CHANGE.interception,'security.human');op.peakParanoia=Math.max(op.peakParanoia,next.paranoia);
     if (next.mission === 'L0_FAILED') {
       refreshOperationObjectives(next);
       return next;
@@ -333,11 +346,11 @@ export const operationBeat = (run:Level0RunState,uk:boolean):string => {
   const op=run.hidzuEpisode?.operation;
   if(!op)return '';
   const pair=!op.accepted?['Meet Lira at the crossing','Зустріньте Ліру біля переходу']:
-    !op.departed?['Prepare, then confirm departure at the safehouse','Підготуйтеся й підтвердьте вихід у сховку']:
+    !op.departed?['Consult Ban or Naila','Поговоріть із Баном або Найлою']:
     !op.medkits?['Recover the medkits from HIDZU','Заберіть аптечки в HIDZU']:
     !run.completion.medkitsReturned?['Return the medkits to Lira','Передайте аптечки Лірі']:
     !run.completion.transitValidated?['Validate passage at the safehouse before midnight','Підтвердьте транзит у сховку до півночі']:
     ['Passage secured · Tokyo operation complete','Транзит підтверджено · операцію завершено'];
   return pair[uk?1:0];
 };
-export const operationTier = (run:Level0RunState):string => deriveLevel0ParanoiaTier(run.paranoia);
+export const operationTier = (run: Level0RunState): Level0ParanoiaTier => deriveLevel0ParanoiaTier(run.paranoia);

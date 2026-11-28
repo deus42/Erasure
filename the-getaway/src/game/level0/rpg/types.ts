@@ -20,16 +20,13 @@ export type Level0AbilityId =
   | 'ability.slip_away'
   | 'ability.quiet_feet';
 
-export type Level0ParanoiaTier =
-  | 'calm'
-  | 'uneasy'
-  | 'shaken'
-  | 'breaking'
-  | 'breakdown';
+export const PLAYABLE_PARANOIA_STATES = ['calm', 'tense', 'on_edge'] as const;
+export type PlayableParanoiaState = typeof PLAYABLE_PARANOIA_STATES[number];
+export type Level0ParanoiaTier = PlayableParanoiaState | 'breakdown';
 
 export interface Level0AbilityDefinition {
   id: Level0AbilityId;
-  tag: 'hardened' | { fragile: 'uneasy' | 'shaken' };
+  tag: 'hardened' | { fragile: 'tense' };
 }
 
 export type Level0ResearchOptionId =

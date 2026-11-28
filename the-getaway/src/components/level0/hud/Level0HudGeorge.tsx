@@ -11,7 +11,7 @@ import './Level0HudGeorge.css';
 const STAGE_LINE_MINUTES = 10;
 // A new line stays on screen this long, then fades; G or the dossier repeat it.
 const TOAST_VISIBLE_MS = 7000;
-const SHORT_TIERS: ReadonlySet<Level0ParanoiaTier> = new Set(['shaken', 'breaking', 'breakdown']);
+const SHORT_TIERS: ReadonlySet<Level0ParanoiaTier> = new Set(['on_edge', 'breakdown']);
 
 const firstSentence = (text: string): string => /^.*?[.!?](?=\s|$)/.exec(text)?.[0] ?? text;
 // Feedback copy is written as a transcript line; the toast header already names George.

@@ -1,9 +1,10 @@
+import { AUGUST_ANCHORS, AUGUST_POST } from '../episode/augustGeometry';
 import { resumeHidzuEpisode } from '../episode/hidzuEpisode';
-import { applyEveningClockRules } from '../episode/eveningTimetable';
+import { EVENING_COST, applyEveningClockRules } from '../episode/eveningTimetable';
 import { LEVEL0_LAYOUT_CONTRACT } from '../../../content/levels/level0/layoutContract';
 import { validateLevel0CoverSelection } from '../rpg/creation';
 import { deriveLevel0ParanoiaTier } from '../rpg/gates';
-import { applyLevel0ParanoiaEffect } from '../rpg/paranoia';
+import { applyLevel0ParanoiaEffect, PARANOIA_CHANGE } from '../rpg/paranoia';
 import {
   LEVEL0_RESEARCH_CATALOG,
   applyLevel0Research,
@@ -223,7 +224,7 @@ export const applySafehouseWait = (run: Level0RunState): SafehouseEffectResult =
   if (!availability.available) {
     return { applied: false, run, blockedReasonId: availability.blockedReasonId, clockEventIds: [] };
   }
-  const clockResult = jumpWorldClockMinutes(run.worldClock, 30, run.completion);
+  const clockResult = jumpWorldClockMinutes(run.worldClock, EVENING_COST.wait, run.completion);
   return {
     applied: true,
     run: recordSafehouseAction(applyClockResult(run, clockResult), 'wait'),
@@ -236,12 +237,12 @@ export const applySafehouseRest = (run: Level0RunState): SafehouseEffectResult =
   if (!availability.available) {
     return { applied: false, run, blockedReasonId: availability.blockedReasonId, clockEventIds: [] };
   }
-  const clockResult = jumpWorldClockMinutes(run.worldClock, 30, run.completion);
+  const clockResult = jumpWorldClockMinutes(run.worldClock, EVENING_COST.preparation, run.completion);
   let recovered = applyClockResult(run, clockResult);
   if (recovered.mission !== 'L0_FAILED' && recovered.paranoia > 0) {
     recovered = applyLevel0ParanoiaEffect(recovered, {
       eventId: `safehouse.rest.paranoia.${recovered.worldClock.currentMinute}`,
-      amount: -15,
+      amount: PARANOIA_CHANGE.rest,
       sourceId: 'safehouse.rest',
       feedbackId: 'paranoia.safehouse_rest',
     }).run;
@@ -335,12 +336,22 @@ const projectOperationAttemptBaseline = (run: Level0RunState): OperationAttemptB
   completion: run.completion,
 });
 
+const APPROACH_RADIUS = 1.1;
+const departureApproaches = [AUGUST_ANCHORS.gate, AUGUST_ANCHORS.camera, ...AUGUST_POST.serviceMouth.polygon];
+
+export const reachedStreetDeparture = (run: Level0RunState): boolean => {
+  if (run.mission !== 'L0_PREPARATION' || run.safehouse.operationAttemptBaselineCreated) return false;
+  if (run.contacts.brant.consulted || run.contacts.naila.consulted) return true;
+  const { position } = run.player;
+  return departureApproaches.some(anchor => Math.hypot(position.x - anchor.x, position.y - anchor.y) <= APPROACH_RADIUS);
+};
+
 export const departLevel0Operation = (
   run: Level0RunState,
   position: { x: number; y: number }
 ): { run: Level0RunState; baseline: OperationAttemptBaseline | null; created: boolean } => {
   const availability = evaluateSafehouseAction(run, 'depart');
-  if (!availability.available) return { run, baseline: null, created: false };
+  if (!availability.available && !reachedStreetDeparture(run)) return { run, baseline: null, created: false };
   const departedRun: Level0RunState = {
     ...run,
     mission: 'L0_OPERATION_DEPARTED',

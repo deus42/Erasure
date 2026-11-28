@@ -1,12 +1,11 @@
 import { interactOperation, syncOperation, createHidzuOperation, setOperationNode, type OperationNode, type OperationAnchor } from '../game/level0/episode/hidzuOperation';
 import { chooseLevel0DialogueOption } from '../game/level0/episode/dialogueGraphActions';
-import { HIDZU_EXPOSURE_PARANOIA_PER_SECOND } from '../game/level0/episode/hidzuNetwork';
 import { applyEveningClockRules } from '../game/level0/episode/eveningTimetable';
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { HidzuEpisodeState } from '../game/level0/episode/hidzuEpisode';
 import { LEVEL0_LAYOUT_CONTRACT } from '../content/levels/level0/layoutContract';
 import type { WorldPoint } from '../game/level0/layout/types';
-import { applyLevel0ParanoiaEffect } from '../game/level0/rpg/paranoia';
+import { applyLevel0ParanoiaEffect, PARANOIA_CHANGE } from '../game/level0/rpg/paranoia';
 import {
   applySafehouseResearch,
   applySafehouseRest,
@@ -106,7 +105,7 @@ const level0RuntimeSlice = createSlice({
       state.run = syncOperation(state.run, episode);
       const samples=Math.floor(episode.operation.network.exposureSeconds)-Math.floor(priorExposure);
       if(samples>0){
-        const pressure=applyLevel0ParanoiaEffect(state.run,{eventId:`surveillance.exposure.v2.${Math.floor(episode.operation.network.exposureSeconds)}`,amount:samples*HIDZU_EXPOSURE_PARANOIA_PER_SECOND,sourceId:episode.operation.network.witnessedSource??'security.human',feedbackId:'paranoia.surveillance'});
+        const pressure=applyLevel0ParanoiaEffect(state.run,{eventId:`surveillance.exposure.v2.${Math.floor(episode.operation.network.exposureSeconds)}`,amount:samples*PARANOIA_CHANGE.exposurePerSecond,sourceId:episode.operation.network.witnessedSource??'security.human',feedbackId:'paranoia.surveillance'});
         state.run=pressure.run;
       }
       const eventIds=state.run.rpg.paranoiaEvents.slice(priorEvents).map(event=>event.eventId);
@@ -247,7 +246,12 @@ const level0RuntimeSlice = createSlice({
         : result.blockedReasonId ?? 'research.blocked';
     },
     commitLevel0Departure: (state, action: PayloadAction<Level0RunState>) => {
-      state.run = action.payload;
+      const contact = state.run?.hidzuEpisode?.operation.node;
+      // The stored checkpoint is on the street. Let the player finish reading
+      // the current contact’s reply after automatic departure.
+      state.run = contact === 'brant' || contact === 'naila'
+        ? setOperationNode(action.payload, contact)
+        : action.payload;
       state.feedbackId = 'safehouse.departure.complete';
       state.feedbackParanoiaEventIds = [];
       state.clockEventIds = [];

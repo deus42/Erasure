@@ -1,3 +1,4 @@
+import { EVENING_COST } from '../episode/eveningTimetable';
 import type {
   Level0AbilityId,
   Level0ResearchOptionId,
@@ -7,7 +8,7 @@ import type {
 export interface Level0ResearchOption {
   id: Level0ResearchOptionId;
   requiredFactId: string;
-  worldMinuteCost: 30;
+  worldMinuteCost: typeof EVENING_COST.preparation;
   grantedAbilityId: Level0AbilityId;
 }
 
@@ -15,13 +16,13 @@ export const LEVEL0_RESEARCH_CATALOG: Record<Level0ResearchOptionId, Level0Resea
   'research.naila_camera_topology': {
     id: 'research.naila_camera_topology',
     requiredFactId: 'fact.naila.camera_topology',
-    worldMinuteCost: 30,
+    worldMinuteCost: EVENING_COST.preparation,
     grantedAbilityId: 'ability.terminal_craft',
   },
   'research.brant_delivery_protocol': {
     id: 'research.brant_delivery_protocol',
     requiredFactId: 'fact.brant.delivery_protocol',
-    worldMinuteCost: 30,
+    worldMinuteCost: EVENING_COST.preparation,
     grantedAbilityId: 'ability.steady_voice',
   },
 };

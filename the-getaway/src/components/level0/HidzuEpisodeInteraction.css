@@ -4,3 +4,48 @@
   margin-top: calc(var(--hud-u, 1px) * 8);
   color: var(--ui-blue);
 }
+
+/* Dossier: the evening timetable beside the known-places map, so both sit in one screen. */
+.hidzu-interaction__dossier {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: max(12px, calc(var(--hud-u, 1px) * 20));
+}
+
+.hidzu-interaction__dossier .hidzu-interaction__map {
+  margin-top: 0;
+}
+
+@media (max-width: 720px) {
+  .hidzu-interaction__dossier {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.hidzu-interaction__timetable h3 {
+  font-size: inherit;
+  margin: 0 0 0.25em;
+}
+.hidzu-interaction__timetable ul {
+  font-size: 0.875em;
+  line-height: 1.4;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.hidzu-interaction__timetable li {
+  display: grid;
+  grid-template-columns: 6.8em 1fr;
+  column-gap: 0.5em;
+  padding-inline-start: 0.45em;
+  border-inline-start: 2px solid transparent;
+  font-variant-numeric: tabular-nums;
+}
+.hidzu-interaction__timetable [aria-current='time'] {
+  border-color: var(--ui-blue);
+  font-weight: 600;
+}
+.hidzu-interaction__timetable [data-past='true'] {
+  opacity: 0.55;
+}

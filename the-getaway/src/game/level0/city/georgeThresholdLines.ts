@@ -3,19 +3,15 @@ import type { Level0CityCopy } from './routeNames';
 
 type AnnouncedTier = Exclude<Level0ParanoiaTier, 'calm' | 'breakdown'>;
 
-// T10A-authored George lines, one per 40/70/90 tier entry. George states the
+// T10A-authored George lines, one per playable threshold. George states the
 // change and what it costs; he never navigates for the player and never grants
 // relief himself. Numberless per the tier-gauge rule.
 export const LEVEL0_GEORGE_THRESHOLD_LINES: Record<AnnouncedTier, Level0CityCopy> = {
-  uneasy: {
+  tense: {
     en: 'Your breathing changed. Fragile habits slip first — plan around what stays steady.',
     uk: 'Ваше дихання змінилося. Крихкі навички зраджують першими — плануйте довкола того, що лишається стійким.',
   },
-  shaken: {
-    en: 'You are carrying too much of this street. More of you is locked than you think.',
-    uk: 'Ви несете на собі забагато цієї вулиці. Заблоковано більше, ніж вам здається.',
-  },
-  breaking: {
+  on_edge: {
     en: 'Listen to me. One more push and you will not come back from it. Find a quiet minute.',
     uk: 'Послухайте мене. Ще один поштовх — і ви не повернетеся. Знайдіть тиху хвилину.',
   },
@@ -39,8 +35,7 @@ export const getGeorgeThresholdLine = (
   event: Level0ParanoiaEvent,
   ukrainian: boolean
 ): string | null => {
-  const lines = (event.newlyEnteredTiers as AnnouncedTier[])
-    .filter((tier) => tier in LEVEL0_GEORGE_THRESHOLD_LINES)
+  const lines = event.newlyEnteredTiers
     .filter((tier) => isFirstAnnouncementOf(run, event, tier))
     .map((tier) =>
       ukrainian

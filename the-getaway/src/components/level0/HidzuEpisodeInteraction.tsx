@@ -1,3 +1,5 @@
+import { EVENING, LEVEL0_EVENING_TIMETABLE } from '../../game/level0/episode/eveningTimetable';
+import { EPISODE_PATROL_CYCLE_SECONDS } from '../../game/level0/episode/hidzuEpisode';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { operationKnownMarkers } from '../../game/level0/episode/hidzuKnowledge';
 import { OPERATION_CHOICE } from '../../game/level0/episode/hidzuOperation';
@@ -9,6 +11,43 @@ import {
 } from '../../game/level0/episode/dialogueView';
 import Level0DialogueWindow from './dialogue/Level0DialogueWindow';
 import './HidzuEpisodeInteraction.css';
+
+const schedule = LEVEL0_EVENING_TIMETABLE;
+const dossierWindows = [
+  { ...schedule['contact.lira'], en: 'Lira · safehouse', uk: 'Ліра · сховок' },
+  { ...schedule['contact.brant'], en: 'Ban', uk: 'Бан' },
+  { ...schedule['contact.naila'], en: 'Naila · café · queue', uk: 'Найла · кафе · черга' },
+  { ...schedule['route.public_check'], en: 'Delivery gate', uk: 'Пост доставок' },
+  { ...schedule['route.service_gap'], en: 'Service gap · terminal', uk: 'Службовий прохід · термінал' },
+  { ...schedule['needle.active'], en: 'Curfew · Needle', uk: 'Комендантська · Needle' },
+  { from: EVENING.lastTrain, en: 'Last train', uk: 'Останній потяг' },
+  { from: EVENING.ledgerCloses, en: 'Ledger closes', uk: 'Реєстр закривається' },
+  { ...schedule['patrol.cycle_26s'], en: `Patrol · ${EPISODE_PATROL_CYCLE_SECONDS} s`, uk: `Патруль · ${EPISODE_PATROL_CYCLE_SECONDS} с` },
+];
+
+const clockTime = (minute: number): string =>
+  `${Math.floor(minute / 60)}:${String(minute % 60).padStart(2, '0')}`;
+
+function DossierTimetable({ minute, uk }: { minute: number; uk: boolean }) {
+  return (
+    <section className="hidzu-interaction__timetable">
+      <h3>{uk ? 'Розклад вечора' : 'Evening timetable'}</h3>
+      <ul>
+        {dossierWindows.map(row => {
+          const until = 'until' in row ? row.until : undefined;
+          const past = minute >= (until ?? row.from + 1);
+          const current = minute >= row.from && !past;
+          return (
+            <li key={row.en} data-past={past} aria-current={current ? 'time' : undefined}>
+              <time>{clockTime(row.from)}{until && `–${clockTime(until)}`}</time>
+              <span>{uk ? row.uk : row.en}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
 
 interface PendingReply {
   answer: Level0DialogueAnswer;
@@ -96,7 +135,9 @@ export function HidzuEpisodeInteraction({ ukrainian, run }: { ukrainian: boolean
       ukrainian={ukrainian}
       minute={run?.worldClock.currentMinute ?? 0}
       onAnswer={onAnswer}
-      aside={map}
+      aside={node === 'dossier'
+        ? <div className="hidzu-interaction__dossier"><DossierTimetable minute={run.worldClock.currentMinute} uk={ukrainian} />{map}</div>
+        : map}
     />
   );
 }

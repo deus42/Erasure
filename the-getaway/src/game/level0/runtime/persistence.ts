@@ -1,7 +1,9 @@
+import { paranoiaTiersCrossed } from '../rpg/paranoia';
+import { PLAYABLE_PARANOIA_STATES } from '../rpg/types';
 import { onApron } from '../episode/augustGeometry';
-import { OPERATION_NODES, OPERATION_ANCHORS, operationNear } from '../episode/hidzuOperation';
+import { OPERATION_NODES } from '../episode/hidzuOperation';
 import { LEVEL0_LAYOUT_CONTRACT } from '../../../content/levels/level0/layoutContract';
-import { HIDZU_EPISODE_VERSION, EPISODE_EXTRACTION_SECONDS, EPISODE_SEARCH_SECONDS, EPISODE_PURSUIT_RECOVERY_SECONDS, EPISODE_PATROL_CYCLE_SECONDS, episodeWalkable, type HidzuEpisodeState } from '../episode/hidzuEpisode';
+import { HIDZU_EPISODE_VERSION, LATCH_SECONDS, cameraAccessSeconds, EPISODE_SEARCH_SECONDS, EPISODE_PURSUIT_RECOVERY_SECONDS, EPISODE_PATROL_CYCLE_SECONDS, episodeWalkable, type HidzuEpisodeState } from '../episode/hidzuEpisode';
 import type { WorldPoint } from '../layout/types';
 import { LEVEL0_COVER_CATALOG, isLevel0CoverId } from '../rpg/creation';
 import {
@@ -268,13 +270,6 @@ const isAbilities = (value: unknown, identity: unknown, facts: unknown, rpg: unk
   return true;
 };
 
-const expectedTierEntries = (before: number, after: number): string[] =>
-  after > before
-    ? ([['uneasy', 40], ['shaken', 70], ['breaking', 90]] as const)
-      .filter(([, floor]) => before < floor && after >= floor)
-      .map(([tier]) => tier)
-    : [];
-
 const isParanoiaLedger = (
   value: unknown,
   expectedParanoia: number,
@@ -305,7 +300,7 @@ const isParanoiaLedger = (
       !['captured-in-baseline', 'discard-on-restart'].includes(String(event.attemptTreatment)) ||
       !isUniqueStringArray(event.newlyEnteredTiers) ||
       JSON.stringify(event.newlyEnteredTiers) !==
-        JSON.stringify(expectedTierEntries(Number(event.before), Number(event.after)))) {
+        JSON.stringify(paranoiaTiersCrossed(Number(event.before), Number(event.after)))) {
       return { valid: false, announced: [] };
     }
     if (!baselineCreated && event.attemptTreatment !== 'captured-in-baseline') {
@@ -344,7 +339,7 @@ const isGateResolutions = (value: unknown, currentWorldMinute: number): boolean 
       raw.presentation !== 'result' || !isNonEmptyString(raw.attemptKey) ||
       attempts.has(raw.attemptKey) || !isFiniteNumber(raw.resolvedAtWorldMinute) ||
       raw.resolvedAtWorldMinute < 0 || raw.resolvedAtWorldMinute > currentWorldMinute ||
-      !['calm', 'uneasy', 'shaken', 'breaking'].includes(String(raw.paranoiaTier))) return false;
+      !PLAYABLE_PARANOIA_STATES.some((tier) => tier === raw.paranoiaTier)) return false;
     const requirement = LEVEL0_GATE_CATALOG[raw.gateId as keyof typeof LEVEL0_GATE_CATALOG];
     if (raw.abilityId !== requirement.abilityPath || raw.factId !== requirement.factPath ||
       raw.costedPathId !== requirement.costedPath) return false;
@@ -521,9 +516,10 @@ const deadlineRequirements = (completion: Level0RunState['completion']): Level0D
 };
 
 const isEpisodeProgress = (value: unknown): boolean =>
-  isRecord(value) && hasExactKeys(value, ['historyRecorded','conversation','extractionSeconds','routeKnown','patrolKnown','directlyObserved','wasDetected','recoveries','interruptions','attempt']) &&
+  isRecord(value) && hasExactKeys(value, ['historyRecorded','conversation','extractionSeconds','latchDuration','routeKnown','patrolKnown','directlyObserved','wasDetected','recoveries','interruptions','attempt']) &&
   (value.conversation === null || value.conversation === 'operation') &&
-  (value.extractionSeconds === null || (isFiniteNumber(value.extractionSeconds) && value.extractionSeconds >= 0 && value.extractionSeconds < EPISODE_EXTRACTION_SECONDS)) &&
+  isFiniteNumber(value.latchDuration) && Object.values(LATCH_SECONDS).some(seconds => seconds === value.latchDuration) &&
+  (value.extractionSeconds === null || (isFiniteNumber(value.extractionSeconds) && value.extractionSeconds >= 0 && value.extractionSeconds < value.latchDuration)) &&
   ['historyRecorded','routeKnown','patrolKnown','directlyObserved','wasDetected'].every(key => typeof value[key] === 'boolean') &&
   ['recoveries','interruptions','attempt'].every(key => isFiniteNumber(value[key]) && Number.isInteger(value[key]) && value[key] >= (key === 'attempt' ? 1 : 0));
 
@@ -553,7 +549,7 @@ const isHidzuOperation = (value: unknown): boolean =>
   ['unknown','naila_warning','manifest_recognized','manifest_copied'].includes(String(value.evidence)) &&
   ['unused','clean','traced'].includes(String(value.cameraHistory)) &&
   isFiniteNumber(value.cameraUntil) && value.cameraUntil >= 0 &&
-  typeof value.cameraStartClean==='boolean' && (value.cameraStartingSeconds===null || isFiniteNumber(value.cameraStartingSeconds)&&value.cameraStartingSeconds>=0&&value.cameraStartingSeconds<3) &&
+  typeof value.cameraStartClean==='boolean' && (value.cameraStartingSeconds===null || isFiniteNumber(value.cameraStartingSeconds)&&value.cameraStartingSeconds>=0&&value.cameraStartingSeconds<cameraAccessSeconds(value.cameraStartClean)) &&
   ['unentered','public','service'].includes(String(value.route)) &&
   ['clear','suspicious','pursuit'].includes(String(value.peakNetwork)) && isIntegerInRange(value.peakParanoia,0,100) &&
   isIntegerInRange(value.interceptions,0,Number.MAX_SAFE_INTEGER) &&
@@ -608,7 +604,7 @@ const isOperationAttemptBaseline = (value: unknown): value is OperationAttemptBa
     !isFiniteNumber(value.createdAtWorldMinute) ||
     value.createdAtWorldMinute !== (value.worldClock as Record<string, unknown>).currentMinute ||
     (value.safehouse as Record<string, unknown>).operationAttemptBaselineCreated !== true) return false;
-  return isHidzuEpisode(value.hidzuEpisode) && value.hidzuEpisode.operation?.departed === true && operationNear(value.hidzuEpisode.position, OPERATION_ANCHORS.safehouse, 2);
+  return isHidzuEpisode(value.hidzuEpisode) && value.hidzuEpisode.operation?.departed === true;
 };
 
 const normalizeBaseline = (baseline: OperationAttemptBaseline): OperationAttemptBaseline => ({

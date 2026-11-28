@@ -7,12 +7,13 @@ import type {
   Level0GateRequirement,
   Level0GateVerdict,
   Level0ParanoiaTier,
+  PlayableParanoiaState,
 } from './types';
 
-const fragile = (
-  id: Level0AbilityId,
-  locksAt: 'uneasy' | 'shaken'
-): Level0AbilityDefinition => ({ id, tag: { fragile: locksAt } });
+const fragile = (id: Level0AbilityId): Level0AbilityDefinition => ({
+  id,
+  tag: { fragile: 'tense' },
+});
 
 const hardened = (id: Level0AbilityId): Level0AbilityDefinition => ({
   id,
@@ -20,39 +21,36 @@ const hardened = (id: Level0AbilityId): Level0AbilityDefinition => ({
 });
 
 export const LEVEL0_ABILITY_CATALOG: Record<Level0AbilityId, Level0AbilityDefinition> = {
-  'ability.read_people': fragile('ability.read_people', 'uneasy'),
-  'ability.negotiate': fragile('ability.negotiate', 'uneasy'),
-  'ability.blend_in': fragile('ability.blend_in', 'uneasy'),
-  'ability.steady_voice': fragile('ability.steady_voice', 'uneasy'),
-  'ability.spot_patterns': fragile('ability.spot_patterns', 'uneasy'),
+  'ability.read_people': fragile('ability.read_people'),
+  'ability.negotiate': fragile('ability.negotiate'),
+  'ability.blend_in': fragile('ability.blend_in'),
+  'ability.steady_voice': fragile('ability.steady_voice'),
+  'ability.spot_patterns': fragile('ability.spot_patterns'),
   'ability.terminal_craft': hardened('ability.terminal_craft'),
   'ability.trace_discipline': hardened('ability.trace_discipline'),
   'ability.slip_away': hardened('ability.slip_away'),
   'ability.quiet_feet': hardened('ability.quiet_feet'),
 };
 
+export const PARANOIA_FLOORS = { tense: 35, on_edge: 70, breakdown: 100 } as const;
+
+export const playableParanoiaState = (value: number): PlayableParanoiaState => {
+  if (value >= PARANOIA_FLOORS.on_edge) return 'on_edge';
+  if (value >= PARANOIA_FLOORS.tense) return 'tense';
+  return 'calm';
+};
+
 export const deriveLevel0ParanoiaTier = (value: number): Level0ParanoiaTier => {
   if (!Number.isFinite(value) || value < 0 || value > 100) {
     throw new Error('Level 0 Paranoia must be a finite value from 0 to 100');
   }
-  if (value === 100) return 'breakdown';
-  if (value >= 90) return 'breaking';
-  if (value >= 70) return 'shaken';
-  if (value >= 40) return 'uneasy';
-  return 'calm';
+  return value === PARANOIA_FLOORS.breakdown ? 'breakdown' : playableParanoiaState(value);
 };
 
 export interface Level0AbilityState {
   status: 'lit' | 'locked';
-  reasonId: 'ability.lit' | 'ability.locked.uneasy' | 'ability.locked.shaken';
+  reasonId: 'ability.lit' | 'ability.locked.tense';
 }
-
-const tierRank: Record<Exclude<Level0ParanoiaTier, 'breakdown'>, number> = {
-  calm: 0,
-  uneasy: 1,
-  shaken: 2,
-  breaking: 3,
-};
 
 export const resolveLevel0AbilityState = (
   abilityId: Level0AbilityId,
@@ -61,17 +59,9 @@ export const resolveLevel0AbilityState = (
   const ability = LEVEL0_ABILITY_CATALOG[abilityId];
   if (!ability) throw new Error(`Unknown Level 0 ability: ${abilityId}`);
   if (ability.tag === 'hardened') return { status: 'lit', reasonId: 'ability.lit' };
-  const locksAt = ability.tag.fragile;
-  const tier = deriveLevel0ParanoiaTier(paranoia);
-  const locked = tier === 'breakdown' || tierRank[tier] >= tierRank[locksAt];
-  return locked
-    ? {
-        status: 'locked',
-        reasonId: locksAt === 'uneasy'
-          ? 'ability.locked.uneasy'
-          : 'ability.locked.shaken',
-      }
-    : { status: 'lit', reasonId: 'ability.lit' };
+  return deriveLevel0ParanoiaTier(paranoia) === 'calm'
+    ? { status: 'lit', reasonId: 'ability.lit' }
+    : { status: 'locked', reasonId: 'ability.locked.tense' };
 };
 
 const gate = (
@@ -186,9 +176,7 @@ export const resolveLevel0Gate = ({
       return {
         ...base,
         status: 'not-met',
-        reasonId: abilityState.reasonId === 'ability.locked.uneasy'
-          ? 'gate.blocked.ability_locked.uneasy'
-          : 'gate.blocked.ability_locked.shaken',
+        reasonId: 'gate.blocked.ability_locked.tense',
       };
     }
     return { ...base, status: 'met', reasonId: 'gate.met.ability' };

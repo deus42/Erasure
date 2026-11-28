@@ -112,7 +112,7 @@
   background: var(--ui-muted);
 }
 
-.level0-hud-hero__paranoia[data-paranoia-tier='breaking'] .level0-hud-hero__bar,
+.level0-hud-hero__paranoia[data-paranoia-tier='on_edge'] .level0-hud-hero__bar,
 .level0-hud-hero__paranoia[data-paranoia-tier='breakdown'] .level0-hud-hero__bar {
   --paranoia-color: var(--ui-danger);
 }

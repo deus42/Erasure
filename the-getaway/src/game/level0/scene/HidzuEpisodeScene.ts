@@ -11,14 +11,15 @@ import { LOGISTICS_CAMERAS, logisticsCameraPoses, isHidzuRestrictedPoint } from 
 import { Level0ThresholdAmbience } from '../audio/thresholdAmbience';
 import { streetStageAt } from '../city/streetMoments';
 import { primeLevel0AudioCues } from '../../feedback/audioCues';
-import { createHidzuOperation, OPERATION_ANCHORS, operationNear, operationInteractionRadius, type OperationAnchor } from '../episode/hidzuOperation';
+import { createHidzuOperation, OPERATION_CHOICE, OPERATION_ANCHORS, operationNear, operationInteractionRadius, type OperationAnchor } from '../episode/hidzuOperation';
 import Phaser from 'phaser';
 import type { WorldPoint } from '../layout/types';
+import { reachedStreetDeparture } from '../runtime/safehouse';
 import type { Level0RunState } from '../runtime/types';
 import {
   stepHidzuEpisode, episodeGuardPose, episodeSightDistance, episodeWalkable,
   EPISODE_CONTACT, EPISODE_CACHE, EPISODE_SECURITY, EPISODE_TRANSIT, EPISODE_COPY,
-  type HidzuEpisodeState, EPISODE_EXTRACTION_SECONDS,
+  type HidzuEpisodeState, LATCH_SECONDS, cameraAccessSeconds,
 } from '../episode/hidzuEpisode';
 import { HIDZU_CONTACT_ACTOR_MANIFEST, HIDZU_EPISODE_ACTOR_MANIFEST } from '../../../content/characters/spriteManifest';
 
@@ -47,6 +48,7 @@ export interface HidzuSceneRuntime {
 /** August street plate with registered live actors and simulation. */
 export class HidzuEpisodeScene extends Phaser.Scene {
   private runtime:HidzuSceneRuntime;
+  private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   private model=createHidzuOperation();
   private readonly manifest = AUGUST_PLATE;
   private contactFrames:ContactFrame[]=[];
@@ -75,6 +77,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   private destination:WorldPoint|null=null;
   private destinationStopRadius=.2;
   private checkpointMs=0;
+  private departureRequested = false;
   private fitZoom=1;
   private viewportInitialized=false;
   private endingId:Level0Ending['id']|null=null;
@@ -301,6 +304,15 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     this.syncOperationModel();
     if(!this.model.progress?.conversation&&Phaser.Input.Keyboard.JustDown(this.controls.O))this.runtime.onObservationToggle();
     const run=this.runtime.getRun();
+    // Use the same save transaction and menu notification as a manual departure.
+    const streetDeparture = Boolean(run && reachedStreetDeparture(run));
+    if (streetDeparture && !this.departureRequested) {
+      this.departureRequested = true;
+      window.dispatchEvent(new CustomEvent(OPERATION_CHOICE, { detail: 'confirm_departure' }));
+      this.syncOperationModel();
+    } else if (!streetDeparture) {
+      this.departureRequested = false;
+    }
     if(run)this.ambience.updateFrame({playerX:this.model.position.x,playerY:this.model.position.y,stage:streetStageAt(run.worldClock.currentMinute),paused:this.runtime.isMovementPaused(),emitters:[{id:'ambience.restaurant',...OPERATION_ANCHORS.coffee,radius:4},{id:'ambience.workshop',...OPERATION_ANCHORS.camera,radius:4},{id:'ambience.apartment',...OPERATION_ANCHORS.safehouse,radius:3}]});
     this.updateNeedleAudio();
     if(this.runtime.isMovementPaused()){this.present(false);return;}
@@ -315,7 +327,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     }
     const previous=this.model.position;
     const previousGuard=episodeGuardPose(this.model).position;
-    this.model=stepHidzuEpisode(this.model,input,delta/1000,this.eveningConditions());
+    this.model=stepHidzuEpisode(this.model,input,Math.min(delta, 50)/1000,this.eveningConditions());
     this.patrolMoving=Math.hypot(previousGuard.x-this.model.guardPosition.x,previousGuard.y-this.model.guardPosition.y)>.001;
     const moved=Math.hypot(previous.x-this.model.position.x,previous.y-this.model.position.y)>.001;
     if(this.destination&&!moved&&Math.hypot(input.x,input.y)>.2){
@@ -359,7 +371,6 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     if(this.model.suspicion>0&&this.model.phase!=='captured')label=(this.model.security?.mode==='investigate' && !this.model.progress?.directlyObserved ? (uk?'Перевіряє останнє місце · ':'Checking last sighting · ') : (uk?'Увага охорони: ':'Guard attention: '))+Math.ceil(this.model.suspicion)+'%';
     if(this.model.phase==='captured')label=uk?'E · Повторити':'E · Retry encounter';
     const progress=this.model.progress;
-    if(progress.extractionSeconds!==null)label=(uk?'Засувка: ':'Latch: ')+Math.ceil(EPISODE_EXTRACTION_SECONDS-progress.extractionSeconds)+(uk?' с · E — скасувати':'s · E — cancel')+(this.model.suspicion>0?` · ${Math.ceil(this.model.suspicion)}%`:'');
     if(this.model.phase==='complete')label=uk?'E · Підсумок':'E · Review outcome';
     let promptSide = 0;
     if(this.model.operation){
@@ -372,12 +383,15 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       if(anchor)label=`E · ${contact?(named?(uk?'Говорити':'Talk'):anchor==='lira'?(uk?'Ліра':'Lira'):anchor==='naila'?(uk?'Найла':'Naila'):(uk?'Бан':'Ban')):anchor==='safehouse'?(uk?'Сховок / термінал':'Safehouse / terminal'):anchor==='cache'?(uk?'Аптечки / накладна':'Medkits / manifest'):anchor==='camera'?(uk?'Камери логістики':'Logistics cameras'):anchor==='coffee'?(uk?'Кава з автомата':'Vending coffee'):anchor==='shrine'?(uk?'Святилище':'Street shrine'):anchor==='blend'?(uk?'Черга / злиття':'Queue / blend'):(uk?'Перевірка доставки':'Delivery verification')}`;
       else if(this.visibleLocker()&&operationNear(this.model.position,EPISODE_CACHE,1.4))label=uk?'E · Підійти до засувки':'E · Approach locker latch';
     }
-    if(progress.extractionSeconds!==null)label=(uk?'Засувка: ':'Latch: ')+Math.ceil(EPISODE_EXTRACTION_SECONDS-progress.extractionSeconds)+(uk?' с · E — скасувати':'s · E — cancel');
-    if(this.model.operation?.cameraStartingSeconds!=null)label=(uk?'Доступ: ':'Access: ')+Math.ceil(3-this.model.operation.cameraStartingSeconds)+(uk?' с · E — скасувати':'s · E — cancel');
+    if(progress.extractionSeconds!==null)label=(uk?'Засувка: ':'Latch: ')+Math.ceil(progress.latchDuration-progress.extractionSeconds)+(uk?' с · E — скасувати':'s · E — cancel');
+    if(this.model.operation?.cameraStartingSeconds!=null)label=(uk?'Доступ: ':'Access: ')+Math.ceil(cameraAccessSeconds(this.model.operation.cameraStartClean)-this.model.operation.cameraStartingSeconds)+(uk?' с · E — скасувати':'s · E — cancel');
     if(progress.conversation)label='';
     this.prompt.setLabel(label).placeAt(p.x,p.y-this.manifest.humanHeightPx-8).setVisible(!ending&&Boolean(label));
     if (promptSide && this.prompt.visible) {
       this.prompt.x += promptSide * (this.prompt.boxBounds().width / 2 + 12);
+    }
+    if (progress.extractionSeconds !== null && progress.latchDuration === LATCH_SECONDS.on_edge && !this.reducedMotion) {
+      this.prompt.x += Math.sin(progress.extractionSeconds * 24) * this.dpr / this.cameras.main.zoom;
     }
     const blockedCue=this.model.feedback==='episode.movement_blocked'&&this.model.elapsed<this.blockedCueUntil;
     const showCue=blockedCue||['episode.cache','episode.seen','episode.searching','episode.recovering','episode.cover_needed','episode.hidden'].includes(this.model.feedback);

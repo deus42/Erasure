@@ -1,7 +1,6 @@
 import { resolveLevel0StageCopy, type Level0StageCopy } from '../city/streetMoments';
-import { LEVEL0_CURFEW_MINUTE, LEVEL0_STREET_WIND_DOWN_SECOND_MINUTE } from '../runtime/worldClock';
 import type { Level0RunState } from '../runtime/types';
-import { level0ContactPassed } from './eveningTimetable';
+import { EVENING, level0Available, level0ContactPassed } from './eveningTimetable';
 
 /** Ids of the places the current step points at (V3 marks them in amber). */
 export type Level0StepTargetId = 'lira' | 'brant' | 'naila' | 'safehouse' | 'gate' | 'hidzu';
@@ -46,12 +45,6 @@ const ROWS = {
     hint: { en: 'Neither contact is left. The route closes at midnight.', uk: 'Жодного контакту не лишилося. Маршрут закриється опівночі.' },
     targets: [],
   },
-  depart: {
-    number: 3,
-    title: { en: 'Depart from the safehouse', uk: 'Вирушайте зі сховку' },
-    hint: { en: 'Rest or research first, or leave now. Departure is your restart point.', uk: 'Спершу відпочиньте чи дослідіть — або йдіть одразу. Вихід — ваша точка перезапуску.' },
-    targets: ['safehouse'],
-  },
   gateCheck: {
     number: 3,
     title: { en: 'Pass the gate check before 22:00', uk: 'Пройдіть перевірку на посту до 22:00' },
@@ -70,17 +63,17 @@ const ROWS = {
     hint: { en: "Naila's camera map shows the gap behind the screen.", uk: 'Схема камер Найли показує щілину за екраном.' },
     targets: ['hidzu'],
   },
-  waitForCurfew: {
+  approach: {
     number: 3,
-    title: { en: 'Wait for curfew, then use the service side', uk: 'Дочекайтеся комендантської, потім — службовий бік' },
-    hint: { en: 'The service door opens at 22:00.', uk: 'Службові двері відкриються о 22:00.' },
-    targets: [],
+    title: { en: 'Head to the checkpoint', uk: 'Прямуйте до поста' },
+    hint: { en: 'Both entrances open at 21:00.', uk: 'Обидва входи відкриються о 21:00.' },
+    targets: ['gate'],
   },
-  gateClosed: {
+  serviceWithoutMap: {
     number: 3,
-    title: { en: 'The gate is closed. No way in tonight', uk: 'Пост зачинено. Сьогодні шляху немає' },
-    hint: { en: 'Public processing ended at 22:00.', uk: 'Публічна перевірка скінчилася о 22:00.' },
-    targets: [],
+    title: { en: 'The service gap is open', uk: 'Службовий прохід відкрито' },
+    hint: { en: 'You need Naila’s map to cross.', uk: 'Для переходу потрібна схема Найли.' },
+    targets: ['hidzu'],
   },
   bringCase: {
     number: 4,
@@ -108,19 +101,19 @@ const selectRow = (run: Level0RunState): StepRow => {
   const minute = run.worldClock.currentMinute;
   const courier = level0ContactPassed(run, 'brant');
   const naila = level0ContactPassed(run, 'naila');
-  const curfew = minute >= LEVEL0_CURFEW_MINUTE;
 
   if (!op?.accepted) return ROWS.meetLira;
-  if (!courier && !naila) {
-    if (minute < LEVEL0_STREET_WIND_DOWN_SECOND_MINUTE) return ROWS.findWayIn;
-    return curfew ? ROWS.noContactLeft : ROWS.talkToNaila;
-  }
-  if (!op.departed) return ROWS.depart;
   if (!op.medkits) {
     if (op.publicAuthorized) return ROWS.recoverCase;
-    if (courier && !curfew) return ROWS.gateCheck;
-    if (naila && curfew) return ROWS.serviceSide;
-    return naila ? ROWS.waitForCurfew : ROWS.gateClosed;
+    if (courier && level0Available('route.public_check', minute)) return ROWS.gateCheck;
+    if (naila && level0Available('route.service_gap', minute)) return ROWS.serviceSide;
+    if (!courier && !naila) {
+      if (level0Available('contact.brant', minute)) return ROWS.findWayIn;
+      if (level0Available('contact.naila', minute)) return ROWS.talkToNaila;
+    }
+    if (minute < EVENING.gatesOpen) return ROWS.approach;
+    if (level0Available('route.service_gap', minute)) return ROWS.serviceWithoutMap;
+    return ROWS.noContactLeft;
   }
   if (!run.completion.medkitsReturned) return ROWS.bringCase;
   if (!run.completion.transitValidated) return ROWS.validateRoute;
@@ -140,10 +133,10 @@ export const currentStep = (run: Level0RunState, ukrainian: boolean): Level0Curr
 
 // Action cost (F0 §6): "{cost} min → {HH:MM}", plus how close it lands to the next boundary.
 const COST_BOUNDARIES: ReadonlyArray<{ minute: number; en: string; ukGenitive: string }> = [
-  { minute: 21 * 60, en: 'deliveries', ukGenitive: 'доставок' },
-  { minute: 22 * 60, en: 'curfew', ukGenitive: 'комендантської' },
-  { minute: 23 * 60 + 30, en: 'the last train', ukGenitive: 'останнього потяга' },
-  { minute: 24 * 60, en: 'reconciliation', ukGenitive: 'звірки' },
+  { minute: EVENING.gatesOpen, en: 'deliveries', ukGenitive: 'доставок' },
+  { minute: EVENING.curfew, en: 'curfew', ukGenitive: 'комендантської' },
+  { minute: EVENING.lastTrain, en: 'the last train', ukGenitive: 'останнього потяга' },
+  { minute: EVENING.ledgerCloses, en: 'reconciliation', ukGenitive: 'звірки' },
 ];
 const COST_MARGIN_MINUTES = 15;
 

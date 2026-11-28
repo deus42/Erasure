@@ -1,3 +1,4 @@
+import { EVENING } from '../../../game/level0/episode/eveningTimetable';
 import {
   LEVEL0_EVENING_STAGES,
   type Level0StageCopy,
@@ -8,10 +9,11 @@ const EVENING_END = LEVEL0_EVENING_STAGES[LEVEL0_EVENING_STAGES.length - 1].endM
 
 // Countdown label by the next boundary of the evening.
 const COUNTDOWN_LABELS: ReadonlyArray<{ minute: number; label: Level0StageCopy }> = [
-  { minute: 21 * 60, label: { en: 'Deliveries in', uk: 'Доставки через' } },
-  { minute: 22 * 60, label: { en: 'Curfew in', uk: 'Комендантська через' } },
-  { minute: 23 * 60 + 30, label: { en: 'Last train in', uk: 'Потяг через' } },
-  { minute: 24 * 60, label: { en: 'Route closes in', uk: 'Звірка через' } },
+  { minute: EVENING.gatesOpen, label: { en: 'Gates and terminal in', uk: 'Входи й термінал через' } },
+  { minute: EVENING.banLeaves, label: { en: 'Ban leaves in', uk: 'Бан піде через' } },
+  { minute: EVENING.curfew, label: { en: 'Curfew in', uk: 'Комендантська через' } },
+  { minute: EVENING.lastTrain, label: { en: 'Last train in', uk: 'Потяг через' } },
+  { minute: EVENING.ledgerCloses, label: { en: 'Ledger closes in', uk: 'Реєстр закриється через' } },
 ];
 
 const formatEveningClock = (minute: number): string => {

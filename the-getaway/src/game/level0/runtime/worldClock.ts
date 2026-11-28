@@ -1,3 +1,4 @@
+import { EVENING } from '../episode/eveningTimetable';
 import type { Level0ClockBoundaryId, PauseOwner, WorldClockState } from './types';
 
 export interface CompletionState {
@@ -26,14 +27,14 @@ export interface WorldClockResult {
   events: WorldClockEvent[];
 }
 
-export const LEVEL0_START_MINUTE = 18 * 60 + 30;
+export const LEVEL0_START_MINUTE = EVENING.start;
 export const LEVEL0_BLUE_HOUR_MINUTE = 20 * 60;
-export const LEVEL0_STREET_WIND_DOWN_FIRST_MINUTE = 21 * 60;
-export const LEVEL0_STREET_WIND_DOWN_SECOND_MINUTE = 21 * 60 + 30;
-export const LEVEL0_CURFEW_MINUTE = 22 * 60;
-export const LEVEL0_STREET_LAST_TRAIN_MINUTE = 23 * 60 + 30;
-export const LEVEL0_DEADLINE_MINUTE = 24 * 60;
-export const LEVEL0_TIME_SCALE = 30;
+export const LEVEL0_STREET_WIND_DOWN_FIRST_MINUTE = EVENING.gatesOpen;
+export const LEVEL0_STREET_WIND_DOWN_SECOND_MINUTE = EVENING.banLeaves;
+export const LEVEL0_CURFEW_MINUTE = EVENING.curfew;
+export const LEVEL0_STREET_LAST_TRAIN_MINUTE = EVENING.lastTrain;
+export const LEVEL0_DEADLINE_MINUTE = EVENING.ledgerCloses;
+export const LEVEL0_TIME_SCALE = 20;
 
 export const LEVEL0_STREET_MOMENTS: ReadonlyArray<{
   id: StreetMomentId;
@@ -75,7 +76,7 @@ const derivePhase = (minute: number): WorldClockState['phase'] => {
 };
 
 export const createWorldClockState = (
-  currentMinute = LEVEL0_START_MINUTE
+  currentMinute: number = LEVEL0_START_MINUTE
 ): WorldClockState => {
   const normalizedMinute = Math.max(0, currentMinute);
   const processedBoundaryIds = processedBoundariesAt(normalizedMinute);

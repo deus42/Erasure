@@ -4,6 +4,7 @@ import { OPERATION_CHOICE, setOperationNode } from '../../game/level0/episode/hi
 import { openHidzuOperation, initializeHidzuOperation, interactHidzuOperation, chooseHidzuOperation } from '../../store/level0RuntimeSlice';
 import { HidzuEpisodeInteraction } from './HidzuEpisodeInteraction';
 import { currentStep, describeLevel0ActionCost } from '../../game/level0/episode/currentStep';
+import { EVENING_COST } from '../../game/level0/episode/eveningTimetable';
 import { EPISODE_COPY } from '../../game/level0/episode/hidzuEpisode';
 import { setHidzuEpisodeState } from '../../store/level0RuntimeSlice';
 import {
@@ -264,8 +265,7 @@ const GENERIC_FEEDBACK_COPY: Level0LocalizedCopy = {
   uk: 'Ситуація змінилася. Перевірте поточну ціль і доступні дії.',
 };
 
-// Safehouse steps cost 30 world minutes (GDR-TIME-009); labels use the F0 cost format.
-const SAFEHOUSE_STEP_MINUTES = 30;
+const SAFEHOUSE_ACTION_MINUTES = { wait: EVENING_COST.wait, rest: EVENING_COST.preparation };
 
 const pendingPauseOwner = (pending: PendingSafehouseAction): PauseOwner =>
   pending.kind === 'research' ? 'research' : 'safehouse_action';
@@ -828,7 +828,7 @@ const Level0RuntimeShell = () => {
     ? pendingSafehouseAction.optionId
     : null;
   const pendingTimeCost = pendingSafehouseAction?.kind === 'wait' || pendingSafehouseAction?.kind === 'rest'
-    ? SAFEHOUSE_STEP_MINUTES
+    ? SAFEHOUSE_ACTION_MINUTES[pendingSafehouseAction.kind]
     : pendingResearch?.worldMinuteCost ?? 0;
   const step = currentStep(run, ukrainian);
   // A failed or bittersweet ending covers the evening: a safehouse sheet or a talk open at midnight closes under it (V5).
@@ -843,7 +843,7 @@ const Level0RuntimeShell = () => {
             key: actionId,
             testId: `safehouse-${actionId}`,
             label: actionId === 'wait' ? (ukrainian ? 'Чекати' : 'Wait') : (ukrainian ? 'Відпочити' : 'Rest'),
-            detail: describeLevel0ActionCost(run.worldClock.currentMinute, SAFEHOUSE_STEP_MINUTES, ukrainian),
+            detail: describeLevel0ActionCost(run.worldClock.currentMinute, SAFEHOUSE_ACTION_MINUTES[actionId], ukrainian),
             disabled: !availability.available || pendingSafehouseAction !== null,
             onClick: () => requestSafehouseAction(actionId),
           })),
@@ -972,16 +972,16 @@ const Level0RuntimeShell = () => {
             <h2 id="safehouse-confirmation-title">
               {pendingSafehouseAction.kind === 'rest'
                   ? ukrainian
-                    ? `Відпочити до ${formatWorldTime(run.worldClock.currentMinute + 30)}? Параноя суттєво послабиться.`
-                    : `Rest until ${formatWorldTime(run.worldClock.currentMinute + 30)}? Paranoia will ease substantially.`
+                    ? `Відпочити до ${formatWorldTime(run.worldClock.currentMinute + pendingTimeCost)}? Параноя суттєво послабиться.`
+                    : `Rest until ${formatWorldTime(run.worldClock.currentMinute + pendingTimeCost)}? Paranoia will ease substantially.`
                   : pendingSafehouseAction.kind === 'wait'
                     ? ukrainian
-                      ? `Чекати до ${formatWorldTime(run.worldClock.currentMinute + 30)}?`
-                      : `Wait until ${formatWorldTime(run.worldClock.currentMinute + 30)}?`
+                      ? `Чекати до ${formatWorldTime(run.worldClock.currentMinute + pendingTimeCost)}?`
+                      : `Wait until ${formatWorldTime(run.worldClock.currentMinute + pendingTimeCost)}?`
                     : pendingResearchOptionId
                       ? ukrainian
-                        ? `${localizeLevel0Copy(LEVEL0_RESEARCH_COPY[pendingResearchOptionId].label, true)}? Дослідження коштує ${pendingResearch?.worldMinuteCost ?? 0} хвилин; факт залишається відомим.`
-                        : `${localizeLevel0Copy(LEVEL0_RESEARCH_COPY[pendingResearchOptionId].label, false)}? Research costs ${pendingResearch?.worldMinuteCost ?? 0} minutes; the fact stays known.`
+                        ? `${localizeLevel0Copy(LEVEL0_RESEARCH_COPY[pendingResearchOptionId].label, true)}? Дослідження займе ${pendingTimeCost} хвилин. Факт залишиться відомим.`
+                        : `${localizeLevel0Copy(LEVEL0_RESEARCH_COPY[pendingResearchOptionId].label, false)}? Research takes ${pendingTimeCost} minutes. You keep the fact.`
                       : ''}
             </h2>
             {pendingTimeCost > 0 ? (

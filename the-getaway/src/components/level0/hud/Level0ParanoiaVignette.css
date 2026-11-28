@@ -8,15 +8,15 @@
   transition: background 0.5s;
 }
 
-.level0-paranoia-vignette[data-paranoia-tier='uneasy'] {
+/* Three playable states (35 / 70) and Breakdown; the heavy dark edge is kept for Breakdown. */
+.level0-paranoia-vignette[data-paranoia-tier='tense'] {
   background: var(--ui-vignette-uneasy);
 }
 
-.level0-paranoia-vignette[data-paranoia-tier='shaken'] {
+.level0-paranoia-vignette[data-paranoia-tier='on_edge'] {
   background: var(--ui-vignette-shaken);
 }
 
-.level0-paranoia-vignette[data-paranoia-tier='breaking'],
 .level0-paranoia-vignette[data-paranoia-tier='breakdown'] {
   background: var(--ui-vignette-breaking);
 }

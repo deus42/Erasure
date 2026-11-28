@@ -89,9 +89,8 @@ export const LEVEL0_ABILITY_COPY: Record<Level0AbilityId, {
 
 export const LEVEL0_PARANOIA_TIER_COPY: Record<Level0ParanoiaTier, Level0LocalizedCopy> = {
   calm: { en: 'Calm', uk: 'Спокій' },
-  uneasy: { en: 'Uneasy', uk: 'Тривога' },
-  shaken: { en: 'Shaken', uk: 'Похитнутий стан' },
-  breaking: { en: 'Breaking', uk: 'На межі' },
+  tense: { en: 'Tense', uk: 'Напруга' },
+  on_edge: { en: 'On the edge', uk: 'На межі' },
   breakdown: { en: 'Breakdown', uk: 'Зрив' },
 };
 
@@ -116,15 +115,15 @@ export const LEVEL0_RESEARCH_COPY: Record<Level0ResearchOptionId, {
   'research.naila_camera_topology': {
     label: { en: 'Study Naila’s camera topology', uk: 'Вивчити топологію камер Найли' },
     description: {
-      en: 'Consume the topology fact and spend twenty world minutes to learn Terminal Craft.',
-      uk: 'Витратити факт про топологію та двадцять ігрових хвилин, щоб опанувати роботу з терміналами.',
+      en: 'Use Naila’s camera map to learn Terminal Craft.',
+      uk: 'Схема камер Найли відкриває здібність «Робота з терміналами».',
     },
   },
   'research.brant_delivery_protocol': {
     label: { en: 'Rehearse Ban’s delivery protocol', uk: 'Відрепетирувати протокол доставки Бана' },
     description: {
-      en: 'Consume the protocol fact and spend fifteen world minutes to learn Steady Voice.',
-      uk: 'Витратити факт про протокол та п’ятнадцять ігрових хвилин, щоб опанувати рівний голос.',
+      en: 'Use Ban’s delivery protocol to learn Steady Voice.',
+      uk: 'Протокол доставки Бана відкриває здібність «Рівний голос».',
     },
   },
 };
@@ -267,10 +266,10 @@ export const describeLevel0GateReason = (
     };
     return costs[verdict.costedPathId]?localizeLevel0Copy(costs[verdict.costedPathId],ukrainian):ukrainian ? 'Умова виконана через заявлену ціну.' : 'Met by accepting the declared cost.';
   }
-  if (verdict.reasonId.includes('ability_locked')) {
-    return verdict.reasonId.endsWith('uneasy')
-      ? ukrainian ? 'Не виконано: здатність заблокована рівнем «Тривога».' : 'Not met: ability locked at Uneasy.'
-      : ukrainian ? 'Не виконано: здатність заблокована рівнем «Похитнутий стан».' : 'Not met: ability locked at Shaken.';
+  if (verdict.reasonId === 'gate.blocked.ability_locked.tense') {
+    return ukrainian
+      ? 'Здатність заблокована зі стану «Напруга».'
+      : 'This ability locks at Tense.';
   }
   if (verdict.reasonId === 'gate.blocked.ability_missing') {
     return ukrainian ? 'Не виконано: потрібної здатності немає.' : 'Not met: required ability is not held.';

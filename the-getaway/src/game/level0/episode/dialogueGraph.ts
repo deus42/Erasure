@@ -1,3 +1,7 @@
+import { currentStep } from './currentStep';
+import { isHidzuRestrictedPoint } from './hidzuNetwork';
+import { LATCH_SECONDS, cameraAccessSeconds } from './hidzuEpisode';
+import { PARANOIA_CHANGE } from '../rpg/paranoia';
 /** V4c: authored state-selected dialogue nodes. Rendering stays in Level0DialogueView.
  * Effects are the existing atomic operation commands; the graph does not duplicate
  * time, Paranoia, fact or mission mutation logic.
@@ -9,11 +13,11 @@ import {
   LEVEL0_PARANOIA_TIER_COPY,
   localizeLevel0Copy,
 } from '../../../components/level0/level0RpgCopy';
-import { LEVEL0_ABILITY_CATALOG, resolveLevel0AbilityState } from '../rpg/gates';
+import { LEVEL0_ABILITY_CATALOG, playableParanoiaState, resolveLevel0AbilityState } from '../rpg/gates';
 import type { Level0AbilityId } from '../rpg/types';
 import type { Level0RunState } from '../runtime/types';
 import { LEVEL0_GROUNDING_ACTIONS } from '../city/grounding';
-import { LEVEL0_EVENING_TIMETABLE, level0Available, level0ContactPassed } from './eveningTimetable';
+import { EVENING_COST, LEVEL0_EVENING_TIMETABLE, level0Available, level0ContactPassed } from './eveningTimetable';
 import { operationDossier, operationFeed, operationNextAction } from './hidzuKnowledge';
 import { canPhysicallyEscape, hasLitAbility, operationBeat, operationTier } from './hidzuOperation';
 
@@ -86,7 +90,7 @@ const abilityCheck = (run: Level0RunState, id: Level0AbilityId, uk: boolean): Le
   return {
     label,
     lit,
-    hint: `${label}: ${dialogueLine(state === 'locked' ? 'hint.locked' : 'hint.missing', uk)} · ${localizeLevel0Copy(LEVEL0_PARANOIA_TIER_COPY[tier as keyof typeof LEVEL0_PARANOIA_TIER_COPY], uk)}`,
+    hint: `${label}: ${dialogueLine(state === 'locked' ? 'hint.locked' : 'hint.missing', uk)} · ${localizeLevel0Copy(LEVEL0_PARANOIA_TIER_COPY[tier], uk)}`,
   };
 };
 
@@ -99,9 +103,9 @@ const factCheck = (run: Level0RunState, label: Level0DialogueLineId, factId: str
   };
 };
 
-/** Fifteen minutes with a contact, five more Paranoia when someone watches (GDR-TIME-008). */
+/** Fifteen minutes with a contact, extra Paranoia when someone watches (GDR-TIME-008). */
 const contactCost = (run: Level0RunState): Level0DialogueCost =>
-  run.surveillance.directlyObserved ? { minutes: 15, paranoia: 5 } : { minutes: 15 };
+  run.surveillance.directlyObserved ? { minutes: EVENING_COST.contact, paranoia: PARANOIA_CHANGE.watchedContact } : { minutes: EVENING_COST.contact };
 
 const firstLocked = (...reasons: Array<string | null | false | undefined>): string | undefined =>
   reasons.find((reason): reason is string => typeof reason === 'string' && reason.length > 0);
@@ -132,7 +136,9 @@ const accept = option('accept', (c) => ({
   text: c.say('lira.answer.accept'), cost: contactCost(c.run),
   locked: level0Available('contact.lira', c.run.worldClock.currentMinute) ? undefined : c.say('locked.late'),
   reply: {
-    lines: [c.say('lira.accept.say.1'), c.say('lira.accept.say.2'), c.say('lira.accept.say.3')],
+    lines: [c.uk ? '«Аптечки в шафі за постом. З дев’ятої до десятої там приймають накладну Бана. Службовий прохід відкритий з дев’ятої до півночі.»'
+      : '“The medkits are in the locker behind the post. They take Ban’s slip from nine to ten. The service gap stays open from nine until midnight.”',
+      c.say('lira.accept.say.2'), c.say('lira.accept.say.3')],
     outcome: c.say('lira.accept.outcome'), continueText: c.say('lira.answer.onway'),
   },
 }));
@@ -155,7 +161,12 @@ const contactDialogue = (id: 'naila' | 'brant'): Level0Dialogue => {
       options: [leave(id === 'naila' ? 'naila.answer.leave' : 'brant.answer.leave')] },
     { id: `${id}.consulted`, when: (c) => c.run.contacts[id].consulted && c.lastAnswer === 'consult',
       body: (c) => ({ ...person(c, id, name), outcome: c.say(`${id}.consult.outcome`),
-        lines: [c.say(`${id}.consult.say.1`), c.say(`${id}.consult.say.2`), c.say(`${id}.consult.say.3`)] }),
+        lines: id === 'naila'
+          ? [c.uk ? '«Термінал за будкою. З моєю схемою вистачить двох секунд, щоб зациклити камери.»'
+              : '“The terminal is behind the booth. My map gets you into the feed in two seconds.”',
+            c.uk ? '«Прохід відкривають о дев’ятій. Дочекайся, поки патруль відвернеться від шафи.»'
+              : '“The gap opens at nine. Watch for the patrol to turn away from the locker.”', c.say('naila.consult.say.3')]
+          : [c.say('brant.consult.say.1'), c.say('brant.consult.say.2'), c.say('brant.consult.say.3')] }),
       options: [consult, thanks] },
     { id: `${id}.return`, when: (c) => c.run.contacts[id].consulted,
       body: (c) => ({ ...person(c, id, name), lines: [c.say(`${id}.return.say`)] }), options: [consult, thanks] },
@@ -173,6 +184,18 @@ const groundingDialogue = (id: 'coffee' | 'shrine'): Level0Dialogue => {
     }), { visible: (c) => !used(c) }), leave('locker.answer.leave')],
   }] };
 };
+
+function georgeNextAction(c: Context): string {
+  const episode = c.run.hidzuEpisode;
+  if (!episode || c.run.surveillance.level !== 'clear' || c.op.medkits) {
+    return operationNextAction(c.run, c.uk);
+  }
+  if (isHidzuRestrictedPoint(episode.position)) {
+    return c.uk ? 'Дочекайтеся, поки патруль відвернеться. Біля засувки натисніть E і стійте на місці.'
+      : 'Wait for the patrol to turn away. At the latch, press E and hold still.';
+  }
+  return currentStep(c.run, c.uk).hint;
+}
 
 export const LEVEL0_DIALOGUES: readonly Level0Dialogue[] = [
   { id: 'intro', nodes: [{ id: 'george.intro', body: (c) => ({ kind: 'george', speakerId: 'george', name: c.say('name.george'),
@@ -209,7 +232,7 @@ export const LEVEL0_DIALOGUES: readonly Level0Dialogue[] = [
       options: [option('public_entry', (c) => {
         const slip = level0ContactPassed(c.run, 'brant');
         return { text: c.say('gate.answer.enter'), check: { ...factCheck(c.run, 'check.slip', 'fact.brant.delivery_protocol', c.uk), lit: slip },
-          cost: { minutes: 10 }, locked: firstLocked(!slip && c.say('locked.noslip'), !c.op.departed && c.say('locked.departfirst'),
+          cost: { minutes: EVENING_COST.publicCheck }, locked: firstLocked(!slip && c.say('locked.noslip'), !c.op.departed && c.say('locked.departfirst'),
             c.run.surveillance.level === 'pursuit' && c.say('locked.pursuit'), c.run.surveillance.level === 'suspicious' && c.say('locked.suspicion')),
           reply: { lines: [], outcome: c.say('gate.enter.outcome'), continueText: c.say('gate.answer.moveon') } };
       }, { visible: (c) => !c.op.publicAuthorized }), leave('gate.answer.wrong')] },
@@ -218,11 +241,12 @@ export const LEVEL0_DIALOGUES: readonly Level0Dialogue[] = [
     gesture: c.say('interception.gesture'), lines: [c.say(c.op.medkits ? 'interception.say.case' : 'interception.say.plain')] }),
     options: [
       option('talk', (c) => ({ text: c.say('interception.answer.talk'), check: abilityCheck(c.run, 'ability.steady_voice', c.uk), cost: { minutes: 5 },
-        locked: firstLocked(c.op.events.some((e) => e.id === 'interception.social') && c.say('locked.once'), !hasLitAbility(c.run, 'ability.steady_voice') && c.say('locked.ability')),
+        locked: firstLocked(playableParanoiaState(c.run.paranoia) !== 'calm' && (c.uk ? 'Для цієї відповіді потрібен спокій' : 'You must be calm to bluff'),
+          c.op.events.some((e) => e.id === 'interception.social') && c.say('locked.once'), !hasLitAbility(c.run, 'ability.steady_voice') && c.say('locked.ability')),
         reply: { lines: [c.say('interception.talk.say')], continueText: c.say('gate.answer.moveon') } })),
       option('evade', (c) => ({ text: c.say('interception.answer.evade'), check: abilityCheck(c.run, 'ability.slip_away', c.uk), cost: { minutes: 5 } }),
         { visible: (c) => hasLitAbility(c.run, 'ability.slip_away') }),
-      option('escape', (c) => ({ text: c.say('interception.answer.escape'), cost: canPhysicallyEscape(c.run) ? { minutes: 10, paranoia: 20 } : { capture: true } }),
+      option('escape', (c) => ({ text: c.say('interception.answer.escape'), cost: canPhysicallyEscape(c.run) ? { minutes: 10, paranoia: PARANOIA_CHANGE.interception } : { capture: true } }),
         { visible: (c) => !hasLitAbility(c.run, 'ability.slip_away') }),
     ],
   }] },
@@ -230,7 +254,7 @@ export const LEVEL0_DIALOGUES: readonly Level0Dialogue[] = [
     { id: 'locker.empty', when: (c) => c.op.medkits,
       body: (c) => ({ ...object(c, 'locker', 'plate.locker'), lines: [c.say('locker.empty.say')] }), options: [leave('locker.answer.leave')] },
     { id: 'locker.closed', body: (c) => ({ ...object(c, 'locker', 'plate.locker'), lines: [c.say('locker.say')] }),
-      options: [option('extract', (c) => ({ text: c.say('locker.answer.extract'), cost: { seconds: 6 }, locked: firstLocked(!c.op.departed && c.say('locked.departfirst'), watched(c)) })),
+      options: [option('extract', (c) => ({ text: c.say('locker.answer.extract'), cost: { seconds: LATCH_SECONDS[playableParanoiaState(c.run.paranoia)] }, locked: firstLocked(!c.op.departed && c.say('locked.departfirst'), watched(c)) })),
         option('manifest', (c) => ({ text: c.say('locker.answer.manifest'), locked: c.op.departed ? undefined : c.say('locked.departfirst') })), leave('locker.answer.leave')] },
   ] },
   { id: 'manifest', nodes: [{ id: 'manifest.inspect', body: (c) => ({ ...object(c, 'manifest', 'plate.manifest'),
@@ -246,12 +270,18 @@ export const LEVEL0_DIALOGUES: readonly Level0Dialogue[] = [
       { visible: (c) => c.op.evidence !== 'manifest_copied' }), leave('manifest.answer.leave')],
   }] },
   { id: 'camera', nodes: [{ id: 'camera.terminal', body: (c) => ({ ...object(c, 'terminal', 'plate.camera'),
-    lines: [c.say(level0Available('terminal.camera_loop', c.run.worldClock.currentMinute) ? 'camera.say' : 'camera.early.say')] }),
-    options: [option('loop', (c) => ({ text: c.say('camera.answer.loop'), check: abilityCheck(c.run, 'ability.terminal_craft', c.uk), cost: { seconds: 3 },
-      locked: firstLocked(!level0Available('terminal.camera_loop', c.run.worldClock.currentMinute) && c.say('locked.after22'),
-        !level0ContactPassed(c.run, 'naila') && c.say('locked.nomap'), c.op.cameraHistory !== 'unused' && c.say('locked.once'),
-        !hasLitAbility(c.run, 'ability.terminal_craft') && (c.run.abilities.heldAbilityIds.includes('ability.terminal_craft') ? c.say('locked.ability') : c.say('locked.studymap')),
-        !c.op.departed && c.say('locked.departfirst'), watched(c)) })), leave('camera.answer.leave')],
+    lines: [level0Available('terminal.camera_loop', c.run.worldClock.currentMinute) ? c.say('camera.say')
+      : (c.uk ? 'Термінал доступний з 21:00.' : 'Terminal opens at 21:00.')] }),
+    options: [option('loop', (c) => {
+      const withClue = level0ContactPassed(c.run, 'naila');
+      return {
+        text: c.say('camera.answer.loop'),
+        cost: { seconds: cameraAccessSeconds(withClue), ...(withClue ? {} : { paranoia: PARANOIA_CHANGE.unaidedLoop }) },
+        locked: firstLocked(!level0Available('terminal.camera_loop', c.run.worldClock.currentMinute) &&
+          (c.uk ? 'Доступ з 21:00' : 'Available from 21:00'), c.op.cameraHistory !== 'unused' && c.say('locked.once'),
+          !c.op.departed && c.say('locked.departfirst'), watched(c)),
+      };
+    }), leave('camera.answer.leave')],
   }] },
   groundingDialogue('coffee'), groundingDialogue('shrine'),
   { id: 'blend', nodes: [{ id: 'blend.queue', body: (c) => ({ ...object(c, 'blend', 'plate.blend'), lines: [c.say('blend.say')] }),
@@ -261,7 +291,7 @@ export const LEVEL0_DIALOGUES: readonly Level0Dialogue[] = [
   { id: 'departure', nodes: [{ id: 'departure.summary', body: (c) => {
     const contact = (id: 'naila' | 'brant', name: Level0DialogueLineId): string => `${c.say(name)}: ${c.say(c.run.contacts[id].consulted ? 'departure.consulted' : 'departure.skipped')}`;
     return { ...object(c, 'departure', 'plate.departure'), lines: [c.say('departure.say'),
-      `${hhmm(c.run.worldClock.currentMinute)} · ${localizeLevel0Copy(LEVEL0_PARANOIA_TIER_COPY[operationTier(c.run) as keyof typeof LEVEL0_PARANOIA_TIER_COPY], c.uk)}`,
+      `${hhmm(c.run.worldClock.currentMinute)} · ${localizeLevel0Copy(LEVEL0_PARANOIA_TIER_COPY[operationTier(c.run)], c.uk)}`,
       `${c.say('departure.contacts')}: ${contact('naila', 'name.naila')}; ${contact('brant', 'name.brant')}`,
       `${c.say('departure.abilities')}: ${c.run.abilities.heldAbilityIds.map((id) => describeLevel0Ability(id, c.uk)).join(', ')}`] };
   }, options: [option('confirm_departure', (c) => ({ text: c.say('departure.answer.go') })), leave('departure.answer.notyet')] }] },
@@ -272,7 +302,7 @@ export const LEVEL0_DIALOGUES: readonly Level0Dialogue[] = [
     options: [option('dossier', (c) => ({ text: c.say('feed.answer.back') }))],
   }] },
   { id: 'george', nodes: [{ id: 'george.ask', body: (c) => ({ kind: 'george', speakerId: 'george', name: c.say('name.george'),
-    lines: [c.say('george.ask.open'), operationBeat(c.run, c.uk), operationNextAction(c.run, c.uk), c.say('george.ask.close')].filter(Boolean) }),
+    lines: [c.say('george.ask.open'), operationBeat(c.run, c.uk), georgeNextAction(c), c.say('george.ask.close')].filter(Boolean) }),
     options: [option('dossier', (c) => ({ text: c.say('george.ask.answer.dossier') })), leave('george.ask.answer.thanks')],
   }] },
 ];

@@ -51,6 +51,11 @@
   line-height: 1.4;
 }
 
+/* A Paranoia range never breaks between its number and its name. */
+.level0-character__zone {
+  white-space: nowrap;
+}
+
 .level0-character__head-actions,
 .level0-character__tabs {
   display: flex;
@@ -181,12 +186,12 @@
   --paranoia-color: var(--ui-blue);
 }
 
-.level0-character__paranoia[data-tier='breaking'],
+.level0-character__paranoia[data-tier='on_edge'],
 .level0-character__paranoia[data-tier='breakdown'] {
   --paranoia-color: var(--ui-danger);
 }
 
-.level0-character__paranoia[data-tier='breaking'] .level0-character__paranoia-top b,
+.level0-character__paranoia[data-tier='on_edge'] .level0-character__paranoia-top b,
 .level0-character__paranoia[data-tier='breakdown'] .level0-character__paranoia-top b {
   color: var(--ui-danger-text);
 }
@@ -239,12 +244,6 @@
   padding-right: 4px;
   color: var(--ui-muted);
   font: 500 max(11px, calc(var(--hud-u) * 12)) / 1.25 var(--ui-font);
-}
-
-.level0-character__zones span[data-zone='breaking'] {
-  justify-self: unsafe end;
-  padding-right: 0;
-  text-align: right;
 }
 
 .level0-character__subhead {

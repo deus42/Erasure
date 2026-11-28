@@ -1,20 +1,26 @@
 import type { Level0RunState } from '../runtime/types';
-import { applyLevel0ParanoiaEffect } from '../rpg/paranoia';
+import { applyLevel0ParanoiaEffect, PARANOIA_CHANGE } from '../rpg/paranoia';
 
-/** GDR-TIME-007: inclusive opening, exclusive closing, in world minutes. */
+/** World minutes. Every window includes its opening and excludes its closing. */
+export const EVENING = {
+  start: 1230, gatesOpen: 1260, banLeaves: 1290,
+  curfew: 1320, lastTrain: 1410, ledgerCloses: 1440,
+} as const;
+
+export const EVENING_COST = { contact: 15, publicCheck: 10, preparation: 20, wait: 30, grounding: 10 } as const;
+
 export const LEVEL0_EVENING_TIMETABLE = {
-  'contact.lira': { from: 1110, until: 1440 },
-  'contact.brant': { from: 1110, until: 1290 },
-  'contact.naila': { from: 1110, until: 1320 },
-  'route.public_check': { from: 1260, until: 1320 },
-  'route.service_gap': { from: 1320, until: 1440 },
-  'terminal.camera_loop': { from: 1320, until: 1440 },
-  'blend.queue': { from: 1110, until: 1410 },
-  'blend.cafe': { from: 1110, until: 1320 },
-  'needle.active': { from: 1320, until: 1440 },
-  'safehouse.rest_research': { from: 1110, until: 1440 },
-  'patrol.cycle_90s': { from: 1110, until: 1320 },
-  'patrol.cycle_60s': { from: 1320, until: 1440 },
+  'contact.lira': { from: EVENING.start, until: EVENING.ledgerCloses },
+  'contact.brant': { from: EVENING.start, until: EVENING.banLeaves },
+  'contact.naila': { from: EVENING.start, until: EVENING.curfew },
+  'route.public_check': { from: EVENING.gatesOpen, until: EVENING.curfew },
+  'route.service_gap': { from: EVENING.gatesOpen, until: EVENING.ledgerCloses },
+  'terminal.camera_loop': { from: EVENING.gatesOpen, until: EVENING.ledgerCloses },
+  'blend.queue': { from: EVENING.start, until: EVENING.curfew },
+  'blend.cafe': { from: EVENING.start, until: EVENING.curfew },
+  'needle.active': { from: EVENING.curfew, until: EVENING.ledgerCloses },
+  'safehouse.rest_research': { from: EVENING.start, until: EVENING.ledgerCloses },
+  'patrol.cycle_26s': { from: EVENING.start, until: EVENING.ledgerCloses },
 } as const;
 
 export type Level0EveningAvailabilityId = keyof typeof LEVEL0_EVENING_TIMETABLE;
@@ -39,6 +45,6 @@ export const applyEveningClockRules = (run: Level0RunState, previousMinute: numb
   const curfew = LEVEL0_EVENING_TIMETABLE['needle.active'].from;
   if (previousMinute >= curfew || run.worldClock.currentMinute < curfew || run.safehouse.insideBoundary) return run;
   return applyLevel0ParanoiaEffect(run, {
-    eventId: 'curfew.onset', amount: 5, sourceId: 'clock.curfew', feedbackId: 'clock.curfew',
+    eventId: 'curfew.onset', amount: PARANOIA_CHANGE.curfew, sourceId: 'clock.curfew', feedbackId: 'clock.curfew',
   }).run;
 };

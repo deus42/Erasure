@@ -1,3 +1,4 @@
+import { PARANOIA_FLOORS } from '../../../game/level0/rpg/gates';
 import type { CSSProperties, Ref } from 'react';
 import { HIDZU_EPISODE_ACTOR_MANIFEST } from '../../../content/characters/spriteManifest';
 import type { Level0ParanoiaTier } from '../../../game/level0/rpg/types';
@@ -10,15 +11,44 @@ import {
 import './Level0HudHero.css';
 
 // Next-threshold hint by tier; the Paranoia value itself is never printed (GDR-UI-005).
-const NEXT_THRESHOLD_HINT: Partial<Record<Level0ParanoiaTier, { en: string; uk: string }>> = {
-  calm: { en: 'Uneasy at 40', uk: 'Тривога з 40' },
-  uneasy: { en: 'Shaken at 70', uk: 'Похитнутий стан з 70' },
-  shaken: { en: 'Breaking at 90', uk: 'На межі з 90' },
-  breaking: { en: 'Breakdown at 100', uk: 'Зрив на 100' },
+const NEXT_THRESHOLD_HINT = {
+  calm: { en: 'Tense at 35', uk: 'Напруга з 35' },
+  tense: { en: 'On the edge at 70', uk: 'На межі з 70' },
+  on_edge: { en: 'Breakdown at 100', uk: 'Зрив на 100' },
+  breakdown: undefined,
 };
 
-// Tier boundaries drawn on the bar (rpg/paranoia.ts).
-const PARANOIA_TICKS = [40, 70, 90] as const;
+const PARANOIA_TICKS = [PARANOIA_FLOORS.tense, PARANOIA_FLOORS.on_edge];
+
+interface ParanoiaMeterProps {
+  value: number;
+  tier: Level0ParanoiaTier;
+  ukrainian: boolean;
+  surface: 'hud' | 'character';
+}
+
+export const Level0ParanoiaMeter = ({ value, tier, ukrainian, surface }: ParanoiaMeterProps) => (
+  <span
+    className="level0-hud-hero__bar"
+    data-testid={`level0-paranoia-slider-${surface}`}
+    role="meter"
+    aria-label={ukrainian ? 'Параноя' : 'Paranoia'}
+    aria-valuemin={0}
+    aria-valuemax={PARANOIA_FLOORS.breakdown}
+    aria-valuenow={value}
+    aria-valuetext={localizeLevel0Copy(LEVEL0_PARANOIA_TIER_COPY[tier], ukrainian)}
+    style={{
+      '--paranoia-position': `${value}%`,
+      '--paranoia-color': surface === 'character' ? 'inherit' : undefined,
+    } as CSSProperties}
+  >
+    <i aria-hidden="true" />
+    {PARANOIA_TICKS.map((tick) => (
+      <s key={tick} aria-hidden="true" style={{ left: `${tick}%` }} />
+    ))}
+    {surface === 'character' && <span className="level0-character__paranoia-thumb" aria-hidden="true" />}
+  </span>
+);
 
 export interface Level0HudHeroProps {
   run: Level0RunState;
@@ -52,22 +82,7 @@ const Level0HudHero = ({ run, tier, ukrainian, disabled, characterRef, onCharact
             <span>{ukrainian ? 'Параноя' : 'Paranoia'}</span>
             <b title={hint ? (ukrainian ? hint.uk : hint.en) : undefined}>{tierLabel}</b>
           </span>
-          <span
-            className="level0-hud-hero__bar"
-            data-testid="level0-paranoia-slider-hud"
-            role="meter"
-            aria-label={ukrainian ? 'Параноя' : 'Paranoia'}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={run.paranoia}
-            aria-valuetext={tierLabel}
-            style={{ '--paranoia-position': `${run.paranoia}%` } as CSSProperties}
-          >
-            <i aria-hidden="true" />
-            {PARANOIA_TICKS.map((tick) => (
-              <s key={tick} aria-hidden="true" style={{ left: `${tick}%` }} />
-            ))}
-          </span>
+          <Level0ParanoiaMeter value={run.paranoia} tier={tier} ukrainian={ukrainian} surface="hud" />
         </span>
       </span>
       <span className="level0-hud-hero__key" aria-hidden="true">C</span>

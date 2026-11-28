@@ -71,7 +71,7 @@ The cold glossy H3 (`H3-balanced.png`) is no longer the mood reference.
    - No dock wall.
    - Layout: time and stage top-left; goal top-centre; observation status top-right; portrait and Paranoia bottom-left; compact buttons bottom-centre; minimap bottom-right.
    - Place labels show only on hover, up close, or in Observation, as thin callouts.
-3. [ ] **Pacing from 20:30.** Lira (15 min) plus one contact (15 min) lead straight into the 21:00 window. The timetable matches the code: the patrol, and the stop queue.
+3. [x] **Pacing from 20:30.** Accepted by Deus 2026-11-23 («Прийняти») from `https://untagged.exmachina/review/2026-11-23-evening/`; the service gap opens at 21:00 with the terminal. Lira (15 min) plus one contact (15 min) lead straight into the 21:00 window. The timetable matches the code: the patrol, and the stop queue.
 4. [ ] **Automation against living eyes** (what 未登録 / UNTAGGED means).
    - In Observation and under cameras, people show a registry tag («Бан · на зміні», «Ліра · статус анульовано»), and the hero shows 未登録 / UNTAGGED.
    - Cameras see a silhouette without a tag. They raise suspicion more slowly in the open, but react at once to tampering with a tagged object such as the locker or the box.
@@ -87,8 +87,8 @@ The cold glossy H3 (`H3-balanced.png`) is no longer the mood reference.
    - Lira's paper receipt (`Партія 041 · Інсулін`) next to the warehouse's digital extract (`Партія 041 · Знищено`).
    - A «Зафіксувати розбіжність і викрити» button.
    - One hint at the hero's erased record: `Запис видалено 14 місяців тому · підстава прихована`.
-8. [ ] **Fair stealth and Paranoia.**
-   - The service route gives a blind window of at least 5 s per patrol cycle, and the Calm latch takes 3.5 s (Antigravity's design, accepted 2026-11-22).
+8. [x] **Fair stealth and Paranoia.** Accepted by Deus 2026-11-23 («Прийняти») with step 3; open tuning (68 after a chase plus interception) goes to the gate playtest.
+   - The service route gives one shared blind window of 9 s per patrol cycle, so the whole crossing fits at every Paranoia state. The Calm latch takes 3.5 s (Antigravity's design, accepted 2026-11-22; window set by the lead 2026-11-23 from Codex's measurements).
    - The camera terminal is a real key for both routes.
    - Paranoia has three states that bite in ordinary play: Спокій / Напруга / На межі.
      - On Напруга the calm lie to a guard is blocked.
@@ -140,6 +140,9 @@ A legal check of the title and of the art sources comes before any public releas
 | 2026-11-23 | The August base (Path A) is accepted from the live build | «Прийняти» |
 | 2026-11-23 | Codex is out of subscription usage. Claude executes for now | «кодекс ліміти підписки закінчились пробуй сам поки» |
 | 2026-11-23 | The light HUD is accepted from the live build | «Прийняти» |
+| 2026-11-23 | Codex executes again; Claude coordinates and writes briefs | «продовжуй і віддавай кодексу в роботу» |
+| 2026-11-23 | The evening from 20:30 and fair stealth with three-state Paranoia are accepted from the live build | «Прийняти» |
+| 2026-11-23 | Lead call: the service gap opens at 21:00 with the terminal (not 21:30), and the stealth blind window is 9 s so it covers the whole crossing at every Paranoia state | Lead decision after Codex's blocked receipt |
 
 ## Progress log
 
@@ -204,4 +207,16 @@ Step 1 frames (Codex T12):
   - Checks: lint and build are green. `yarn playcheck` passes both routes at 1920 EN and public at 1280 DPR 2 UK, and its framing check now asserts that no top capsule covers the HIDZU sign.
   - Review page: `output/review/2026-11-23-hud/`.
 - Deus accepted the light HUD («Прийняти»). Step 2 is ticked. Next is step 3, pacing from 20:30.
+- Committed as `af6254bd` after Deus's «продовжуй». Codex executes again («продовжуй і віддавай кодексу в роботу»).
+- **Codex brief 1 started** (steps 3 and 8): the evening from 20:30, the 20× clock, optional departure, three-state Paranoia, the latch and the terminal. Brief and receipt: `output/handoff/2026-11-23-claude-to-codex-evening-pacing.md`. Until its receipt, Codex owns the paths listed there.
+  - Codex stopped on the design-flaw rule. On the Naila route it reached the service entrance at 21:04:45 and waited 75.4–75.7 real seconds for the 21:30 opening, and the one-time loop expired. The public route reached the gate at 13.1 s with no wait. A 26 s patrol trial gave a 14 s shared blind window; the crossing round trip is 5.07 s at the Calm latch.
+  - Lead call: the service gap opens at 21:00, and the blind window target is 9.0 s ±0.5. Codex resumed the full brief.
+  - **Brief 1 done** (Receipts 2 and 3). The service gap is open on arrival (0 s wait); the shared blind window is 9.00 s; the crossing takes 5.10 s at Calm and 7.11 s On the edge (1.89 s margin); the latch is 3.5/4.0/5.5 s; New Game to the public entry takes 18.2 s and to the service entry 48.9 s with play-check input. Episode version `hidzu-evening-2026-11-23-v2`.
+  - Lead review fixes:
+    - the Paranoia vignette was blank at Tense and On the edge, so its selectors now use the new state names; the legacy style map is gone;
+    - the dossier timetable sits beside the map, so it shows without scrolling at 1920;
+    - the profile's zone line no longer breaks inside «100 Зрив»;
+    - Codex had made every guard sighting count as exposure (+6/s), including walking openly and the public check. Exposure again counts only breaches the network reports (restricted yard without authorization, with the medkits, or at the latch), at the new +6/s.
+  - Known: one sloppy chase plus one interception gives 68 (Tense), 2 short of On the edge; the unaided camera loop costs +5 but no longer sends a guard to the terminal (brief 2 restores a tamper reaction).
+- Deus accepted the evening pacing and fair stealth («Прийняти»). Steps 3 and 8 are ticked. Next is Codex brief 2: the borrowed name, camera-versus-guard asymmetry, the log wipe and Ban's fate (steps 4 and 5).
 

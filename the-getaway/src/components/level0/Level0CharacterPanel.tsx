@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CHARACTER_SPRITE_MANIFEST_BY_ID, HIDZU_EPISODE_ACTOR_MANIFEST } from '../../content/characters/spriteManifest';
 import { LEVEL0_COVER_CATALOG } from '../../game/level0/rpg/creation';
 import {
   LEVEL0_ABILITY_CATALOG,
+  PARANOIA_FLOORS,
   deriveLevel0ParanoiaTier,
   resolveLevel0AbilityState,
 } from '../../game/level0/rpg/gates';
@@ -18,6 +19,7 @@ import {
   describeLevel0Source,
   localizeLevel0Copy,
 } from './level0RpgCopy';
+import { Level0ParanoiaMeter } from './hud/Level0HudHero';
 import './Level0CharacterPanel.css';
 
 interface Level0CharacterPanelProps {
@@ -36,8 +38,12 @@ const TABS: Array<{ id: CharacterTab; en: string; uk: string }> = [
   { id: 'facts', en: 'Facts', uk: 'Факти' },
 ];
 
-// Tier labels on the Paranoia scale; their zones start at 0 / 40 / 70 / 90 % (V2c, CSS grid).
-const ZONES = ['calm', 'uneasy', 'shaken', 'breaking'] as const;
+const PARANOIA_ZONES = [
+  ['calm', `0–${PARANOIA_FLOORS.tense - 1}`],
+  ['tense', `${PARANOIA_FLOORS.tense}–${PARANOIA_FLOORS.on_edge - 1}`],
+  ['on_edge', `${PARANOIA_FLOORS.on_edge}–${PARANOIA_FLOORS.breakdown - 1}`],
+  ['breakdown', String(PARANOIA_FLOORS.breakdown)],
+] as const;
 
 const LEFT_COLUMN_FACTS = 3;
 
@@ -54,9 +60,6 @@ const Level0CharacterPanel = ({
   const cover = LEVEL0_COVER_CATALOG[run.identity.coverId];
   const tier = deriveLevel0ParanoiaTier(run.paranoia);
   const tierLabel = localizeLevel0Copy(LEVEL0_PARANOIA_TIER_COPY[tier], ukrainian);
-  const paranoiaSliderStyle = {
-    '--paranoia-position': `${run.paranoia}%`,
-  } as CSSProperties;
   const knownFacts = Object.values(run.facts.known);
   const recentFacts = knownFacts.slice(-LEFT_COLUMN_FACTS).reverse();
   const latestParanoiaEvent = run.rpg.paranoiaEvents[run.rpg.paranoiaEvents.length - 1];
@@ -207,27 +210,17 @@ const Level0CharacterPanel = ({
                 <span className="level0-character__cap">{t('Paranoia', 'Параноя')}</span>
                 <b>{tierLabel}</b>
               </div>
-              <div
-                className="level0-character__paranoia-slider"
-                data-testid="level0-paranoia-slider-character"
-                role="meter"
-                aria-label={t('Paranoia', 'Параноя')}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={run.paranoia}
-                aria-valuetext={tierLabel}
-                style={paranoiaSliderStyle}
-              >
-                <span className="level0-character__paranoia-fill" aria-hidden="true" />
-                <span className="level0-character__paranoia-thumb" aria-hidden="true" />
-              </div>
-              <div className="level0-character__zones" aria-hidden="true">
-                {ZONES.map((zone) => (
-                  <span key={zone} data-zone={zone}>
-                    {localizeLevel0Copy(LEVEL0_PARANOIA_TIER_COPY[zone], ukrainian)}
+              <Level0ParanoiaMeter value={run.paranoia} tier={tier} ukrainian={ukrainian} surface="character" />
+              <p className="level0-character__small level0-character__zones-line">
+                {PARANOIA_ZONES.map(([zone, range], index) => (
+                  <span key={zone}>
+                    {index > 0 && ' · '}
+                    <span className="level0-character__zone">
+                      {`${range} ${localizeLevel0Copy(LEVEL0_PARANOIA_TIER_COPY[zone], ukrainian)}`}
+                    </span>
                   </span>
                 ))}
-              </div>
+              </p>
               <p className="level0-character__small">
                 {latestParanoiaEvent
                   ? describeLevel0ParanoiaEvent(latestParanoiaEvent, ukrainian)

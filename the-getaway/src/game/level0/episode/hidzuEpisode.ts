@@ -1,16 +1,20 @@
 import { LEVEL0_DIALOGUE_COPY } from '../../../content/levels/level0/dialogueCopy';
-import { HIDZU_CAMERA_TERMINAL, observeHidzuNetwork, type HidzuEveningConditions } from './hidzuNetwork';
+import { observeHidzuNetwork, type HidzuEveningConditions } from './hidzuNetwork';
 import type { WorldPoint } from '../layout/types';
 import { AUGUST_ANCHORS, AUGUST_FOOTPRINTS, AUGUST_POST, AUGUST_STREETS, inAlleyCover, inQueue, onApron } from './augustGeometry';
 import { isPointInPolygon } from '../layout/validator';
 
-export const HIDZU_EPISODE_VERSION = 'hidzu-august-2026-11-22';
-// OPEN-INT-001: reversible six-second extraction trial in the accepted episode.
-export const EPISODE_EXTRACTION_SECONDS = 6;
+export const HIDZU_EPISODE_VERSION = 'hidzu-evening-2026-11-23-v2';
+export const LATCH_SECONDS = { calm: 3.5, tense: 4, on_edge: 5.5 } as const;
+export const CAMERA_LOOP_SECONDS = 15;
+export const CAMERA_ACCESS_SECONDS = { withClue: 2, withoutClue: 3.5 } as const;
+export const cameraAccessSeconds = (withClue: boolean): number =>
+  withClue ? CAMERA_ACCESS_SECONDS.withClue : CAMERA_ACCESS_SECONDS.withoutClue;
 export interface EpisodeProgress {
   historyRecorded: boolean;
   conversation: 'operation' | null;
   extractionSeconds: number | null;
+  latchDuration: number;
   routeKnown: boolean;
   patrolKnown: boolean;
   directlyObserved: boolean;
@@ -21,8 +25,11 @@ export interface EpisodeProgress {
 }
 // OPEN-SUR-003: reversible episode-local search/recovery tuning.
 export const EPISODE_SEARCH_SECONDS = 8;
-// The bay inspection leaves time for the six-second latch and the return crossing.
+// The patrol faces away from the mouth throughout its outbound walk and bay inspection.
 export const EPISODE_PATROL_CYCLE_SECONDS = 26;
+export const PATROL_BLIND_SECONDS = 9;
+const PATROL_LEAVE_MOUTH_SECONDS = 12;
+const PATROL_WALK_TO_BAY_SECONDS = 4;
 export const EPISODE_PURSUIT_RECOVERY_SECONDS = 4;
 export const EPISODE_SUSPICIOUS_RECOVERY_SECONDS = 3;
 export interface EpisodeSecurity {
@@ -51,7 +58,7 @@ export interface HidzuEpisodeState {
 }
 const INITIAL_PROGRESS: EpisodeProgress = {
   historyRecorded: true,
-  conversation: null, extractionSeconds: null, routeKnown: false, patrolKnown: false,
+  conversation: null, extractionSeconds: null, latchDuration: LATCH_SECONDS.calm, routeKnown: false, patrolKnown: false,
   directlyObserved: false, wasDetected: false, recoveries: 0, interruptions: 0, attempt: 1,
 };
 /** Saves retain consequences, but never reopen a modal or finish an unattended action. */
@@ -97,7 +104,9 @@ export const guardPose = (seconds: number): { position: WorldPoint; facing: Worl
   const away = directionTo(patrolNear, patrolFar, { x: 0, y: 1 });
   const toward = { x: -away.x, y: -away.y };
   // Check the service mouth, walk the apron, inspect the bay, then return.
-  const leave = 12, reachBay = 16, returnFromBay = 23;
+  const leave = PATROL_LEAVE_MOUTH_SECONDS;
+  const reachBay = leave + PATROL_WALK_TO_BAY_SECONDS;
+  const returnFromBay = leave + PATROL_BLIND_SECONDS;
   if (phase < leave) return { position: patrolNear, facing: toward };
   const returning = phase >= returnFromBay;
   const fraction = returning ? 1 - (phase - returnFromBay) / (EPISODE_PATROL_CYCLE_SECONDS - returnFromBay)
@@ -185,18 +194,26 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
   const humanSees = guardSeesPlayer(p,guard.position,guard.facing) ||
     guardSeesPlayer(p,EPISODE_SECURITY,AUGUST_POST.publicFacing);
   const operation={...state.operation};
-  let cameraFeedback:string|null=null;let feedConcern=false;
-  if(operation.cameraStartingSeconds!==null){
-    if(length>.01){operation.cameraStartingSeconds=null;progress.interruptions++;cameraFeedback='episode.interrupted';}
-    else {
-      operation.cameraStartingSeconds+=dt;
-      if(operation.cameraStartingSeconds>=3-1e-8){
-        operation.cameraStartingSeconds=null;operation.cameraHistory=operation.cameraStartClean?'clean':'traced';operation.cameraUntil=elapsed+12;
-        cameraFeedback='operation.camera';feedConcern=!operation.cameraStartClean;
+  let cameraFeedback: string | null = null;
+  if (operation.cameraStartingSeconds !== null) {
+    if (length > .01) {
+      operation.cameraStartingSeconds = null;
+      progress.interruptions++;
+      cameraFeedback = 'episode.interrupted';
+    } else {
+      operation.cameraStartingSeconds += dt;
+      if (operation.cameraStartingSeconds >= cameraAccessSeconds(operation.cameraStartClean) - 1e-8) {
+        operation.cameraStartingSeconds = null;
+        operation.cameraHistory = operation.cameraStartClean ? 'clean' : 'traced';
+        operation.cameraUntil = elapsed + CAMERA_LOOP_SECONDS;
+        cameraFeedback = 'operation.camera';
       }
     }
   }
   const observation=observeHidzuNetwork({network:operation.network,player:p,dt,elapsed,suspicion:state.suspicion,publicAuthorized:operation.publicAuthorized,handling:progress.extractionSeconds!==null,medkits:operation.medkits,cameraLoopActive:operation.cameraUntil>elapsed,humanSees,lastSeen:security.lastSeen,sees:(player,observer,facing)=>guardSeesPlayer(player,observer,facing)},conditions);
+  // Exposure (Paranoia per second) counts only breaches the network reports: handling the
+  // latch, or being seen in the restricted yard without authorization or with the medkits.
+  // Walking openly and the public check stay free, so the honest route does not reach Tense.
   operation.network = observation.network;
   const visible = observation.visible;
   let suspicion = observation.suspicion;
@@ -205,11 +222,6 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
   if(operation.network.needleMode!==state.operation?.network.needleMode){
     if(operation.network.needleMode==='dispatch')feedback='operation.needle_dispatch';
     if(operation.network.needleMode==='verify')feedback='operation.needle_verify';
-  }
-  if(feedConcern){
-    suspicion=Math.max(suspicion,35);security.lastSeen={...HIDZU_CAMERA_TERMINAL};security.mode='investigate';security.searchRemaining=EPISODE_SEARCH_SECONDS;
-    operation.network.witnessedSource='camera.feed_change';
-    operation.network.sightings.push({position:{...HIDZU_CAMERA_TERMINAL},elapsed,source:'camera.feed_change'});
   }
   if(progress.extractionSeconds!==null&&length>.01){
     progress.extractionSeconds=null;progress.interruptions++;feedback='episode.interrupted';
@@ -255,7 +267,7 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
     feedback='episode.captured';progress.extractionSeconds=null;
   }else if(progress.extractionSeconds!==null){
     progress.extractionSeconds+=dt;
-    if(progress.extractionSeconds>=EPISODE_EXTRACTION_SECONDS-1e-8){
+    if(progress.extractionSeconds>=progress.latchDuration-1e-8){
       phase='return';feedback='episode.cache';progress.extractionSeconds=null;
       operation.medkits=true;
     }
@@ -271,15 +283,15 @@ export const EPISODE_COPY:Record<string,{en:string;uk:string}>={
   'operation.cache_approach':{en:'George: Move up to the locker latch. Click Service locker to approach it; the entrance remains watched.',uk:'George: Підійдіть до засувки шафи. Натисніть «Сервісна шафа», щоб підійти; вхід залишається під наглядом.'},
   'operation.needle_dispatch':{en:'George: Needle is approaching the last reported position. Break its sightline; it does not know an unseen route.',uk:'George: Needle наближається до останнього зафіксованого місця. Розірвіть видимість; непомітного маршруту він не знає.'},
   'operation.needle_verify':{en:'George: Needle is verifying you. Two seconds of direct observation confirms Pursuit. Get behind solid cover.',uk:'George: Needle перевіряє вас. Дві секунди прямої видимості підтвердять переслідування. Сховайтеся за фізичним укриттям.'},
-  'operation.camera_start':{en:'George: Hold position for three seconds. Moving or E interrupts access; elapsed time is not refunded.',uk:'George: Залишайтеся на місці три секунди. Рух або E перерве доступ; витрачений час не повертається.'},
+  'operation.camera_start':{en:'George: Stay still while the terminal connects. Move or press E to cancel.',uk:'George: Стійте, поки термінал підключається. Рух або E скасує доступ.'},
   'operation.verifying':{en:'Security: Stay in the pedestrian lane for three seconds. Leaving now creates Suspicious; it does not authorize entry.',uk:'Охорона: Залишайтеся в пішохідній смузі три секунди. Вихід зараз створить підозру, але не дасть доступу.'},
   'operation.incomplete':{en:'George: Verification was left incomplete. Security is suspicious. Break observation and reach cover.',uk:'George: Ви залишили перевірку незавершеною. Охорона підозрює вас. Вийдіть з поля зору й дістаньтеся укриття.'},
   'operation.blending':{en:'George: Hold your place in the queue. Attention only clears while you remain unobserved in this context.',uk:'George: Залишайтеся в черзі. Увага спаде, лише поки ви непомітні в цьому контексті.'},
-  'operation.curfew':{en:'George: Public processing has closed. The service side opens to anyone holding Naila’s camera map.',uk:'George: Публічний прийом закрито. Службовий бік відкритий для того, хто має схему камер Найли.'},
+  'operation.curfew':{en:'George: The gate is closed. The service gap is still open with Naila’s map.',uk:'George: Пост зачинено. Службовий прохід досі відкритий зі схемою Найли.'},
   'operation.interception':{en:'Security intercepted you. Read the available responses and their costs.',uk:'Охорона перехопила вас. Перевірте доступні відповіді та їхню ціну.'},
   'operation.captured':{en:'Identity confirmed. Restart Attempt restores your recorded departure.',uk:'Ідентичність підтверджено. Перезапуск відновить зафіксований вихід.'},
   'operation.intro':{en:'George: Lira is beside the crossing. Hear her offer before heading toward HIDZU.',uk:'George: Ліра біля переходу. Вислухайте її пропозицію перед виходом до HIDZU.'},
-  'operation.prepare':{en:'George: Naila waits by the transit shelter; Ban is on the frontage. Prepare if you wish, then confirm departure at the crossing.',uk:'George: Найла біля зупинки; Бан біля фасаду. Можете підготуватися, потім підтвердьте вихід біля переходу.'},
+  'operation.prepare':{en:'George: Naila waits by the transit shelter; Ban is on the frontage. Speak to either contact or head to the checkpoint.',uk:'George: Найла біля зупинки; Бан біля фасаду. Поговоріть із кимось із них або прямуйте до поста.'},
   'operation.naila':{en:'George: Naila’s topology and Cold Iron warning are recorded. Her topology enables safehouse research.',uk:'George: Топологію й попередження Найли записано. Топологія відкриває дослідження у сховку.'},
   'operation.brant':{en:'George: Ban’s delivery protocol and service route are recorded. Public processing ends at 22:00.',uk:'George: Протокол Бана й сервісний обхід записано. Публічний прийом закінчується о 22:00.'},
   'operation.return':{en:'George: The medkits are with you. Lose attention and hand them to Lira at the crossing.',uk:'George: Аптечки у вас. Позбудьтеся уваги й передайте їх Лірі біля переходу.'},
