@@ -14,7 +14,7 @@ export const HIDZU_EPISODE_ACTOR_MANIFEST = {
   rows: { hero: [0, 1], security: [2, 3], civilian: [4, 5] },
 } as const;
 
-function castSheet(name: string, rows = 1, firstFrame = 0) {
+function castSheet(name: string, rows: number, firstFrame = 0) {
   return { path: '/characters/untagged-cast/' + name + '.png', rows, firstFrame };
 }
 
@@ -28,10 +28,11 @@ export const UNTAGGED_CAST_MANIFEST = {
     hero: castSheet('hero', 3),
     // Street observers read patrol facing from the legacy guard frame IDs (8–11).
     guard: castSheet('guard', 3, 8),
-    lira: castSheet('lira'),
-    ban: castSheet('ban'),
-    naila: castSheet('naila'),
-    commuter: castSheet('commuter'),
+    guardGate: castSheet('guard-gate', 2),
+    lira: castSheet('lira', 2),
+    ban: castSheet('ban', 2),
+    naila: castSheet('naila', 2),
+    commuter: castSheet('commuter', 2),
   },
 } as const;
 

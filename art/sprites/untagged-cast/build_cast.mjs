@@ -8,18 +8,27 @@ const source = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(source, '../../..');
 const publicDir = path.join(root, 'the-getaway/public');
 const output = path.join(publicDir, 'characters/untagged-cast');
-const review = path.join(root, 'output/review/2026-11-28-cast');
+const review = path.join(root, 'output/review/2026-11-29-cast');
 const { chromium } = createRequire(path.join(root, 'the-getaway/package.json'))('playwright');
 
 // Native columns, in output order SW / SE / NW / NE.
 const flip = col => ({ flipped: col });
 const recipes = {
-  hero: { cols: 4, poses: [[flip(0), 1, 2, flip(2)], [flip(0), 0, 3, flip(3)], [flip(0), 0, 3, flip(3)]] },
-  guard: { cols: 6, poses: [[1, 0, 2, 3], [flip(0), 0, 5, flip(5)], [flip(2), 2, 5, flip(5)]] },
-  lira: { cols: 4, poses: [[1, 0, 3, 2]] },
-  ban: { cols: 4, poses: [[flip(0), 1, 3, 2]] },
-  naila: { cols: 4, poses: [[flip(0), 1, 3, 2]] },
-  commuter: { cols: 4, poses: [[0, 1, 3, 2]] },
+  hero: {
+    rowCuts: [356, 688],
+    poses: [[1, 0, 2, flip(2)], [flip(0), 0, 3, flip(3)], [flip(0), 0, flip(2), 2]],
+    oppositeFrontStep: true,
+  },
+  guard: {
+    rowCuts: [313, 596],
+    poses: [[1, 0, 2, flip(2)], [flip(0), 0, 2, flip(2)], [flip(0), 0, 3, flip(3)]],
+    oppositeFrontStep: true,
+  },
+  'guard-gate': { poses: [[1, 0, 3, 2], [1, 0, 3, 2]] },
+  lira: { poses: [[1, 0, 2, flip(2)], [flip(0), 0, flip(2), 2]] },
+  ban: { poses: [[1, 0, 3, 2], [flip(0), 0, 3, flip(3)]] },
+  naila: { poses: [[1, 0, 3, 2], [1, 0, 3, 2]] },
+  commuter: { poses: [[flip(0), 0, 2, flip(2)], [flip(0), 0, 2, flip(2)]] },
 };
 const cell = 256, height = 212, foot = { x: 128, y: 242 };
 const png = url => Buffer.from(url.split(',')[1], 'base64');
@@ -39,68 +48,35 @@ async function buildAtlas({ name, url, recipe, cell, height, foot }) {
   const frames = [];
   const cache = new Map();
 
+  // The three-row drawings slightly overlap an even grid. Cut in the measured gutters.
+  const rowEdges = [0, ...(recipe.rowCuts ?? [Math.round(source.height / 2)]), source.height];
   function extract(row, col) {
-    const x = Math.round(col * source.width / recipe.cols);
-    const y = Math.round(row * source.height / recipe.poses.length);
-    const w = Math.round((col + 1) * source.width / recipe.cols) - x;
-    const h = Math.round((row + 1) * source.height / recipe.poses.length) - y;
+    const x = Math.round(col * source.width / 4);
+    const y = rowEdges[row];
+    const w = Math.round((col + 1) * source.width / 4) - x;
+    const h = rowEdges[row + 1] - y;
     const ctx = canvas(w, h);
     ctx.drawImage(source, x, y, w, h, 0, 0, w, h);
     const pixels = ctx.getImageData(0, 0, w, h);
     const rgba = pixels.data;
-    // Flood the near-key field. Remaining near-key islands are enclosed gaps
-    // between legs, coat sleeves and umbrella handles.
-    const key = new Uint8Array(w * h);
-    for (let i = 0; i < key.length; i++) {
-      const k = i * 4;
-      const floor = Math.min(rgba[k], rgba[k + 2]);
-      if (floor - rgba[k + 1] > 65 && rgba[k + 1] < .35 * floor) {
-        key[i] = floor - rgba[k + 1] > 130 ? 2 : 1;
-      }
-    }
-    const queue = new Int32Array(key.length);
-    function clearField(seed) {
-      let read = 0, write = 0;
-      function add(i) {
-        if (key[i] !== 1 && key[i] !== 2) return;
-        key[i] = 3;
-        queue[write++] = i;
-      }
-      add(seed);
-      while (read < write) {
-        const i = queue[read++];
-        if (i % w > 0) add(i - 1);
-        if (i % w < w - 1) add(i + 1);
-        if (i >= w) add(i - w);
-        if (i < key.length - w) add(i + w);
-      }
-    }
-    if (key[0] !== 2) throw new Error('Missing key at grid corner');
-    clearField(0);
-    for (let i = 0; i < key.length; i++) {
-      if (key[i] === 2) clearField(i);
-    }
     let left = w, right = -1, top = h, bottom = -1;
-    for (let i = 0; i < key.length; i++) {
+    for (let i = 0; i < w * h; i++) {
       const k = i * 4;
-      if (key[i] === 3) {
+      const r = rgba[k], g = rgba[k + 1], b = rgba[k + 2];
+      const key = Math.min(r, b);
+      const chroma = key - g;
+      // The same backing shows through handles, elbows and between the legs.
+      // Key it there too, even when JPEG compression darkens a narrow opening.
+      if (chroma > 65 && g < .35 * key) {
         rgba[k + 3] = 0;
         continue;
       }
-      const r = rgba[k], g = rgba[k + 1], b = rgba[k + 2];
-      let onMatte = false;
-      // JPEG chroma subsampling bleeds two source pixels into a silhouette.
-      for (let dy = -2; dy <= 2 && !onMatte; dy++) {
-        for (let dx = -2; dx <= 2; dx++) {
-          if (key[i + dy * w + dx] === 3) { onMatte = true; break; }
-        }
-      }
-      const spill = onMatte ? Math.max(0, Math.min(r, b) - g) : 0;
+      const spill = chroma > 10 ? chroma : 0;
       const a = 1 - spill / 255;
       // Unmix the JPEG backing before resampling premultiplied pixels.
-      rgba[k] = ((r - spill) / a) * .81;
-      rgba[k + 1] = (g / a) * .84;
-      rgba[k + 2] = ((b - spill) / a) * .88;
+      rgba[k] = ((r - spill) / a) * .77;
+      rgba[k + 1] = (g / a) * .80;
+      rgba[k + 2] = ((b - spill) / a) * .85;
       rgba[k + 3] = 255 * a;
       left = Math.min(left, i % w);
       right = Math.max(right, i % w);
@@ -159,73 +135,57 @@ async function buildAtlas({ name, url, recipe, cell, height, foot }) {
     if (remainder) throw new Error('Could not quantize the stance center to the foot anchor');
   }
 
-  // The guard JPEG repeats the same leading boot in both forward strides;
-  // its back view and the hero's back view also lack a clear opposite step.
-  // Keep the B drawing above the thighs. Re-pose its own painted legs using
-  // the uncrossed stance as the source, keeping soles rigid below the ankles.
-  function oppositeStep(pose, stance, back) {
-    const waistRow = Math.round(height * .615);
-    const join = Math.round(height * .67), bend = Math.round(height * .69);
-    const blend = join - waistRow;
+  // Both front drawings repeat the same crossing leg. For stride B use the
+  // uncrossed legs of the same actor, keeping the walking torso and rigid soles.
+  function oppositeStep(pose, stance) {
+    // At this height both hands and the satchel clear the trousers. Match
+    // the full width across both thighs before releasing into the open step.
+    const join = Math.round(height * .635);
+    const ankle = Math.round(height * .865);
     function trouserSpan(figure) {
-      const line = figure.getContext('2d').getImageData(0, waistRow, figure.width, 1).data;
-      let start = 0, longest = [0, 0];
-      for (let x = 0; x <= figure.width; x++) {
-        if (x < figure.width && line[4 * x + 3] >= 128) continue;
-        if (x - start > longest[1] - longest[0]) longest = [start, x];
-        start = x + 1;
-      }
-      return { center: (longest[0] + longest[1]) / 2, width: longest[1] - longest[0] };
+      const alpha = figure.getContext('2d').getImageData(0, join, figure.width, 1).data;
+      let left = 0, right = figure.width - 1;
+      while (left < right && alpha[4 * left + 3] < 128) left++;
+      while (right > left && alpha[4 * right + 3] < 128) right--;
+      return { center: (left + right + 1) / 2, width: right - left + 1 };
     }
     const hip = trouserSpan(stance), target = trouserSpan(pose);
     const ctx = canvas(cell, height);
-    const left = Math.floor((cell - pose.width) / 2);
-    ctx.drawImage(pose, left, 0);
-    const original = ctx.getImageData(0, 0, cell, height);
-    ctx.clearRect(0, 0, cell, height);
-    const ankle = Math.round(height * .86);
-    // Left/right refer to the viewer. The planted boot always reaches the
-    // original bottom row, so changing legs does not change the actor's scale.
-    const offsets = back ? [[.035, 0], [-.02, -.075]] : [[-.043, -.083], [.038, 0]];
-    for (const side of [1, 0]) {
-      const [dx, dy] = offsets[side].map(v => v * height);
-      const sx = side ? Math.round(hip.center) : 0;
-      const sw = side ? stance.width - sx : Math.round(hip.center);
-      // Calibrate the planted forward boot from the last painted sole sample.
-      let soleShift = dy;
-      if (!back && side === 1) {
-        const alpha = stance.getContext('2d').getImageData(sx, 0, sw, height).data;
-        let last = height * sw - 1;
-        while (last > 0 && !alpha[last * 4 + 3]) last--;
-        soleShift = height - 1 - Math.floor(last / sw);
-      }
-      for (let y = join - blend; y < height; y++) {
-        const sy = y < bend ? y : y < ankle + soleShift
-          ? bend + (y - bend) * (ankle - bend) / (ankle + soleShift - bend) : y - soleShift;
-        if (sy >= height) continue;
-        const t = Math.min(1, Math.max(0, (sy - bend) / (ankle - bend)));
-        const knee = Math.sin(Math.PI * t) * (side ? -.018 : .018) * height;
-        const waist = Math.min(1, Math.max(0, 1 - (sy - join) / (ankle - join)));
-        const widthScale = 1 + waist * (Math.max(.82, target.width / hip.width) - 1);
-        const x = left + target.center + (sx - hip.center) * widthScale + dx * t + knee;
-        ctx.drawImage(stance, sx, sy, sw, 1, x, y, sw * widthScale, 1);
+    const torsoX = Math.floor((cell - pose.width) / 2);
+    ctx.drawImage(pose, 0, 0, pose.width, join, torsoX, 0, pose.width, join);
+    const split = Math.round(hip.center);
+    for (let side = 0; side < 2; side++) {
+      const sx = side === 0 ? 0 : split;
+      const sw = side === 0 ? split : stance.width - split;
+      // The nearer boot stays planted at full height. The other swings forward
+      // and down the screen; both soles keep their painted size and orientation.
+      const advance = side === 0 ? 0 : 7;
+      for (let y = join; y < height; y++) {
+        const t = Math.min(1, (y - join) / (ankle + advance - join));
+        const sy = y - advance * t;
+        const release = t * t * (3 - 2 * t);
+        const scale = 1 + (target.width / hip.width - 1) * (1 - release);
+        const swing = side === 0 ? 4 * Math.sin(Math.PI * t) - 3 * release : 5 * release;
+        const x = torsoX + target.center + (sx - hip.center) * scale + swing;
+        ctx.drawImage(stance, sx, sy, sw, 1, x, y, sw * scale, 1);
       }
     }
-    // Feather the change of trouser folds under the jacket. Keep the swing
-    // drawing's hands where they extend beyond the trousers at this height.
-    const result = ctx.getImageData(0, 0, cell, height);
-    for (let y = 0; y <= join; y++) {
-      const mix = Math.max(0, (y - join + blend) / blend);
-      for (let x = 0; x < cell; x++) {
-        const i = 4 * (y * cell + x);
-        const a = original.data[i + 3] * (result.data[i + 3] ? 1 - mix : 1);
-        const b = result.data[i + 3] * mix;
-        if (!a && !b) continue;
-        for (let c = 0; c < 3; c++) result.data[i + c] = (a * original.data[i + c] + b * result.data[i + c]) / (a + b);
-        result.data[i + 3] = a + b;
+    // Carry the walking drawing's trouser folds across the join. Blend paint
+    // inside the replacement silhouette; the open stride keeps its own outline.
+    const blendRows = 14;
+    const original = pose.getContext('2d').getImageData(0, join, pose.width, blendRows);
+    const legs = ctx.getImageData(torsoX, join, pose.width, blendRows);
+    for (let y = 0; y < blendRows; y++) {
+      for (let x = 0; x < pose.width; x++) {
+        const i = 4 * (y * pose.width + x);
+        if (!legs.data[i + 3]) continue;
+        const weight = (1 - y / blendRows) * original.data[i + 3] / 255;
+        for (let c = 0; c < 3; c++) {
+          legs.data[i + c] += (original.data[i + c] - legs.data[i + c]) * weight;
+        }
       }
     }
-    ctx.putImageData(result, 0, 0);
+    ctx.putImageData(legs, torsoX, join);
     return ctx.canvas;
   }
 
@@ -296,11 +256,11 @@ async function buildAtlas({ name, url, recipe, cell, height, foot }) {
     for (const [col, entry] of columns.entries()) {
       const mirror = typeof entry !== 'number';
       const sourceCol = mirror ? entry.flipped : entry;
-      const id = row * recipe.cols + sourceCol;
+      const id = row * 4 + sourceCol;
       if (!cache.has(id)) {
         let figure = extract(row, sourceCol);
-        if (row === 2 && (name === 'guard' || col >= 2)) {
-          figure = oppositeStep(figure, extract(0, col >= 2 ? 2 : 0), col >= 2);
+        if (row === 2 && recipe.oppositeFrontStep && sourceCol === 0) {
+          figure = oppositeStep(figure, extract(0, 0));
         }
         cache.set(id, figure);
       }
@@ -365,7 +325,8 @@ async function makeReview({ sprites, plate, cell }) {
       ctx.textAlign = 'left';
       ctx.fillStyle = '#e7e9e9';
       ctx.fillText(sprite.name, 10, y + tileH / 2 - 5);
-      ctx.fillText(['Idle', 'Stride A', 'Stride B'][row], 10, y + tileH / 2 + 15);
+      const labels = sprite.rows === 3 ? ['Idle', 'Stride A', 'Stride B'] : ['At rest', 'Action'];
+      ctx.fillText(labels[row], 10, y + tileH / 2 + 15);
       for (let col = 0; col < 8; col++) {
         const x = gutter + col * tileW;
         if (col < 4) {
@@ -400,22 +361,11 @@ try {
       Math.min(...result.frames.map(f => f.center)).toFixed(3), Math.max(...result.frames.map(f => f.center)).toFixed(3));
     sprites.push({ name, rows: recipe.poses.length, url: result.url });
   }
-  const portrait = await page.evaluate(async ({ url, cell }) => {
-    const img = await createImageBitmap(await (await fetch(url)).blob());
-    const canvas = document.createElement('canvas');
-    canvas.width = cell;
-    canvas.height = cell;
-    const ctx = canvas.getContext('2d');
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, 0, 0, cell, cell);
-    return canvas.toDataURL();
-  }, { url: await dataUrl(path.join(source, 'hero-portrait-raw.jpg'), 'image/jpeg'), cell });
   const plate = await dataUrl(path.join(publicDir, 'environment/august/2x/world.png'), 'image/png');
   const sheet = await page.evaluate(makeReview, { sprites, plate, cell });
   await mkdir(output, { recursive: true });
   await mkdir(review, { recursive: true });
   for (const sprite of sprites) await writeFile(path.join(output, sprite.name + '.png'), png(sprite.url));
-  await writeFile(path.join(publicDir, 'characters/hidzu-cast/portrait.png'), png(portrait));
   await writeFile(path.join(review, 'cast-sheet.png'), png(sheet));
 } finally {
   await browser.close();
