@@ -11,7 +11,7 @@
   bottom: var(--hud-gutter);
   left: 50%;
   display: grid;
-  grid-template-columns: calc(var(--hud-u) * 116) minmax(0, 1fr);
+  grid-template-columns: max(108px, calc(var(--hud-u) * 128)) minmax(0, 1fr);
   gap: calc(var(--hud-u) * 26);
   width: min(calc(var(--hud-u) * 880), calc(100vw - 32px));
   /* Under the top capsules: time and the goal stay in view (GDR-UI-008); long lines scroll inside. */
@@ -29,7 +29,8 @@
   transform: translateX(-50%);
 }
 
-.level0-dialogue[data-kind='object'] {
+/* The dossier and the feed keep the full width; street objects get a visual card. */
+.level0-dialogue[data-kind='object']:not([data-card]) {
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -44,14 +45,81 @@
   gap: calc(var(--hud-u) * 10);
 }
 
-.level0-dialogue__portrait {
+.level0-dialogue__portrait,
+.level0-dialogue__object {
   display: block;
-  width: calc(var(--hud-u) * 116);
-  height: calc(var(--hud-u) * 116);
+  width: max(108px, calc(var(--hud-u) * 128));
+  height: max(108px, calc(var(--hud-u) * 128));
+  box-sizing: border-box;
   border: 1px solid var(--ui-line);
-  border-radius: calc(var(--hud-u) * 6);
+  border-radius: max(4px, calc(var(--hud-u) * 6));
   background: var(--ui-bg);
   object-fit: cover;
+}
+
+/* Speaker framing: George's hologram, the guards' cold steel, the contacts' warm hairline. */
+.level0-dialogue[data-kind='george'] .level0-dialogue__portrait {
+  border-color: var(--ui-george-line);
+  outline: 1px solid color-mix(in srgb, var(--ui-george) 16%, transparent);
+  outline-offset: max(-4px, calc(var(--hud-u) * -5));
+  box-shadow: 0 0 calc(var(--hud-u) * 22) color-mix(in srgb, var(--ui-george) 24%, transparent);
+}
+
+.level0-dialogue[data-speaker='gate'] .level0-dialogue__portrait,
+.level0-dialogue[data-speaker='interception'] .level0-dialogue__portrait {
+  border-color: color-mix(in srgb, var(--ui-danger) 42%, var(--ui-line));
+}
+
+.level0-dialogue[data-speaker='lira'] .level0-dialogue__portrait,
+.level0-dialogue[data-speaker='brant'] .level0-dialogue__portrait,
+.level0-dialogue[data-speaker='naila'] .level0-dialogue__portrait {
+  border-color: color-mix(in srgb, var(--ui-amber) 34%, var(--ui-line));
+}
+
+/* Street objects: the prop or its emblem in a dark recessed glass card. */
+.level0-dialogue[data-card='object'] {
+  --object-accent: var(--ui-blue);
+}
+
+.level0-dialogue[data-speaker='terminal'] {
+  --object-accent: var(--ui-george);
+}
+
+.level0-dialogue[data-speaker='locker'],
+.level0-dialogue[data-speaker='manifest'] {
+  --object-accent: var(--ui-amber);
+}
+
+.level0-dialogue__object {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--object-accent) 36%, var(--ui-line));
+  background:
+    radial-gradient(ellipse 70% 46% at 50% 88%, color-mix(in srgb, var(--object-accent) 16%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--ui-glass-cool), var(--ui-bg));
+  box-shadow:
+    inset 0 0 calc(var(--hud-u) * 24) var(--ui-black),
+    inset 0 1px 0 color-mix(in srgb, var(--ui-text) 8%, transparent);
+  color: color-mix(in srgb, var(--object-accent) 78%, var(--ui-text));
+}
+
+.level0-dialogue__prop {
+  display: block;
+  max-width: 72%;
+  height: 78%;
+  object-fit: contain;
+  filter: drop-shadow(0 calc(var(--hud-u) * 6) calc(var(--hud-u) * 8) var(--ui-black));
+}
+
+.level0-dialogue__emblem {
+  width: 50%;
+  height: 50%;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
 }
 
 .level0-dialogue__orb {
@@ -205,6 +273,31 @@
   letter-spacing: 0.04em;
 }
 
+/* The player's turn: the hero's face over the numbered answers. */
+.level0-dialogue__reply-who {
+  display: flex;
+  align-items: center;
+  gap: max(8px, calc(var(--hud-u) * 10));
+  margin: calc(var(--hud-u) * 2) 0 calc(var(--hud-u) * -8);
+  padding-left: calc(var(--hud-u) * 12);
+  color: var(--ui-muted);
+  font: 500 max(11px, calc(var(--hud-u) * 12)) / 1 var(--ui-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.level0-dialogue__reply-avatar {
+  display: block;
+  flex: none;
+  width: max(28px, calc(var(--hud-u) * 32));
+  height: max(28px, calc(var(--hud-u) * 32));
+  box-sizing: border-box;
+  border: 1px solid var(--ui-line);
+  border-radius: max(4px, calc(var(--hud-u) * 5));
+  background: var(--ui-bg);
+  object-fit: cover;
+}
+
 .level0-dialogue__answers {
   display: grid;
   gap: calc(var(--hud-u) * 6);
@@ -311,18 +404,30 @@
   text-align: right;
 }
 
+/* Compact screens keep a readable face: never below 84 px. */
 .level0-runtime.is-compact .level0-dialogue {
-  grid-template-columns: calc(var(--hud-u) * 72) minmax(0, 1fr);
-  gap: calc(var(--hud-u) * 18);
+  grid-template-columns: max(84px, calc(var(--hud-u) * 96)) minmax(0, 1fr);
+  gap: max(16px, calc(var(--hud-u) * 20));
 }
 
-.level0-runtime.is-compact .level0-dialogue[data-kind='object'] {
+/* A little more room for a face plus three or four answers; the dossier keeps its own height. */
+.level0-runtime.is-compact .level0-dialogue:not([data-speaker='dossier']) {
+  max-height: min(50vh, calc(100vh - 2 * var(--hud-gutter) - 108px));
+}
+
+.level0-runtime.is-compact .level0-dialogue[data-kind='object']:not([data-card]) {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.level0-runtime.is-compact .level0-dialogue__portrait {
-  width: calc(var(--hud-u) * 72);
-  height: calc(var(--hud-u) * 72);
+.level0-runtime.is-compact .level0-dialogue__portrait,
+.level0-runtime.is-compact .level0-dialogue__object {
+  width: max(84px, calc(var(--hud-u) * 96));
+  height: max(84px, calc(var(--hud-u) * 96));
+}
+
+.level0-runtime.is-compact .level0-dialogue__reply-avatar {
+  width: 28px;
+  height: 28px;
 }
 
 .level0-runtime.is-compact .level0-dialogue__say {

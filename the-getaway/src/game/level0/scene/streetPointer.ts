@@ -5,10 +5,9 @@ import { STREET_CURSORS, type StreetCursorMode } from './streetCursors';
 const CYAN = 0x6bd1ea;
 const AMBER = 0xeaa243;
 const BLOCKED = 0xd9735b;
-const RIPPLE_MS = 420;
+const RIPPLE_MS = 440;
 const REJECTION_MS = 260;
 const DISSOLVE_MS = 180;
-const TETHER_FADE_DISTANCE = 0.85;
 
 // Graphics.strokeEllipse allocates an ellipse and an array of points on each call.
 const UNIT_RING = Array.from({ length: 32 }, (_, index) => {
@@ -53,7 +52,7 @@ export class StreetPointer {
   }
 
   draw(time: number, exploring: boolean, mode: StreetCursorMode, hover: WorldPoint | null,
-    heroFoot: WorldPoint, remaining: number | null): void {
+    hasDestination: boolean): void {
     if (mode !== this.cursorMode) {
       this.input.setDefaultCursor(STREET_CURSORS[mode]);
       this.cursorMode = mode;
@@ -66,22 +65,33 @@ export class StreetPointer {
     }
 
     if (hover) {
-      const interact = mode === 'interact';
-      const color = interact ? AMBER : 0x82d8ec;
-      g.lineStyle(1, color, interact ? 0.48 : 0.26);
-      this.ring(hover, interact ? 13 : 9);
-      g.fillStyle(color, 0.42).fillCircle(hover.x, hover.y, 1.6);
+      if (mode === 'talk') {
+        g.lineStyle(3, AMBER, .16);
+        this.ring(hover, 13.5);
+        g.lineStyle(1, AMBER, .62);
+        this.ring(hover, 13.5);
+        g.fillStyle(AMBER, .65).fillCircle(hover.x, hover.y, 1.5);
+      } else if (mode === 'interact') {
+        g.lineStyle(1, AMBER, .50);
+        this.ring(hover, 11);
+      } else if (mode === 'default') {
+        g.lineStyle(1, CYAN, .30);
+        this.ring(hover, 8.5);
+        g.fillStyle(CYAN, .42).fillCircle(hover.x, hover.y, 1.5);
+      }
     }
 
     const ripple = (time - this.rippleAt) / RIPPLE_MS;
     if (!this.reducedMotion && ripple < 1) {
-      g.lineStyle(1, this.color, 0.78 * (1 - ripple));
-      this.ring(this.target, 22 - 16 * (1 - ripple) ** 2);
+      const ease = 1 - (1 - ripple) ** 2;
+      g.lineStyle(2, this.color, .30 * (1 - ripple));
+      this.ring(this.target, 8 + 21 * ease);
+      g.lineStyle(1, this.color, .78 * (1 - ripple));
+      this.ring(this.target, 5 + 17 * ease);
     }
 
-    if (remaining === null && this.destinationActive) this.dissolveAt = time;
-    this.destinationActive = remaining !== null;
-    if (remaining !== null) this.tether(heroFoot, remaining);
+    if (!hasDestination && this.destinationActive) this.dissolveAt = time;
+    this.destinationActive = hasDestination;
     const alpha = this.destinationActive ? 1 : 1 - (time - this.dissolveAt) / DISSOLVE_MS;
     if (alpha > 0) {
       const { x, y } = this.target;
@@ -91,6 +101,14 @@ export class StreetPointer {
       this.ring(this.target, radius);
       g.lineStyle(1, this.color, 0.72 * alpha);
       this.ring(this.target, radius);
+      g.lineStyle(1, this.color, .48 * alpha);
+      // Short inward ticks stay on the four diagonal corners of the beacon.
+      for (let i = 4; i < UNIT_RING.length; i += 8) {
+        const corner = UNIT_RING[i];
+        const edgeX = x + radius * corner.x, edgeY = y + radius * corner.y;
+        const outer = 2.5 / Math.hypot(corner.x, corner.y);
+        g.lineBetween(edgeX + corner.x * outer, edgeY + corner.y * outer, edgeX, edgeY);
+      }
       g.fillStyle(this.color, 0.9 * alpha).beginPath()
         .moveTo(x - 2.8, y).lineTo(x, y - 1.7).lineTo(x + 2.8, y).lineTo(x, y + 1.7).closePath().fillPath();
     }
@@ -110,17 +128,6 @@ export class StreetPointer {
       g.lineTo(center.x + radius * UNIT_RING[i].x, center.y + radius * UNIT_RING[i].y);
     }
     g.closePath().strokePath();
-  }
-
-  private tether(foot: WorldPoint, distance: number): void {
-    const dx = this.target.x - foot.x, dy = this.target.y - foot.y;
-    const length = Math.hypot(dx, dy);
-    const g = this.graphics.lineStyle(1, this.color, 0.26 * Math.min(1, distance / TETHER_FADE_DISTANCE));
-    for (let start = 0; start < length; start += 9) {
-      const end = Math.min(start + 4, length);
-      g.lineBetween(foot.x + dx * start / length, foot.y + dy * start / length,
-        foot.x + dx * end / length, foot.y + dy * end / length);
-    }
   }
 
   destroy(): void {

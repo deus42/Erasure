@@ -34,13 +34,14 @@ const WALK_ROWS = [1, 0, 2, 0] as const;
 const LOOK_ANGLE = [3 * Math.PI / 4, Math.PI / 4, -3 * Math.PI / 4, -Math.PI / 4];
 // Screen directions match the painted cells. Only the renderer reads these glances.
 const IDLE_LOOKS = {
-  lira: { seconds: 4.7, offset: 0, directions: [Facing.SW, Facing.SE, Facing.NE, Facing.SE], social: true },
-  ban: { seconds: 5.3, offset: 1.2, directions: [Facing.SE, Facing.NE], social: true },
-  naila: { seconds: 4.1, offset: 2.1, directions: [Facing.NE, Facing.SE], social: true },
-  commuter: { seconds: 6.1, offset: .8, directions: [Facing.NE, Facing.NW], social: false },
-  gate: { seconds: 6.8, offset: 3, directions: [Facing.SW, Facing.SE], social: false },
+  lira: { anchor: OPERATION_ANCHORS.lira, rest: 5.1, action: 2.6, offset: 0, directions: [Facing.SW, Facing.SE] },
+  ban: { anchor: EPISODE_CONTACT, rest: 6.4, action: 3.2, offset: 4.2, directions: [Facing.SE, Facing.NE] },
+  naila: { anchor: OPERATION_ANCHORS.naila, rest: 4.7, action: 2.9, offset: 5.5, directions: [Facing.NE, Facing.SE] },
+  commuter: { anchor: EPISODE_TRANSIT[0], rest: 7.2, action: 3.5, offset: 2.7, directions: [Facing.NE, Facing.NW] },
+  gate: { anchor: EPISODE_SECURITY, rest: 5.8, action: 2.4, offset: 1.1, directions: [Facing.SW, Facing.SE] },
 } as const;
 type IdleNpc = keyof typeof IDLE_LOOKS;
+type TargetMode = 'talk' | 'interact';
 
 function frameDirection(x: number, y: number): Facing {
   if (y < 0) return x < 0 ? Facing.NW : Facing.NE;
@@ -80,7 +81,6 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   private readonly manifest = AUGUST_PLATE;
   private lookAngles = new Map<IdleNpc, number>();
   private hero!:Phaser.GameObjects.Sprite;
-  private heroRim!: Phaser.GameObjects.Sprite;
   private patrol!:Phaser.GameObjects.Sprite;
   private patrolMoving=false;
   private fixedGuard!:Phaser.GameObjects.Sprite;
@@ -109,7 +109,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   private destination:WorldPoint|null=null;
   private destinationStopRadius=.2;
   private streetPointer!: StreetPointer;
-  private readonly hoverFeet = new Map<Phaser.GameObjects.GameObject, WorldPoint>();
+  private readonly hoverTargets = new Map<Phaser.GameObjects.GameObject, { foot: WorldPoint; mode: TargetMode }>();
   private hoveredObject: Phaser.GameObjects.GameObject | null = null;
   private pointerInside = false;
   private readonly groundHover = new Phaser.Math.Vector2();
@@ -171,10 +171,10 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       const tone = id === 'hero' ? 'empty' : id === 'lira' ? 'revoked' : 'valid';
       const tag = new WorldLabel(this, 'registry', this.dpr, tone).setDepth(3500).setVisible(false);
       if (id === 'commuter') tag.setAlpha(0.60);
-      if (id === 'lira' || id === 'brant' || id === 'naila') {
+      if (id === 'lira' || id === 'brant' || id === 'naila' || id === 'gate') {
         // The tag starts empty. Its first layout resizes this hit area to the actual text.
         tag.setInteractive({ hitArea: new Phaser.Geom.Rectangle(), hitAreaCallback: Phaser.Geom.Rectangle.Contains });
-        this.bindStreetTarget(tag, OPERATION_ANCHORS[id], () => this.approachContact(id));
+        this.bindStreetTarget(tag, this.contactFoot(id), 'talk', () => this.approachContact(id));
       }
       this.registryTags.set(id, tag);
     }
@@ -182,19 +182,17 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       new WorldLabel(this, 'display', this.dpr).setDepth(2801).setVisible(false));
     this.lookAngles.clear();
     this.hero = this.actor('hero', 1);
-    this.heroRim = this.actor('hero', 1).setTintFill(0xdce7f2).setAlpha(.24);
     this.patrol = this.actor('guard', .96);
-    this.fixedGuard = this.actor('guard', .96);
+    this.fixedGuard = this.actor('guardGate', .96);
     this.civilian = this.actor('ban', .94);
     this.lira = this.actor('lira', .94);
     this.transit = [this.actor('commuter', .92), this.actor('naila', .92)];
     for(const [actor,id] of [[this.lira,'lira'],[this.transit[1],'naila'],[this.civilian,'brant'],[this.fixedGuard,'gate']] as const){
-      actor.setInteractive({ pixelPerfect: true, alphaTolerance: 1 });
-      const foot = id === 'gate' ? EPISODE_SECURITY : OPERATION_ANCHORS[id];
-      this.bindStreetTarget(actor, foot, () => this.approachContact(id));
+      this.enableCastHitArea(actor);
+      this.bindStreetTarget(actor, this.contactFoot(id), 'talk', () => this.approachContact(id));
     }
     this.shadows = Array.from({ length: 7 }, () => contactShadow(this));
-    this.shadows[0].setDisplaySize(32, 11);
+    this.shadows[0].setDisplaySize(36, 16);
     // The hero keeps a quiet 1-pixel ring; places have no rings (GDR-UI-009).
     this.ring=this.add.ellipse(0,0,17,7).setStrokeStyle(1,WORLD_LABEL_COLOR.heroRing,WORLD_LABEL_COLOR.heroRingAlpha);
     this.orb=this.add.image(0,0,ensureGeorgeOrbTexture(this)).setDepth(3000);
@@ -254,7 +252,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       this.events.off('shutdown', release);
       this.events.off('destroy', release);
       this.scale.off('resize', this.resize, this);
-      this.hoverFeet.clear();
+      this.hoverTargets.clear();
       this.hoveredObject = null;
       this.pointerInside = false;
       this.streetPointer.destroy();
@@ -266,8 +264,32 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     this.events.once('destroy', release);
     this.runtime.onSceneReady(true);this.publish();this.present(false);
   }
-  private bindStreetTarget(object: Phaser.GameObjects.GameObject, foot: WorldPoint, activate: () => void): void {
-    this.hoverFeet.set(object, this.project(foot));
+  private contactFoot(id: 'brant' | 'lira' | 'naila' | 'gate'): WorldPoint {
+    return this.project(id === 'gate' ? EPISODE_SECURITY : OPERATION_ANCHORS[id]);
+  }
+
+  private enableCastHitArea(actor: Phaser.GameObjects.Sprite): void {
+    // Read the two-pose atlas once. Pointer polling then follows the current
+    // silhouette, including props and gaps between the boots, with an array lookup.
+    const atlas = actor.texture.getSourceImage() as HTMLImageElement;
+    const canvas = document.createElement('canvas');
+    canvas.width = atlas.width;
+    canvas.height = atlas.height;
+    const ctx = canvas.getContext('2d')!;
+    ctx.drawImage(atlas, 0, 0);
+    const rgba = ctx.getImageData(0, 0, atlas.width, atlas.height).data;
+    const alpha = new Uint8Array(atlas.width * atlas.height);
+    for (let i = 0; i < alpha.length; i++) alpha[i] = rgba[4 * i + 3];
+    const frameBounds = new Phaser.Geom.Rectangle(0, 0, CAST.frameWidth, CAST.frameHeight);
+    actor.setInteractive(frameBounds, (bounds: Phaser.Geom.Rectangle, x: number, y: number) => {
+      if (x < 0 || y < 0 || x >= bounds.width || y >= bounds.height) return false;
+      const { cutX, cutY } = actor.frame;
+      return alpha[(cutY + Math.floor(y)) * atlas.width + cutX + Math.floor(x)] >= 24;
+    });
+  }
+
+  private bindStreetTarget(object: Phaser.GameObjects.GameObject, foot: WorldPoint, mode: TargetMode, activate: () => void): void {
+    this.hoverTargets.set(object, { foot, mode });
     object.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, event: Phaser.Types.Input.EventData) => {
       if (this.runtime.isMovementPaused() || this.endingId || this.gateYieldsToGround(object)) return;
       event.stopPropagation();
@@ -287,7 +309,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     this.streetPointer.moveTo(this.project(target), interact, this.time.now);
   }
 
-  private drawStreetPointer(heroFoot: WorldPoint, observing: boolean, serviceGapOpen: boolean): void {
+  private drawStreetPointer(observing: boolean, serviceGapOpen: boolean): void {
     const exploring = !observing && !this.runtime.isMovementPaused() && !this.model.progress.conversation
       && !this.endingId && this.model.phase !== 'captured' && this.model.phase !== 'complete';
     const pointer = this.input.activePointer;
@@ -297,11 +319,11 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       mode = this.drag && pointer.isDown ? 'panning' : 'pan';
     } else if (this.pointerInside && exploring && !pointer.wasTouch) {
       const object = this.hoveredObject;
-      if (object?.input?.enabled && object.willRender(this.cameras.main) && !this.gateYieldsToGround(object)) {
-        hover = this.hoverFeet.get(object) ?? null;
-      }
-      if (hover) {
-        mode = 'interact';
+      const target = object?.input?.enabled && object.willRender(this.cameras.main) && !this.gateYieldsToGround(object)
+        ? this.hoverTargets.get(object) : undefined;
+      if (target) {
+        mode = target.mode;
+        hover = target.foot;
       } else {
         const hit = this.cameras.main.getWorldPoint(pointer.x, pointer.y, this.groundHover);
         const authorized = this.model.operation.publicAuthorized;
@@ -316,10 +338,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
         else mode = 'blocked';
       }
     }
-    const remaining = this.destination
-      ? Math.hypot(this.destination.x - this.model.position.x, this.destination.y - this.model.position.y)
-      : null;
-    this.streetPointer.draw(this.time.now, exploring, mode, hover, heroFoot, remaining);
+    this.streetPointer.draw(this.time.now, exploring, mode, hover, this.destination !== null);
   }
 
   private approachContact(id:OperationAnchor):void{
@@ -336,8 +355,9 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     this.model=this.runtime.getRun()!.hidzuEpisode!;
   }
   private actor(sheet: CastSheet, relativeHeight: number): Phaser.GameObjects.Sprite {
+    const baseScale = this.manifest.humanHeightPx * relativeHeight / CAST.figureHeightPx;
     return this.add.sprite(0, 0, 'untagged:' + sheet)
-      .setOrigin(.5, CAST.footY).setScale(this.manifest.humanHeightPx * relativeHeight / CAST.figureHeightPx);
+      .setOrigin(.5, CAST.footY).setScale(baseScale).setData('baseScale', baseScale);
   }
   private visibleLocker():boolean{
     if(!this.model.operation?.departed||this.model.operation.medkits)return false;
@@ -507,15 +527,13 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     return frameDirection(p.x - this.manifest.origin.x, p.y - this.manifest.origin.y);
   }
 
-  private idleDirection(id: IdleNpc, foot: WorldPoint): Facing {
-    const look = IDLE_LOOKS[id];
-    const beat = Math.floor((this.model.elapsed + look.offset) / look.seconds);
-    let target = LOOK_ANGLE[look.directions[beat % look.directions.length]];
-    if (look.social && operationNear(this.model.position, foot, 2.4)) {
-      const hero = this.project(this.model.position), npc = this.project(foot);
+  private idleDirection(id: IdleNpc, foot: WorldPoint, facing: Facing, faceHero: boolean): Facing {
+    let target = LOOK_ANGLE[facing];
+    if (faceHero) {
+      const hero = this.project(this.model.position);
       // Keep the last glance when the two foot anchors coincide.
-      target = Math.hypot(hero.x - npc.x, hero.y - npc.y) < 1
-        ? this.lookAngles.get(id) ?? target : Math.atan2(hero.y - npc.y, hero.x - npc.x);
+      target = Math.hypot(hero.x - foot.x, hero.y - foot.y) < 1
+        ? this.lookAngles.get(id) ?? target : Math.atan2(hero.y - foot.y, hero.x - foot.x);
     }
     const previous = this.lookAngles.get(id) ?? target;
     const dt = Math.min(this.game.loop.delta, 50) / 1000;
@@ -524,18 +542,40 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     return frameDirection(Math.cos(angle), Math.sin(angle));
   }
 
-  private pose(sprite: Phaser.GameObjects.Sprite, p: WorldPoint, direction: Facing, walking: boolean, index: number): void {
-    const ground = this.project(p);
-    const row = walking ? WALK_ROWS[Math.floor(this.model.elapsed * 7.2) % WALK_ROWS.length] : 0;
+  private pose(sprite: Phaser.GameObjects.Sprite, ground: WorldPoint, direction: Facing, walking: boolean,
+    index: number, idleRow = 0): void {
+    const row = walking ? WALK_ROWS[Math.floor(this.model.elapsed * 7.2) % WALK_ROWS.length] : idleRow;
     const frame = Number(sprite.texture.firstFrame) + row * 4 + direction;
     if (Number(sprite.frame.name) !== frame) sprite.setFrame(frame);
-    const breath = walking || this.reducedMotion ? 0
-      : .009 * Math.sin(this.time.now * (.0017 + index * .00008) + index * 2.1);
-    const lift = row && !this.reducedMotion ? 1.2 : 0;
-    if (sprite.x !== ground.x || sprite.depth !== ground.y) sprite.setTint(actorLightTint(ground));
-    sprite.setPosition(ground.x, ground.y - lift).setDepth(ground.y);
-    sprite.scaleY = sprite.scaleX * (1 + breath);
-    this.shadows[index].setPosition(ground.x, ground.y - 1).setDepth(ground.y - .1);
+    const wave = walking || this.reducedMotion ? 0
+      : Math.sin(this.time.now * (.0021 + index * .00011) + index * 2.1);
+    const base = sprite.getData('baseScale') as number;
+    const lift = walking && row && !this.reducedMotion ? 1.2 : 0;
+    const shadow = this.shadows[index];
+    if (shadow.x !== ground.x || sprite.depth !== ground.y) {
+      let tint = actorLightTint(ground);
+      // Preserve the local lamp spill while cooling the moving officer's uniform.
+      if (sprite === this.patrol) {
+        const red = Math.round(((tint >> 16) & 255) * .89);
+        const green = Math.round(((tint >> 8) & 255) * .95);
+        tint = (red << 16) | (green << 8) | (tint & 255);
+      }
+      sprite.setTint(tint);
+    }
+    sprite.setPosition(ground.x, ground.y - lift).setDepth(ground.y)
+      .setScale(base * (1 - .0035 * wave), base * (1 + .011 * wave));
+    shadow.setPosition(ground.x, ground.y).setDepth(ground.y - .1);
+  }
+
+  private presentIdleNpc(id: IdleNpc, sprite: Phaser.GameObjects.Sprite, index: number): void {
+    const look = IDLE_LOOKS[id];
+    const foot = this.project(look.anchor);
+    const clock = this.reducedMotion ? 0 : this.model.elapsed + look.offset;
+    const period = look.rest + look.action;
+    const facing = look.directions[Math.floor(clock / period) % look.directions.length];
+    const attentive = id !== 'commuter' && id !== 'gate' && operationNear(this.model.position, look.anchor, 2.6);
+    const row = !attentive && clock % period >= look.rest ? 1 : 0;
+    this.pose(sprite, foot, this.idleDirection(id, foot, facing, attentive), false, index, row);
   }
 
   private presentRegistry(observing: boolean, uk: boolean, ended: boolean): void {
@@ -571,20 +611,19 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     const currentRun=this.runtime.getRun();
     const ending=currentRun?level0EndingOf(currentRun):null;
     this.presentEndingCamera(ending);
-    this.pose(this.hero, this.model.position, this.walkingDirection(this.model.facing), moving, 0);
-    const rimOffset = this.dpr / this.cameras.main.zoom;
-    this.heroRim.setFrame(this.hero.frame.name).setPosition(this.hero.x - .75 * rimOffset, this.hero.y - .65 * rimOffset)
-      .setScale(this.hero.scaleX, this.hero.scaleY).setDepth(this.hero.depth - .025);
+    const p = this.project(this.model.position);
+    this.pose(this.hero, p, this.walkingDirection(this.model.facing), moving, 0);
     const guard=episodeGuardPose(this.model);
-    this.pose(this.patrol, guard.position, this.walkingDirection(guard.facing), this.patrolMoving, 1);
-    this.pose(this.fixedGuard, EPISODE_SECURITY, this.idleDirection('gate', EPISODE_SECURITY), false, 2);
-    this.pose(this.civilian, EPISODE_CONTACT, this.idleDirection('ban', EPISODE_CONTACT), false, 3);
-    this.pose(this.transit[0], EPISODE_TRANSIT[0], this.idleDirection('commuter', EPISODE_TRANSIT[0]), false, 4);
-    this.pose(this.transit[1], EPISODE_TRANSIT[1], this.idleDirection('naila', EPISODE_TRANSIT[1]), false, 5);
+    this.pose(this.patrol, this.project(guard.position), this.walkingDirection(guard.facing), this.patrolMoving, 1);
+    this.presentIdleNpc('gate', this.fixedGuard, 2);
+    this.presentIdleNpc('ban', this.civilian, 3);
+    this.presentIdleNpc('commuter', this.transit[0], 4);
+    this.presentIdleNpc('naila', this.transit[1], 5);
     this.lira.setVisible(Boolean(this.model.operation));
-    if(this.model.operation)this.pose(this.lira,OPERATION_ANCHORS.lira,this.idleDirection('lira', OPERATION_ANCHORS.lira),false,6);
-    const p=this.project(this.model.position);this.ring.setPosition(p.x,p.y).setDepth(this.hero.depth-.05);
-    this.orb.setPosition(p.x+15,p.y-this.manifest.humanHeightPx*.75-GEORGE_ORB_FLOAT_PX*this.orbFloat.v*this.dpr/this.cameras.main.zoom).setVisible(this.runtime.isGeorgePresentationVisible());
+    this.shadows[6].setVisible(this.lira.visible);
+    if (this.lira.visible) this.presentIdleNpc('lira', this.lira, 6);
+    this.ring.setPosition(p.x,p.y).setDepth(this.hero.depth-.05);
+    this.orb.setPosition(p.x+22,p.y-this.manifest.humanHeightPx*.90-GEORGE_ORB_FLOAT_PX*this.orbFloat.v*this.dpr/this.cameras.main.zoom).setVisible(this.runtime.isGeorgePresentationVisible());
     const uk=this.runtime.getLocale()==='uk';let label='';
     const observing = this.runtime.isObservationActive() && !ending;
     this.presentRegistry(observing, uk, Boolean(ending));
@@ -673,7 +712,8 @@ export class HidzuEpisodeScene extends Phaser.Scene {
           if (id === 'lira' || id === 'naila' || id === 'brant' || id === 'safehouse' ||
               id === 'hidzu' || id === 'cache' || id.startsWith('hide.')) {
             label.setInteractive();
-            this.bindStreetTarget(label, marker.position, () => {
+            const mode = id === 'lira' || id === 'naila' || id === 'brant' ? 'talk' : 'interact';
+            this.bindStreetTarget(label, point, mode, () => {
               if (id === 'cache') this.approachContact('cache');
               else this.approachKnownPlace(id);
             });
@@ -681,7 +721,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
         }
         if (label.input) {
           label.input.enabled = marker.exact && (marker.id !== 'hidzu' || op.publicAuthorized);
-          this.hoverFeet.set(label, point);
+          this.hoverTargets.get(label)!.foot = point;
         }
         // Unlike a contact, the outdoor safehouse is a ground boundary, not a person.
         // Place its label beside the actual interaction point rather than a fictitious head.
@@ -763,7 +803,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
         this.wiring.finishLeaders(this.civicDisplays, AUGUST_DISPLAYS, unit);
       }
     }
-    this.drawStreetPointer(p, observing, serviceGapOpen);
+    this.drawStreetPointer(observing, serviceGapOpen);
     for (const layer of this.architecture) layer.update(p, this.manifest.humanHeightPx);
   }
 

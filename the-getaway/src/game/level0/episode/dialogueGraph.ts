@@ -67,6 +67,14 @@ export const LEVEL0_DIALOGUE_PORTRAITS: Readonly<Record<string, string>> = {
   brant: '/portraits/level0/contact_brant.png',
   gate: '/portraits/level0/security_hidzu_identity.png',
   interception: '/portraits/level0/security_hidzu_service.png',
+  george: '/portraits/level0/george.png',
+};
+
+/** Painted device props shown on the left of an object conversation. */
+export const LEVEL0_DIALOGUE_OBJECT_ART: Readonly<Record<string, string>> = {
+  terminal: '/environment/august/props/terminal.png',
+  locker: '/environment/august/props/locker.png',
+  manifest: '/environment/august/props/locker.png',
 };
 
 const hhmm = (minute: number): string =>
@@ -114,7 +122,7 @@ const person = (c: Context, id: string, name: Level0DialogueLineId): ViewBody =>
   kind: 'person', speakerId: id, name: c.say(name), portrait: LEVEL0_DIALOGUE_PORTRAITS[id], lines: [],
 });
 const object = (c: Context, id: string, name: Level0DialogueLineId): ViewBody => ({
-  kind: 'object', speakerId: id, name: c.say(name), lines: [],
+  kind: 'object', speakerId: id, name: c.say(name), portrait: LEVEL0_DIALOGUE_OBJECT_ART[id], lines: [],
 });
 const option = (
   id: string,
@@ -194,6 +202,7 @@ function georgeNextAction(c: Context): string {
 
 export const LEVEL0_DIALOGUES: readonly Level0Dialogue[] = [
   { id: 'intro', nodes: [{ id: 'george.intro', body: (c) => ({ kind: 'george', speakerId: 'george', name: c.say('name.george'),
+    portrait: LEVEL0_DIALOGUE_PORTRAITS.george,
     lines: [c.say('george.intro.title'), c.say('george.intro.say.1'), c.say('george.intro.say.2')], hint: c.say('george.intro.controls') }),
     options: [option('begin', (c) => ({ text: c.say('george.intro.answer.begin') }))],
   }] },
@@ -306,6 +315,7 @@ export const LEVEL0_DIALOGUES: readonly Level0Dialogue[] = [
     options: [option('dossier', (c) => ({ text: c.say('feed.answer.back') }))],
   }] },
   { id: 'george', nodes: [{ id: 'george.ask', body: (c) => ({ kind: 'george', speakerId: 'george', name: c.say('name.george'),
+    portrait: LEVEL0_DIALOGUE_PORTRAITS.george,
     lines: [c.say('george.ask.open'), currentStep(c.run, c.uk).title, georgeNextAction(c), c.say('george.ask.close')].filter(Boolean) }),
     options: [option('dossier', (c) => ({ text: c.say('george.ask.answer.dossier') })), leave('george.ask.answer.thanks')],
   }] },

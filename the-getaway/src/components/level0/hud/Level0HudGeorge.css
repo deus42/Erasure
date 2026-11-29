@@ -10,6 +10,11 @@
   border: 1px solid color-mix(in srgb, var(--ui-george) 32%, transparent);
   border-left: 2px solid var(--ui-george-line);
   border-radius: var(--hud-radius);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: max(10px, calc(var(--hud-u) * 12));
+  align-items: start;
   background: var(--ui-capsule);
   box-shadow: var(--ui-shadow);
   backdrop-filter: blur(8px);
@@ -26,6 +31,19 @@
   pointer-events: none;
 }
 
+.level0-hud-george__avatar {
+  display: block;
+  grid-row: 1 / span 2;
+  width: max(36px, calc(var(--hud-u) * 40));
+  height: max(36px, calc(var(--hud-u) * 40));
+  box-sizing: border-box;
+  border: 1px solid var(--ui-george-line);
+  border-radius: max(5px, calc(var(--hud-u) * 6));
+  background: var(--ui-bg);
+  box-shadow: 0 0 max(6px, calc(var(--hud-u) * 8)) color-mix(in srgb, var(--ui-george) 22%, transparent);
+  object-fit: cover;
+}
+
 .level0-hud-george__head {
   display: flex;
   align-items: center;
@@ -35,12 +53,6 @@
   font: 500 max(11px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
-}
-
-.level0-hud-george__orb {
-  flex: none;
-  width: max(16px, calc(var(--hud-u) * 20));
-  height: max(16px, calc(var(--hud-u) * 20));
 }
 
 .level0-runtime .level0-hud-george__close {
@@ -69,13 +81,13 @@
   border-color: var(--ui-danger-line);
 }
 
-.level0-hud-george.is-pursuit .level0-hud-george__orb {
-  animation: level0-george-orb-pulse 1.6s ease-in-out infinite;
+.level0-hud-george.is-pursuit .level0-hud-george__avatar {
+  animation: level0-george-avatar-pulse 1.6s ease-in-out infinite;
 }
 
-@keyframes level0-george-orb-pulse {
-  0%, 100% { filter: none; }
-  50% { filter: drop-shadow(0 0 6px var(--ui-george-line)); }
+@keyframes level0-george-avatar-pulse {
+  0%, 100% { box-shadow: 0 0 max(6px, calc(var(--hud-u) * 8)) color-mix(in srgb, var(--ui-george) 22%, transparent); }
+  50% { box-shadow: 0 0 max(12px, calc(var(--hud-u) * 16)) var(--ui-george-line); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -83,9 +95,9 @@
     transition: none;
   }
 
-  .level0-hud-george.is-pursuit .level0-hud-george__orb {
+  .level0-hud-george.is-pursuit .level0-hud-george__avatar {
     animation: none;
-    filter: drop-shadow(0 0 6px var(--ui-george-line));
+    box-shadow: 0 0 max(12px, calc(var(--hud-u) * 16)) var(--ui-george-line);
   }
 }
 

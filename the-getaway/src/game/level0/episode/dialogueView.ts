@@ -4,7 +4,7 @@ import type { Level0RunState } from '../runtime/types';
 import { level0DialogueContext, resolveLevel0Dialogue } from './dialogueGraph';
 import { level0DebriefVariant } from './endings';
 
-export { LEVEL0_DIALOGUE_PORTRAITS } from './dialogueGraph';
+export { LEVEL0_DIALOGUE_OBJECT_ART, LEVEL0_DIALOGUE_PORTRAITS } from './dialogueGraph';
 
 export type Level0DialogueKind = 'person' | 'object' | 'george';
 
@@ -53,6 +53,7 @@ export interface Level0DialogueView {
   speakerId: string;
   /** Person or George's name; an object's plate. */
   name: string;
+  /** A face for people and George; painted prop art for devices. */
   portrait?: string;
   gesture?: string;
   /** The spoken line first, then at most a few shorter paragraphs. */

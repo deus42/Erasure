@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { HIDZU_EPISODE_ACTOR_MANIFEST } from '../../../content/characters/spriteManifest';
 import { dialogueLine } from '../../../content/levels/level0/dialogueCopy';
 import { describeLevel0ActionCost } from '../../../game/level0/episode/currentStep';
 import type { Level0DialogueAnswer, Level0DialogueCost, Level0DialogueView } from '../../../game/level0/episode/dialogueView';
@@ -21,6 +22,51 @@ interface HistoryEntry {
 }
 
 const HISTORY_LIMIT = 6;
+
+/** Data-heavy object windows keep the full width for their text, map and timetable. */
+const WIDE_OBJECTS: ReadonlySet<string> = new Set(['dossier', 'feed']);
+
+/** Minimal line emblems for street objects that have no painted prop. */
+const OBJECT_EMBLEMS: Readonly<Record<string, ReactNode>> = {
+  // A doorway and an arrow out of it.
+  departure: (
+    <>
+      <path d="M13 8h16v32H13z" />
+      <path d="M22 24h19M35 18l6 6-6 6" />
+    </>
+  ),
+  // A shelter roof over a bench and two waiting figures.
+  blend: (
+    <>
+      <path d="M7 12h34M10 12v28M38 12v28M14 32h20" />
+      <circle cx="20" cy="20" r="2.5" />
+      <circle cx="28" cy="20" r="2.5" />
+      <path d="M20 23v9M28 23v9" />
+    </>
+  ),
+  // A paper cup with a lid and a thread of steam.
+  coffee: (
+    <>
+      <path d="M15 17h18l-2.5 23h-13z" />
+      <path d="M13 13h22v4H13z" />
+      <path d="M21 4c-2 3 2 4 0 7M27 4c-2 3 2 4 0 7" />
+    </>
+  ),
+  // A hanging paper lantern with a small flame.
+  shrine: (
+    <>
+      <path d="M24 4v5M17 9h14M17 37h14M24 37v6" />
+      <path d="M18 9c-4 6-4 22 0 28h12c4-6 4-22 0-28z" />
+      <path d="M24 20c-2 3-2 5 0 7 2-2 2-4 0-7z" />
+    </>
+  ),
+};
+
+const ObjectEmblem = ({ id }: { id: string }) => (
+  <svg className="level0-dialogue__emblem" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+    {OBJECT_EMBLEMS[id] ?? <circle cx="24" cy="24" r="10" />}
+  </svg>
+);
 
 const costParts = (cost: Level0DialogueCost, minute: number, ukrainian: boolean): Array<{ kind: string; text: string }> => {
   const parts: Array<{ kind: string; text: string }> = [];
@@ -91,6 +137,7 @@ const Level0DialogueWindow = ({ view, ukrainian, minute, onAnswer, aside }: Leve
     return () => card.removeEventListener('keydown', trap);
   }, []);
 
+  const objectCard = view.kind === 'object' && !WIDE_OBJECTS.has(view.speakerId);
   let number = 0;
   return (
     <div className="level0-dialogue-layer" data-testid="hidzu-interaction">
@@ -99,6 +146,7 @@ const Level0DialogueWindow = ({ view, ukrainian, minute, onAnswer, aside }: Leve
         className="level0-dialogue"
         data-kind={view.kind}
         data-speaker={view.speakerId}
+        data-card={objectCard ? 'object' : undefined}
         data-testid="level0-dialogue"
         role="dialog"
         aria-modal="true"
@@ -111,8 +159,16 @@ const Level0DialogueWindow = ({ view, ukrainian, minute, onAnswer, aside }: Leve
           </div>
         ) : view.kind === 'george' ? (
           <div className="level0-dialogue__who">
-            <GeorgeOrb className="level0-dialogue__orb" />
+            {view.portrait ? (
+              <img className="level0-dialogue__portrait level0-dialogue__portrait--george" src={view.portrait} alt="" />
+            ) : <GeorgeOrb className="level0-dialogue__orb" />}
             <span id="level0-dialogue-name" className="level0-dialogue__name">{view.name}</span>
+          </div>
+        ) : objectCard ? (
+          <div className="level0-dialogue__who level0-dialogue__who--object" aria-hidden="true">
+            <div className="level0-dialogue__object">
+              {view.portrait ? <img className="level0-dialogue__prop" src={view.portrait} alt="" /> : <ObjectEmblem id={view.speakerId} />}
+            </div>
           </div>
         ) : null}
 
@@ -140,6 +196,12 @@ const Level0DialogueWindow = ({ view, ukrainian, minute, onAnswer, aside }: Leve
           </div>
           {aside ? <div className="level0-dialogue__aside">{aside}</div> : null}
 
+          {view.kind !== 'object' ? (
+            <div className="level0-dialogue__reply-who" aria-hidden="true">
+              <img className="level0-dialogue__reply-avatar" src={HIDZU_EPISODE_ACTOR_MANIFEST.portrait} alt="" />
+              <span>{you}</span>
+            </div>
+          ) : null}
           <ol className="level0-dialogue__answers">
             {view.answers.map((answer) => {
               const key = answer.locked ? null : ++number;

@@ -89,7 +89,7 @@ export const resumeHidzuEpisode = (state: HidzuEpisodeState): HidzuEpisodeState 
     },
   };
 };
-export const EPISODE_SPAWN = AUGUST_ANCHORS.safehouse;
+export const EPISODE_SPAWN = AUGUST_POST.spawn;
 export const EPISODE_CONTACT = AUGUST_ANCHORS.brant;
 export const EPISODE_SECURITY = AUGUST_POST.fixedGuard;
 export const EPISODE_CACHE = AUGUST_ANCHORS.cache;
@@ -154,7 +154,7 @@ const moveGuard = (from: WorldPoint, to: WorldPoint, dt: number): WorldPoint => 
 
 export const createHidzuEpisode = (operation: HidzuEpisodeState['operation']): HidzuEpisodeState => ({
   version: HIDZU_EPISODE_VERSION, phase: 'approach', position: { ...EPISODE_SPAWN },
-  facing: { x: .94, y: Math.sqrt(1 - .94 ** 2) },
+  facing: directionTo(EPISODE_SPAWN, AUGUST_ANCHORS.lira, { x: 0, y: 1 }),
   progress: { ...INITIAL_PROGRESS, conversation: 'operation' }, suspicion: 0, elapsed: 0,
   contactSpoken: false, gateChecked: false, feedback: 'operation.intro', guardPosition: guardPose(0).position,
   security: {

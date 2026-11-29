@@ -21,7 +21,7 @@ assert.ok(['public', 'public-wipe', 'public-trace', 'service', 'both'].includes(
 
 // Native plate pixels allow a reviewer to locate each walk on the actual artwork.
 const points = {
-  safehouse: [564, 553], lira: [645, 594], ban: [817, 437], naila: [428, 842],
+  safehouse: [564, 553], lira: [656, 552], ban: [816, 468], naila: [446, 822],
   crossing: [880, 438], checkpoint: [998, 388],
   terminal: [990, 301], publicGate: [1171, 358], publicMouth: [1186, 330], apron: [1190, 295],
   kioskBack: [1147, 273], serviceStaging: [1060, 315], serviceMouth: [1082, 292],
@@ -72,18 +72,20 @@ async function play(browser, route) {
     console.log(route, name);
   };
   // Project the waypoint through the current camera. All movement is ordinary canvas input.
-  async function walk(pixel, radius = 0.22, input = 'auto') {
-    const { x, y } = await page.evaluate(([x, y]) => window.__level0Scene.unproject({ x, y }), pixel);
-    const point = await page.evaluate(waypoint => {
+  async function canvasPoint(pixel) {
+    return page.evaluate(([plateX, plateY]) => {
       const scene = window.__level0Scene;
       const camera = scene.cameras.main;
-      const screen = scene.project(waypoint);
       const canvas = scene.game.canvas;
       const bounds = canvas.getBoundingClientRect();
-      const x = bounds.left + (camera.x + (screen.x - camera.worldView.x) * camera.zoom) * bounds.width / scene.scale.width;
-      const y = bounds.top + (camera.y + (screen.y - camera.worldView.y) * camera.zoom) * bounds.height / scene.scale.height;
+      const x = bounds.left + (camera.x + (plateX - camera.worldView.x) * camera.zoom) * bounds.width / scene.scale.width;
+      const y = bounds.top + (camera.y + (plateY - camera.worldView.y) * camera.zoom) * bounds.height / scene.scale.height;
       return document.elementFromPoint(x, y) === canvas ? { x, y } : null;
-    }, { x, y });
+    }, pixel);
+  }
+  async function walk(pixel, radius = 0.22, input = 'auto') {
+    const { x, y } = await page.evaluate(([x, y]) => window.__level0Scene.unproject({ x, y }), pixel);
+    const point = await canvasPoint(pixel);
     const target = { x, y, radius };
     const arrived = ({ x, y, radius }) => {
       const p = window.__level0Scene.model.position;
@@ -91,10 +93,14 @@ async function play(browser, route) {
     };
     if (point) {
       await page.mouse.click(point.x, point.y);
-      await page.waitForTimeout(70);
+      if (input === 'auto') await page.waitForTimeout(70);
     }
     if (input === 'mouse') {
       assert.ok(point, 'Expected clickable ground at plate point ' + pixel);
+      await page.waitForFunction(({ x, y }) => {
+        const { destination, streetPointer } = window.__level0Scene;
+        return streetPointer.destinationActive && destination && Math.hypot(destination.x - x, destination.y - y) < .08;
+      }, target, { timeout: 2000, polling: 'raf' });
       await page.waitForFunction(arrived, target, { timeout: 5000, polling: 'raf' });
       return;
     }
@@ -150,6 +156,7 @@ async function play(browser, route) {
     await page.goto('http://localhost:5174/');
     if (values.uk) await click('level0-locale-toggle');
     assert.equal(await page.getByTestId('level0-continue').count(), 0);
+    assert.equal(await page.title(), 'UNTAGGED');
     assert.equal(await page.locator('.level0-menu__title').textContent(), 'UNTAGGED');
     if (wave2) await capture('menu-1920-uk');
     await assertNoKanji('the main menu');
@@ -200,7 +207,29 @@ async function play(browser, route) {
       await captureObservation('obs-street-1920');
     }
     at('accept the job from Lira');
-    await interact(points.lira);
+    const liraBody = await page.evaluate(() => {
+      const { lira } = window.__level0Scene;
+      return [lira.x, lira.y - lira.displayHeight * .45];
+    });
+    const hover = await canvasPoint(liraBody);
+    assert.ok(hover, 'Lira should be visible from spawn');
+    await page.mouse.move(hover.x, hover.y);
+    await page.waitForFunction(() => window.__level0Scene.streetPointer.cursorMode === 'talk', null, { timeout: 2000 });
+    const cursor = await page.evaluate(() => {
+      const { game, streetPointer } = window.__level0Scene;
+      const style = getComputedStyle(game.canvas);
+      return {
+        actual: style.cursor, talk: style.getPropertyValue('--cursor-talk').trim(),
+        ground: style.getPropertyValue('--cursor-default').trim(), interact: style.getPropertyValue('--cursor-interact').trim(),
+        tether: 'tether' in streetPointer,
+      };
+    });
+    assert.equal(cursor.actual, cursor.talk);
+    assert.notEqual(cursor.actual, cursor.ground);
+    assert.notEqual(cursor.actual, cursor.interact);
+    assert.equal(cursor.tether, false);
+    await walk(points.lira, .35, 'mouse');
+    await page.keyboard.press('e');
     await answer('accept');
     await answer('accept');
     const cleanPublic = route === 'public';

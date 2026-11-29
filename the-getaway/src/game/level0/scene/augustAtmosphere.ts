@@ -20,12 +20,15 @@ export function actorLightTint(foot: WorldPoint): number {
     const dx = foot.x - light.x, dy = foot.y - light.y;
     return Math.max(0, 1 - (dx * dx + dy * dy) / (radius * radius));
   };
-  const warm = Math.max(proximity(CAFE, 270), proximity(VENDING, 145),
+  const warm = Math.max(proximity(CAFE, 240),
+    proximity({ x: CORNER_LAMP.x, y: CORNER_LAMP.footY }, 110),
     proximity({ x: CROSSING_LAMP.x, y: CROSSING_LAMP.footY }, 110));
-  const cool = proximity(GATE_BEACON, 415);
-  // Mix white toward café amber (#ffe9cf) and checkpoint steel (#cddff0).
-  const mix = (a: number, b: number) => Math.round(255 - .38 * ((255 - a) * warm + (255 - b) * cool));
-  return (mix(255, 205) << 16) | (mix(233, 223) << 8) | mix(207, 240);
+  const red = proximity({ x: GATE_BEACON.x, y: GATE_BEACON.footY }, 130);
+  // Multiplicative tint. Local lamps warm the slate shadows without lifting black.
+  const r = Math.round(225 + 26 * warm + 22 * red);
+  const g = Math.round(233 + 7 * warm - 12 * red);
+  const b = Math.round(245 - 22 * warm - 20 * red);
+  return (r << 16) | (g << 8) | b;
 }
 
 function reflectionTexture(scene: Phaser.Scene): string {

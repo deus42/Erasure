@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { resolveLevel0StageCopy } from '../../../game/level0/city/streetMoments';
+import { LEVEL0_DIALOGUE_PORTRAITS } from '../../../game/level0/episode/dialogueView';
 import type { Level0ParanoiaTier } from '../../../game/level0/rpg/types';
 import type { Level0SurveillanceRuntimeState } from '../../../game/level0/runtime/types';
-import GeorgeOrb from './GeorgeOrb';
 import { observationStateOf } from './observation';
 import type { Level0GeorgeStageLineState } from './useEveningCrossings';
 import './Level0HudGeorge.css';
@@ -11,6 +11,7 @@ import './Level0HudGeorge.css';
 const STAGE_LINE_MINUTES = 10;
 // A new line stays on screen this long, then fades; G or the dossier repeat it.
 const TOAST_VISIBLE_MS = 7000;
+const GEORGE_PORTRAIT = LEVEL0_DIALOGUE_PORTRAITS.george;
 const SHORT_TIERS: ReadonlySet<Level0ParanoiaTier> = new Set(['on_edge', 'breakdown']);
 
 const firstSentence = (text: string): string => /^.*?[.!?](?=\s|$)/.exec(text)?.[0] ?? text;
@@ -60,9 +61,9 @@ const Level0HudGeorge = ({
       data-testid="level0-hud-george"
       data-visible={visible}
     >
+      <img className="level0-hud-george__avatar" src={GEORGE_PORTRAIT} alt="" />
       <header className="level0-hud-george__head">
-        <GeorgeOrb className="level0-hud-george__orb" />
-        <span>George</span>
+        <span>{ukrainian ? 'Джордж' : 'George'}</span>
         <button
           type="button"
           className="level0-hud-george__close"

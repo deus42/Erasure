@@ -45,20 +45,35 @@ export function createAugustOccluders(scene: Phaser.Scene, source: HTMLImageElem
   });
 }
 
-export function contactShadow(scene: Phaser.Scene): Phaser.GameObjects.Image {
-  const key = 'august:contact-shadow';
+export function contactShadow(scene: Phaser.Scene, directional = true): Phaser.GameObjects.Image {
+  const key = directional ? 'august:actor-shadow' : 'august:contact-shadow';
+  const width = 96, height = 42;
+  const bootX = directional ? 66 : width / 2, bootY = directional ? 16 : height / 2;
   if (!scene.textures.exists(key)) {
-    const texture = scene.textures.createCanvas(key, 64, 64)!;
+    const texture = scene.textures.createCanvas(key, width, height)!;
     const ctx = texture.context;
-    const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gradient.addColorStop(0, 'rgba(7, 8, 10, .72)');
-    gradient.addColorStop(.48, 'rgba(7, 8, 10, .47)');
-    gradient.addColorStop(1, 'rgba(7, 8, 10, 0)');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 64, 64);
+    const ellipse = (x: number, y: number, rx: number, ry: number, angle: number, alpha: number) => {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.scale(rx, ry);
+      const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      gradient.addColorStop(0, `rgba(7, 8, 10, ${alpha})`);
+      gradient.addColorStop(.48, `rgba(7, 8, 10, ${alpha * .65})`);
+      gradient.addColorStop(1, 'rgba(7, 8, 10, 0)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(-1, -1, 2, 2);
+      ctx.restore();
+    };
+    if (directional) {
+      ellipse(42, 23, 42, 12, -.26, .34);
+      ellipse(bootX, bootY, 28, 12, 0, .76);
+    } else {
+      ellipse(bootX, bootY, width / 2, height / 2, 0, .72);
+    }
     texture.refresh();
   }
-  return scene.add.image(0, 0, key).setDisplaySize(29, 10);
+  return scene.add.image(0, 0, key).setOrigin(bootX / width, bootY / height).setDisplaySize(33, 15);
 }
 
 const PROP_SCALE = 0.5;
@@ -123,7 +138,7 @@ export function createAugustDevices(scene: Phaser.Scene) {
   const prop = (id: typeof PROP_IDS[number], p: WorldPoint) =>
     scene.add.image(p.x, p.y, 'august:' + id).setOrigin(.5, 1).setScale(PROP_SCALE).setDepth(p.y);
   const shadow = (p: WorldPoint, width: number, height: number) =>
-    contactShadow(scene).setDisplaySize(width, height).setPosition(p.x, p.y).setDepth(p.y - .1);
+    contactShadow(scene, false).setDisplaySize(width, height).setPosition(p.x, p.y).setDepth(p.y - .1);
   const led = (pin: WorldPoint, size: number, depth: number) =>
     softLight(scene, pin.x, pin.y, size, size, 0xffffff, .7, depth + .02);
   shadow(terminal, 26, 7);
