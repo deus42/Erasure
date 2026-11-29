@@ -1,15 +1,15 @@
-/* The known-places schematic shared by the HUD minimap and the dossier (GDR-UI-003): places and cameras, no routes. */
+/* The known-places schematic of the August block (GDR-UI-003): places and cameras, no routes. */
 .level0-district-map {
   display: block;
 }
 
 .level0-district-map__pavement {
-  fill: color-mix(in srgb, var(--ui-blue) 9%, var(--ui-bg));
+  fill: color-mix(in srgb, var(--ui-text) 5%, var(--ink-void));
 }
 
 .level0-district-map__building {
-  fill: color-mix(in srgb, var(--ui-blue) 20%, var(--ui-bg));
-  stroke: color-mix(in srgb, var(--ui-blue) 38%, transparent);
+  fill: color-mix(in srgb, var(--ui-text) 11%, var(--ink-void));
+  stroke: var(--ui-line-strong);
 }
 
 .level0-district-map__place {
@@ -26,11 +26,11 @@
 }
 
 .level0-district-map__camera {
-  fill: var(--ui-muted);
+  fill: var(--ui-george);
 }
 
 .level0-district-map__label {
-  fill: var(--ui-muted);
+  fill: var(--ui-text-soft);
   font-family: var(--ui-mono);
 }
 

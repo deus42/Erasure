@@ -256,6 +256,7 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
     }
   }
   operation.network = observation.network;
+  if (observation.humanWitnessed) operation.livingEyesWitnessed = true;
   const visible = observation.visible;
   let suspicion = observation.suspicion;
   const noticed = observation.noticed;

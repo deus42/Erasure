@@ -1,5 +1,6 @@
 import type { Ref } from 'react';
-import GeorgeOrb from './GeorgeOrb';
+import { GAME_TITLE } from '../../../content/brand';
+import { dialogueLine } from '../../../content/levels/level0/dialogueCopy';
 import './Level0MainMenu.css';
 
 export interface Level0MainMenuSave {
@@ -14,51 +15,55 @@ export interface Level0MainMenuProps {
   /** Departure time of the saved attempt (GDR-SAFE-002); null hides Restart. */
   departureTime: string | null;
   retiredSave: boolean;
+  /** Sound preference, owned by the shell and shared with the street HUD. */
+  muted: boolean;
   newGameRef?: Ref<HTMLButtonElement>;
   onNewGame: () => void;
   onContinue: () => void;
   onRestart: () => void;
   onToggleLanguage: () => void;
+  onToggleMute: () => void;
 }
 
-// The Untagged title card. No world behind it: the game is not mounted yet.
+// The title screen sits over the live, raining street: an ink veil on the left, the city breathing on the right.
 const Level0MainMenu = ({
   ukrainian,
   save,
   departureTime,
   retiredSave,
+  muted,
   newGameRef,
   onNewGame,
   onContinue,
   onRestart,
   onToggleLanguage,
+  onToggleMute,
 }: Level0MainMenuProps) => (
-  <main
+  <section
     className="level0-entry level0-menu"
     data-testid="level0-start-menu"
+    aria-labelledby="level0-menu-title"
   >
-    <section className="level0-menu__card" aria-labelledby="level0-menu-title">
-      <GeorgeOrb className="level0-menu__orb" />
-      <p className="level0-menu__overline">
-        {ukrainian ? 'Токіо · 2036' : 'Tokyo · 2036'}
-      </p>
-      <h1 id="level0-menu-title" className="level0-menu__title">UNTAGGED</h1>
-      <p className="level0-menu__sub">
-        {ukrainian
-          ? 'Один вечір. Один квартал. Одинадцять пацієнтів і викритий склад.'
-          : 'One evening. One district. Eleven patients and an exposed warehouse.'}
-      </p>
+    <header className="level0-menu__top">
+      <span>{ukrainian ? 'Токіо · 2036 · Квартал HIDZU' : 'Tokyo · 2036 · HIDZU Block'}</span>
+    </header>
+
+    <div className="level0-menu__body">
+      <i className="level0-menu__rule" aria-hidden="true" />
+      <h1 id="level0-menu-title" className="level0-menu__title">{GAME_TITLE}</h1>
+      <p className="level0-menu__premise">{dialogueLine('menu.premise', ukrainian)}</p>
       {retiredSave ? (
         <p className="level0-menu__notice" data-testid="retired-save-notice">
           {ukrainian
-            ? 'Старе збереження прототипу несумісне. Почніть Нову гру, щоб створити спробу за чинними правилами.'
-            : 'A retired prototype save is incompatible. Start New Game to create an attempt under the current rules.'}
+            ? 'Старе збереження прототипу несумісне. Почніть нову гру, щоб створити спробу за чинними правилами.'
+            : 'A retired prototype save is incompatible. Start a new game to create an attempt under the current rules.'}
         </p>
       ) : null}
-      <div className="level0-menu__buttons">
+
+      <nav className="level0-menu__links" aria-label={ukrainian ? 'Головне меню' : 'Main menu'}>
         <button
           type="button"
-          className="level0-menu__btn level0-menu__btn--primary"
+          className="level0-menu__link is-primary"
           data-testid="level0-new-game"
           ref={newGameRef}
           onClick={onNewGame}
@@ -66,49 +71,60 @@ const Level0MainMenu = ({
           {ukrainian ? 'Нова гра' : 'New game'}
         </button>
         {save ? (
-          <button type="button" className="level0-menu__btn" data-testid="level0-continue" onClick={onContinue}>
+          <button type="button" className="level0-menu__link" data-testid="level0-continue" onClick={onContinue}>
             <span>{ukrainian ? 'Продовжити' : 'Continue'}</span>{' '}
-            <span className="level0-menu__key">{save.time} · UNTAGGED</span>
+            <span className="level0-menu__meta">{save.time}</span>
           </button>
         ) : null}
         {departureTime !== null ? (
           <button
             type="button"
-            className="level0-menu__btn"
+            className="level0-menu__link"
             data-testid="level0-restart-attempt-menu"
             onClick={onRestart}
           >
             <span>{ukrainian ? 'Заново з виходу' : 'Restart from departure'}</span>{' '}
-            <span className="level0-menu__key">{departureTime}</span>
+            <span className="level0-menu__meta">{departureTime}</span>
           </button>
         ) : null}
         <button
           type="button"
-          className="level0-menu__btn"
+          className="level0-menu__link"
           data-testid="level0-locale-toggle"
           aria-label={ukrainian ? 'Switch language to English' : 'Перемкнути мову на українську'}
           onClick={onToggleLanguage}
         >
           <span>{ukrainian ? 'Мова' : 'Language'}</span>{' '}
-          <span className="level0-menu__key">{ukrainian ? 'УК' : 'EN'}</span>
+          <span className="level0-menu__meta">
+            <b className={ukrainian ? 'is-current' : undefined}>{ukrainian ? 'УК' : 'UK'}</b>
+            {' / '}
+            <b className={ukrainian ? undefined : 'is-current'}>EN</b>
+          </span>
         </button>
-      </div>
-      <footer className="level0-menu__foot">
-        <span>
-          <b className={ukrainian ? undefined : 'is-current'}>EN</b> · <b className={ukrainian ? 'is-current' : undefined}>УК</b>
-        </span>
-        <span>{ukrainian ? 'Альфа · Справа 1' : 'Alpha · Case 1'}</span>
-      </footer>
-    </section>
-    <aside className="level0-menu__civic">
-      <span>{ukrainian ? 'Громадське повідомлення HIDZU' : 'HIDZU civic notice'}</span>
-      <p>
+      </nav>
+    </div>
+
+    <footer className="level0-menu__foot">
+      <p className="level0-menu__civic">
+        <span>{ukrainian ? 'HIDZU · Громадське повідомлення' : 'HIDZU · Civic notice'}</span>{' '}
         {ukrainian
-          ? 'Комендантська година починається о 22:00. Незареєстровану присутність після неї перевіряють заради вашої безпеки.'
-          : 'Curfew begins at 22:00. Unregistered presence after curfew is reviewed for your safety.'}
+          ? 'Комендантська година о 22:00. Незареєстровану присутність перевіряють заради вашої безпеки.'
+          : 'Curfew begins at 22:00. Unregistered presence is reviewed for your safety.'}
       </p>
-    </aside>
-  </main>
+      <button
+        type="button"
+        className="level0-menu__sound"
+        data-testid="level0-sound-toggle"
+        aria-pressed={muted}
+        aria-keyshortcuts="M"
+        onClick={onToggleMute}
+      >
+        <span>{muted ? (ukrainian ? 'Вимк.' : 'Muted') : (ukrainian ? 'Звук' : 'Sound')}</span>
+        {' · '}
+        <kbd>M</kbd>
+      </button>
+    </footer>
+  </section>
 );
 
 export default Level0MainMenu;

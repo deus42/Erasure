@@ -29,9 +29,10 @@ const dossierWindows = [
 const clockTime = (minute: number): string =>
   `${Math.floor(minute / 60)}:${String(minute % 60).padStart(2, '0')}`;
 
-function DossierTimetable({ minute, uk }: { minute: number; uk: boolean }) {
+/** The evening timetable, shared by the legacy dossier window and the Case screen. */
+export function DossierTimetable({ minute, uk, className }: { minute: number; uk: boolean; className?: string }): React.JSX.Element {
   return (
-    <section className="hidzu-interaction__timetable">
+    <section className={className ? `hidzu-interaction__timetable ${className}` : 'hidzu-interaction__timetable'}>
       <h3>{uk ? 'Розклад вечора' : 'Evening timetable'}</h3>
       <ul>
         {dossierWindows.map(row => {

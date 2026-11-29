@@ -1,4 +1,4 @@
-/* Untagged light HUD: the hero card, bottom left, with Paranoia. */
+/* Street HUD, bottom left: a frameless 44px face beside a 2px Paranoia track and its named state. No card. */
 .level0-runtime .level0-hud-hero {
   position: absolute;
   z-index: 24;
@@ -6,69 +6,43 @@
   left: var(--hud-gutter);
   display: flex;
   align-items: center;
-  gap: max(10px, calc(var(--hud-u) * 14));
-  width: var(--hud-left-column);
+  gap: max(10px, calc(var(--hud-u) * 12));
   min-height: 0;
-  box-sizing: border-box;
-  padding: max(8px, calc(var(--hud-u) * 12));
-  border: 1px solid var(--ui-capsule-line);
-  border-radius: var(--hud-radius);
-  background: var(--ui-capsule);
-  box-shadow: var(--ui-shadow);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
   color: var(--ui-text);
   font: inherit;
   letter-spacing: normal;
   text-align: left;
+  text-shadow: 0 1px 8px var(--ink-void);
   text-transform: none;
 }
 
-.level0-runtime .level0-hud-hero:hover:not(:disabled) {
-  border-color: var(--ui-blue-line);
-  background: var(--ui-capsule);
+.level0-runtime .level0-hud-hero:focus-visible {
+  outline: 1px solid var(--ui-line-strong);
+  outline-offset: 4px;
 }
 
 .level0-hud-hero__portrait {
   flex: none;
-  width: max(44px, calc(var(--hud-u) * 56));
-  height: max(50px, calc(var(--hud-u) * 64));
-  border-radius: max(5px, calc(var(--hud-u) * 8));
+  width: 44px;
+  height: 44px;
+  box-sizing: border-box;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--hud-radius);
+  background: var(--ink-void);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--ink-void) 65%, transparent);
   object-fit: cover;
   object-position: 50% 18%;
 }
 
-.level0-hud-hero__body {
-  display: grid;
-  flex: 1 1 auto;
-  gap: max(3px, calc(var(--hud-u) * 4));
-  min-width: 0;
-}
-
-.level0-hud-hero__name {
-  overflow: hidden;
-  color: var(--ui-blue-text);
-  font: 600 max(13px, calc(var(--hud-u) * 15)) / 1.1 var(--ui-font);
-  letter-spacing: 0.16em;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.level0-hud-hero__cover {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--ui-muted-strong);
-  /* A plain-words explanation of UNTAGGED, so the sentence face, not the mono caps. */
-  font: 500 max(12px, calc(var(--hud-u) * 13)) / 1.1 var(--ui-font);
-  letter-spacing: 0.01em;
-}
-
 .level0-hud-hero__paranoia {
+  position: relative;
   display: grid;
-  gap: max(4px, calc(var(--hud-u) * 5));
-  margin-top: max(2px, calc(var(--hud-u) * 3));
+  gap: max(5px, calc(var(--hud-u) * 6));
+  width: max(150px, calc(var(--hud-u) * 176));
 }
 
 .level0-hud-hero__paranoia-head {
@@ -79,40 +53,67 @@
 }
 
 .level0-hud-hero__paranoia-head span {
-  color: var(--ui-blue);
-  font: 500 max(11px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
-  letter-spacing: 0.14em;
+  color: var(--ui-muted);
+  font: 500 max(10px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
 .level0-hud-hero__paranoia-head b {
-  font: 600 max(12px, calc(var(--hud-u) * 13)) / 1 var(--ui-font);
+  font: 500 max(12px, calc(var(--hud-u) * 13)) / 1 var(--ui-font);
 }
 
+.level0-hud-hero__paranoia[data-paranoia-tier='tense'] .level0-hud-hero__paranoia-head b {
+  color: var(--ui-amber);
+}
+
+.level0-hud-hero__paranoia[data-paranoia-tier='on_edge'] .level0-hud-hero__paranoia-head b,
+.level0-hud-hero__paranoia[data-paranoia-tier='breakdown'] .level0-hud-hero__paranoia-head b {
+  color: var(--ui-danger);
+}
+
+/* The next threshold appears only on pointer hover or keyboard focus, under the track. */
+.level0-hud-hero__hint {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  color: var(--ui-muted);
+  font: 400 max(10px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
+  white-space: nowrap;
+  opacity: 0;
+}
+
+.level0-runtime .level0-hud-hero:focus-visible .level0-hud-hero__hint {
+  opacity: 1;
+}
+
+/* The Paranoia track, shared with the Case screen: a 2px hairline with tier ticks. */
 .level0-hud-hero__bar {
-  --paranoia-color: var(--ui-blue);
+  --paranoia-color: var(--ui-text-soft);
   position: relative;
   display: block;
-  height: max(4px, calc(var(--hud-u) * 5));
-  border-radius: 999px;
-  background: var(--ui-par-track);
+  height: 2px;
+  background: var(--ui-line);
 }
 
 .level0-hud-hero__bar i {
   position: absolute;
   inset: 0 auto 0 0;
   width: var(--paranoia-position);
-  border-radius: 999px;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--paranoia-color) 55%, transparent), var(--paranoia-color));
-  transition: width 400ms ease;
+  background: var(--paranoia-color);
+  transition: width 400ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .level0-hud-hero__bar s {
   position: absolute;
-  top: max(-3px, calc(var(--hud-u) * -3));
+  top: -2px;
   width: 1px;
-  height: max(10px, calc(var(--hud-u) * 11));
-  background: var(--ui-muted);
+  height: 6px;
+  background: var(--ui-line-strong);
+}
+
+.level0-hud-hero__paranoia[data-paranoia-tier='tense'] .level0-hud-hero__bar {
+  --paranoia-color: var(--ui-amber);
 }
 
 .level0-hud-hero__paranoia[data-paranoia-tier='on_edge'] .level0-hud-hero__bar,
@@ -120,17 +121,32 @@
   --paranoia-color: var(--ui-danger);
 }
 
-.level0-hud-hero__key {
-  align-self: flex-start;
-  padding: 2px 5px;
-  border: 1px solid var(--ui-capsule-line);
-  border-radius: 4px;
-  color: var(--ui-muted-strong);
-  font: 500 11px / 1 var(--ui-mono);
+@media (hover: hover) and (pointer: fine) {
+  .level0-hud-hero__portrait {
+    transition: border-color 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .level0-hud-hero__hint {
+    transition: opacity 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .level0-runtime .level0-hud-hero:hover:not(:disabled) {
+    background: none;
+  }
+
+  .level0-runtime .level0-hud-hero:hover:not(:disabled) .level0-hud-hero__portrait {
+    border-color: var(--ui-amber-line);
+  }
+
+  .level0-runtime .level0-hud-hero:hover:not(:disabled) .level0-hud-hero__hint {
+    opacity: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .level0-hud-hero__bar i {
+  .level0-hud-hero__bar i,
+  .level0-hud-hero__portrait,
+  .level0-hud-hero__hint {
     transition: none;
   }
 }

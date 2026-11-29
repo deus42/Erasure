@@ -8,7 +8,7 @@ export interface Level0HudGoalProps {
   observationActive: boolean;
 }
 
-/** Top-centre capsule: the current goal, or the Observation line while it is on. */
+/** Top centre, borderless: the current goal behind an amber dot, or the Observation line while it is on. */
 const Level0HudGoal = ({ step, ukrainian, observationActive }: Level0HudGoalProps) => {
   if (observationActive) {
     return (
@@ -27,17 +27,11 @@ const Level0HudGoal = ({ step, ukrainian, observationActive }: Level0HudGoalProp
       className="level0-hud-goal"
       data-testid="level0-goal"
       data-step={step.number}
-      title={step.hint || undefined}
+      aria-label={ukrainian ? `Мета ${step.number} з 5` : `Goal ${step.number} of 5`}
     >
-      <svg className="level0-hud-goal__flag" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M6 21V4h11l-2 4 2 4H6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
-      </svg>
-      <div className="level0-hud-goal__text">
-        <span className="level0-hud-goal__cap">
-          {ukrainian ? 'Мета' : 'Goal'} <em>{step.number} / 5</em>
-        </span>
-        <b data-testid="level0-step-title">{step.title}</b>
-      </div>
+      <i className="level0-hud-goal__dot" aria-hidden="true" />
+      <b data-testid="level0-step-title">{step.title}</b>
+      <span className="level0-hud-goal__step" aria-hidden="true">{step.number}/5</span>
     </section>
   );
 };

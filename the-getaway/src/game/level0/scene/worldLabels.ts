@@ -1,40 +1,34 @@
 import Phaser from 'phaser';
 
-/*
- * Block 1, V3 (GDR-UI-009): world labels in the HUD style.
- * The only place where the scene's label colours are written as literals;
- * each value equals a V1/V2 token in src/styles/level0-tokens.css.
- */
+/** Canvas equivalents of the editorial HUD tokens in styles/level0-tokens.css. */
 export const WORLD_LABEL_COLOR = {
-  text: '#e6e9ef', // --ui-text
-  muted: '#8d97a6', // --ui-muted
-  amber: '#eaa243', // --ui-amber
-  george: '#6bd1ea', // --ui-george
-  background: 0x090f1c, // --ui-label-bg
+  text: '#ece6d8', // --ui-text
+  muted: '#8b8579', // --ui-muted
+  amber: '#d99b4e', // --ui-amber
+  george: '#67c3d6', // --ui-george
+  background: 0x07080b, // --ink-void
   backgroundAlpha: 0.76, // translucent callouts over the street (H3B-observation)
-  line: 0x517697, // --ui-line
-  lineAlpha: 0.45,
-  amberLine: 0xeaa243, // --ui-amber at .6
-  amberLineAlpha: 0.6,
-  glass: 0x0f151f, // --ui-glass
+  line: 0xece6d8, // --ui-line
+  lineAlpha: 0.14,
+  amberLine: 0xd99b4e, // --ui-amber-line
+  amberLineAlpha: 0.34,
+  glass: 0x080a0e, // --ui-glass
   glassAlpha: 0.84,
-  heroRing: 0xe6e9ef, // --ui-text at .35
+  heroRing: 0xece6d8, // --ui-text at .35
   heroRingAlpha: 0.35,
-  orbDisk: '#07090e', // --ui-bg, as GeorgeOrb in the dock
-  orbFacet: 'rgba(255,255,255,0.14)', // --ui-chip-off
-  orbGlow: 'rgba(107,209,234,0.75)', // --ui-george, glow from V3 §4
+  orbDisk: '#07080b', // --ui-bg
+  orbFacet: 'rgba(236,230,216,0.14)', // --ui-chip-off
+  orbGlow: 'rgba(103,195,214,0.75)', // --ui-george
 } as const;
 
-export const WORLD_FONT_MONO = '"DM Mono", "IBM Plex Mono", monospace';
-export const WORLD_FONT_SANS = '"DM Sans Variable", "DM Sans", "Onest", sans-serif';
-export const WORLD_FONT_JP = '"Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif';
+export const WORLD_FONT_MONO = '"IBM Plex Mono", ui-monospace, Menlo, monospace';
+export const WORLD_FONT_SANS = '"Onest", -apple-system, "Helvetica Neue", Arial, sans-serif';
 
 /** Fonts the canvas waits for before the game starts, so labels never draw in a fallback face. */
-export const WORLD_FONT_LOADS: ReadonlyArray<[font: string, text?: string]> = [
-  ['500 14px "DM Mono"'],
-  ['400 16px "DM Sans Variable"'],
-  ['500 14px "IBM Plex Mono"', 'Ж'],
-  ['400 16px "Onest"', 'Ж'],
+export const WORLD_FONT_LOADS: ReadonlyArray<[font: string, text: string]> = [
+  ['400 14px "IBM Plex Mono"', 'AЖ'],
+  ['500 14px "IBM Plex Mono"', 'AЖ'],
+  ['400 16px "Onest"', 'AЖ'],
 ];
 
 export const loadWorldFonts = async (timeoutMs = 3000): Promise<void> => {
@@ -94,14 +88,14 @@ export const resolveLabelOverlaps = (labels: readonly StackableLabel[], gap: num
 export type WorldLabelKind = 'plain' | 'prompt' | 'display' | 'registry' | 'node';
 export type RegistryTone = 'valid' | 'empty' | 'revoked';
 const REGISTRY_INK = {
-  valid: { border: 0x759faf, text: '#d2e4e9' },
-  empty: { border: 0xc1e7ec, text: '#def4f6' },
-  revoked: { border: 0xd98970, text: '#ffc0a0' },
+  valid: { border: 0x67c3d6, text: '#c9c2b2' },
+  empty: { border: 0xece6d8, text: WORLD_LABEL_COLOR.text },
+  revoked: { border: 0xd94e43, text: '#f2b7b2' },
 } as const;
 
 const PAD_X = 10;
 const PAD_Y = 5;
-const RADIUS = 4;
+const RADIUS = 2;
 const KEY_GAP = 8;
 const KEY_PAD_X = 5;
 const KEY_PAD_Y = 3;
@@ -136,13 +130,12 @@ export class WorldLabel extends Phaser.GameObjects.Container {
       this.lines = [
         text({ fontFamily: WORLD_FONT_MONO, fontSize: '14px', fontStyle: '500', color: WORLD_LABEL_COLOR.george }).setLetterSpacing(1.4),
         text({ fontFamily: WORLD_FONT_MONO, fontSize: '14px', fontStyle: '500', color: WORLD_LABEL_COLOR.text }),
-        text({ fontFamily: WORLD_FONT_JP, fontSize: '12px', color: WORLD_LABEL_COLOR.muted }),
       ];
     } else if (kind === 'registry' || kind === 'node') {
       this.lines = [text({
         fontFamily: WORLD_FONT_MONO, fontSize: kind === 'registry' ? '13px' : '12px',
-        color: kind === 'node' ? '#bfe7ef' : REGISTRY_INK[tone].text,
-        stroke: '#09131a', strokeThickness: 2,
+        color: kind === 'node' ? WORLD_LABEL_COLOR.george : REGISTRY_INK[tone].text,
+        stroke: '#07080b', strokeThickness: 2,
       })];
     } else {
       this.lines = [text({ fontFamily: WORLD_FONT_MONO, fontSize: '14px', fontStyle: '500', color: WORLD_LABEL_COLOR.text })];
@@ -160,7 +153,7 @@ export class WorldLabel extends Phaser.GameObjects.Container {
   }
 
   /**
-   * Text for plain, target and prompt labels; display labels take up to three lines.
+   * Display labels pair a header with one localized status line.
    * `markerOnly` draws a distant target as its amber chevron alone, with no text box.
    */
   setLabel(content: string | readonly string[], target = false, markerOnly = false): this {
@@ -341,9 +334,9 @@ export class WorldLabel extends Phaser.GameObjects.Container {
 
 const CUE_PAD_X = 20;
 const CUE_PAD_Y = 13;
-const CUE_RADIUS = 8;
+const CUE_RADIUS = 2;
 
-/** George's short street cue: glass, DM Sans 16px, anchored at its top centre (V3 §4). */
+/** George's short street cue, anchored at its top centre. */
 export class WorldCue extends Phaser.GameObjects.Container {
   private readonly box: Phaser.GameObjects.Graphics;
   private readonly text: Phaser.GameObjects.Text;

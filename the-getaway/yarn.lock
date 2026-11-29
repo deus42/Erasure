@@ -533,6 +533,11 @@
   resolved "https://registry.yarnpkg.com/@fontsource/ibm-plex-mono/-/ibm-plex-mono-5.3.0.tgz#1879699d104602d5331e28e103f33c3b1b766b17"
   integrity sha512-eTgnZjZEGk1QtD3ZstF+Vclo2HLAni8YMy34/DxllwZvyz1lR/1RF/xTiAquOBO7MvqBx8D2Ig2WCPMVfdZu7Q==
 
+"@fontsource/ibm-plex-serif@^5.3.0":
+  version "5.3.0"
+  resolved "https://registry.yarnpkg.com/@fontsource/ibm-plex-serif/-/ibm-plex-serif-5.3.0.tgz#51d587a3658000bfa5f0347844a88733808145c0"
+  integrity sha512-zwPfHB7EJbS5B8qnitPigJYzNdnt6PUeaoOA1gAAt//1pjpTVZN5sOU14NIAZ+C1xypL6GWsUG2VMYJW9bhJqQ==
+
 "@fontsource/onest@^5.3.1":
   version "5.3.1"
   resolved "https://registry.yarnpkg.com/@fontsource/onest/-/onest-5.3.1.tgz#61742496430fd9cc256550b5ebafca1fa9e9eac0"

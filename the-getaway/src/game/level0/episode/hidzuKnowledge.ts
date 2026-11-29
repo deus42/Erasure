@@ -2,7 +2,7 @@ import { AUGUST_POST } from './augustGeometry';
 import type { Level0RunState } from '../runtime/types';
 import type { WorldPoint } from '../layout/types';
 import { describeLevel0Fact, describeLevel0Source } from '../../../components/level0/level0RpgCopy';
-import { OPERATION_ANCHORS, OPERATION_HIDING_ENTRANCES, operationNear, operationInteractionRadius } from './hidzuOperation';
+import { OPERATION_ANCHORS, OPERATION_HIDING_ENTRANCES, operationAnchorPresent, operationNear, operationInteractionRadius } from './hidzuOperation';
 import { currentStep } from './currentStep';
 import { LOGISTICS_CAMERAS, isHidzuRestrictedPoint } from './hidzuNetwork';
 
@@ -41,7 +41,9 @@ export function operationKnownMarkers(run:Level0RunState,uk:boolean):KnownMarker
  const markers:KnownMarker[]=[{id:'safehouse',label:uk?'Сховок':'Safehouse',position:OPERATION_ANCHORS.safehouse,exact:true},{id:'lira',label:uk?'Ліра':'Lira',position:OPERATION_ANCHORS.lira,exact:true}];
  if(run.hidzuEpisode?.operation?.accepted){
   const verified=run.hidzuEpisode.operation.route==='public';
-  markers.push({id:'naila',label:uk?'Найла':'Naila',position:OPERATION_ANCHORS.naila,exact:true},{id:'brant',label:uk?'Бан':'Ban',position:OPERATION_ANCHORS.brant,exact:true},{id:'hidzu',label:verified?(uk?'HIDZU · двір доставок':'HIDZU · delivery yard'):'HIDZU',position:verified ? AUGUST_POST.deliveryYard : OPERATION_ANCHORS.gate,exact:verified});
+  if (operationAnchorPresent('naila', run)) markers.push({id:'naila',label:uk?'Найла':'Naila',position:OPERATION_ANCHORS.naila,exact:true});
+  if (operationAnchorPresent('brant', run)) markers.push({id:'brant',label:uk?'Бан':'Ban',position:OPERATION_ANCHORS.brant,exact:true});
+  markers.push({id:'hidzu',label:verified?(uk?'HIDZU · двір доставок':'HIDZU · delivery yard'):'HIDZU',position:verified ? AUGUST_POST.deliveryYard : OPERATION_ANCHORS.gate,exact:verified});
  }
  for(const [id,entrance] of Object.entries(OPERATION_HIDING_ENTRANCES))if(run.mapKnowledge.discoveredLocationIds.includes(id)){
   markers.push({id,position:entrance,exact:true,label:id==='hide.service_recess'?(uk?'Укриття біля огорожі':'Screen cover'):(uk?'Сервісна ніша':'Maintenance recess')});

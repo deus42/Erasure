@@ -21,6 +21,7 @@ export interface OperationEvent { id: string; minute: number; detail: string }
 export type BorrowedNameState = 'unused' | 'signed_in' | 'traced_to_ban' | 'wiped_clean';
 export interface HidzuOperation {
   untaggedCueShown: boolean;
+  livingEyesWitnessed: boolean;
   borrowedNameState: BorrowedNameState;
   network: HidzuNetwork;
   version: 1;
@@ -56,6 +57,7 @@ export function guardWatchesTerminal(ep: HidzuEpisodeState): boolean {
 }
 export const createHidzuOperation = (): HidzuEpisodeState => createHidzuEpisode({
   untaggedCueShown: false,
+  livingEyesWitnessed: false,
   network:createHidzuNetwork(),version:1,revision:0,node:'intro',accepted:false,departed:false,publicAuthorized:false,medkits:false,
   evidence:'unknown',cameraHistory:'unused',cameraUntil:0,terminalAccess:null,borrowedNameState:'unused',route:'unentered',peakNetwork:'clear',peakParanoia:0,interceptions:0,completedMinute:null,events:[],
 });
@@ -96,6 +98,30 @@ export function setOperationNode(run:Level0RunState,node:OperationNode|null):Lev
   next.worldClock=node?acquirePauseOwner(next.worldClock,'dialogue'):releasePauseOwner(next.worldClock,'dialogue');
   return next;
 }
+export function operationAnchorPresent(id: string, run: Level0RunState): boolean {
+  const minute = run.worldClock.currentMinute;
+  if (id === 'brant' || id === 'naila') {
+    return run.hidzuEpisode?.operation.node === id || level0Available(`contact.${id}`, minute);
+  }
+  if (id === 'blend') return !run.worldClock.curfewActive && level0Available('blend.queue', minute);
+  return true;
+}
+
+export function nearestOperationAnchor(run: Level0RunState, position: WorldPoint, requested?: OperationAnchor): OperationAnchor | undefined {
+  let closest: OperationAnchor | undefined;
+  let nearestDistance = Infinity;
+  for (const id of Object.keys(OPERATION_ANCHORS) as OperationAnchor[]) {
+    if ((requested && requested !== id) || !operationAnchorPresent(id, run)) continue;
+    const point = OPERATION_ANCHORS[id];
+    const distance = Math.hypot(position.x - point.x, position.y - point.y);
+    if (distance < operationInteractionRadius(id) && distance < nearestDistance) {
+      closest = id;
+      nearestDistance = distance;
+    }
+  }
+  return closest;
+}
+
 export function interactOperation(run:Level0RunState,requested?:OperationAnchor):Level0RunState {
   const ep=run.hidzuEpisode, op=ep?.operation;
   if(!ep||!op||op.node||run.mission==='L0_FAILED')return run;
@@ -109,8 +135,8 @@ export function interactOperation(run:Level0RunState,requested?:OperationAnchor)
     } };
   }
   const p=ep.position;
-  const target=Object.entries(OPERATION_ANCHORS).filter(([id,a])=>(!requested||id===requested)&&operationNear(p,a,operationInteractionRadius(id))).sort((a,b)=>Math.hypot(p.x-a[1].x,p.y-a[1].y)-Math.hypot(p.x-b[1].x,p.y-b[1].y))[0]?.[0];
-  if(target)return setOperationNode(run,target as OperationNode);
+  const target = nearestOperationAnchor(run, p, requested);
+  if(target)return setOperationNode(run,target);
   const feedback=op.departed&&operationNear(p,OPERATION_ANCHORS.cache,1.4)?'operation.cache_approach':'operation.no_interaction';
   return {...run,hidzuEpisode:{...ep,operation:{...op,revision:op.revision+1},feedback}};
 }
@@ -119,6 +145,8 @@ function stress(run:Level0RunState,amount:number,source:string):Level0RunState {
   return applyLevel0ParanoiaEffect(run,{eventId:`${source}.${run.hidzuEpisode!.operation!.events.length}`,amount,sourceId:source,feedbackId:source}).run;
 }
 function observedContact(run:Level0RunState,contact:'lira'|'brant'|'naila'):Level0RunState {
+  const ep = run.hidzuEpisode!;
+  if (guardWatchesTerminal(ep)) ep.operation.livingEyesWitnessed = true;
   if(!run.surveillance.directlyObserved)return run;
   return applyLevel0ParanoiaEffect(run,{eventId:`contact.${contact}.observed`,amount:PARANOIA_CHANGE.watchedContact,
     sourceId:run.hidzuEpisode!.operation!.network.witnessedSource??'security.human',feedbackId:`contact.${contact}.observed`}).run;
@@ -279,6 +307,8 @@ export function syncOperation(run:Level0RunState,episode:HidzuEpisodeState):Leve
   const previous = run.hidzuEpisode;
   const incoming = episode.operation!;
   const op = { ...incoming };
+  const intercepted = episode.phase === 'captured' && previous?.phase !== 'captured';
+  if (intercepted || previous?.operation.livingEyesWitnessed) op.livingEyesWitnessed = true;
   const ep = { ...episode, operation: op };
   let next: Level0RunState = {
     ...run,
@@ -338,7 +368,7 @@ export function syncOperation(run:Level0RunState,episode:HidzuEpisodeState):Leve
   if(isHidzuRestrictedPoint(ep.position)&&op.route==='unentered'&&level0Available('route.service_gap',next.worldClock.currentMinute)&&level0ContactPassed(next,'naila')){op.route='service';record(next,'route.service',next.worldClock.curfewActive?'curfew':'dusk');}
   if(ep.suspicion>65)op.peakNetwork='pursuit';else if(ep.suspicion>0&&op.peakNetwork==='clear')op.peakNetwork='suspicious';
   op.peakParanoia=Math.max(op.peakParanoia,next.paranoia);
-  if(ep.phase==='captured'&&previous?.phase!=='captured'){
+  if(intercepted){
     op.interceptions++;ep.feedback='operation.interception';record(next,'interception','Security reached the protagonist');
     next=networkStress(next,'interception.start',PARANOIA_CHANGE.interception,'security.human');op.peakParanoia=Math.max(op.peakParanoia,next.paranoia);
     if (next.mission === 'L0_FAILED') {

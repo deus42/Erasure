@@ -65,6 +65,7 @@ export interface NetworkObservation {
   breach: boolean;
   suspicion: number;
   theftCaptured: boolean;
+  humanWitnessed: boolean;
 }
 const distance=(a:WorldPoint,b:WorldPoint)=>Math.hypot(a.x-b.x,a.y-b.y);
 const direction=(a:WorldPoint,b:WorldPoint):WorldPoint=>{const d=distance(a,b);return d>.001?{x:(b.x-a.x)/d,y:(b.y-a.y)/d}:{x:0,y:-1};};
@@ -164,5 +165,6 @@ export function observeHidzuNetwork(input:NetworkInput,{needleActive}:HidzuEveni
   // Physical visibility still drives Observation and protected interactions. A camera
   // that accepts ordinary walking does not dispatch the patrol to that position.
   const noticed = suspicion > 0 && (input.humanSees || needleSees || Boolean(source));
-  return { network: n, visible, noticed, breach: Boolean(source), suspicion, theftCaptured };
+  return { network: n, visible, noticed, breach: Boolean(source), suspicion, theftCaptured,
+    humanWitnessed: Boolean(humanBreach || n.closeGuardSeconds > 0) };
 }

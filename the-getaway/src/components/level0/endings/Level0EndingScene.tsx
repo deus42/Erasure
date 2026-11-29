@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { dialogueLine, type Level0DialogueLineId } from '../../../content/levels/level0/dialogueCopy';
 import { LEVEL0_DIALOGUE_PORTRAITS } from '../../../game/level0/episode/dialogueView';
-import { level0EveningSummary, type Level0Ending } from '../../../game/level0/episode/endings';
+import {
+  level0EveningSummary,
+  level0GeorgeEndingVariant,
+  level0WitnessBridgeKey,
+  type Level0Ending,
+} from '../../../game/level0/episode/endings';
 import type { Level0RunState } from '../../../game/level0/runtime/types';
-import GeorgeOrb from '../hud/GeorgeOrb';
 import { HidzuIncidentReport } from '../HidzuIncidentReport';
 import { formatLevel0EveningSummary, hhmm } from './eveningSummary';
 import './Level0EndingScene.css';
@@ -65,7 +69,8 @@ const Level0EndingScene = ({
         }
         return;
       }
-      const button = keyed.find((candidate) => candidate.key === event.key);
+      // Digit codes keep 1 and 2 working on the Ukrainian layout too.
+      const button = keyed.find((candidate) => candidate.key === event.key || event.code === `Digit${candidate.key}`);
       if (button) {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -97,8 +102,14 @@ const Level0EndingScene = ({
   const george = say(
     ending.id === 'midnight' ? (ending.variant === 'not_returned' ? 'ending.midnight.george.hands' : 'ending.midnight.george.locker')
       : ending.id === 'capture' ? (ending.variant === 'second_breakaway' ? 'ending.capture.george.second' : 'ending.capture.george.other')
-        : `ending.${ending.id}.george`,
+        : ending.id === 'success' || ending.id === 'bittersweet'
+          // George reads how the evening went: a trace on Ban, a chase, or clean work.
+          ? `ending.${ending.id}.george.${level0GeorgeEndingVariant(run)}`
+          : `ending.${ending.id}.george`,
   );
+  const witness = ending.id === 'success' || ending.id === 'bittersweet'
+    ? say(`ending.witness.${level0WitnessBridgeKey(run)}`)
+    : null;
   const summary = ending.id === 'bittersweet' || ending.id === 'success' ? formatLevel0EveningSummary(run, ukrainian) : null;
 
   return (
@@ -124,7 +135,7 @@ const Level0EndingScene = ({
         {narrator ? <p className="level0-ending__narrator" data-testid="level0-ending-narrator">{narrator}</p> : null}
 
         <div className="level0-ending__george" data-testid="level0-ending-george">
-          <GeorgeOrb className="level0-ending__orb" />
+          <img className="level0-ending__orb" src={LEVEL0_DIALOGUE_PORTRAITS.george} alt="" />
           <div>
             <span className="level0-ending__george-name">{say('name.george')}</span>
             <p>{george}</p>
@@ -133,6 +144,7 @@ const Level0EndingScene = ({
 
         <p className="level0-ending__line" data-testid="level0-ending-line">{say(`ending.${ending.id}.line`)}</p>
         <p className="level0-ending__ban" data-testid="level0-ending-ban">{say(level0EveningSummary(run).banLine)}</p>
+        {witness ? <p className="level0-ending__witness" data-testid="level0-ending-witness">{witness}</p> : null}
         {summary ? <p className="level0-ending__summary" data-testid="level0-ending-summary">{summary}</p> : null}
 
         <div className="level0-ending__actions">

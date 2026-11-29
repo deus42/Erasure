@@ -1,84 +1,108 @@
-/* The dialogue window — v9 .pd-card in the V1 palette, as a bottom sheet under the light HUD. */
+/* Editorial lower noir band: a full-width strip at the bottom of the screen; the wet street stays readable above it. */
 .level0-dialogue-layer {
   position: absolute;
   z-index: 55;
   inset: 0;
-  background: var(--ui-dim);
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--ink-void) 22%, transparent) 38%,
+    color-mix(in srgb, var(--ink-void) 52%, transparent) 64%,
+    color-mix(in srgb, var(--ink-void) 72%, transparent) 100%
+  );
 }
 
 .level0-dialogue {
+  --dialogue-accent-line: var(--ui-line);
+  --dialogue-portrait: max(108px, calc(var(--hud-u) * 124));
+  --dialogue-measure: 920px;
   position: absolute;
-  bottom: var(--hud-gutter);
-  left: 50%;
+  right: 0;
+  bottom: 0;
+  left: 0;
   display: grid;
-  grid-template-columns: max(108px, calc(var(--hud-u) * 128)) minmax(0, 1fr);
-  gap: calc(var(--hud-u) * 26);
-  width: min(calc(var(--hud-u) * 880), calc(100vw - 32px));
-  /* Under the top capsules: time and the goal stay in view (GDR-UI-008); long lines scroll inside. */
-  max-height: min(46vh, calc(100vh - 2 * var(--hud-gutter) - 120px));
+  grid-template-columns: var(--dialogue-portrait) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
+  column-gap: max(20px, calc(var(--hud-u) * 32));
+  /* The band never climbs to the top clock and goal (GDR-UI-008). */
+  max-height: min(52vh, calc(100vh - 2 * var(--hud-gutter) - 96px));
   box-sizing: border-box;
-  padding: calc(var(--hud-u) * 26) calc(var(--hud-u) * 30);
+  /* The inner grid is centred to the measure; the band itself runs edge to edge. */
+  padding:
+    max(18px, calc(var(--hud-u) * 26))
+    max(var(--hud-gutter), calc((100% - var(--dialogue-measure)) / 2))
+    max(18px, calc(var(--hud-u) * 30));
   overflow: hidden;
-  border: 1px solid var(--ui-line);
-  border-radius: calc(var(--hud-u) * 18);
-  background: var(--ui-glass);
-  box-shadow: var(--ui-shadow);
+  border-top: 1px solid var(--dialogue-accent-line);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ink-void) 88%, transparent),
+    color-mix(in srgb, var(--ink-void) 96%, transparent)
+  );
   color: var(--ui-text);
   font-family: var(--ui-font);
-  transform: translateX(-50%);
 }
 
-/* The dossier and the feed keep the full width; street objects get a visual card. */
+/* Speaker-coded hairline: warm contacts, cold George and HIDZU machines, crimson security. */
+.level0-dialogue[data-speaker='lira'],
+.level0-dialogue[data-speaker='brant'],
+.level0-dialogue[data-speaker='naila'],
+.level0-dialogue[data-speaker='locker'],
+.level0-dialogue[data-speaker='manifest'] {
+  --dialogue-accent-line: var(--ui-amber-line);
+}
+
+.level0-dialogue[data-kind='george'],
+.level0-dialogue[data-speaker='terminal'],
+.level0-dialogue[data-speaker='feed'],
+.level0-dialogue[data-speaker='dossier'] {
+  --dialogue-accent-line: var(--ui-george-line);
+}
+
+.level0-dialogue[data-speaker='gate'],
+.level0-dialogue[data-speaker='interception'] {
+  --dialogue-accent-line: var(--ui-danger-line);
+}
+
+/* The dossier and the feed keep a wider measure and no portrait column. */
+.level0-dialogue[data-wide='true'] {
+  --dialogue-measure: 1240px;
+}
+
 .level0-dialogue[data-kind='object']:not([data-card]) {
   grid-template-columns: minmax(0, 1fr);
-}
-
-.level0-dialogue[data-kind='george'] {
-  border-left: calc(var(--hud-u) * 2) solid var(--ui-george-line);
 }
 
 .level0-dialogue__who {
   display: grid;
   align-content: start;
   justify-items: start;
-  gap: calc(var(--hud-u) * 10);
+  gap: max(8px, calc(var(--hud-u) * 10));
 }
 
 .level0-dialogue__portrait,
 .level0-dialogue__object {
   display: block;
-  width: max(108px, calc(var(--hud-u) * 128));
-  height: max(108px, calc(var(--hud-u) * 128));
+  width: var(--dialogue-portrait);
+  height: var(--dialogue-portrait);
   box-sizing: border-box;
-  border: 1px solid var(--ui-line);
-  border-radius: max(4px, calc(var(--hud-u) * 6));
-  background: var(--ui-bg);
+  border: 1px solid var(--dialogue-accent-line);
+  border-radius: var(--hud-radius);
+  background: var(--ink-void);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--ui-black) 55%, transparent);
   object-fit: cover;
 }
 
-/* Speaker framing: George's hologram, the guards' cold steel, the contacts' warm hairline. */
 .level0-dialogue[data-kind='george'] .level0-dialogue__portrait {
   border-color: var(--ui-george-line);
-  outline: 1px solid color-mix(in srgb, var(--ui-george) 16%, transparent);
-  outline-offset: max(-4px, calc(var(--hud-u) * -5));
-  box-shadow: 0 0 calc(var(--hud-u) * 22) color-mix(in srgb, var(--ui-george) 24%, transparent);
+  box-shadow:
+    0 0 calc(var(--hud-u) * 22) color-mix(in srgb, var(--ui-george) 22%, transparent),
+    0 12px 30px color-mix(in srgb, var(--ui-black) 55%, transparent);
 }
 
-.level0-dialogue[data-speaker='gate'] .level0-dialogue__portrait,
-.level0-dialogue[data-speaker='interception'] .level0-dialogue__portrait {
-  border-color: color-mix(in srgb, var(--ui-danger) 42%, var(--ui-line));
-}
-
-.level0-dialogue[data-speaker='lira'] .level0-dialogue__portrait,
-.level0-dialogue[data-speaker='brant'] .level0-dialogue__portrait,
-.level0-dialogue[data-speaker='naila'] .level0-dialogue__portrait {
-  border-color: color-mix(in srgb, var(--ui-amber) 34%, var(--ui-line));
-}
-
-/* Street objects: the prop or its emblem in a dark recessed glass card. */
+/* Street objects: the prop or its emblem in a recessed hairline card. */
 .level0-dialogue[data-card='object'] {
-  --object-accent: var(--ui-blue);
+  --object-accent: var(--ui-muted);
 }
 
 .level0-dialogue[data-speaker='terminal'] {
@@ -94,13 +118,10 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-color: color-mix(in srgb, var(--object-accent) 36%, var(--ui-line));
   background:
-    radial-gradient(ellipse 70% 46% at 50% 88%, color-mix(in srgb, var(--object-accent) 16%, transparent), transparent 70%),
-    linear-gradient(180deg, var(--ui-glass-cool), var(--ui-bg));
-  box-shadow:
-    inset 0 0 calc(var(--hud-u) * 24) var(--ui-black),
-    inset 0 1px 0 color-mix(in srgb, var(--ui-text) 8%, transparent);
+    radial-gradient(ellipse 70% 46% at 50% 88%, color-mix(in srgb, var(--object-accent) 14%, transparent), transparent 70%),
+    var(--ink-void);
+  box-shadow: inset 0 0 calc(var(--hud-u) * 24) var(--ui-black);
   color: color-mix(in srgb, var(--object-accent) 78%, var(--ui-text));
 }
 
@@ -122,14 +143,9 @@
   stroke-width: 1.6;
 }
 
-.level0-dialogue__orb {
-  width: calc(var(--hud-u) * 76);
-  height: calc(var(--hud-u) * 76);
-}
-
 .level0-dialogue__name {
-  color: var(--ui-text);
-  font: 600 max(11px, calc(var(--hud-u) * 15)) / 1 var(--ui-mono);
+  color: var(--ui-text-soft);
+  font: 500 max(11px, calc(var(--hud-u) * 12)) / 1 var(--ui-mono);
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
@@ -142,14 +158,17 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: calc(var(--hud-u) * 14);
+  gap: max(10px, calc(var(--hud-u) * 14));
   min-width: 0;
   min-height: 0;
 }
 
-/* The dossier: facts on the left scroll on their own; the map and timetable hold the right column. */
+.level0-dialogue__main > * {
+  flex: none;
+}
+
+/* The dossier (legacy saves): facts on the left, the map and timetable on the right. */
 .level0-dialogue[data-speaker='dossier'] {
-  width: min(calc(var(--hud-u) * 1240), calc(100vw - 32px));
   max-height: min(80vh, calc(100vh - 2 * var(--hud-gutter) - 96px));
 }
 
@@ -181,26 +200,32 @@
   grid-row: 3;
 }
 
-/* Long data (the dossier, the feed) scrolls inside; the answers stay in view. */
-.level0-dialogue__main > * {
-  flex: none;
-}
-
 .level0-dialogue__plate {
-  color: var(--ui-blue);
-  font: 500 max(11px, calc(var(--hud-u) * 13)) / 1 var(--ui-mono);
+  color: var(--ui-text-soft);
+  font: 500 max(11px, calc(var(--hud-u) * 12)) / 1 var(--ui-mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
-/* Sits in the window's top padding, so long first lines never run under it. */
+.level0-dialogue[data-speaker='terminal'] .level0-dialogue__plate,
+.level0-dialogue[data-speaker='feed'] .level0-dialogue__plate,
+.level0-dialogue[data-speaker='dossier'] .level0-dialogue__plate {
+  color: var(--ui-george);
+}
+
 .level0-dialogue__history-hint {
-  position: absolute;
-  top: calc(var(--hud-u) * -19);
-  right: 0;
+  flex: none;
   color: var(--ui-muted);
-  font: 500 max(11px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
+  font: 500 max(10px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
   letter-spacing: 0.08em;
+  text-transform: none;
+}
+
+/* Objects have no reply divider: the hint sits top right over the plate line. */
+.level0-dialogue__main > .level0-dialogue__history-hint {
+  position: absolute;
+  top: 0;
+  right: 0;
 }
 
 .level0-dialogue__history {
@@ -210,14 +235,13 @@
   padding: 0 0 calc(var(--hud-u) * 10);
   border-bottom: 1px solid var(--ui-line);
   color: var(--ui-muted);
-  font-size: max(12px, calc(var(--hud-u) * 14));
-  line-height: 1.4;
+  font: 400 max(12px, calc(var(--hud-u) * 14)) / 1.4 var(--ui-serif);
   list-style: none;
 }
 
 .level0-dialogue__history b {
   margin-right: calc(var(--hud-u) * 8);
-  font: 600 max(11px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
+  font: 500 max(10px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -235,36 +259,30 @@
 }
 
 .level0-dialogue__gesture {
+  max-width: 68ch;
   color: var(--ui-muted);
-  font-size: max(13px, calc(var(--hud-u) * 16));
-  font-style: italic;
-  line-height: 1.45;
+  font: italic 400 max(13px, calc(var(--hud-u) * 15)) / 1.45 var(--ui-serif);
 }
 
 .level0-dialogue__main > .level0-dialogue__lines {
   display: grid;
   flex: 0 1 auto;
-  gap: calc(var(--hud-u) * 10);
+  gap: calc(var(--hud-u) * 8);
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
 .level0-dialogue__say {
+  max-width: 68ch;
   color: var(--ui-text);
-  font-size: max(16px, calc(var(--hud-u) * 23));
-  line-height: 1.4;
+  font: 400 max(16px, calc(var(--hud-u) * 19)) / 1.52 var(--ui-serif);
 }
 
 .level0-dialogue__more {
-  color: var(--ui-text);
-  font-size: max(14px, calc(var(--hud-u) * 18));
-  line-height: 1.45;
-}
-
-.level0-dialogue[data-kind='object'] .level0-dialogue__say,
-.level0-dialogue[data-kind='object'] .level0-dialogue__more {
-  font-size: max(14px, calc(var(--hud-u) * 17));
+  max-width: 68ch;
+  color: var(--ui-text-soft);
+  font: 400 max(15px, calc(var(--hud-u) * 17)) / 1.52 var(--ui-serif);
 }
 
 .level0-dialogue__hint {
@@ -273,15 +291,14 @@
   letter-spacing: 0.04em;
 }
 
-/* The player's turn: the hero's face over the numbered answers. */
+/* The player's turn: hero face, «You», a hairline and the history key. */
 .level0-dialogue__reply-who {
   display: flex;
   align-items: center;
   gap: max(8px, calc(var(--hud-u) * 10));
-  margin: calc(var(--hud-u) * 2) 0 calc(var(--hud-u) * -8);
-  padding-left: calc(var(--hud-u) * 12);
+  margin-top: calc(var(--hud-u) * 2);
   color: var(--ui-muted);
-  font: 500 max(11px, calc(var(--hud-u) * 12)) / 1 var(--ui-mono);
+  font: 500 max(10px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -289,71 +306,69 @@
 .level0-dialogue__reply-avatar {
   display: block;
   flex: none;
-  width: max(28px, calc(var(--hud-u) * 32));
-  height: max(28px, calc(var(--hud-u) * 32));
+  width: 28px;
+  height: 28px;
   box-sizing: border-box;
   border: 1px solid var(--ui-line);
-  border-radius: max(4px, calc(var(--hud-u) * 5));
-  background: var(--ui-bg);
+  border-radius: var(--hud-radius);
+  background: var(--ink-void);
   object-fit: cover;
+}
+
+.level0-dialogue__reply-rule {
+  flex: 1 1 auto;
+  height: 1px;
+  background: var(--ui-line);
 }
 
 .level0-dialogue__answers {
   display: grid;
-  gap: calc(var(--hud-u) * 6);
-  margin: calc(var(--hud-u) * 4) 0 0;
+  gap: 2px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* Buttons sit inside .level0-runtime, so these selectors outrank its generic button rules. */
+/* Borderless editorial reply lines; these selectors outrank the runtime's generic button rules. */
 .level0-dialogue .level0-dialogue__answer {
   display: grid;
-  grid-template-columns: calc(var(--hud-u) * 28) minmax(0, 1fr) auto;
-  align-items: center;
-  gap: calc(var(--hud-u) * 12);
+  grid-template-columns: max(14px, calc(var(--hud-u) * 16)) minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: max(10px, calc(var(--hud-u) * 12));
   width: 100%;
   min-height: 0;
-  padding: calc(var(--hud-u) * 9) calc(var(--hud-u) * 12);
-  border: 1px solid transparent;
-  border-radius: calc(var(--hud-u) * 6);
-  background: none;
-  color: var(--ui-text);
-  font: 400 max(14px, calc(var(--hud-u) * 17)) / 1.35 var(--ui-font);
+  padding: max(7px, calc(var(--hud-u) * 8)) 12px max(7px, calc(var(--hud-u) * 8)) 14px;
+  border: 0;
+  border-left: 1px solid var(--ui-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ui-text-soft);
+  font: 400 max(14px, calc(var(--hud-u) * 15)) / 1.4 var(--ui-font);
   letter-spacing: 0;
   text-align: left;
   text-transform: none;
-  cursor: pointer;
 }
 
-.level0-dialogue .level0-dialogue__answer:hover:not(:disabled),
 .level0-dialogue .level0-dialogue__answer:focus-visible {
-  border-color: transparent;
-  background: color-mix(in srgb, var(--ui-button) 18%, transparent);
+  border-left-color: var(--ui-amber);
+  background: color-mix(in srgb, var(--ui-text) 5%, transparent);
+  color: var(--ui-text);
   outline: none;
 }
 
-.level0-dialogue .level0-dialogue__answer:focus-visible {
-  box-shadow: inset 0 0 0 1px var(--ui-blue-line);
-}
-
 .level0-dialogue .level0-dialogue__answer:disabled {
-  color: var(--ui-muted);
-  cursor: default;
-  opacity: 1;
+  color: var(--ui-text-soft);
+  opacity: 0.5;
 }
 
 .level0-dialogue__key {
-  display: grid;
-  place-items: center;
-  width: calc(var(--hud-u) * 24);
-  height: calc(var(--hud-u) * 24);
-  min-width: 18px;
-  min-height: 18px;
-  border: 1px solid var(--ui-line);
-  border-radius: calc(var(--hud-u) * 4);
+  color: var(--ui-amber);
+  font: 500 max(11px, calc(var(--hud-u) * 12)) / 1 var(--ui-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.level0-dialogue__answer:disabled .level0-dialogue__key {
   color: var(--ui-muted);
-  font: 600 max(11px, calc(var(--hud-u) * 12)) / 1 var(--ui-mono);
 }
 
 .level0-dialogue__text {
@@ -364,25 +379,26 @@
   display: inline-flex;
   align-items: center;
   margin-right: calc(var(--hud-u) * 10);
-  padding: calc(var(--hud-u) * 4) calc(var(--hud-u) * 7);
+  padding: 3px 6px;
   border: 1px solid var(--ui-line);
-  border-radius: calc(var(--hud-u) * 3);
+  border-radius: var(--hud-radius);
   color: var(--ui-muted);
-  font: 600 max(11px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  vertical-align: 0.15em;
+  font: 500 max(10px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
+  letter-spacing: 0.08em;
+  vertical-align: 0.12em;
 }
 
 .level0-dialogue__chip[data-lit='true'] {
-  border-color: var(--ui-blue-line);
-  color: var(--ui-blue);
+  border-color: var(--ui-george-line);
+  color: var(--ui-george);
 }
 
 .level0-dialogue__cost {
   display: inline-flex;
   gap: calc(var(--hud-u) * 10);
-  font: 500 max(11px, calc(var(--hud-u) * 13)) / 1 var(--ui-mono);
+  justify-self: end;
+  font: 500 max(11px, calc(var(--hud-u) * 12)) / 1 var(--ui-mono);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -391,45 +407,70 @@
 }
 
 .level0-dialogue__cost [data-kind='paranoia'] {
-  color: var(--ui-blue);
+  color: color-mix(in srgb, var(--ui-amber) 55%, var(--ui-muted));
 }
 
-.level0-dialogue__cost [data-kind='danger'] {
+.level0-dialogue__cost [data-kind='danger'],
+.level0-dialogue__cost [data-kind='locked'] {
   color: var(--ui-danger);
 }
 
 .level0-dialogue__cost [data-kind='locked'] {
-  color: var(--ui-muted);
   white-space: normal;
   text-align: right;
 }
 
-/* Compact screens keep a readable face: never below 84 px. */
+@media (hover: hover) and (pointer: fine) {
+  .level0-dialogue .level0-dialogue__answer {
+    transition:
+      color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      border-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      background-color 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .level0-dialogue .level0-dialogue__answer:hover:not(:disabled) {
+    border-left-color: var(--ui-amber);
+    background: color-mix(in srgb, var(--ui-text) 5%, transparent);
+    color: var(--ui-text);
+  }
+
+  .level0-dialogue .level0-dialogue__answer:disabled:hover {
+    border-left-color: var(--ui-danger-line);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level0-dialogue .level0-dialogue__answer {
+    transition: none;
+  }
+}
+
+/* 1280×720 and below: a smaller face, never under 84 px, and a slightly taller band. */
 .level0-runtime.is-compact .level0-dialogue {
-  grid-template-columns: max(84px, calc(var(--hud-u) * 96)) minmax(0, 1fr);
-  gap: max(16px, calc(var(--hud-u) * 20));
+  --dialogue-portrait: 84px;
+  column-gap: max(16px, calc(var(--hud-u) * 20));
+  padding-top: 16px;
+  padding-bottom: 16px;
 }
 
-/* A little more room for a face plus three or four answers; the dossier keeps its own height. */
 .level0-runtime.is-compact .level0-dialogue:not([data-speaker='dossier']) {
-  max-height: min(50vh, calc(100vh - 2 * var(--hud-gutter) - 108px));
+  max-height: min(56vh, calc(100vh - 2 * var(--hud-gutter) - 96px));
 }
 
-.level0-runtime.is-compact .level0-dialogue[data-kind='object']:not([data-card]) {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.level0-runtime.is-compact .level0-dialogue__portrait,
-.level0-runtime.is-compact .level0-dialogue__object {
-  width: max(84px, calc(var(--hud-u) * 96));
-  height: max(84px, calc(var(--hud-u) * 96));
-}
-
-.level0-runtime.is-compact .level0-dialogue__reply-avatar {
-  width: 28px;
-  height: 28px;
+.level0-runtime.is-compact .level0-dialogue__main {
+  gap: 9px;
 }
 
 .level0-runtime.is-compact .level0-dialogue__say {
-  font-size: max(15px, calc(var(--hud-u) * 19));
+  font-size: 16px;
+}
+
+.level0-runtime.is-compact .level0-dialogue__more {
+  font-size: 15px;
+}
+
+.level0-runtime.is-compact .level0-dialogue .level0-dialogue__answer {
+  padding-top: 6px;
+  padding-bottom: 6px;
+  font-size: 14px;
 }

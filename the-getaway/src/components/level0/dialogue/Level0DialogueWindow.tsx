@@ -2,8 +2,12 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { HIDZU_EPISODE_ACTOR_MANIFEST } from '../../../content/characters/spriteManifest';
 import { dialogueLine } from '../../../content/levels/level0/dialogueCopy';
 import { describeLevel0ActionCost } from '../../../game/level0/episode/currentStep';
-import type { Level0DialogueAnswer, Level0DialogueCost, Level0DialogueView } from '../../../game/level0/episode/dialogueView';
-import GeorgeOrb from '../hud/GeorgeOrb';
+import {
+  LEVEL0_DIALOGUE_PORTRAITS,
+  type Level0DialogueAnswer,
+  type Level0DialogueCost,
+  type Level0DialogueView,
+} from '../../../game/level0/episode/dialogueView';
 import './Level0DialogueWindow.css';
 
 export interface Level0DialogueWindowProps {
@@ -105,14 +109,16 @@ const Level0DialogueWindow = ({ view, ukrainian, minute, onAnswer, aside }: Leve
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const target = event.target instanceof HTMLElement ? event.target : null;
       if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
-      if (/^[1-9]$/.test(event.key)) {
-        const answer = openAnswers[Number(event.key) - 1];
+      // Digit codes keep 1–9 working on every keyboard layout, Ukrainian included.
+      const digit = /^Digit([1-9])$/.exec(event.code)?.[1] ?? (/^[1-9]$/.test(event.key) ? event.key : null);
+      if (digit) {
+        const answer = openAnswers[Number(digit) - 1];
         if (!answer) return;
         event.preventDefault();
         choose(answer);
         return;
       }
-      if ((event.key === 'h' || event.key === 'H') && history.length > 0) {
+      if ((event.key === 'h' || event.key === 'H' || event.code === 'KeyH') && history.length > 0) {
         event.preventDefault();
         setHistoryOpen((open) => !open);
       }
@@ -138,6 +144,9 @@ const Level0DialogueWindow = ({ view, ukrainian, minute, onAnswer, aside }: Leve
   }, []);
 
   const objectCard = view.kind === 'object' && !WIDE_OBJECTS.has(view.speakerId);
+  const historyHint = (
+    <span className="level0-dialogue__history-hint" aria-hidden="true">H · {ukrainian ? 'Історія' : 'History'}</span>
+  );
   let number = 0;
   return (
     <div className="level0-dialogue-layer" data-testid="hidzu-interaction">
@@ -147,6 +156,7 @@ const Level0DialogueWindow = ({ view, ukrainian, minute, onAnswer, aside }: Leve
         data-kind={view.kind}
         data-speaker={view.speakerId}
         data-card={objectCard ? 'object' : undefined}
+        data-wide={view.kind === 'object' && WIDE_OBJECTS.has(view.speakerId) ? 'true' : undefined}
         data-testid="level0-dialogue"
         role="dialog"
         aria-modal="true"
@@ -159,9 +169,11 @@ const Level0DialogueWindow = ({ view, ukrainian, minute, onAnswer, aside }: Leve
           </div>
         ) : view.kind === 'george' ? (
           <div className="level0-dialogue__who">
-            {view.portrait ? (
-              <img className="level0-dialogue__portrait level0-dialogue__portrait--george" src={view.portrait} alt="" />
-            ) : <GeorgeOrb className="level0-dialogue__orb" />}
+            <img
+              className="level0-dialogue__portrait level0-dialogue__portrait--george"
+              src={view.portrait ?? LEVEL0_DIALOGUE_PORTRAITS.george}
+              alt=""
+            />
             <span id="level0-dialogue-name" className="level0-dialogue__name">{view.name}</span>
           </div>
         ) : objectCard ? (
@@ -176,9 +188,7 @@ const Level0DialogueWindow = ({ view, ukrainian, minute, onAnswer, aside }: Leve
           {view.kind === 'object' ? (
             <span id="level0-dialogue-name" className="level0-dialogue__plate">{view.name}</span>
           ) : null}
-          {history.length > 0 ? (
-            <span className="level0-dialogue__history-hint" aria-hidden="true">H · {ukrainian ? 'Історія' : 'History'}</span>
-          ) : null}
+          {view.kind === 'object' && history.length > 0 ? historyHint : null}
           {historyOpen ? (
             <ol className="level0-dialogue__history" data-testid="level0-dialogue-history">
               {history.map((entry, index) => (
@@ -200,6 +210,8 @@ const Level0DialogueWindow = ({ view, ukrainian, minute, onAnswer, aside }: Leve
             <div className="level0-dialogue__reply-who" aria-hidden="true">
               <img className="level0-dialogue__reply-avatar" src={HIDZU_EPISODE_ACTOR_MANIFEST.portrait} alt="" />
               <span>{you}</span>
+              <i className="level0-dialogue__reply-rule" />
+              {history.length > 0 ? historyHint : null}
             </div>
           ) : null}
           <ol className="level0-dialogue__answers">

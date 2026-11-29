@@ -166,6 +166,7 @@ export const evaluateSafehouseAction = (
   if (requiresProtectedSafehouseState(actionId) && run.surveillance.directlyObserved) {
     return blocked('safehouse.blocked.observed');
   }
+  if (actionId === 'rest' && run.paranoia <= 0) return blocked('safehouse.blocked.already_calm');
   if (actionId === 'depart') {
     if (run.mission !== 'L0_PREPARATION') {
       return blocked('safehouse.blocked.preparation_incomplete');

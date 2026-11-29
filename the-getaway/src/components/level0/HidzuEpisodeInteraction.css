@@ -2,8 +2,8 @@
 .hidzu-interaction__map {
   overflow: hidden;
   aspect-ratio: 1450 / 815;
-  border: 1px solid var(--ui-capsule-line);
-  border-radius: max(6px, calc(var(--hud-u, 1px) * 10));
+  border: 1px solid var(--ui-line);
+  border-radius: var(--hud-radius);
   background: color-mix(in srgb, var(--ui-bg) 70%, transparent);
 }
 
@@ -41,7 +41,8 @@
   font-variant-numeric: tabular-nums;
 }
 .hidzu-interaction__timetable [aria-current='time'] {
-  border-color: var(--ui-blue);
+  border-color: var(--ui-amber);
+  color: var(--ui-text);
   font-weight: 600;
 }
 .hidzu-interaction__timetable [data-past='true'] {

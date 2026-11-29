@@ -85,9 +85,12 @@ function rainLayer(scene: Phaser.Scene, near: boolean): Phaser.GameObjects.TileS
 export function createAugustAtmosphere(scene: Phaser.Scene, reducedMotion: boolean) {
   const glow = (x: number, y: number, w: number, h: number, color: number, alpha: number, depth = -3) =>
     softLight(scene, x, y, w, h, color, alpha, depth);
-  glow(CAFE.x, CAFE.y, 247, 76, AMBER, .17).setAngle(-26);
-  glow(635, 524, 204, 68, AMBER, .14).setAngle(-26);
-  glow(708, 387, 96, 50, AMBER, .12, 455);
+  const cafeSpills = [
+    glow(CAFE.x, CAFE.y, 247, 76, AMBER, .17).setAngle(-26),
+    glow(635, 524, 204, 68, AMBER, .14).setAngle(-26),
+    glow(708, 387, 96, 50, AMBER, .12, 455),
+  ].map(sprite => ({ sprite, baseAlpha: sprite.alpha }));
+  let cafeDimmed = false;
   glow(VENDING.x, VENDING.y, 70, 38, 0x6ebac6, .12);
   for (const lamp of [CORNER_LAMP, CROSSING_LAMP]) {
     glow(lamp.x, lamp.y, 52, 52, 0xffce9b, .20, lamp.footY);
@@ -104,6 +107,15 @@ export function createAugustAtmosphere(scene: Phaser.Scene, reducedMotion: boole
   const ripples = reducedMotion ? [] : PUDDLES.map(([x, y]) =>
     scene.add.ellipse(x, y, 22, 7).setStrokeStyle(.9, 0xbacecf).setDepth(-1.5));
   return {
+    setCurfewCafeDim(active: boolean) {
+      if (cafeDimmed === active) return;
+      cafeDimmed = active;
+      for (const { sprite, baseAlpha } of cafeSpills) {
+        scene.tweens.killTweensOf(sprite);
+        const alpha = baseAlpha * (active ? .65 : 1);
+        scene.tweens.add({ targets: sprite, alpha, duration: 650, ease: 'Sine.easeInOut' });
+      }
+    },
     update(time: number, curfew: boolean) {
       const pulse = reducedMotion ? .5 : .5 + .5 * Math.sin(time / 1060);
       night.setAlpha(curfew ? .17 : 0);

@@ -33,7 +33,7 @@ export interface Level0TimeBarProps {
   ukrainian: boolean;
 }
 
-/** Top-left capsule: the clock, the midnight deadline and the evening's next event. */
+/** Top-left, borderless: the clock, the midnight deadline in amber and the evening's next event. */
 const Level0TimeBar = ({ minute, accepted, ukrainian }: Level0TimeBarProps) => {
   const minutesLeft = Math.max(0, Math.ceil(EVENING.ledgerCloses - minute));
   const next = accepted
@@ -51,7 +51,7 @@ const Level0TimeBar = ({ minute, accepted, ukrainian }: Level0TimeBarProps) => {
         <span className="level0-timebar__deadline">
           {ukrainian ? 'Дедлайн 24:00' : 'Deadline 24:00'} · <em>{formatTimeLeft(minutesLeft, ukrainian)}</em>
         </span>
-        <b data-testid="level0-next-event">{ukrainian ? next.uk : next.en}</b>
+        <span className="level0-timebar__next" data-testid="level0-next-event">{ukrainian ? next.uk : next.en}</span>
       </div>
     </section>
   );

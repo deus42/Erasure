@@ -3,17 +3,17 @@ import type { Level0CityCopy } from './routeNames';
 
 type AnnouncedTier = Exclude<Level0ParanoiaTier, 'calm' | 'breakdown'>;
 
-// T10A-authored George lines, one per playable threshold. George states the
-// change and what it costs; he never navigates for the player and never grants
-// relief himself. Numberless per the tier-gauge rule.
+// George lines, one per playable threshold. George notices the body (breath,
+// hands, voice), never the game terms; he never navigates for the player and
+// never grants relief himself. Numberless per the tier-gauge rule.
 export const LEVEL0_GEORGE_THRESHOLD_LINES: Record<AnnouncedTier, Level0CityCopy> = {
   tense: {
-    en: 'Your breathing changed. Fragile habits slip first — plan around what stays steady.',
-    uk: 'Ваше дихання змінилося. Крихкі навички зраджують першими — плануйте довкола того, що лишається стійким.',
+    en: 'Your breathing changed. Your hands are a step ahead of you. Let them catch up.',
+    uk: 'Твоє дихання змінилося. Руки поспішають поперед тебе. Дай їм наздогнати.',
   },
   on_edge: {
-    en: 'Listen to me. One more push and you will not come back from it. Find a quiet minute.',
-    uk: 'Послухайте мене. Ще один поштовх — і ви не повернетеся. Знайдіть тиху хвилину.',
+    en: 'Listen to me. Your voice is starting to crack. Find somewhere quiet while it still holds.',
+    uk: 'Послухай мене. Голос у тебе вже тріщить. Знайди тихе місце, поки він ще тримається.',
   },
 };
 

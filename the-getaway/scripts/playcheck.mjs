@@ -38,33 +38,39 @@ async function play(browser, route) {
   const page = await context.newPage();
   page.setDefaultTimeout(60000);
   const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('pageerror', e => errors.push({ type: 'pageerror', message: e.stack ?? e.message }));
+  page.on('console', m => { if (m.type() === 'error') errors.push({ type: 'console', message: m.text() }); });
   const click = id => page.getByTestId(id).click();
   const answer = id => click('level0-dialogue-answer-' + id);
   const proofDir = values['proof-dir'];
   const desktopEN = width === 1920 && height === 1080 && !values.uk;
   const retinaUK = width === 1280 && height === 720 && deviceScaleFactor === 2 && values.uk;
-  // Wave 2 UI proof frames: the Ukrainian public route at 1920.
   const desktopUK = width === 1920 && height === 1080 && deviceScaleFactor === 1 && values.uk;
-  const wave2 = Boolean(proofDir) && desktopUK && route === 'public';
-  // The dossier and profile are also captured at 1280 DPR 2 to prove they fit without scrolling.
-  const panelProof = wave2 || (Boolean(proofDir) && retinaUK && route === 'public');
-  const panelSize = wave2 ? '1920-uk' : '1280-uk';
+  const sizeTag = desktopEN ? '1920-en' : desktopUK ? '1920-uk' : retinaUK ? '1280-uk' : null;
+  const captureSet = Boolean(proofDir && sizeTag && route === 'public');
   async function capture(name) {
     await mkdir(proofDir, { recursive: true });
-    await page.screenshot({ path: join(proofDir, name + '.jpg'), quality: 93 });
+    await page.screenshot({ path: join(proofDir, name + '-' + sizeTag + '.jpg'), quality: 93 });
   }
-  async function captureObservation(name) {
+  async function checkObservation(proofName) {
     await page.keyboard.press('o');
     await page.waitForFunction(() => {
       const scene = window.__level0Scene;
       return scene.runtime.isObservationActive() && scene.registryTags.get('hero').visible &&
         scene.wiring.labels.every(label => label.visible) && scene.model.operation.untaggedCueShown;
     });
-    await capture(name);
+    if (proofName) await capture(proofName);
     await page.keyboard.press('o');
     await page.waitForFunction(() => !window.__level0Scene.runtime.isObservationActive());
+  }
+  async function checkImage(locator, expectedWidth) {
+    await locator.waitFor();
+    const naturalWidth = await locator.evaluate(async img => {
+      await img.decode();
+      return img.complete ? img.naturalWidth : 0;
+    });
+    if (expectedWidth !== undefined) assert.equal(naturalWidth, expectedWidth);
+    else assert.ok(naturalWidth > 0, 'Expected a loaded image in ' + locator);
   }
   let step = 'New Game';
   const at = name => {
@@ -158,42 +164,76 @@ async function play(browser, route) {
     assert.equal(await page.getByTestId('level0-continue').count(), 0);
     assert.equal(await page.title(), 'UNTAGGED');
     assert.equal(await page.locator('.level0-menu__title').textContent(), 'UNTAGGED');
-    if (wave2) await capture('menu-1920-uk');
+    const canvas = page.locator('canvas');
+    await canvas.waitFor();
+    await page.waitForFunction(() => window.__level0Scene?.sys.isActive());
+    const loading = page.getByTestId('level0-scene-loading');
+    await loading.waitFor({ state: 'detached' });
+    const ready = page.locator('[data-scene-ready="true"]');
+    assert.equal(await ready.count(), 0);
+    assert.equal(await page.getByTestId('level0-hud').count(), 0);
+    assert.equal(await page.getByTestId('level0-sound-toggle').count(), 1);
+    assert.ok(await canvas.evaluate(el => el.offsetWidth > 0 && el.offsetHeight > 0));
+    const menuCanvas = await canvas.elementHandle();
+    if (captureSet) await capture('menu');
     await assertNoKanji('the main menu');
     assert.deepEqual(await page.evaluate(() => [innerWidth, innerHeight, devicePixelRatio]), [width, height, deviceScaleFactor]);
     const newGame = page.getByTestId('level0-new-game');
     assert.match(await newGame.textContent(), values.uk ? /Нова гра/u : /New game/);
     const start = performance.now();
-    // Untagged starts straight in the 20:30 street: no cover screen.
+    // Watch the whole menu transition, including loaders removed before the ready check.
+    const loadingFlash = await page.evaluateHandle(() => {
+      const selector = '[data-testid="level0-scene-loading"]';
+      const watch = { seen: false, observer: new MutationObserver(records => {
+        for (const change of records) {
+          for (const node of change.addedNodes) {
+            if (node instanceof Element && (node.matches(selector) || node.querySelector(selector))) watch.seen = true;
+          }
+        }
+      }) };
+      watch.observer.observe(document.body, { childList: true, subtree: true });
+      return watch;
+    });
     await newGame.click();
-    await page.locator('[data-scene-ready="true"]').waitFor({ timeout: 120000 });
-    assert.equal(await page.locator('.level0-hud-hero__name').textContent(), 'UNTAGGED');
+    await ready.waitFor({ timeout: 120000 });
+    assert.ok(await canvas.evaluate((active, menu) => active === menu, menuCanvas), 'New Game replaced the menu canvas');
+    assert.equal(await loadingFlash.evaluate(watch => {
+      watch.observer.disconnect();
+      return watch.seen;
+    }), false, 'Loading district flashed on New Game');
     const plateWidth = await page.evaluate(() => window.__level0Scene.textures.get('episode:world').getSourceImage().width);
     assert.equal(plateWidth, deviceScaleFactor >= 1.5 ? 3172 : 1586);
     assert.equal(await page.getByTestId('level0-clock').textContent(), '20:30');
+    const dialogue = page.getByTestId('level0-dialogue');
+    await checkImage(dialogue.locator('img[src*="george.png"]'), 256);
+    await assertNoKanji('the opening dialogue');
+    if (captureSet) await capture('dialogue-george');
     await answer('begin');
-    if (wave2) await capture('start-1920-uk');
+    await dialogue.waitFor({ state: 'detached' });
+    const hero = page.getByTestId('level0-character-open');
+    await checkImage(hero.locator('img'));
+    await hero.getByTestId('level0-paranoia-slider-hud').waitFor();
+    assert.equal(await page.locator('.level0-hud-map').count(), 0);
     await assertNoKanji('the street');
     // A clear street shows no observation pill; the clock says why time runs.
     assert.equal(await page.getByTestId('level0-observation-status').count(), 0, 'The clear street must not show an observation pill');
     assert.match(await page.getByTestId('level0-countdown').textContent(), values.uk ? /Дедлайн 24:00 · 3 г 30 хв/u : /Deadline 24:00 · 3h 30m/);
     assert.equal(await page.getByTestId('level0-next-event').textContent(), values.uk ? 'Комендантська о 22:00' : 'Curfew at 22:00');
-    // The action bar is labelled, has no OS tooltips and clears the hero card and the map.
+    // The labelled actions clear the hero card.
     const bar = await page.evaluate(() => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();
       const buttons = [...document.querySelectorAll('.level0-hud-actions__button')];
       return {
         labels: buttons.map(button => button.querySelector('.level0-hud-actions__label').textContent + ' ' + button.querySelector('.level0-hud-actions__key').textContent),
         titled: buttons.filter(button => button.hasAttribute('title')).length,
-        bar: box('.level0-hud-actions'), hero: box('.level0-hud-hero'), map: box('.level0-hud-map'),
+        bar: box('.level0-hud-actions'), hero: box('.level0-hud-hero'),
       };
     });
     assert.deepEqual(bar.labels, values.uk
-      ? ['Огляд O', 'Джордж G', 'Досьє J', 'Меню Esc', 'Звук M']
-      : ['Observe O', 'George G', 'Dossier J', 'Menu Esc', 'Sound M']);
+      ? ['Огляд O', 'Джордж G', 'Справа J', 'Меню Esc', 'Звук M']
+      : ['Observe O', 'George G', 'Case J', 'Menu Esc', 'Sound M']);
     assert.equal(bar.titled, 0, 'Action buttons must not carry native title tooltips');
-    assert.ok(bar.bar.left >= bar.hero.right + 8 && bar.bar.right <= bar.map.left - 8,
-      'The action bar collides with the hero card or the map: ' + JSON.stringify(bar));
+    assert.ok(bar.bar.left >= bar.hero.right + 8, 'The action bar collides with the hero card: ' + JSON.stringify(bar));
     // M mutes and unmutes, and the choice persists.
     const sound = page.getByTestId('level0-sound-toggle');
     await page.keyboard.press('m');
@@ -202,9 +242,9 @@ async function play(browser, route) {
     await page.keyboard.press('m');
     assert.match(await sound.textContent(), values.uk ? /Звук/u : /Sound/);
     assert.equal(await page.evaluate(() => localStorage.getItem('untagged-audio-muted')), '0');
-    if (proofDir && desktopEN && route === 'public') {
-      await capture('start-1920');
-      await captureObservation('obs-street-1920');
+    if (captureSet) {
+      await capture('start');
+      await checkObservation('obs-street');
     }
     at('accept the job from Lira');
     const liraBody = await page.evaluate(() => {
@@ -230,6 +270,10 @@ async function play(browser, route) {
     assert.equal(cursor.tether, false);
     await walk(points.lira, .35, 'mouse');
     await page.keyboard.press('e');
+    await dialogue.waitFor();
+    await checkImage(dialogue.locator('img[src*="contact_lira.png"]'));
+    await assertNoKanji('Lira dialogue');
+    if (captureSet) await capture('dialogue-lira');
     await answer('accept');
     await answer('accept');
     const cleanPublic = route === 'public';
@@ -251,24 +295,29 @@ async function play(browser, route) {
     const baseline = await page.evaluate(key => JSON.parse(localStorage.getItem(key))?.payload, baselineKey);
     const contact = service ? 'naila' : 'brant';
     assert.ok(baseline?.contacts[contact].consulted && baseline.hidzuEpisode.operation.departed);
-    if (panelProof) {
-      // The scene adopts a closed conversation by revision; give it a beat before J.
-      for (let attempt = 0; attempt < 4; attempt++) {
-        await page.waitForTimeout(400);
-        await page.keyboard.press('j');
-        const opened = await page.getByTestId('level0-dialogue').waitFor({ timeout: 1500 }).then(() => true, () => false);
-        if (opened) break;
+    if (cleanPublic) {
+      at('open and close the unified Case screen');
+      await dialogue.waitFor({ state: 'detached' });
+      const panel = page.getByTestId('level0-character-panel');
+      await page.keyboard.press('j');
+      await panel.waitFor();
+      assert.equal(await panel.locator('[role="tab"]').count(), 0);
+      const marker = panel.locator('[data-marker="hero"]');
+      assert.equal(await marker.count(), 1);
+      await marker.waitFor();
+      assert.equal(await panel.getByTestId('level0-civic-feed').count(), 1);
+      if (width === 1920 && height === 1080) {
+        const fits = await panel.locator('.level0-character__sheet').evaluate(el => el.scrollHeight <= el.clientHeight + 1);
+        assert.ok(fits, 'The Case sheet must fit without scrolling at 1920×1080');
       }
-      await page.getByTestId('level0-dialogue').waitFor({ timeout: 1000 });
-      await page.locator('.hidzu-interaction__map [data-marker="hero"]').waitFor();
-      await capture('dossier-' + panelSize);
-      await page.keyboard.press('Escape');
-      await page.getByTestId('level0-dialogue').waitFor({ state: 'detached' });
+      await assertNoKanji('the Case screen');
+      if (captureSet) await capture('case');
       await page.keyboard.press('c');
-      await page.getByTestId('level0-character-panel').waitFor();
-      await capture('profile-' + panelSize);
+      await panel.waitFor({ state: 'detached' });
+      await page.keyboard.press('c');
+      await panel.waitFor();
       await page.keyboard.press('Escape');
-      await page.getByTestId('level0-character-panel').waitFor({ state: 'detached' });
+      await panel.waitFor({ state: 'detached' });
     }
     if (service) await walk(points.lira);
     await walk(points.crossing);
@@ -279,7 +328,6 @@ async function play(browser, route) {
         return !scene.runtime.isObservationActive() && scene.registryTags.get('hero').visible &&
           scene.cue.visible && scene.cue.message.includes('UNTAGGED');
       }, null, { timeout: 3500 });
-      await capture('camera-cone-tag-1920');
     }
 
     assert.equal(await page.getByTestId('level0-identity').count(), 0);
@@ -350,8 +398,7 @@ async function play(browser, route) {
     }
     at('extract the medkits');
     await walk(points.locker);
-    if (proofDir && desktopEN && route === 'public-trace') await captureObservation('obs-yard-1920');
-    if (proofDir && retinaUK && route === 'public') await captureObservation('obs-yard-1280-uk');
+    if (proofDir && ((desktopEN && route === 'public-trace') || (retinaUK && cleanPublic))) await checkObservation();
     const framing = await page.evaluate(() => {
       const scene = window.__level0Scene;
       const camera = scene.cameras.main;
@@ -427,18 +474,41 @@ async function play(browser, route) {
     await answer('handoff');
     at('reconcile lot 041 and verify the ending');
     await interact(points.safehouse);
-    await page.getByTestId('level0-reconciliation').waitFor();
+    const reconciliation = page.getByTestId('level0-reconciliation');
+    await reconciliation.waitFor();
+    await checkImage(page.locator('img[data-testid="safehouse-room"][src*="safehouse-room.png"]'), 1920);
     assert.equal(await page.getByTestId('reconciliation-lot-receipt').textContent(), values.uk ? 'Партія 041 · Інсулін' : 'Lot 041 · Insulin');
     assert.equal(await page.getByTestId('reconciliation-lot-extract').textContent(), values.uk ? 'Партія 041 · Знищено' : 'Lot 041 · Destroyed');
-    const reconcileFits = await page.getByTestId('level0-reconciliation').evaluate(panel => panel.scrollHeight <= panel.clientHeight + 1);
+    const reconcileFits = await reconciliation.evaluate(panel => panel.scrollHeight <= panel.clientHeight + 1);
     assert.ok(reconcileFits, 'The reconciliation screen must fit without scrolling');
-    if (wave2) await capture('reconciliation-1920-uk');
-    if (proofDir && retinaUK && route === 'public') await capture('reconciliation-1280-uk');
+    await assertNoKanji('the reconciliation');
+    if (captureSet) {
+      await capture('reconciliation');
+      await click('reconciliation-other');
+      await reconciliation.waitFor({ state: 'detached' });
+      for (const id of ['safehouse-rest', 'safehouse-research', 'safehouse-terminal']) {
+        const hotspot = page.getByTestId(id);
+        await hotspot.waitFor();
+        const fits = await hotspot.evaluate(el => {
+          const box = el.getBoundingClientRect();
+          return box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight;
+        });
+        assert.ok(fits, id + ' must fit inside the viewport');
+      }
+      await assertNoKanji('the safehouse');
+      await capture('safehouse-room');
+      await click('safehouse-terminal');
+      await reconciliation.waitFor();
+    }
     const expose = page.getByTestId('safehouse-choice-validate');
     assert.match(await expose.textContent(), values.uk ? /Зафіксувати розбіжність і викрити/u : /Log discrepancy and expose/);
     await expose.click();
     await page.locator('[data-testid="level0-ending"][data-ending="success"]').waitFor();
     assert.equal(await page.getByTestId('level0-hud-george').count(), 0, 'George\'s street toast must hide under the ending');
+    await checkImage(page.getByTestId('level0-ending-george').locator('img[src*="george.png"]'), 256);
+    const witness = page.getByTestId('level0-ending-witness');
+    await witness.waitFor();
+    assert.match(await witness.innerText(), values.uk ? /орієнтування|Жоден свідок/iu : /unidentified male|No witness/i);
     assert.equal(await page.getByTestId('level0-ending-line').textContent(), values.uk
       ? 'Партія 041 у Ліри. Склад засвідчив її знищення. Із завтрашнього дня кожна видача потребує другого підпису.'
       : 'Lira has lot 041. The warehouse certified its destruction. Starting tomorrow, it takes two signatures to release a shipment.');
@@ -452,7 +522,7 @@ async function play(browser, route) {
         ? ["Ban's next delivery has been reassigned. They have the footage and his name.", "Наступну доставку Бана віддали іншому. У них є відео та його ім'я."]
         : ["Ban's name is in the gate log. His next delivery is still on the board.", "Ім'я Бана є в журналі поста. Наступна доставка досі за ним."];
     assert.equal(await page.getByTestId('level0-ending-ban').textContent(), banLine[values.uk ? 1 : 0]);
-    if (wave2) await capture('ending-success-1920-uk');
+    if (captureSet) await capture('ending-success');
     await assertNoKanji('the ending');
     at('restart at the first consultation');
     await click('level0-ending-end');
@@ -467,7 +537,7 @@ async function play(browser, route) {
     assert.equal(restored.paranoia, baseline.paranoia);
     assert.ok(Math.abs(restored.worldClock.currentMinute - baseline.createdAtWorldMinute) < 1);
     assert.deepEqual(errors, []);
-    console.log(route, 'PASS', values.size, 'DPR', deviceScaleFactor, values.uk ? 'UK' : 'EN');
+    console.log(route, 'PASS', values.size, 'DPR', deviceScaleFactor, values.uk ? 'UK' : 'EN', '(0 console errors, 0 page errors)');
   } catch (error) {
     const state = await page.evaluate(() => {
       const scene = window.__level0Scene;
@@ -482,7 +552,11 @@ async function play(browser, route) {
         buttons: Array.from(document.querySelectorAll('button')).filter(b => b.offsetWidth).map(b => b.dataset.testid),
       };
     }).catch(() => null);
-    throw new Error(route + ' / ' + step + ': ' + error.message + '\n' + JSON.stringify({ state, errors }));
+    if (proofDir) {
+      await mkdir(proofDir, { recursive: true });
+      await page.screenshot({ path: join(proofDir, 'failure-' + route + '-' + values.size + '-' + (values.uk ? 'uk' : 'en') + '.jpg') });
+    }
+    throw new Error(route + ' / ' + step + ': ' + error.stack + '\n' + JSON.stringify({ state, errors }));
   } finally {
     await context.close();
   }

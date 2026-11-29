@@ -29,7 +29,7 @@ export interface Level0HudGeorgeProps {
   fallbackLine: string;
 }
 
-/** George's latest line as a toast above the hero card. */
+/** George's latest line as a borderless whisper above the hero. */
 const Level0HudGeorge = ({
   ukrainian,
   minute,

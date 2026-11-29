@@ -1,56 +1,54 @@
-/* Untagged light HUD: George as a toast above the hero card, cyan voice. */
+/* Street HUD, bottom left above the hero: George's whisper. A 36px cyan orb, a 1.5px cyan hairline, one or two lines. No box. */
 .level0-hud-george {
   position: absolute;
   z-index: 23;
-  bottom: calc(var(--hud-gutter) + max(74px, calc(var(--hud-u) * 92)) + 10px);
+  bottom: calc(var(--hud-gutter) + 44px + max(14px, calc(var(--hud-u) * 16)));
   left: var(--hud-gutter);
-  width: var(--hud-left-column);
-  box-sizing: border-box;
-  padding: max(9px, calc(var(--hud-u) * 12)) max(12px, calc(var(--hud-u) * 14));
-  border: 1px solid color-mix(in srgb, var(--ui-george) 32%, transparent);
-  border-left: 2px solid var(--ui-george-line);
-  border-radius: var(--hud-radius);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto auto;
-  column-gap: max(10px, calc(var(--hud-u) * 12));
+  column-gap: max(9px, calc(var(--hud-u) * 10));
   align-items: start;
-  background: var(--ui-capsule);
-  box-shadow: var(--ui-shadow);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: var(--ui-text);
+  width: min(max(300px, calc(var(--hud-u) * 340)), calc(50vw - var(--hud-gutter) - 220px));
+  box-sizing: border-box;
+  padding: 2px 0 2px max(9px, calc(var(--hud-u) * 10));
+  border-left: 1.5px solid var(--ui-george);
+  color: var(--ui-text-soft);
+  text-shadow: 0 1px 10px var(--ink-void), 0 0 2px var(--ink-void);
   opacity: 1;
   transform: translateY(0);
-  transition: opacity 400ms ease, transform 400ms ease;
+  transition:
+    opacity 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .level0-hud-george[data-visible='false'] {
   opacity: 0;
-  transform: translateY(6px);
+  transform: translateY(4px);
+  transition-duration: 160ms;
   pointer-events: none;
 }
 
 .level0-hud-george__avatar {
   display: block;
   grid-row: 1 / span 2;
-  width: max(36px, calc(var(--hud-u) * 40));
-  height: max(36px, calc(var(--hud-u) * 40));
+  width: 36px;
+  height: 36px;
   box-sizing: border-box;
   border: 1px solid var(--ui-george-line);
-  border-radius: max(5px, calc(var(--hud-u) * 6));
-  background: var(--ui-bg);
-  box-shadow: 0 0 max(6px, calc(var(--hud-u) * 8)) color-mix(in srgb, var(--ui-george) 22%, transparent);
+  border-radius: var(--hud-radius);
+  background: var(--ink-void);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--ui-george) 22%, transparent);
   object-fit: cover;
 }
 
 .level0-hud-george__head {
   display: flex;
   align-items: center;
-  gap: max(7px, calc(var(--hud-u) * 9));
-  margin-bottom: max(5px, calc(var(--hud-u) * 6));
+  gap: 8px;
+  margin-bottom: 3px;
   color: var(--ui-george);
-  font: 500 max(11px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
+  font: 500 max(10px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -58,27 +56,22 @@
 .level0-runtime .level0-hud-george__close {
   min-height: 0;
   margin-left: auto;
-  padding: 0 4px;
+  padding: 0 2px;
   border: 0;
   background: none;
-  color: var(--ui-muted-strong);
-  font: 400 16px / 1 var(--ui-font);
+  color: var(--ui-muted);
+  font: 400 15px / 1 var(--ui-font);
   letter-spacing: 0;
-}
-
-.level0-runtime .level0-hud-george__close:hover:not(:disabled) {
-  border: 0;
-  background: none;
-  color: var(--ui-text);
+  text-transform: none;
 }
 
 .level0-hud-george__message {
   margin: 0;
-  font: 400 max(14px, calc(var(--hud-u) * 15)) / 1.4 var(--ui-font);
+  font: 400 max(13px, calc(var(--hud-u) * 14)) / 1.4 var(--ui-font);
 }
 
 .level0-hud-george.is-pursuit {
-  border-color: var(--ui-danger-line);
+  border-left-color: var(--ui-danger);
 }
 
 .level0-hud-george.is-pursuit .level0-hud-george__avatar {
@@ -86,28 +79,41 @@
 }
 
 @keyframes level0-george-avatar-pulse {
-  0%, 100% { box-shadow: 0 0 max(6px, calc(var(--hud-u) * 8)) color-mix(in srgb, var(--ui-george) 22%, transparent); }
-  50% { box-shadow: 0 0 max(12px, calc(var(--hud-u) * 16)) var(--ui-george-line); }
+  0%, 100% { box-shadow: 0 0 10px color-mix(in srgb, var(--ui-george) 22%, transparent); }
+  50% { box-shadow: 0 0 18px var(--ui-george-line); }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .level0-runtime .level0-hud-george__close {
+    transition: color 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .level0-runtime .level0-hud-george__close:hover:not(:disabled) {
+    border: 0;
+    background: none;
+    color: var(--ui-text);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .level0-hud-george {
-    transition: none;
+  .level0-hud-george,
+  .level0-hud-george[data-visible='false'] {
+    transform: none;
   }
 
   .level0-hud-george.is-pursuit .level0-hud-george__avatar {
     animation: none;
-    box-shadow: 0 0 max(12px, calc(var(--hud-u) * 16)) var(--ui-george-line);
+    box-shadow: 0 0 18px var(--ui-george-line);
   }
 }
 
 /* GeorgeOrb colours. */
 .george-orb__disk {
-  fill: var(--ui-bg);
+  fill: var(--ink-void);
 }
 
 .george-orb__facet {
-  fill: var(--ui-chip-off);
+  fill: var(--ui-line);
 }
 
 .george-orb__ring,

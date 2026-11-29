@@ -58,7 +58,7 @@ export interface Level0HudHeroProps {
   onCharacter: () => void;
 }
 
-/** Bottom-left card: portrait, registry status and Paranoia. The whole card opens the Character screen (C). */
+/** Bottom left, frameless: the hero's face beside a hairline Paranoia track and its named state. Opens the Case screen (J / C). */
 const Level0HudHero = ({ run, tier, ukrainian, disabled, characterRef, onCharacter }: Level0HudHeroProps) => {
   const tierLabel = localizeLevel0Copy(LEVEL0_PARANOIA_TIER_COPY[tier], ukrainian);
   const hint = NEXT_THRESHOLD_HINT[tier];
@@ -70,21 +70,17 @@ const Level0HudHero = ({ run, tier, ukrainian, disabled, characterRef, onCharact
       ref={characterRef}
       disabled={disabled}
       onClick={onCharacter}
-      aria-label={ukrainian ? 'Персонаж (C)' : 'Character (C)'}
+      aria-label={ukrainian ? `Справа (J). Параноя: ${tierLabel}` : `Case (J). Paranoia: ${tierLabel}`}
     >
       <img className="level0-hud-hero__portrait" src={HIDZU_EPISODE_ACTOR_MANIFEST.portrait} alt="" />
-      <span className="level0-hud-hero__body">
-        <span className="level0-hud-hero__name">UNTAGGED</span>
-        <span className="level0-hud-hero__cover">{ukrainian ? 'Без запису в реєстрі' : 'No registry record'}</span>
-        <span className="level0-hud-hero__paranoia" data-paranoia-tier={tier}>
-          <span className="level0-hud-hero__paranoia-head">
-            <span>{ukrainian ? 'Параноя' : 'Paranoia'}</span>
-            <b title={hint ? (ukrainian ? hint.uk : hint.en) : undefined}>{tierLabel}</b>
-          </span>
-          <Level0ParanoiaMeter value={run.paranoia} tier={tier} ukrainian={ukrainian} surface="hud" />
+      <span className="level0-hud-hero__paranoia" data-paranoia-tier={tier}>
+        <span className="level0-hud-hero__paranoia-head">
+          <span>{ukrainian ? 'Параноя' : 'Paranoia'}</span>
+          <b>{tierLabel}</b>
         </span>
+        <Level0ParanoiaMeter value={run.paranoia} tier={tier} ukrainian={ukrainian} surface="hud" />
+        {hint ? <span className="level0-hud-hero__hint">{ukrainian ? hint.uk : hint.en}</span> : null}
       </span>
-      <span className="level0-hud-hero__key" aria-hidden="true">C</span>
     </button>
   );
 };

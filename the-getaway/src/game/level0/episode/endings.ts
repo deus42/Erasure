@@ -21,6 +21,18 @@ export type Level0Ending =
 
 const MIDNIGHT = 24 * 60;
 
+export function level0GeorgeEndingVariant(run: Level0RunState): 'traced_to_ban' | 'chase' | 'clean' {
+  const op = run.hidzuEpisode?.operation;
+  if (op?.borrowedNameState === 'traced_to_ban') return 'traced_to_ban';
+  if (op?.peakNetwork === 'pursuit' || (op?.interceptions ?? 0) > 0 ||
+      Math.max(op?.peakParanoia ?? 0, run.paranoia) >= 70) return 'chase';
+  return 'clean';
+}
+
+export function level0WitnessBridgeKey(run: Level0RunState): 'witnessed' | 'unseen' {
+  return run.hidzuEpisode?.operation.livingEyesWitnessed ? 'witnessed' : 'unseen';
+}
+
 /** The ending the run has reached, or null while the evening goes on. */
 export const level0EndingOf = (run: Level0RunState): Level0Ending | null => {
   const op = run.hidzuEpisode?.operation;

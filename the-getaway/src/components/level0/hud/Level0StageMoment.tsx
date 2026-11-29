@@ -5,9 +5,9 @@ import { resolveLevel0StageCopy } from '../../../game/level0/city/streetMoments'
 import type { Level0QueuedStageMoment } from './useEveningCrossings';
 import './Level0StageMoment.css';
 
-// A stage boundary is a short banner under the goal: it never pauses the clock or takes input.
+// A stage boundary is a short italic whisper under the goal: it never pauses the clock or takes input.
 export const STAGE_MOMENT_AUTO_CLOSE_MS = 4_500;
-export const STAGE_MOMENT_EXIT_MS = 250;
+export const STAGE_MOMENT_EXIT_MS = 160;
 
 export interface Level0StageMomentProps {
   moment: Level0QueuedStageMoment;
@@ -68,27 +68,18 @@ const Level0StageMoment = ({ moment, ukrainian, onClosed }: Level0StageMomentPro
         aria-live="polite"
         aria-label={`${time} ${name}`}
       >
-        <div className="level0-stage-moment__head">
+        <p className="level0-stage-moment__head">
           <span className="level0-stage-moment__time">{time}</span>
           <span className="level0-stage-moment__name">{name}</span>
-          <button
-            type="button"
-            className="level0-stage-moment__close"
-            data-testid="level0-stage-moment-close"
-            aria-label={ukrainian ? 'Закрити' : 'Close'}
-            onClick={close}
-          >
-            ×
-          </button>
-        </div>
+        </p>
         {moment.chips.length > 0 ? (
-          <div className="level0-stage-moment__chips">
+          <p className="level0-stage-moment__chips">
             {moment.chips.map((chip) => (
               <span key={chip.text.en} className={`is-${chip.tone}`}>
                 {resolveLevel0StageCopy(chip.text, ukrainian)}
               </span>
             ))}
-          </div>
+          </p>
         ) : null}
       </section>
     </div>

@@ -9,49 +9,44 @@
   justify-content: flex-start;
 }
 
+/* Street PA: a cyan hairline strip under the goal line, top centre. HIDZU's own voice. */
 .level0-street-moments__announcement {
   position: absolute;
-  /* Under the goal capsule, top centre: clear of the street and of the dialogue sheet. */
-  top: calc(var(--hud-gutter) + max(44px, calc(var(--hud-u) * 56)) + 10px);
+  top: calc(var(--hud-gutter) + max(34px, calc(var(--hud-u) * 40)));
   left: 50%;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: calc(var(--hud-u) * 6) calc(var(--hud-u) * 14);
-  width: min(max(420px, calc(var(--hud-u) * 520)), calc(100vw - 2 * var(--hud-gutter)));
+  align-items: baseline;
+  gap: calc(var(--hud-u) * 6) max(10px, calc(var(--hud-u) * 14));
+  width: min(max(420px, calc(var(--hud-u) * 560)), calc(100vw - 2 * var(--hud-gutter)));
   transform: translateX(-50%);
   box-sizing: border-box;
-  padding: calc(var(--hud-u) * 12) calc(var(--hud-u) * 16);
-  border: 1px solid var(--ui-blue-line);
-  border-radius: calc(var(--hud-u) * 10);
-  background: var(--ui-glass);
-  box-shadow: var(--ui-shadow);
-  backdrop-filter: blur(calc(var(--hud-u) * 10));
-  -webkit-backdrop-filter: blur(calc(var(--hud-u) * 10));
+  padding: max(7px, calc(var(--hud-u) * 9)) max(12px, calc(var(--hud-u) * 16));
+  border-left: 1.5px solid var(--ui-george-line);
+  border-radius: var(--hud-radius);
+  background: var(--ink-veil);
   text-align: left;
 }
 
 .level0-street-moments__announcement-kicker {
-  align-self: start;
-  padding-top: calc(var(--hud-u) * 3);
-  color: var(--ui-blue);
-  font: 500 max(11px, calc(var(--hud-u) * 12)) / 1.15 var(--ui-mono);
+  color: var(--ui-george);
+  font: 500 max(10px, calc(var(--hud-u) * 11)) / 1.15 var(--ui-mono);
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
 .level0-street-moments__announcement-line {
-  color: var(--ui-blue-text);
-  font: 400 max(14px, calc(var(--hud-u) * 16)) / 1.35 var(--ui-font);
+  color: var(--ui-text);
+  font: 400 max(13px, calc(var(--hud-u) * 15)) / 1.4 var(--ui-font);
 }
 
+/* Ambience line in the bottom-right corner, which the street otherwise keeps empty. */
 .level0-street-moments__caption {
   position: absolute;
-  /* Ambience line just above the minimap card. */
   right: var(--hud-gutter);
-  bottom: calc(var(--hud-gutter) + max(120px, calc(var(--hud-u) * 148)) + 8px);
-  padding: 4px 10px;
-  background: color-mix(in srgb, var(--ui-bg) 78%, transparent);
+  bottom: var(--hud-gutter);
+  padding: 4px 0;
   color: var(--ui-muted);
-  font: 500 11px/1.4 var(--ui-mono);
-  letter-spacing: 0.06em;
+  font: italic 400 12px / 1.4 var(--ui-serif);
+  text-shadow: 0 1px 8px var(--ink-void);
 }

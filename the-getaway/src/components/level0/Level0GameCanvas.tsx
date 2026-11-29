@@ -1,5 +1,5 @@
 import type { OperationAnchor } from '../../game/level0/episode/hidzuOperation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Phaser from 'phaser';
 import type { Level0RunState } from '../../game/level0/runtime/types';
 import { HidzuEpisodeScene, type HidzuSceneRuntime } from '../../game/level0/scene/HidzuEpisodeScene';
@@ -8,7 +8,9 @@ import { loadWorldFonts, worldDevicePixelRatio } from '../../game/level0/scene/w
 import Level0StreetMomentBanner from './Level0StreetMomentBanner';
 
 export interface Level0GameCanvasProps {
-  run: Level0RunState;
+  run: Level0RunState | null;
+  sceneRevision?: number;
+  menuPreview?: boolean;
   locale: 'en' | 'uk';
   movementPaused: boolean;
   observationActive: boolean;
@@ -21,6 +23,8 @@ export interface Level0GameCanvasProps {
 
 const Level0GameCanvas = ({
   run,
+  sceneRevision = 0,
+  menuPreview = false,
   locale,
   movementPaused,
   observationActive,
@@ -32,11 +36,14 @@ const Level0GameCanvas = ({
 }: Level0GameCanvasProps) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const gameRef = useRef<Phaser.Game | null>(null);
+  const sceneRef = useRef<HidzuEpisodeScene | null>(null);
   const [sceneReady, setSceneReady] = useState(false);
+  const [activeRunSynced, setActiveRunSynced] = useState(false);
   const [sceneFailure, setSceneFailure] = useState<string | null>(null);
 
   const latestRef = useRef({
     run,
+    menuPreview,
     locale,
     movementPaused,
     observationActive,
@@ -46,17 +53,14 @@ const Level0GameCanvas = ({
     onOperationInteraction,
     onEpisodeCheckpoint,
   });
-  latestRef.current = {
-    run,
-    locale,
-    movementPaused,
-    observationActive,
-    georgePresentationVisible,
-    onSceneReady,
-    onObservationToggle,
-    onOperationInteraction,
-    onEpisodeCheckpoint,
-  };
+  useLayoutEffect(() => {
+    latestRef.current = { run, menuPreview, locale, movementPaused, observationActive, georgePresentationVisible,
+      onSceneReady, onObservationToggle, onOperationInteraction, onEpisodeCheckpoint };
+  });
+  const sessionId = run?.hidzuEpisode ? run.sessionId : undefined;
+  useLayoutEffect(() => {
+    sceneRef.current?.syncRun(latestRef.current.run, menuPreview);
+  }, [sessionId, sceneRevision, menuPreview]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -66,20 +70,25 @@ const Level0GameCanvas = ({
     const runtime: HidzuSceneRuntime = {
       onOperationInteraction: (anchor) => latestRef.current.onOperationInteraction(anchor),
       onEpisodeCheckpoint: (episode) => latestRef.current.onEpisodeCheckpoint(episode),
-      getRun: () => latestRef.current.run,
+      getRun: () => mounted ? latestRef.current.run : null,
+      isMenuPreview: () => latestRef.current.menuPreview,
       getLocale: () => latestRef.current.locale,
       onSceneReady: (ready) => {
         if (mounted) {
           setSceneReady(ready);
           if (ready) setSceneFailure(null);
         }
-        latestRef.current.onSceneReady(ready);
+      },
+      onActiveRunSynced: (active) => {
+        if (!mounted) return;
+        setActiveRunSynced(active);
+        latestRef.current.onSceneReady(active);
       },
       onSceneFailure: (message) => {
-        if (mounted) {
-          setSceneFailure(message);
-          setSceneReady(false);
-        }
+        if (!mounted) return;
+        setSceneFailure(message);
+        setSceneReady(false);
+        setActiveRunSynced(false);
         latestRef.current.onSceneReady(false);
       },
       isMovementPaused: () => latestRef.current.movementPaused,
@@ -111,6 +120,7 @@ const Level0GameCanvas = ({
       const width = Math.max(800, container.clientWidth) * dpr;
       const height = Math.max(540, container.clientHeight) * dpr;
       const scene = new HidzuEpisodeScene(runtime);
+      sceneRef.current = scene;
       if (import.meta.env.DEV) {
         (window as unknown as Record<string, unknown>).__level0Scene = scene;
       }
@@ -146,6 +156,7 @@ const Level0GameCanvas = ({
 
     return () => {
       mounted = false;
+      sceneRef.current = null;
       latestRef.current.onSceneReady(false);
       if (resizeFrame !== null) window.cancelAnimationFrame(resizeFrame);
       observer?.disconnect();
@@ -168,9 +179,9 @@ const Level0GameCanvas = ({
       ref={containerRef}
       data-testid="level0-game-canvas"
       data-runtime={HIDZU_EPISODE_VERSION}
-      data-player-x={run.player.position.x}
-      data-player-y={run.player.position.y}
-      data-scene-ready={String(sceneReady)}
+      data-player-x={run?.player.position.x}
+      data-player-y={run?.player.position.y}
+      data-scene-ready={String(!menuPreview && sceneReady && activeRunSynced)}
       style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#101215' }}
     >
       {sceneFailure ? (
@@ -215,7 +226,7 @@ const Level0GameCanvas = ({
           Loading district…
         </div>
       ) : null}
-      {sceneReady ? <Level0StreetMomentBanner run={run} /> : null}
+      {sceneReady && !menuPreview && run ? <Level0StreetMomentBanner run={run} /> : null}
     </div>
   );
 };

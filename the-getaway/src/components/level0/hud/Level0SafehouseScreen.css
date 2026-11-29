@@ -1,110 +1,294 @@
-/* Block 1: inside the safehouse — the actions the dock used to carry, one per row with their time cost. */
-.level0-safehouse__scrim {
+/* The room above the café: a full-bleed painted interior, three places to use, a quiet header and a key strip. No modal card. */
+.level0-safehouse {
   position: absolute;
   z-index: 44;
   inset: 0;
-  background: color-mix(in srgb, var(--ui-black) 62%, transparent);
-}
-
-.level0-safehouse {
-  position: absolute;
-  z-index: 45;
-  top: 50%;
-  left: 50%;
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--hud-u) * 14);
-  width: min(calc(var(--hud-u) * 620), calc(100vw - 32px));
-  max-height: calc(100vh - 48px);
-  box-sizing: border-box;
-  padding: calc(var(--hud-u) * 22) calc(var(--hud-u) * 26);
-  overflow: auto;
-  border: 1px solid color-mix(in srgb, var(--ui-blue) 30%, transparent);
-  border-radius: calc(var(--hud-u) * 18);
-  background: linear-gradient(145deg, var(--ui-glass), color-mix(in srgb, var(--ui-glass-cool) 92%, transparent), color-mix(in srgb, var(--ui-bg) 94%, transparent));
-  box-shadow: var(--ui-shadow);
+  overflow: hidden;
+  background: var(--ink-void);
   color: var(--ui-text);
   font-family: var(--ui-font);
-  transform: translate(-50%, -50%);
+}
+
+.level0-safehouse__backdrop {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Warm vignette: the lamp side breathes, the corners and the header/footer bands settle into ink for legible text. */
+.level0-safehouse__vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--ink-void) 62%, transparent) 0%, transparent 16%),
+    linear-gradient(0deg, color-mix(in srgb, var(--ink-void) 72%, transparent) 0%, transparent 18%),
+    radial-gradient(ellipse 90% 85% at 58% 52%, transparent 58%, color-mix(in srgb, var(--ink-void) 55%, transparent) 100%);
+  pointer-events: none;
 }
 
 .level0-safehouse__head {
+  position: absolute;
+  top: var(--hud-gutter);
+  right: max(24px, calc(var(--hud-u) * 32));
+  left: max(24px, calc(var(--hud-u) * 32));
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: calc(var(--hud-u) * 12);
+  gap: 16px;
+  padding-bottom: max(8px, calc(var(--hud-u) * 10));
+  border-bottom: 1px solid var(--ui-line);
+  text-shadow: 0 1px 10px var(--ink-void);
 }
 
 .level0-safehouse__head h2 {
   margin: 0;
-  color: var(--ui-blue-text);
-  font: 600 max(14px, calc(var(--hud-u) * 22)) / 1.1 var(--ui-font);
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  color: var(--ui-text);
+  font: 400 max(15px, calc(var(--hud-u) * 19)) / 1.2 var(--ui-serif);
+  letter-spacing: 0.02em;
 }
 
 .level0-safehouse__head span {
-  color: var(--ui-muted);
-  font: 500 max(11px, calc(var(--hud-u) * 13)) / 1 var(--ui-mono);
-  letter-spacing: 0.08em;
+  color: var(--ui-text-soft);
+  font: 400 max(12px, calc(var(--hud-u) * 14)) / 1 var(--ui-mono);
+  font-variant-numeric: tabular-nums;
 }
 
-.level0-safehouse__list {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--hud-u) * 6);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+/* Hotspots sit on measured spots of the 1920×1080 plate: armchair, desk notes, desk terminal. */
+.level0-safehouse__spots {
+  position: absolute;
+  inset: 0;
 }
 
-.level0-safehouse__list--choices {
-  padding-top: calc(var(--hud-u) * 10);
-  border-top: 1px solid var(--ui-line);
-}
-
-.level0-runtime .level0-safehouse__action {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: calc(var(--hud-u) * 16);
-  width: 100%;
+.level0-safehouse .level0-safehouse__spot {
+  --spot-color: var(--ui-amber);
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  max-width: min(320px, 21vw);
   min-height: 0;
-  padding: calc(var(--hud-u) * 10) calc(var(--hud-u) * 14);
-  border: 1px solid color-mix(in srgb, var(--ui-blue) 28%, transparent);
-  border-radius: calc(var(--hud-u) * 12);
-  background: color-mix(in srgb, var(--ui-bg) 55%, transparent);
+  padding: 6px 12px 6px 10px;
+  border: 0;
+  border-left: 1.5px solid var(--spot-color);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--ink-void) 78%, transparent);
   color: var(--ui-text);
-  font: 500 max(12px, calc(var(--hud-u) * 15)) / 1.25 var(--ui-font);
-  letter-spacing: 0;
+  font: inherit;
+  letter-spacing: normal;
   text-align: left;
   text-transform: none;
 }
 
-.level0-runtime .level0-safehouse__action:hover:not(:disabled) {
-  border-color: var(--ui-blue-line);
-  background: color-mix(in srgb, var(--ui-button) 40%, var(--ui-bg));
+.level0-safehouse__spot[data-tone='cyan'] {
+  --spot-color: var(--ui-george);
 }
 
-.level0-runtime .level0-safehouse__action:disabled {
-  color: var(--ui-muted);
-  cursor: default;
-  opacity: 0.7;
+.level0-safehouse__spot[data-tone='muted'] {
+  --spot-color: var(--ui-line-strong);
 }
 
-.level0-safehouse__action span {
-  flex: 1 1 auto;
+.level0-safehouse__spot--rest {
+  top: 68%;
+  left: 34%;
+}
+
+.level0-safehouse__research {
+  position: absolute;
+  top: 54%;
+  left: 62%;
+}
+
+.level0-safehouse__research .level0-safehouse__spot {
+  position: relative;
+}
+
+.level0-safehouse__spot--terminal {
+  top: 44%;
+  left: 77%;
+}
+
+.level0-safehouse__dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--spot-color);
+  box-shadow: 0 0 10px var(--spot-color);
+}
+
+.level0-safehouse__spot[data-tone='muted'] .level0-safehouse__dot {
+  box-shadow: none;
+}
+
+.level0-safehouse__spot-text {
+  display: grid;
+  gap: 3px;
   min-width: 0;
 }
 
-.level0-safehouse__action em {
-  flex: none;
-  color: var(--ui-muted);
-  font: 500 max(11px, calc(var(--hud-u) * 13)) / 1.2 var(--ui-mono);
-  font-style: normal;
-  text-align: right;
+.level0-safehouse__spot-label {
+  font: 500 max(12px, calc(var(--hud-u) * 14)) / 1.25 var(--ui-font);
 }
 
-.level0-safehouse__action em[data-cost='true'] {
+.level0-safehouse__spot-status {
+  color: var(--spot-color);
+  font: 400 max(10px, calc(var(--hud-u) * 11)) / 1.25 var(--ui-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.level0-safehouse__spot[data-tone='muted'] .level0-safehouse__spot-status {
+  color: var(--ui-muted);
+}
+
+.level0-safehouse .level0-safehouse__spot:disabled {
+  color: var(--ui-text-soft);
+  opacity: 0.78;
+}
+
+.level0-safehouse .level0-safehouse__spot:focus-visible {
+  outline: 1px solid var(--spot-color);
+  outline-offset: 3px;
+}
+
+/* Two open research options: a small hairline choice right under the desk notes. */
+.level0-safehouse__choice {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  display: grid;
+  min-width: 100%;
+  margin: 0;
+  padding: 4px 0;
+  border-left: 1px solid var(--ui-amber-line);
+  background: color-mix(in srgb, var(--ink-void) 86%, transparent);
+  list-style: none;
+}
+
+.level0-safehouse .level0-safehouse__option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  min-height: 0;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ui-text-soft);
+  font: 400 max(12px, calc(var(--hud-u) * 13)) / 1.25 var(--ui-font);
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.level0-safehouse__option kbd {
   color: var(--ui-amber);
+  font: 400 11px / 1 var(--ui-mono);
+}
+
+.level0-safehouse__option em {
+  color: var(--ui-amber);
+  font: 400 11px / 1 var(--ui-mono);
+  font-style: normal;
+}
+
+.level0-safehouse .level0-safehouse__option:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--ui-text) 6%, transparent);
+  color: var(--ui-text);
+}
+
+.level0-safehouse__foot {
+  position: absolute;
+  right: max(24px, calc(var(--hud-u) * 32));
+  bottom: var(--hud-gutter);
+  left: max(24px, calc(var(--hud-u) * 32));
+  display: flex;
+  align-items: baseline;
+  gap: max(16px, calc(var(--hud-u) * 22));
+  padding-top: max(8px, calc(var(--hud-u) * 10));
+  border-top: 1px solid var(--ui-amber-line);
+  color: var(--ui-text-soft);
+  font: 400 max(12px, calc(var(--hud-u) * 13)) / 1.2 var(--ui-font);
+  text-shadow: 0 1px 8px var(--ink-void);
+}
+
+.level0-safehouse__foot kbd {
+  margin-right: 7px;
+  color: var(--ui-muted);
+  font: 400 max(11px, calc(var(--hud-u) * 12)) / 1 var(--ui-mono);
+}
+
+.level0-safehouse__foot kbd[data-tone='amber'] {
+  color: var(--ui-amber);
+}
+
+.level0-safehouse__foot kbd[data-tone='cyan'] {
+  color: var(--ui-george);
+}
+
+.level0-safehouse .level0-safehouse__leave {
+  margin-left: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ui-text-soft);
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.level0-safehouse .level0-safehouse__leave kbd {
+  margin: 0 0 0 7px;
+}
+
+.level0-safehouse .level0-safehouse__leave:focus-visible {
+  outline: 1px solid var(--ui-line-strong);
+  outline-offset: 3px;
+}
+
+/* Under the reconciliation sheet the room stays visible but quiet. */
+.level0-safehouse.is-reconciling .level0-safehouse__head {
+  opacity: 0.6;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .level0-safehouse .level0-safehouse__spot,
+  .level0-safehouse .level0-safehouse__option,
+  .level0-safehouse .level0-safehouse__leave {
+    transition:
+      background-color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      color 180ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .level0-safehouse .level0-safehouse__spot:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ink-void) 92%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .level0-safehouse .level0-safehouse__option:hover {
+    background: color-mix(in srgb, var(--ui-text) 6%, transparent);
+    color: var(--ui-text);
+  }
+
+  .level0-safehouse .level0-safehouse__leave:hover {
+    background: none;
+    color: var(--ui-text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level0-safehouse .level0-safehouse__spot:hover:not(:disabled) {
+    transform: none;
+  }
 }

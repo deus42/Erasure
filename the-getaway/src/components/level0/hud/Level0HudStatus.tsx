@@ -7,7 +7,7 @@ export interface Level0HudStatusProps {
   ukrainian: boolean;
 }
 
-/** Top-right pill, shown only while something watches or hunts the hero. */
+/** Top-right hairline strip, shown only while something watches or hunts the hero. */
 const Level0HudStatus = ({ surveillance, ukrainian }: Level0HudStatusProps) => {
   const state = observationStateOf(surveillance);
   if (state === 'unobserved') return null;
@@ -19,17 +19,8 @@ const Level0HudStatus = ({ surveillance, ukrainian }: Level0HudStatusProps) => {
       role="status"
       aria-live="polite"
     >
-      <svg className="level0-hud-status__eye" viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          d="M2 12 C5 6.5 9 4 12 4 C15 4 19 6.5 22 12 C19 17.5 15 20 12 20 C9 20 5 17.5 2 12 Z"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-        />
-        <circle cx="12" cy="12" r="3.3" fill="currentColor" />
-      </svg>
-      <span>{OBSERVATION_COPY[state][ukrainian ? 'uk' : 'en']}</span>
       <i aria-hidden="true" />
+      <span>{OBSERVATION_COPY[state][ukrainian ? 'uk' : 'en']}</span>
     </section>
   );
 };

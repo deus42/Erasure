@@ -184,6 +184,7 @@ type StreetLoopId = 'rain-street' | 'drone-hum' | 'music-night' | 'music-tension
 
 interface StreetLoop {
   source: AudioBufferSourceNode;
+  filter: BiquadFilterNode | null;
   gain: GainNode;
   pan: StereoPannerNode | null;
   level: number;
@@ -195,12 +196,14 @@ export interface AmbienceFrameInput {
   playerY: number;
   stage: StreetStage;
   paused: boolean;
+  inSafehouse?: boolean;
   needle: { x: number; y: number } | null;
   emitters: Array<{ id: AmbienceEmitterId; x: number; y: number; radius: number }>;
 }
 
 export class Level0ThresholdAmbience {
   private musicStartedAt: number | null = null;
+  private rainCutoff = 18000;
 
   private voices = new Map<AmbienceEmitterId, EmitterNodes>();
 
@@ -220,7 +223,12 @@ export class Level0ThresholdAmbience {
       const gain = context.createGain();
       gain.gain.value = 0;
       const pan = id === 'drone-hum' ? context.createStereoPanner() : null;
-      source.connect(gain);
+      const filter = id === 'rain-street' ? context.createBiquadFilter() : null;
+      if (filter) {
+        filter.type = 'lowpass';
+        filter.frequency.value = this.rainCutoff;
+        source.connect(filter).connect(gain);
+      } else source.connect(gain);
       if (pan) gain.connect(pan).connect(output);
       else gain.connect(output);
       const now = context.currentTime;
@@ -228,7 +236,7 @@ export class Level0ThresholdAmbience {
       if (music) this.musicStartedAt ??= now;
       const offset = music && this.musicStartedAt !== null ? (now - this.musicStartedAt) % buffer.duration : 0;
       source.start(now, offset);
-      loop = { source, gain, pan, level: -1, balance: 0 };
+      loop = { source, filter, gain, pan, level: -1, balance: 0 };
       this.loops.set(id, loop);
     }
     if (level !== loop.level) {
@@ -248,15 +256,21 @@ export class Level0ThresholdAmbience {
     if (!output || output.context.state !== 'running') return;
 
     const duck = input.paused ? PAUSED_DUCK : 1;
-    this.updateLoop(output, 'rain-street', .27 * duck);
+    this.updateLoop(output, 'rain-street', input.inSafehouse ? .18 : .27 * duck);
+    const cutoff = input.inSafehouse ? 520 : 18000;
+    const rainFilter = this.loops.get('rain-street')?.filter;
+    if (rainFilter && cutoff !== this.rainCutoff) {
+      rainFilter.frequency.setTargetAtTime(cutoff, output.context.currentTime, .25);
+      this.rainCutoff = cutoff;
+    }
     const surveillance = store.getState().level0Runtime.run?.surveillance.level;
     const alert = surveillance === 'suspicious' || surveillance === 'pursuit';
     const curfew = input.stage === 'curfew' || input.stage === 'last-train';
     const tension = alert ? .18 : curfew ? .10 : 0;
     const musicDuck = input.paused ? .5 : 1;
-    this.updateLoop(output, 'music-night', .18 * musicDuck);
-    this.updateLoop(output, 'music-tension', tension * musicDuck);
-    const drone = input.needle;
+    this.updateLoop(output, 'music-night', input.inSafehouse ? .22 : .18 * musicDuck);
+    this.updateLoop(output, 'music-tension', input.inSafehouse ? 0 : tension * musicDuck);
+    const drone = input.inSafehouse ? null : input.needle;
     const distance = drone ? Math.hypot(drone.x - input.playerX, drone.y - input.playerY) : Infinity;
     // Screen-right is the sum of both isometric ground axes.
     const balance = drone ? Math.max(-1, Math.min(1, (drone.x - input.playerX + drone.y - input.playerY) / 8)) : 0;
@@ -290,10 +304,11 @@ export class Level0ThresholdAmbience {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
-    for (const { source, gain, pan } of this.loops.values()) {
+    for (const { source, filter, gain, pan } of this.loops.values()) {
       const disconnect = () => {
         try {
           source.disconnect();
+          filter?.disconnect();
           gain.disconnect();
           pan?.disconnect();
         } catch {

@@ -554,8 +554,9 @@ const isTerminalAccess = (value: unknown): boolean =>
   isFiniteNumber(value.seconds) && value.seconds >= 0 && value.seconds < terminalAccessSeconds(value.action, value.withClue);
 
 const isHidzuOperation = (value: unknown): boolean =>
-  isRecord(value) && hasExactKeys(value, ['untaggedCueShown','network','version','revision','node','accepted','departed','publicAuthorized','medkits','evidence','cameraHistory','cameraUntil','terminalAccess','borrowedNameState','route','peakNetwork','peakParanoia','interceptions','completedMinute','events']) &&
+  isRecord(value) && hasExactKeys(value, ['untaggedCueShown','livingEyesWitnessed','network','version','revision','node','accepted','departed','publicAuthorized','medkits','evidence','cameraHistory','cameraUntil','terminalAccess','borrowedNameState','route','peakNetwork','peakParanoia','interceptions','completedMinute','events']) &&
   typeof value.untaggedCueShown === 'boolean' &&
+  typeof value.livingEyesWitnessed === 'boolean' &&
   isHidzuNetwork(value.network) && value.version === 1 && isIntegerInRange(value.revision,0,Number.MAX_SAFE_INTEGER) &&
   (value.node === null || (OPERATION_NODES as readonly string[]).includes(String(value.node))) &&
   ['accepted','departed','publicAuthorized','medkits'].every(key=>typeof value[key] === 'boolean') &&
@@ -629,6 +630,12 @@ const normalizeBaseline = (baseline: OperationAttemptBaseline): OperationAttempt
   },
 });
 
+// A migrated field can appear last in an older snapshot. Compare JSON values
+// independently of object key order, preserving the order of events and other arrays.
+const baselineSignature = (baseline: OperationAttemptBaseline): string =>
+  JSON.stringify(baseline, (_key, value: unknown) =>
+    isRecord(value) ? Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]])) : value);
+
 const projectBaselineFromRun = (run: Level0RunState): OperationAttemptBaseline => ({
   hidzuEpisode: run.hidzuEpisode,
   schemaVersion: run.schemaVersion,
@@ -675,10 +682,11 @@ const decodeEnvelope = <T>(
   if (!hasCurrentContentVersions(parsed.contentVersions)) {
     return { status: 'incompatible', reason: 'content-version' };
   }
-  // Earlier autosaves and departure baselines predate the first-tag teaching line.
+  // Both save kinds share the same episode upgrades before strict validation.
   const episode = isRecord(parsed.payload) ? parsed.payload.hidzuEpisode : null;
-  if (isRecord(episode) && isRecord(episode.operation) && !('untaggedCueShown' in episode.operation)) {
-    episode.operation.untaggedCueShown = false;
+  if (isRecord(episode) && isRecord(episode.operation)) {
+    if (!('untaggedCueShown' in episode.operation)) episode.operation.untaggedCueShown = false;
+    episode.operation.livingEyesWitnessed ??= false;
   }
   if (!payloadGuard(parsed.payload)) return { status: 'incompatible', reason: 'payload' };
   return {
@@ -736,8 +744,9 @@ export const writeLevel0DepartureTransaction = (
   }
   const normalizedRun = normalizeLevel0RunForHydration(departedRun);
   const normalizedBaseline = normalizeBaseline(baseline);
+  const signature = baselineSignature(normalizedBaseline);
   const expected = normalizeBaseline(projectBaselineFromRun(normalizedRun));
-  if (JSON.stringify(normalizedBaseline) !== JSON.stringify(expected)) {
+  if (signature !== baselineSignature(expected)) {
     return { status: 'conflict', reason: 'baseline-state' };
   }
   const existingBytes = storage.getItem(LEVEL0_ATTEMPT_BASELINE_KEY);
@@ -756,7 +765,7 @@ export const writeLevel0DepartureTransaction = (
     if (existing.envelope.payload.sessionId !== normalizedBaseline.sessionId) {
       return { status: 'conflict', reason: 'baseline-session' };
     }
-    if (JSON.stringify(existing.envelope.payload) !== JSON.stringify(normalizedBaseline)) {
+    if (baselineSignature(existing.envelope.payload) !== signature) {
       return { status: 'conflict', reason: 'baseline-state' };
     }
     status = 'reused';

@@ -1,21 +1,21 @@
+/* Street HUD, top right: the borrowed-name strip under the status strip. Amber logged, crimson traced, muted wiped. */
 .level0-hud-identity {
-  padding: 5px 10px;
-  border: 1px solid var(--ui-amber-line);
-  border-radius: 999px;
-  background: var(--ui-capsule);
-  box-shadow: var(--ui-shadow);
-  color: var(--ui-amber);
-  font: 600 max(11px, calc(var(--hud-u) * 12)) / 1 var(--ui-font);
+  --identity-color: var(--ui-amber);
+  padding: max(5px, calc(var(--hud-u) * 6)) max(10px, calc(var(--hud-u) * 12));
+  border-right: 2px solid var(--identity-color);
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent, var(--ink-veil) 28%);
+  color: var(--identity-color);
+  font: 500 max(11px, calc(var(--hud-u) * 12)) / 1 var(--ui-mono);
+  letter-spacing: 0.12em;
   white-space: nowrap;
   pointer-events: none;
 }
 
 .level0-hud-identity[data-identity='traced_to_ban'] {
-  border-color: var(--ui-danger-line);
-  color: var(--ui-danger-text);
+  --identity-color: var(--ui-danger);
 }
 
 .level0-hud-identity[data-identity='wiped_clean'] {
-  border-color: var(--ui-capsule-line);
-  color: var(--ui-muted);
+  --identity-color: var(--ui-muted);
 }
