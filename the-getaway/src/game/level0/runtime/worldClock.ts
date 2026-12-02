@@ -34,7 +34,7 @@ export const LEVEL0_STREET_WIND_DOWN_SECOND_MINUTE = EVENING.banLeaves;
 export const LEVEL0_CURFEW_MINUTE = EVENING.curfew;
 export const LEVEL0_STREET_LAST_TRAIN_MINUTE = EVENING.lastTrain;
 export const LEVEL0_DEADLINE_MINUTE = EVENING.ledgerCloses;
-export const LEVEL0_TIME_SCALE = 20;
+export const LEVEL0_TIME_SCALE = 10;
 
 export const LEVEL0_STREET_MOMENTS: ReadonlyArray<{
   id: StreetMomentId;

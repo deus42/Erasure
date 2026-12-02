@@ -8,7 +8,7 @@ import {
   type Level0StageCopy,
 } from '../../../game/level0/city/streetMoments';
 import type { Level0RunState } from '../../../game/level0/runtime/types';
-import { level0ContactPassed } from '../../../game/level0/episode/eveningTimetable';
+import { EVENING, level0ContactPassed } from '../../../game/level0/episode/eveningTimetable';
 
 export type Level0QueuedStageMoment = Level0EveningCrossing['moments'][number];
 
@@ -109,11 +109,15 @@ export const useEveningCrossings = (
       return;
     }
     const crossing = crossedSince(last.minute, minute, eveningContextOf(run));
-    if (crossing.moments.length === 0 && !crossing.pa && !crossing.george) return;
+    const accepted = run.hidzuEpisode?.operation.accepted;
+    const canAnnounce = (at: number) => accepted || (at !== EVENING.gatesOpen && at !== EVENING.banLeaves);
+    const moments = crossing.moments.filter(moment => canAnnounce(moment.minute));
+    const george = crossing.george && canAnnounce(crossing.george.minute) ? crossing.george : null;
+    if (moments.length === 0 && !crossing.pa && !george) return;
     setQueue((current) => [...current, {
-      moments: crossing.moments,
+      moments,
       pa: crossing.pa,
-      george: crossing.george,
+      george,
     }]);
   }, [run]);
 

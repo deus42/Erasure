@@ -33,7 +33,7 @@ export interface Level0TimeBarProps {
   ukrainian: boolean;
 }
 
-/** Top-left, borderless: the clock, the midnight deadline in amber and the evening's next event. */
+/** Top-left smoked-glass plate: the clock, the midnight deadline in amber and the evening's next event. */
 const Level0TimeBar = ({ minute, accepted, ukrainian }: Level0TimeBarProps) => {
   const minutesLeft = Math.max(0, Math.ceil(EVENING.ledgerCloses - minute));
   const next = accepted

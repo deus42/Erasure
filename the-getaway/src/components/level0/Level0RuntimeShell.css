@@ -74,7 +74,7 @@
   pointer-events: none;
 }
 
-/* Street HUD: no boxes. Soft top and bottom ink scrims give the bare text its contrast, without growing any HUD box. */
+/* Street HUD: smoked-glass plates carry their own contrast; light top and bottom ink scrims only settle the edges. */
 .level0-runtime__hud {
   position: absolute;
   z-index: 22;
@@ -93,14 +93,14 @@
 
 .level0-runtime__hud::before {
   top: 0;
-  height: max(110px, calc(var(--hud-u) * 150));
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ink-void) 58%, transparent), color-mix(in srgb, var(--ink-void) 14%, transparent) 55%, transparent);
+  height: max(90px, calc(var(--hud-u) * 120));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ink-void) 38%, transparent), color-mix(in srgb, var(--ink-void) 8%, transparent) 55%, transparent);
 }
 
 .level0-runtime__hud::after {
   bottom: 0;
-  height: max(150px, calc(var(--hud-u) * 210));
-  background: linear-gradient(0deg, color-mix(in srgb, var(--ink-void) 72%, transparent), color-mix(in srgb, var(--ink-void) 22%, transparent) 50%, transparent);
+  height: max(120px, calc(var(--hud-u) * 170));
+  background: linear-gradient(0deg, color-mix(in srgb, var(--ink-void) 50%, transparent), color-mix(in srgb, var(--ink-void) 12%, transparent) 50%, transparent);
 }
 
 .level0-runtime__hud > * {
@@ -122,7 +122,7 @@ body:has(.level0-character) .level0-runtime__hud {
   display: none;
 }
 
-/* Top-right stack: the status strip when something watches, the borrowed-name strip under it. Empty when clear. */
+/* Top-right stack: the status plate when something watches, the borrowed-name strip, then the camera-loop countdown. Empty when clear. */
 .level0-runtime__topright {
   position: absolute;
   top: var(--hud-gutter);

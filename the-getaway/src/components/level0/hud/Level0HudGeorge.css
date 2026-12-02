@@ -1,20 +1,22 @@
-/* Street HUD, bottom left above the hero: George's whisper. A 36px cyan orb, a 1.5px cyan hairline, one or two lines. No box. */
+/* Street HUD, bottom left above the hero: George's whisper on a smoked gradient with a 2px cyan edge, so it reads over lit pavement. */
 .level0-hud-george {
   position: absolute;
   z-index: 23;
-  bottom: calc(var(--hud-gutter) + 44px + max(14px, calc(var(--hud-u) * 16)));
+  bottom: calc(var(--hud-gutter) + 48px + 12px);
   left: var(--hud-gutter);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto auto;
-  column-gap: max(9px, calc(var(--hud-u) * 10));
+  column-gap: 10px;
   align-items: start;
-  width: min(max(300px, calc(var(--hud-u) * 340)), calc(50vw - var(--hud-gutter) - 220px));
+  width: min(max(300px, calc(var(--hud-u) * 360)), calc(50vw - var(--hud-gutter) - 220px));
   box-sizing: border-box;
-  padding: 2px 0 2px max(9px, calc(var(--hud-u) * 10));
-  border-left: 1.5px solid var(--ui-george);
+  padding: 8px 12px 8px 10px;
+  border-left: 2px solid var(--ui-george);
+  border-radius: 0 var(--hud-radius) var(--hud-radius) 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ink-void) 82%, transparent), color-mix(in srgb, var(--ink-void) 56%, transparent) 85%, transparent);
+  backdrop-filter: blur(6px);
   color: var(--ui-text-soft);
-  text-shadow: 0 1px 10px var(--ink-void), 0 0 2px var(--ink-void);
   opacity: 1;
   transform: translateY(0);
   transition:
@@ -54,10 +56,15 @@
 }
 
 .level0-runtime .level0-hud-george__close {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
   min-height: 0;
-  margin-left: auto;
-  padding: 0 2px;
+  margin: -3px -4px -3px auto;
+  padding: 0;
   border: 0;
+  border-radius: var(--hud-radius);
   background: none;
   color: var(--ui-muted);
   font: 400 15px / 1 var(--ui-font);

@@ -8,7 +8,7 @@ export interface Level0HudGoalProps {
   observationActive: boolean;
 }
 
-/** Top centre, borderless: the current goal behind an amber dot, or the Observation line while it is on. */
+/** Top centre, on a slim smoked-glass plate: the current goal behind an amber dot, or the Observation line while it is on. */
 const Level0HudGoal = ({ step, ukrainian, observationActive }: Level0HudGoalProps) => {
   if (observationActive) {
     return (

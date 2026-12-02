@@ -175,6 +175,8 @@ const SOURCE_COPY: Record<string, Level0LocalizedCopy> = {
   'contact.naila.pressure':{en:'Exposed contact with Naila',uk:'Незахищений контакт із Найлою'},
   'interception.failed_breakaway':{en:'HIDZU security blocked the repeated breakaway and confirmed custody',uk:'Охорона HIDZU заблокувала повторну втечу та підтвердила затримання'},
   'camera.feed_change':{en:'Detected logistics camera feed alteration',uk:'Виявлена зміна відеопотоку логістики'},
+  'camera.loop':{en:'Logistics camera loop',uk:'Зациклення камер логістики'},
+  'camera.wiped':{en:'Logistics camera log wipe',uk:'Очищення журналу камер'},
   'verification.incomplete':{en:'Pedestrian verification left incomplete',uk:'Незавершена пішохідна перевірка'},
   'camera.logistics.entry':{en:'Logistics entrance camera',uk:'Камера входу в логістику'},
   'camera.logistics.cache':{en:'Service locker camera',uk:'Камера сервісної шафи'},

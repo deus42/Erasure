@@ -9,7 +9,8 @@ import {
 } from '../level0RpgCopy';
 import './Level0HudHero.css';
 
-// Next-threshold hint by tier; the Paranoia value itself is never printed (GDR-UI-005).
+// Next threshold by tier, read out to assistive tech only; the Case screen shows every threshold.
+// The Paranoia value itself is never printed (GDR-UI-005).
 const NEXT_THRESHOLD_HINT = {
   calm: { en: 'Tense at 35', uk: 'Напруга з 35' },
   tense: { en: 'On the edge at 70', uk: 'На межі з 70' },
@@ -58,10 +59,11 @@ export interface Level0HudHeroProps {
   onCharacter: () => void;
 }
 
-/** Bottom left, frameless: the hero's face beside a hairline Paranoia track and its named state. Opens the Case screen (J / C). */
+/** Bottom left: a smoked-glass control with the hero's face, the Paranoia gauge and its named state, and a J keycap. Opens the Case screen (J / C). */
 const Level0HudHero = ({ run, tier, ukrainian, disabled, characterRef, onCharacter }: Level0HudHeroProps) => {
   const tierLabel = localizeLevel0Copy(LEVEL0_PARANOIA_TIER_COPY[tier], ukrainian);
   const hint = NEXT_THRESHOLD_HINT[tier];
+  const hintText = hint ? `. ${ukrainian ? hint.uk : hint.en}` : '';
   return (
     <button
       type="button"
@@ -70,7 +72,9 @@ const Level0HudHero = ({ run, tier, ukrainian, disabled, characterRef, onCharact
       ref={characterRef}
       disabled={disabled}
       onClick={onCharacter}
-      aria-label={ukrainian ? `Справа (J). Параноя: ${tierLabel}` : `Case (J). Paranoia: ${tierLabel}`}
+      aria-label={ukrainian
+        ? `Справа (J). Параноя: ${tierLabel}${hintText}`
+        : `Case (J). Paranoia: ${tierLabel}${hintText}`}
     >
       <img className="level0-hud-hero__portrait" src={HIDZU_EPISODE_ACTOR_MANIFEST.portrait} alt="" />
       <span className="level0-hud-hero__paranoia" data-paranoia-tier={tier}>
@@ -79,8 +83,8 @@ const Level0HudHero = ({ run, tier, ukrainian, disabled, characterRef, onCharact
           <b>{tierLabel}</b>
         </span>
         <Level0ParanoiaMeter value={run.paranoia} tier={tier} ukrainian={ukrainian} surface="hud" />
-        {hint ? <span className="level0-hud-hero__hint">{ukrainian ? hint.uk : hint.en}</span> : null}
       </span>
+      <kbd className="level0-hud-hero__key" aria-hidden="true">J</kbd>
     </button>
   );
 };

@@ -163,8 +163,11 @@ export const createHidzuEpisode = (operation: HidzuEpisodeState['operation']): H
   },
   operation,
 });
+export const SIGHT_RANGE = 6.4;
+export const SIGHT_MIN_DOT = .55;
+
 /** Analytic line of sight against the same source ground contours as collision. */
-export const episodeSightDistance=(origin:WorldPoint,direction:WorldPoint,range=6.4):number=>{
+export const episodeSightDistance=(origin:WorldPoint,direction:WorldPoint,range=SIGHT_RANGE):number=>{
   let nearest=range;
   for(const {polygon} of AUGUST_FOOTPRINTS)for(let i=0;i<polygon.length;i++){
     const a=polygon[i],b=polygon[(i+1)%polygon.length],ex=b.x-a.x,ey=b.y-a.y;
@@ -176,9 +179,9 @@ export const episodeSightDistance=(origin:WorldPoint,direction:WorldPoint,range=
   return nearest;
 };
 export const guardSeesPlayer = (player:WorldPoint,guard:WorldPoint,facing:WorldPoint):boolean => {
-  const d=distance(player,guard);if(d>6.4)return false;if(d<.01)return true;
+  const d=distance(player,guard);if(d>SIGHT_RANGE)return false;if(d<.01)return true;
   const direction={x:(player.x-guard.x)/d,y:(player.y-guard.y)/d};
-  if(direction.x*facing.x+direction.y*facing.y<.55)return false;
+  if(direction.x*facing.x+direction.y*facing.y<SIGHT_MIN_DOT)return false;
   return episodeSightDistance(guard,direction,d)>=d;
 };
 
@@ -324,38 +327,41 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
 export const EPISODE_COPY:Record<string,{en:string;uk:string}>={
   'operation.escape': {
     en: `George: ${LEVEL0_DIALOGUE_COPY['interception.escape.george'].en}`,
-    uk: `George: ${LEVEL0_DIALOGUE_COPY['interception.escape.george'].uk}`,
+    uk: `Джордж: ${LEVEL0_DIALOGUE_COPY['interception.escape.george'].uk}`,
   },
-  'operation.cache_approach':{en:'George: Move up to the locker latch. Click Service locker to approach it; the entrance remains watched.',uk:'George: Підійдіть до засувки шафи. Натисніть «Сервісна шафа», щоб підійти; вхід залишається під наглядом.'},
-  'operation.needle_dispatch':{en:'George: Needle is approaching the last reported position. Break its sightline; it does not know an unseen route.',uk:'George: Needle наближається до останнього зафіксованого місця. Розірвіть видимість; непомітного маршруту він не знає.'},
-  'operation.needle_verify':{en:'George: Needle is verifying you. Two seconds of direct observation confirms Pursuit. Get behind solid cover.',uk:'George: Needle перевіряє вас. Дві секунди прямої видимості підтвердять переслідування. Сховайтеся за фізичним укриттям.'},
-  'operation.trace': LEVEL0_DIALOGUE_COPY['identity.trace.cue'],
+  'operation.cache_approach':{en:'George: Move up to the locker latch. Click Service locker to approach it; the entrance remains watched.',uk:'Джордж: Натисни на шафку, щоб підійти до засувки. Біля входу тебе можуть побачити.'},
+  'operation.needle_dispatch':{en:'George: Needle is approaching the last reported position. Break its sightline; it does not know an unseen route.',uk:'Джордж: Needle летить туди, де тебе востаннє бачили. Зникни з поля зору.'},
+  'operation.needle_verify':{en:'George: Needle is verifying you. Two seconds of direct observation confirms Pursuit. Get behind solid cover.',uk:'Джордж: Needle сканує тебе. Сховайся за укриттям, поки не ввімкнули погоню.'},
+  'operation.trace': {
+    en: LEVEL0_DIALOGUE_COPY['identity.trace.cue'].en,
+    uk: 'Джордж: На записі тепер ім’я Бана. Йди або зітри запис на терміналі.',
+  },
   'operation.wiped': LEVEL0_DIALOGUE_COPY['identity.wiped'],
-  'operation.camera_start':{en:'George: Stay still while the terminal connects. Move or press E to cancel.',uk:'George: Стійте, поки термінал підключається. Рух або E скасує доступ.'},
-  'operation.verifying':{en:'Security: Stay in the pedestrian lane for three seconds. Leaving now creates Suspicious; it does not authorize entry.',uk:'Охорона: Залишайтеся в пішохідній смузі три секунди. Вихід зараз створить підозру, але не дасть доступу.'},
-  'operation.incomplete':{en:'George: Verification was left incomplete. Security is suspicious. Break observation and reach cover.',uk:'George: Ви залишили перевірку незавершеною. Охорона підозрює вас. Вийдіть з поля зору й дістаньтеся укриття.'},
-  'operation.blending':{en:'George: Hold your place in the queue. Attention only clears while you remain unobserved in this context.',uk:'George: Залишайтеся в черзі. Увага спаде, лише поки ви непомітні в цьому контексті.'},
-  'operation.curfew':{en:'George: The gate is closed. The service gap is still open with Naila’s map.',uk:'George: Пост зачинено. Службовий прохід досі відкритий зі схемою Найли.'},
-  'operation.interception':{en:'Security intercepted you. Read the available responses and their costs.',uk:'Охорона перехопила вас. Перевірте доступні відповіді та їхню ціну.'},
-  'operation.captured':{en:'Identity confirmed. Restart Attempt restores your recorded departure.',uk:'Ідентичність підтверджено. Перезапуск відновить зафіксований вихід.'},
-  'operation.intro':{en:'George: Lira is beside the crossing. Hear her offer before heading toward HIDZU.',uk:'George: Ліра біля переходу. Вислухайте її пропозицію перед виходом до HIDZU.'},
-  'operation.prepare':{en:'George: Naila waits by the transit shelter; Ban is on the frontage. Speak to either contact or head to the checkpoint.',uk:'George: Найла біля зупинки; Бан біля фасаду. Поговоріть із кимось із них або прямуйте до поста.'},
-  'operation.naila':{en:'George: Naila’s topology and Cold Iron warning are recorded. Her topology enables safehouse research.',uk:'George: Топологію й попередження Найли записано. Топологія відкриває дослідження у сховку.'},
-  'operation.brant':{en:'George: Ban’s delivery protocol and service route are recorded. Public processing ends at 22:00.',uk:'George: Протокол Бана й сервісний обхід записано. Публічний прийом закінчується о 22:00.'},
-  'operation.return':{en:'George: The medkits are with you. Lose attention and hand them to Lira at the crossing.',uk:'George: Аптечки у вас. Позбудьтеся уваги й передайте їх Лірі біля переходу.'},
-  'operation.transit':{en:'George: Lira issued the credential. Validate it at the safehouse terminal before midnight.',uk:'George: Ліра видала пропуск. Підтвердьте його в терміналі сховку до півночі.'},
-  'operation.complete':{en:'George: Medicine delivered. Outbound credential validated. The Tokyo operation is complete.',uk:'George: Ліки доставлено. Транзит підтверджено. Токійську операцію завершено.'},
-  'operation.public':{en:'Security: Delivery cover accepted. Access does not authorize removal of seized goods.',uk:'Охорона: Легенду доставки прийнято. Доступ не дозволяє забирати конфісковане.'},
-  'operation.withdraw':{en:'George: You have a moment to move. Reach physical cover; security still remembers you.',uk:'George: Є мить, щоб рушити. Дістаньтеся фізичного укриття; охорона ще пам’ятає вас.'},
-  'operation.camera':{en:'George: The logistics feed is looping briefly. Other observers are still active.',uk:'George: Канал логістики коротко зациклено. Інші спостерігачі залишаються активними.'},
-  'operation.no_interaction':{en:'George: Move close to a contact or terminal, then interact. The current beat names your next objective.',uk:'George: Підійдіть до контакту або термінала й взаємодійте. Поточний етап вказує наступну мету.'},
-  'episode.seen':{en:'Security has noticed you. Break the sightline behind the service screen or leave the yard.',uk:'Охорона вас помітила. Сховайтеся за сервісною огорожею або залиште подвір’я.'},
-  'episode.searching':{en:'George: He is checking where he last saw you. Get behind the service screen and stay out of sight.',uk:'George: Він перевіряє місце, де бачив вас востаннє. Сховайтеся за сервісною огорожею й залишайтеся поза полем зору.'},
-  'episode.recovering':{en:'George: The screen hides you. Hold this cover while the attention settles.',uk:'George: Огорожа вас приховує. Залишайтеся в укритті, доки увага охорони не спаде.'},
-  'episode.cover_needed':{en:'George: He has stopped searching there, but still remembers you. Break his view behind the service screen.',uk:'George: Він закінчив перевірку, але ще пам’ятає вас. Сховайтеся за сервісною огорожею.'},
-  'episode.hidden':{en:'George: He lost you. Wait for the patrol to turn before moving again.',uk:'George: Він вас загубив. Дочекайтеся розвороту патруля.'},
-  'episode.cache':{en:'Medkits secured. Return to the south crossing and press E. Stay out of the patrol’s sight.',uk:'Аптечки у вас. Поверніться до південного переходу й натисніть E. Уникайте погляду патруля.'},
-  'episode.extracting':{en:'Opening the service locker. The patrol is still moving. E or movement cancels; the case stays inside.',uk:'Відкриваєте сервісну шафу. Патруль продовжує рух. E або рух скасовує дію; ящик залишиться всередині.'},
-  'episode.interrupted':{en:'You stopped opening the locker. The medkits are still inside. Pick a safer moment and try again.',uk:'Ви припинили відкривати шафу. Аптечки залишилися всередині. Оберіть безпечніший момент і спробуйте знову.'},
-  'episode.movement_blocked':{en:'The way is blocked. Choose another point along the street or use WASD to move along the edge.',uk:'Шлях перекрито. Виберіть іншу точку на вулиці або рухайтеся вздовж перешкоди клавішами WASD.'},
+  'operation.camera_start':{en:'George: Stay still while the terminal connects. Move or press E to cancel.',uk:'Джордж: Не рухайся, термінал підключається. Щоб перервати зв’язок, відійди або натисни E.'},
+  'operation.verifying':{en:'Security: Stay in the pedestrian lane for three seconds. Leaving now creates Suspicious; it does not authorize entry.',uk:'Охорона: Залишайтеся в смузі перевірки ще три секунди. Якщо вийдете, пост вас не пропустить.'},
+  'operation.incomplete':{en:'George: Verification was left incomplete. Security is suspicious. Break observation and reach cover.',uk:'Джордж: Ти вийшов зі смуги зарано. Охорона придивляється. Знайди укриття.'},
+  'operation.blending':{en:'George: Hold your place in the queue. Attention only clears while you remain unobserved in this context.',uk:'Джордж: Стій у черзі. Коли охорона відвернеться, загубишся серед людей.'},
+  'operation.curfew':{en:'George: The gate is closed. The service gap is still open with Naila’s map.',uk:'Джордж: Пост уже зачинено. Схема Найли ще проведе тебе службовим проходом.'},
+  'operation.interception':{en:'Security intercepted you. Read the available responses and their costs.',uk:'Тебе зупинила охорона. Виріши, що відповісти.'},
+  'operation.captured':{en:'Identity confirmed. Restart Attempt restores your recorded departure.',uk:'Особу підтверджено. Можеш почати знову з моменту виходу.'},
+  'operation.intro':{en:'George: Lira is beside the crossing. Hear her offer before heading toward HIDZU.',uk:'Джордж: Ліра біля переходу. Вислухай її, перш ніж іти до HIDZU.'},
+  'operation.prepare':{en:'George: Naila waits by the transit shelter; Ban is on the frontage. Speak to either contact or head to the checkpoint.',uk:'Джордж: Найла біля зупинки, Бан біля фасаду. Поговори з кимось із них або йди на пост.'},
+  'operation.naila':{en:'George: Naila’s topology and Cold Iron warning are recorded. Her topology enables safehouse research.',uk:'Джордж: Маєш схему Найли й попередження про Cold Iron. У сховку зможеш розібратися зі схемою.'},
+  'operation.brant':{en:'George: Ban’s delivery protocol and service route are recorded. Public processing ends at 22:00.',uk:'Джордж: Бан пояснив, як приймають доставки, і показав службовий обхід. Пост працює до 22:00.'},
+  'operation.return':{en:'George: The medkits are with you. Lose attention and hand them to Lira at the crossing.',uk:'Джордж: Коробка в тебе. Відірвися від охорони й віднеси її Лірі на перехід.'},
+  'operation.transit':{en:'George: Lira issued the credential. Validate it at the safehouse terminal before midnight.',uk:'Джордж: Квитанція Ліри в тебе. До півночі звір її з витягом на терміналі у сховку.'},
+  'operation.complete':{en:'George: Medicine delivered. Outbound credential validated. The Tokyo operation is complete.',uk:'Джордж: Ліки в Ліри. Розбіжність у відомості зафіксовано.'},
+  'operation.public':{en:'Security: Delivery cover accepted. Access does not authorize removal of seized goods.',uk:'Охорона: Доставку зареєстровано. Виносити конфісковане заборонено.'},
+  'operation.withdraw':{en:'George: You have a moment to move. Reach physical cover; security still remembers you.',uk:'Джордж: Зараз! Сховайся за огорожею, поки тебе знову не помітили.'},
+  'operation.camera':{en:'George: The logistics feed is looping briefly. Other observers are still active.',uk:'Джордж: На камерах поки крутиться той самий запис. Стережися патруля.'},
+  'operation.no_interaction':{en:'George: Move close to a contact or terminal, then interact. The current beat names your next objective.',uk:'Джордж: Підійди ближче. Натисни на співрозмовника чи термінал.'},
+  'episode.seen':{en:'Security has noticed you. Break the sightline behind the service screen or leave the yard.',uk:'Охорона тебе помітила. Сховайся за службовою огорожею або вийди з двору.'},
+  'episode.searching':{en:'George: He is checking where he last saw you. Get behind the service screen and stay out of sight.',uk:'Джордж: Він перевіряє місце, де бачив тебе востаннє. Перечекай за огорожею.'},
+  'episode.recovering':{en:'George: The screen hides you. Hold this cover while the attention settles.',uk:'Джордж: За огорожею тебе не видно. Зачекай, поки він заспокоїться.'},
+  'episode.cover_needed':{en:'George: He has stopped searching there, but still remembers you. Break his view behind the service screen.',uk:'Джордж: Він уже не шукає там, але пам’ятає тебе. Сховайся за огорожею.'},
+  'episode.hidden':{en:'George: He lost you. Wait for the patrol to turn before moving again.',uk:'Джордж: Він тебе загубив. Рушай, коли патруль відвернеться.'},
+  'episode.cache':{en:'Medkits secured. Return to the south crossing and press E. Stay out of the patrol’s sight.',uk:'Коробка в тебе. Повернися до Ліри на переході. Оминай патруль.'},
+  'episode.extracting':{en:'Opening the service locker. The patrol is still moving. E or movement cancels; the case stays inside.',uk:'Засувка піддається. Рух або E перерве дію. Патруль ще тут.'},
+  'episode.interrupted':{en:'You stopped opening the locker. The medkits are still inside. Pick a safer moment and try again.',uk:'Дію перервано. Дочекайся слушної миті й спробуй знову.'},
+  'episode.movement_blocked':{en:'The way is blocked. Choose another point along the street or use WASD to move along the edge.',uk:'Далі не пройти. Натисни на вільне місце або обійди перешкоду клавішами WASD.'},
 };

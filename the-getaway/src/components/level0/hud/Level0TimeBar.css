@@ -1,26 +1,35 @@
-/* Street HUD, top left: a bare clock, the 24:00 deadline in amber and the next event. No box; the edge scrim gives contrast. */
+/* Street HUD, top left: a compact smoked-glass plate with the clock, the 24:00 deadline in amber and the next event. */
 .level0-timebar {
   position: absolute;
   top: var(--hud-gutter);
   left: var(--hud-gutter);
   display: flex;
   align-items: center;
-  gap: max(10px, calc(var(--hud-u) * 14));
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 6px 14px 6px 12px;
+  border: 1px solid var(--ui-line);
+  border-left: 2px solid var(--ui-amber);
+  border-radius: var(--hud-radius);
+  background: color-mix(in srgb, var(--ink-void) 78%, transparent);
+  backdrop-filter: blur(8px);
   color: var(--ui-text);
-  text-shadow: 0 1px 10px var(--ink-void);
   pointer-events: none;
 }
 
 .level0-timebar__clock {
-  font: 400 max(24px, calc(var(--hud-u) * 30)) / 1 var(--ui-mono);
+  font: 400 max(22px, calc(var(--hud-u) * 26)) / 1 var(--ui-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
+  color: var(--ui-text);
 }
 
 .level0-timebar__countdown {
   display: grid;
-  gap: max(3px, calc(var(--hud-u) * 4));
-  padding-left: max(10px, calc(var(--hud-u) * 14));
+  align-content: center;
+  gap: 4px;
+  padding-left: 12px;
   border-left: 1px solid var(--ui-line);
 }
 
@@ -41,18 +50,18 @@
 }
 
 .level0-timebar__next {
-  color: var(--ui-muted);
-  font: 400 max(12px, calc(var(--hud-u) * 13)) / 1.1 var(--ui-font);
+  color: var(--ui-text-soft);
+  font: 400 max(11px, calc(var(--hud-u) * 12)) / 1.1 var(--ui-font);
   white-space: nowrap;
 }
 
 .level0-timebar__countdown.is-pulse .level0-timebar__deadline em::after {
   content: '';
   display: inline-block;
-  margin-left: max(6px, calc(var(--hud-u) * 8));
+  margin-left: 6px;
   vertical-align: middle;
-  width: max(5px, calc(var(--hud-u) * 6));
-  height: max(5px, calc(var(--hud-u) * 6));
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: currentColor;
   animation: level0-timebar-pulse 1000ms ease-in-out infinite;

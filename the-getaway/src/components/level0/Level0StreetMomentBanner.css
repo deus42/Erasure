@@ -12,7 +12,7 @@
 /* Street PA: a cyan hairline strip under the goal line, top centre. HIDZU's own voice. */
 .level0-street-moments__announcement {
   position: absolute;
-  top: calc(var(--hud-gutter) + max(34px, calc(var(--hud-u) * 40)));
+  top: calc(var(--hud-gutter) + max(44px, calc(var(--hud-u) * 48)));
   left: 50%;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);

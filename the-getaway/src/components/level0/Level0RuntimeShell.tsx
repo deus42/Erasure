@@ -63,7 +63,7 @@ import Level0HudGeorge from './hud/Level0HudGeorge';
 import Level0HudGoal from './hud/Level0HudGoal';
 import Level0HudHero from './hud/Level0HudHero';
 import Level0HudIdentity from './hud/Level0HudIdentity';
-import Level0HudStatus from './hud/Level0HudStatus';
+import Level0HudStatus, { Level0HudCameraLoop } from './hud/Level0HudStatus';
 import Level0MainMenu, { type Level0MainMenuSave } from './hud/Level0MainMenu';
 import Level0SafehouseScreen, { type Level0SafehouseHotspot, type Level0SafehouseResearchOption } from './hud/Level0SafehouseScreen';
 import Level0ReconciliationPanel from './hud/Level0ReconciliationPanel';
@@ -284,6 +284,28 @@ const UNTAGGED_FEEDBACK_COPY: Record<string, Level0LocalizedCopy> = {
     en: 'Security: Signed in as Ban. Entry does not authorize removal of seized goods.',
     uk: 'Охорона: Записано як Бан. Вхід не дозволяє забирати конфісковане.',
   },
+  'operation.prepare': {
+    en: 'George: Naila waits by the transit shelter; Ban is on the frontage. Speak to either contact or head to the checkpoint.',
+    uk: 'Джордж: Найла біля зупинки, Бан біля фасаду. Поговори з кимось із них або йди до поста.',
+  },
+};
+
+// The job-accepted line goes stale as the evening moves: contacts leave and the curfew closes the gate.
+const PREPARE_AFTER_BAN_COPY: Level0LocalizedCopy = {
+  en: 'George: Ban has left his post. Naila is still by the bus shelter until 22:00.',
+  uk: 'Джордж: Бан уже пішов. Найла ще біля зупинки до 22:00.',
+};
+
+const PREPARE_AFTER_CURFEW_COPY: Level0LocalizedCopy = {
+  en: 'George: Curfew closed the gate and contacts. Only the service gap behind the booth is open.',
+  uk: 'Джордж: Комендантська зачинила пост і контакти. Лишився службовий прохід за будкою.',
+};
+
+const timedFeedbackCopy = (feedbackId: string, run: Level0RunState): Level0LocalizedCopy | null => {
+  if (feedbackId !== 'operation.prepare') return null;
+  if (run.worldClock.curfewActive) return PREPARE_AFTER_CURFEW_COPY;
+  if (run.worldClock.currentMinute >= EVENING.banLeaves) return PREPARE_AFTER_BAN_COPY;
+  return null;
 };
 
 const IDLE_FEEDBACK_COPY: Level0LocalizedCopy = {
@@ -320,6 +342,8 @@ const Level0RuntimeShell = () => {
   const newGameTriggerRef = useRef<HTMLButtonElement>(null);
   const characterTriggerRef = useRef<HTMLButtonElement>(null);
   const characterWasOpenRef = useRef(false);
+  // Focus goes back to the hero card on close only when a keyboard user opened Case from it.
+  const restoreCharacterFocusRef = useRef(false);
   const run = runtime.run;
   const runSessionId = run?.sessionId ?? null;
   const hasRun = run !== null;
@@ -404,12 +428,16 @@ const Level0RuntimeShell = () => {
   }, [dispatch, persistCurrentRun, run]);
 
   const toggleObservation = useCallback(() => {
-    if (!run || menuOpen || characterOpen || terminalMission) return;
-    dispatch(observationActive
+    const current = store.getState().level0Runtime.run;
+    if (!current || menuOpen || characterOpen) return;
+    if (current.mission === 'L0_FAILED' || current.mission === 'L0_COMPLETE') return;
+    if (current.hidzuEpisode?.progress?.conversation || current.hidzuEpisode?.operation?.node === 'safehouse') return;
+    const active = current.worldClock.pauseOwners.includes('observation');
+    dispatch(active
       ? releaseLevel0Pause('observation')
       : acquireLevel0Pause('observation'));
-    dispatch(setLevel0Feedback(observationActive ? 'observation.closed' : 'observation.opened'));
-  }, [characterOpen, dispatch, menuOpen, observationActive, run, terminalMission]);
+    dispatch(setLevel0Feedback(active ? 'observation.closed' : 'observation.opened'));
+  }, [characterOpen, dispatch, menuOpen]);
 
   const beginOperation = useCallback(() => {
     const storage = getStorage();
@@ -543,6 +571,10 @@ const Level0RuntimeShell = () => {
 
   const openCharacter = useCallback(() => {
     if (!canOpenCharacter()) return;
+    const trigger = characterTriggerRef.current;
+    restoreCharacterFocusRef.current = trigger !== null &&
+      document.activeElement === trigger &&
+      trigger.matches(':focus-visible');
     dispatch(acquireLevel0Pause('character'));
     setCharacterOpen(true);
   }, [canOpenCharacter, dispatch]);
@@ -554,6 +586,23 @@ const Level0RuntimeShell = () => {
   }, [dispatch, persistCurrentRun]);
 
   const openGeorge = useCallback(() => dispatch(openHidzuOperation('george')), [dispatch]);
+
+  // O toggles Observation from the street on any keyboard layout, without Phaser's same-frame key-queue replay.
+  useEffect(() => {
+    const handleObservationKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== 'o' && event.code !== 'KeyO') return;
+      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+      if (isTypingTarget(event.target)) return;
+      const current = store.getState().level0Runtime.run;
+      if (menuOpen || characterOpen || !current?.hidzuEpisode?.operation) return;
+      if (current.mission === 'L0_FAILED' || current.mission === 'L0_COMPLETE') return;
+      if (current.hidzuEpisode.progress?.conversation || current.hidzuEpisode.operation.node === 'safehouse') return;
+      event.preventDefault();
+      toggleObservation();
+    };
+    window.addEventListener('keydown', handleObservationKey);
+    return () => window.removeEventListener('keydown', handleObservationKey);
+  }, [characterOpen, menuOpen, toggleObservation]);
 
   // G asks George, as the action strip shows. Observation may stay on.
   useEffect(() => {
@@ -635,7 +684,9 @@ const Level0RuntimeShell = () => {
     }
     if (!characterWasOpenRef.current) return;
     characterWasOpenRef.current = false;
-    characterTriggerRef.current?.focus();
+    // A mouse click or a J / C / Esc toggle leaves focus alone, so no ring sticks to the hero card.
+    if (restoreCharacterFocusRef.current) characterTriggerRef.current?.focus();
+    restoreCharacterFocusRef.current = false;
   }, [characterOpen]);
 
   useEffect(() => {
@@ -651,6 +702,9 @@ const Level0RuntimeShell = () => {
         sceneReady,
         documentHidden: document.hidden,
       })) return;
+      // The evening holds at 20:30 until Lira's job is taken: the street can be read and the HUD tried first.
+      const operation = store.getState().level0Runtime.run?.hidzuEpisode?.operation;
+      if (operation && !operation.accepted) return;
       dispatch(advanceLevel0Clock({ realDeltaMilliseconds: elapsed }));
     }, 250);
     return () => window.clearInterval(timer);
@@ -757,7 +811,14 @@ const Level0RuntimeShell = () => {
       })
       .join(' · ')
     : runtime.feedbackId
-      ? localizeLevel0Copy(UNTAGGED_FEEDBACK_COPY[runtime.feedbackId] ?? EPISODE_COPY[runtime.feedbackId] ?? FEEDBACK_COPY[runtime.feedbackId] ?? GENERIC_FEEDBACK_COPY, ukrainian)
+      ? localizeLevel0Copy(
+        (run ? timedFeedbackCopy(runtime.feedbackId, run) : null) ??
+          UNTAGGED_FEEDBACK_COPY[runtime.feedbackId] ??
+          EPISODE_COPY[runtime.feedbackId] ??
+          FEEDBACK_COPY[runtime.feedbackId] ??
+          GENERIC_FEEDBACK_COPY,
+        ukrainian
+      )
       : localizeLevel0Copy(IDLE_FEEDBACK_COPY, ukrainian);
 
   const cleanVisualProof = typeof window !== 'undefined' &&
@@ -846,6 +907,8 @@ const Level0RuntimeShell = () => {
     const clock = formatWorldTime(activeRun.worldClock.currentMinute);
     const pursuit = activeRun.surveillance.level === 'pursuit';
     const step = currentStep(activeRun, ukrainian);
+    const episode = activeRun.hidzuEpisode;
+    const cameraLoopSeconds = episode ? Math.max(0, Math.ceil(episode.operation.cameraUntil - episode.elapsed)) : 0;
     // A failed or bittersweet ending covers the evening: a safehouse sheet or a talk open at midnight closes under it (V5).
     const endingOpen = ending !== null && ending.id !== 'success';
     // Under an ending scene the HUD drops George's evening line: it belongs to the evening that just ended.
@@ -876,6 +939,7 @@ const Level0RuntimeShell = () => {
             <div className="level0-runtime__topright">
               <Level0HudStatus surveillance={activeRun.surveillance} ukrainian={ukrainian} />
               <Level0HudIdentity state={activeRun.hidzuEpisode?.operation.borrowedNameState ?? 'unused'} ukrainian={ukrainian} />
+              <Level0HudCameraLoop seconds={cameraLoopSeconds} ukrainian={ukrainian} />
             </div>
           </header>
 
