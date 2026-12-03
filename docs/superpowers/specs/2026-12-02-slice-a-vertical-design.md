@@ -115,11 +115,26 @@ export interface TacticalState {
   - `2` (`Digit2`) → toggles token aim mode
   - `Escape` → cancels token aim mode first before opening Menu
 
-## 4. Stage A2 — Dedicated 2D Isometric HIDZU Warehouse Interior
+## 4. Stage A2 — Dedicated 2D Isometric HIDZU Warehouse Interior + Visual Clarity Pass
 
-- 2× painted 40° isometric interior plate (`public/environment/august/warehouse/{1x,2x}/world.png`, `manifest.json` matching `humanHeightPx = 74`).
-- `zoneRegistry.ts` (`'street' | 'warehouse'`) + `warehouseGeometry.ts` (`entry.public`, `entry.service`, `locker.lot041`, `desk.manifest`, `panel.breaker`, `exit.emergency`).
-- Smooth camera fade transition (no WebGL remount), indoor muted rain + fluorescent hum + dry concrete footsteps, umbrella auto-fold indoors, breaker distraction (8 s storekeeper lure + section blackout), and cross-zone alarm spill on emergency exit.
+*Expanded 2026-12-03 after Deus's A1 playtest & AI-gamer walkthrough review («ми йдемо в якийсь кут, там нічо не видно і шось тикаємо, не наглядно» → Option 1 approved).*
+
+### 4.1 Full-Screen Warehouse Arena (`public/environment/august/warehouse/`)
+- 2× painted 40° isometric interior plate (`1x/world.png` `1586×992`, `2x/world.png` `3172×1984`, `manifest.json` matching `humanHeightPx = 74` and the same 40° projection basis as the street) so the infiltration climax fills the whole viewport with crisp human scale and generous stealth maneuver space instead of an 8% corner of the street plate.
+- Distinct visual zones: lit public receiving bay (lower-right), dark technical entry corridor behind shelving (upper-left), two tall industrial shelving rows providing clean `inCover` sightline breaks and occluders (`WAREHOUSE_OCCLUDERS`), illuminated cold-storage medical cooler holding clearly visible **Lot 041 Insulin** (`locker.lot041`), separate **Cold Iron manifest desk** (`desk.manifest`), west-wall **electrical breaker panel** (`panel.breaker`), and a marked one-way **emergency exit** (`exit.emergency`) back to the street service alley.
+- `zoneRegistry.ts` (`EpisodeZoneId = 'street' | 'warehouse'`) + `warehouseGeometry.ts` implementing the shared `ZoneGeometry` contract alongside `augustGeometry.ts`.
+- Smooth door fade transitions (`camera.fadeOut(180)` → swap plate, occluders, devices, actors, audio profile → `camera.fadeIn(220)`), zero WebGL canvas remount.
+- Indoor audio & rules: muffled low-pass rain (`520 Hz`), subtle fluorescent hum, dry concrete footsteps (`footstep-dry-1..3.mp3`), automatic umbrella fold indoors (`umbrellaOwned` stays true, blocked indoors with clear cue), breaker distraction (dims section lighting + lures warehouse patrol/storekeeper for 8 s with `?`), and cross-zone alert spill if exiting via emergency door under alarm.
+- Schema v3 `persistence.ts` backfill for `zone: 'street' | 'warehouse'` and `warehouseState` (existing `demo-0.2` and `A1` saves safely default to `zone: 'street'`).
+
+### 4.2 Direct In-World Actions & Street/HUD Clarity (bundled into A2)
+- **Kill menu-clicker friction on physical devices:** interacting (`E` or click) with the **camera terminal**, **breaker panel**, or **insulin cooler** triggers the physical action directly in the world (with the diegetic progress bar and clear cancel on movement/`E`), eliminating unnecessary modal dialogue boxes on hardware objects (keep dialogue for human NPCs, the Cold Iron manifest inspection/copy choice, and safehouse/interception).
+- **Clear visual guidance:**
+  - Render `step.hint` cleanly beneath `step.title` in `Level0HudGoal.tsx` (compact subtle secondary line, zero viewport bloat, tested at `1280×720 DPR 2 UK` and `1180×760`).
+  - Cap overlapping world-space label clutter around the checkpoint/warehouse so characters and interactive props remain visually legible (prioritize active prompt + 1–2 nearest relevant markers; never stack 5–6 black boxes over actors).
+  - Clearly signpost the two warehouse entrances on the street (public gate vs service hatch once unlocked) and point active amber step targets at the **actual current objective** (gate/hatch → inside warehouse cooler → Lira → safehouse).
+  - Show a visible carried-case indicator on the hero (and/or compact HUD pill) once Lot 041 insulin is in hand, plus clear cover-recovery guidance whenever Lira cannot accept handoff while suspicion is active.
+  - Fix Ban's delivery pass (`publicAuthorized`) so stepping briefly back outside the gate before entering the warehouse does not permanently revoke authorization during the same visit (revoke only after leaving with the case or after 22:00 curfew).
 
 ## 5. Stage A3 — Interactive Reconciliation, Hero Action Sprites, SFX & Final Title
 
