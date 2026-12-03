@@ -76,8 +76,8 @@ export function contactShadow(scene: Phaser.Scene, directional = true): Phaser.G
   return scene.add.image(0, 0, key).setOrigin(bootX / width, bootY / height).setDisplaySize(33, 15);
 }
 
-const PROP_SCALE = 0.5;
-const PROP_IDS = ['terminal', 'locker', 'drone', 'camera'] as const;
+export const PROP_SCALE = 0.5;
+const PROP_IDS = ['terminal', 'locker', 'drone', 'camera', 'umbrella'] as const;
 export function preloadAugustProps(scene: Phaser.Scene): void {
   for (const id of PROP_IDS) scene.load.image('august:' + id, '/environment/august/props/' + id + '.png');
 }

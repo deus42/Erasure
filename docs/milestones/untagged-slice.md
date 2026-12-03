@@ -107,7 +107,7 @@ The cold glossy H3 (`H3-balanced.png`) is no longer the mood reference.
     - no dead waiting;
     - the borrowed name and the exposure land;
     - the picture has the August atmosphere.
-13. [ ] **Close.** Lint, build and play-check green; commits; tag `demo-0.2`; Vault note.
+13. [x] **Close.** Lint, build and play-check green; local commit `e82ac696`; annotated tag `demo-0.2` (2026-12-02, Deus: «all recommended» on Q1–Q5). Active work continues in [docs/milestones/slice-a-vertical.md](slice-a-vertical.md).
 
 ## Later levels (north star, not this slice)
 

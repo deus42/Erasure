@@ -15,6 +15,7 @@ const devices = [
   { name: 'locker', height: 96 },
   { name: 'drone', width: 100 },
   { name: 'camera', width: 56 },
+  { name: 'umbrella', width: 86 },
 ];
 
 async function buildSprite({ jpeg, width, height }) {

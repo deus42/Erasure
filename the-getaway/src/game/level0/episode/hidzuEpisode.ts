@@ -1,7 +1,13 @@
 import { LEVEL0_DIALOGUE_COPY } from '../../../content/levels/level0/dialogueCopy';
-import { INTERCEPTION_RADIUS, observeHidzuNetwork, type HidzuEveningConditions } from './hidzuNetwork';
+import { INTERCEPTION_RADIUS, LOGISTICS_CAMERAS, observeHidzuNetwork, type HidzuEveningConditions } from './hidzuNetwork';
 import type { WorldPoint } from '../layout/types';
 import { AUGUST_ANCHORS, AUGUST_FOOTPRINTS, AUGUST_POST, AUGUST_STREETS, inAlleyCover, inQueue, onApron } from './augustGeometry';
+import {
+  COVER_SIGHT_RANGE, createInitialTacticalState, DISTRACTION_COOLDOWN_SECONDS, DISTRACTION_DURATION_SECONDS,
+  DISTRACTION_HEARING_RANGE, DISTRACTION_VISUAL_RADIUS, edgeDistanceSquared, GUARD_INVESTIGATE_SPEED,
+  isPointInTacticalCover, MAX_THROW_RANGE, MOVE_SPEED, moveWithPolygonSlide, nearestWalkableTarget,
+  SNEAK_SIGHT_RANGE, UMBRELLA_SPEED_FACTOR, type TacticalState,
+} from './steering';
 import { isPointInPolygon } from '../layout/validator';
 
 export const HIDZU_EPISODE_VERSION = 'hidzu-evening-2026-11-28';
@@ -47,6 +53,8 @@ export interface EpisodeSecurity {
   patrolSeconds: number;
   facing: WorldPoint;
   lastSeen: WorldPoint | null;
+  // The patrol investigates a sound locally. Other observers retain their last visual report.
+  lastReportBeforeToken?: WorldPoint | null;
   searchRemaining: number;
   recoverySeconds: number;
 }
@@ -65,19 +73,38 @@ export interface HidzuEpisodeState {
   guardPosition: WorldPoint;
   progress: EpisodeProgress;
   security: EpisodeSecurity;
+  tactical: TacticalState;
 }
 const INITIAL_PROGRESS: EpisodeProgress = {
   historyRecorded: true,
   conversation: null, extractionSeconds: null, latchDuration: LATCH_SECONDS.calm, routeKnown: false, patrolKnown: false,
   directlyObserved: false, wasDetected: false, recoveries: 0, interruptions: 0, attempt: 1,
 };
+export const lastReportedPlayerPosition = (security: EpisodeSecurity): WorldPoint | null =>
+  security.lastReportBeforeToken === undefined ? security.lastSeen : security.lastReportBeforeToken;
+
+function finishTokenInvestigation(security: EpisodeSecurity): void {
+  security.lastSeen = lastReportedPlayerPosition(security);
+  delete security.lastReportBeforeToken;
+}
+
 /** Saves retain consequences, but never reopen a modal or finish an unattended action. */
 export const resumeHidzuEpisode = (state: HidzuEpisodeState): HidzuEpisodeState => {
   const progress = state.progress;
   const interrupted = progress.extractionSeconds !== null || state.operation.terminalAccess !== null;
   const captured = state.phase === 'captured';
+  const security = { ...state.security };
+  if (security.lastReportBeforeToken !== undefined) {
+    finishTokenInvestigation(security);
+    if (state.suspicion === 0 || !security.lastSeen) {
+      security.mode = 'return';
+      security.searchRemaining = 0;
+    }
+  }
   return {
     ...state,
+    tactical: { ...state.tactical, inCover: false, distractionCooldown: 0, activeDistraction: null },
+    security,
     feedback: interrupted ? 'episode.interrupted' : state.feedback,
     operation: {
       ...state.operation, terminalAccess: null, node: captured ? 'interception' : null,
@@ -99,12 +126,7 @@ const distance = (a: WorldPoint, b: WorldPoint): number => Math.hypot(a.x - b.x,
 
 function touches(point: WorldPoint, polygon: WorldPoint[], radius: number): boolean {
   if (isPointInPolygon(point, polygon)) return true;
-  return polygon.some((a, i) => {
-    const b = polygon[(i + 1) % polygon.length];
-    const dx = b.x - a.x, dy = b.y - a.y;
-    const t = Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / (dx * dx + dy * dy)));
-    return Math.hypot(point.x - a.x - t * dx, point.y - a.y - t * dy) < radius;
-  });
+  return polygon.some((a, i) => edgeDistanceSquared(point, a, polygon[(i + 1) % polygon.length]) < radius * radius);
 }
 
 export const episodeGateOccupied = (p: WorldPoint, radius = .22): boolean =>
@@ -143,14 +165,52 @@ const directionTo = (from: WorldPoint, to: WorldPoint, fallback: WorldPoint): Wo
   const d = distance(from, to);
   return d > .001 ? {x:(to.x-from.x)/d,y:(to.y-from.y)/d} : fallback;
 };
-/** Direct physical steering only; never cut a corner, cross the gate or teleport to a route. */
-const moveGuard = (from: WorldPoint, to: WorldPoint, dt: number): WorldPoint => {
-  const d = distance(from,to);
-  const amount = Math.min(.75*dt,d);
-  const direction = directionTo(from,to,{x:0,y:0});
-  const next = {x:from.x+direction.x*amount,y:from.y+direction.y*amount};
-  return onApron(next) && episodeWalkable(next, .22, true, true) ? next : from;
-};
+const streetPolygons = [...AUGUST_FOOTPRINTS, ...AUGUST_STREETS].map(region => region.polygon);
+const guardCanStand = (point: WorldPoint): boolean => onApron(point) && episodeWalkable(point, .22, true, true);
+
+const moveGuard = (from: WorldPoint, to: WorldPoint, dt: number): WorldPoint =>
+  moveWithPolygonSlide(from, directionTo(from, to, { x: 0, y: 0 }),
+    Math.min(GUARD_INVESTIGATE_SPEED * dt, distance(from, to)), guardCanStand, streetPolygons);
+
+export function toggleStreetEquipment(state: HidzuEpisodeState, command: 'toggle-sneak' | 'toggle-umbrella'): HidzuEpisodeState {
+  const { tactical } = state;
+  if (command === 'toggle-sneak') {
+    return { ...state, tactical: { ...tactical, stance: tactical.stance === 'walk' ? 'sneak' : 'walk', inCover: false } };
+  }
+  if (!tactical.umbrellaOwned) return state;
+  if (state.progress.extractionSeconds !== null || state.operation.terminalAccess !== null) {
+    return { ...state, feedback: 'tactical.umbrella_hands_busy', tactical: { ...tactical, umbrellaOpen: false } };
+  }
+  const umbrellaOpen = !tactical.umbrellaOpen;
+  return { ...state, feedback: umbrellaOpen ? 'tactical.umbrella_opened' : 'tactical.umbrella_folded',
+    tactical: { ...tactical, umbrellaOpen } };
+}
+
+export const canThrowTokenAt = (origin: WorldPoint, target: WorldPoint): boolean =>
+  distance(origin, target) <= MAX_THROW_RANGE && episodeWalkable(target, .15, true, true);
+
+export function triggerTokenDistraction(state: HidzuEpisodeState, target: WorldPoint): HidzuEpisodeState | null {
+  const { tactical, guardPosition } = state;
+  if (tactical.distractionsLeft <= 0 || tactical.distractionCooldown > 0 || !canThrowTokenAt(state.position, target)) {
+    return null;
+  }
+  let security = state.security;
+  if (state.suspicion <= 65 && distance(guardPosition, target) <= DISTRACTION_HEARING_RANGE) {
+    security = {
+      ...security, mode: 'investigate', lastReportBeforeToken: lastReportedPlayerPosition(security),
+      lastSeen: nearestWalkableTarget(target, guardPosition, guardCanStand),
+      searchRemaining: DISTRACTION_DURATION_SECONDS, facing: directionTo(guardPosition, target, security.facing),
+    };
+  }
+  return {
+    ...state, security, feedback: 'tactical.distraction_thrown',
+    tactical: {
+      ...tactical, distractionsLeft: tactical.distractionsLeft - 1, distractionCooldown: DISTRACTION_COOLDOWN_SECONDS,
+      activeDistraction: { position: { ...target }, remaining: DISTRACTION_DURATION_SECONDS,
+        radius: DISTRACTION_VISUAL_RADIUS, source: 'token' },
+    },
+  };
+}
 
 export const createHidzuEpisode = (operation: HidzuEpisodeState['operation']): HidzuEpisodeState => ({
   version: HIDZU_EPISODE_VERSION, phase: 'approach', position: { ...EPISODE_SPAWN },
@@ -161,7 +221,7 @@ export const createHidzuEpisode = (operation: HidzuEpisodeState['operation']): H
     mode: 'patrol', patrolSeconds: 0, facing: guardPose(0).facing,
     lastSeen: null, searchRemaining: 0, recoverySeconds: 0,
   },
-  operation,
+  operation, tactical: createInitialTacticalState(),
 });
 export const SIGHT_RANGE = 6.4;
 export const SIGHT_MIN_DOT = .55;
@@ -178,8 +238,16 @@ export const episodeSightDistance=(origin:WorldPoint,direction:WorldPoint,range=
   }
   return nearest;
 };
-export const guardSeesPlayer = (player:WorldPoint,guard:WorldPoint,facing:WorldPoint):boolean => {
-  const d=distance(player,guard);if(d>SIGHT_RANGE)return false;if(d<.01)return true;
+export function guardSightRange(tactical: TacticalState): number {
+  if (tactical.stance === 'walk') return SIGHT_RANGE;
+  return tactical.inCover ? COVER_SIGHT_RANGE : SNEAK_SIGHT_RANGE;
+}
+
+export const umbrellaShieldsFromCameras = (state: HidzuEpisodeState): boolean =>
+  state.tactical.umbrellaOpen && state.progress.extractionSeconds === null && state.operation.terminalAccess === null;
+
+export const guardSeesPlayer = (player:WorldPoint,guard:WorldPoint,facing:WorldPoint,range = SIGHT_RANGE):boolean => {
+  const d=distance(player,guard);if(d>range)return false;if(d<.01)return true;
   const direction={x:(player.x-guard.x)/d,y:(player.y-guard.y)/d};
   if(direction.x*facing.x+direction.y*facing.y<SIGHT_MIN_DOT)return false;
   return episodeSightDistance(guard,direction,d)>=d;
@@ -190,9 +258,17 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
   if(state.phase==='captured'||state.phase==='complete'||progress.conversation)return state;
   const dt=Math.min(.05,Math.max(0,seconds));const length=Math.hypot(input.x,input.y);
   const velocity=length>.01?{x:input.x/length,y:input.y/length}:{x:0,y:0};
-  const speed=3.4;let p={...state.position};
-  const nx={x:p.x+velocity.x*speed*dt,y:p.y};if(episodeWalkable(nx,.22,state.operation?.publicAuthorized||episodeGateOccupied(state.position),conditions.serviceGapOpen))p=nx;
-  const ny={x:p.x,y:p.y+velocity.y*speed*dt};if(episodeWalkable(ny,.22,state.operation?.publicAuthorized||episodeGateOccupied(state.position),conditions.serviceGapOpen))p=ny;
+  const tactical = { ...state.tactical };
+  if (progress.extractionSeconds !== null || state.operation.terminalAccess !== null) tactical.umbrellaOpen = false;
+  const speed = MOVE_SPEED[tactical.stance] * (tactical.umbrellaOpen ? UMBRELLA_SPEED_FACTOR : 1);
+  const allowGate = state.operation.publicAuthorized || episodeGateOccupied(state.position);
+  const p = moveWithPolygonSlide(state.position, velocity, speed * dt,
+    point => episodeWalkable(point, .22, allowGate, conditions.serviceGapOpen), streetPolygons);
+  tactical.distractionCooldown = Math.max(0, tactical.distractionCooldown - dt);
+  if (tactical.activeDistraction) {
+    const remaining = tactical.activeDistraction.remaining - dt;
+    tactical.activeDistraction = remaining > 1e-8 ? { ...tactical.activeDistraction, remaining } : null;
+  }
   const elapsed=state.elapsed+dt;
   const security = {...state.security};
   let guard = episodeGuardPose(state);
@@ -214,8 +290,18 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
       }
     }
   }
-  const patrolSees = guardSeesPlayer(p, guard.position, guard.facing);
-  const officerSees = guardSeesPlayer(p, EPISODE_SECURITY, AUGUST_POST.publicFacing);
+  const umbrellaBlocksCameras = umbrellaShieldsFromCameras(state);
+  if (tactical.stance === 'sneak') {
+    const observers = [guard.position, EPISODE_SECURITY];
+    if (!umbrellaBlocksCameras && state.operation.cameraUntil <= elapsed) {
+      observers.push(...LOGISTICS_CAMERAS.map(camera => camera.position));
+    }
+    if (conditions.needleActive) observers.push(state.operation.network.needlePosition);
+    tactical.inCover = isPointInTacticalCover(p, tactical.stance, observers, episodeSightDistance);
+  } else tactical.inCover = false;
+  const range = guardSightRange(tactical);
+  const patrolSees = guardSeesPlayer(p, guard.position, guard.facing, range);
+  const officerSees = guardSeesPlayer(p, EPISODE_SECURITY, AUGUST_POST.publicFacing, range);
   const closeGuardSees = (patrolSees && distance(p, guard.position) < INTERCEPTION_RADIUS) ||
     (officerSees && distance(p, EPISODE_SECURITY) < INTERCEPTION_RADIUS);
   const humanSees = patrolSees || officerSees;
@@ -233,7 +319,8 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
     publicAuthorized: operation.publicAuthorized, emptyTag: operation.borrowedNameState === 'unused',
     handling: progress.extractionSeconds !== null, medkits: operation.medkits && !conditions.medkitsReturned,
     usingTerminal: access !== null && !moving, cameraLoopActive: operation.cameraUntil > elapsed,
-    humanSees, closeGuardSees, lastSeen: security.lastSeen, sees: guardSeesPlayer,
+    umbrellaBlocksCameras, sneaking: tactical.stance === 'sneak',
+    humanSees, closeGuardSees, lastSeen: lastReportedPlayerPosition(security), sees: guardSeesPlayer,
   }, conditions);
   if (access) {
     if (moving || (access.action === 'wipe' && (humanSees || observation.suspicion > 0))) {
@@ -270,17 +357,21 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
   progress.directlyObserved=visible;
   progress.wasDetected=progress.wasDetected||noticed;
   if (noticed) {
+    delete security.lastReportBeforeToken;
     security.mode = 'investigate'; security.lastSeen = {...p};
     security.searchRemaining = EPISODE_SEARCH_SECONDS; security.recoverySeconds = 0;
     guard.facing = directionTo(guard.position,p,guard.facing);
     if (!state.progress?.directlyObserved || state.suspicion === 0) feedback = 'episode.seen';
-  } else if (suspicion > 0) {
-    security.searchRemaining = Math.max(0,security.searchRemaining-dt);
+  } else if (security.mode === 'investigate' || suspicion > 0) {
+    const remaining = security.searchRemaining - dt;
+    security.searchRemaining = remaining > 1e-8 ? remaining : 0;
+  }
+  if (!noticed && suspicion > 0) {
     if (state.progress?.directlyObserved) feedback = 'episode.searching';
     const d = distance(p,guard.position);
     const solidCover = d > .001 && episodeSightDistance(guard.position,directionTo(guard.position,p,guard.facing),d) < d-.01;
     const blending = operation.network.blending && inQueue(p);
-    const covered = (inAlleyCover(p) && (solidCover || d > 6.4)) || blending;
+    const covered = tactical.inCover || (inAlleyCover(p) && (solidCover || d > SIGHT_RANGE)) || blending;
     // Looking away or crossing a line is not cover. Recovery uses the same solid geometry as sight.
     if (covered && !visible && security.searchRemaining === 0) {
       security.recoverySeconds += dt; feedback = 'episode.recovering';
@@ -293,10 +384,12 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
         }
       }
     } else security.recoverySeconds = 0;
-    if (security.searchRemaining === 0 && security.mode === 'investigate') {
-      security.mode = 'return';
-      if (!covered) feedback = 'episode.cover_needed';
-    }
+    if (!covered && security.searchRemaining === 0 && security.mode === 'investigate') feedback = 'episode.cover_needed';
+  }
+  if (security.mode === 'investigate' && security.searchRemaining === 0) {
+    security.mode = 'return';
+    finishTokenInvestigation(security);
+    if (suspicion === 0) security.lastSeen = null;
   }
   security.facing = guard.facing;
   // GDR-INT-002: observation can raise pressure during a committed action, but
@@ -321,10 +414,14 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
     operation.borrowedNameState = 'traced_to_ban';
     if (phase !== 'captured') feedback = 'operation.trace';
   }
-  return {...state,operation,position:p,facing:length>.01?velocity:state.facing,elapsed,guardPosition:guard.position,suspicion,phase,feedback,progress,security};
+  return {...state,operation,tactical,position:p,facing:length>.01?velocity:state.facing,elapsed,guardPosition:guard.position,suspicion,phase,feedback,progress,security};
 }
 
 export const EPISODE_COPY:Record<string,{en:string;uk:string}>={
+  'tactical.distraction_thrown': { en: 'Token thrown.', uk: 'Жетон кинуто.' },
+  'tactical.umbrella_opened': { en: 'Umbrella open.', uk: 'Парасольку розкрито.' },
+  'tactical.umbrella_folded': { en: 'Umbrella folded.', uk: 'Парасольку складено.' },
+  'tactical.umbrella_hands_busy': { en: 'Your hands are busy.', uk: 'Руки зайняті.' },
   'operation.escape': {
     en: `George: ${LEVEL0_DIALOGUE_COPY['interception.escape.george'].en}`,
     uk: `Джордж: ${LEVEL0_DIALOGUE_COPY['interception.escape.george'].uk}`,

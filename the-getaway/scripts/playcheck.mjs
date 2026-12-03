@@ -26,6 +26,7 @@ const points = {
   terminal: [990, 301], publicGate: [1171, 358], publicMouth: [1186, 330], apron: [1190, 295],
   kioskBack: [1147, 273], serviceStaging: [1060, 315], serviceMouth: [1082, 292],
   locker: [1095, 253], cover: [969, 292],
+  boothEdge: [1016, 306], aimStreet: [692, 575],
 };
 
 const arrowDirections = [
@@ -158,6 +159,96 @@ async function play(browser, route) {
     await walk(point, radius);
     await page.keyboard.press('e');
   }
+  const tactical = page.getByTestId('level0-hud-tactical');
+  const slot = name => tactical.getByTestId('level0-tactical-' + name);
+  const waitTactical = predicate => page.waitForFunction(predicate, null, { timeout: 5000, polling: 'raf' });
+  async function pressSlot(key, name, pressed) {
+    await page.keyboard.press(key);
+    await slot(name).and(page.locator('[aria-pressed="' + pressed + '"]')).waitFor({ timeout: 3000 });
+  }
+  async function aimAt(pixel) {
+    const point = await canvasPoint(pixel);
+    assert.ok(point, 'Token target must be on the visible canvas: ' + pixel);
+    await page.mouse.move(point.x, point.y);
+    await waitTactical(() => window.__level0Scene.aimingDistraction &&
+      window.__level0Scene.streetPointer.cursorMode === 'interact');
+    return point;
+  }
+  async function checkStreetControls() {
+    at('toggle sneak and umbrella, then cancel a targeted throw');
+    await pressSlot('Shift', 'sneak', true);
+    await waitTactical(() => window.__level0Scene.model.tactical.stance === 'sneak');
+    await pressSlot('Shift', 'sneak', false);
+    await waitTactical(() => window.__level0Scene.model.tactical.stance === 'walk');
+    await pressSlot('1', 'umbrella', true);
+    await waitTactical(() => window.__level0Scene.umbrella.visible);
+    if (captureSet) await capture('a1-umbrella');
+    await pressSlot('1', 'umbrella', false);
+    await waitTactical(() => !window.__level0Scene.umbrella.visible);
+    await pressSlot('2', 'distract', true);
+    await aimAt(points.aimStreet);
+    if (captureSet) await capture('a1-aim');
+    await pressSlot('Escape', 'distract', false);
+    assert.ok(await page.getByTestId('level0-new-game').isHidden(), 'Escape opened the menu while aiming');
+    await waitTactical(() => {
+      const scene = window.__level0Scene;
+      return !scene.aimingDistraction && !scene.runtime.isMovementPaused() && scene.model.tactical.distractionsLeft === 3;
+    });
+  }
+  async function checkCameraShield() {
+    at('compare the checkpoint camera and the guard under the umbrella');
+    await waitTactical(() => !window.__level0Scene.runtime.isObservationActive() &&
+      window.__level0Scene.registryTags.get('hero').visible);
+    await pressSlot('1', 'umbrella', true);
+    await waitTactical(() => {
+      const scene = window.__level0Scene;
+      // Here the officer also sees the pavement. With the fixed cameras
+      // shielded and Needle idle, human sight still registers.
+      return scene.umbrella.visible && !scene.registryTags.get('hero').visible &&
+        scene.model.suspicion === 0 && scene.model.progress.directlyObserved;
+    });
+    await checkObservation();
+    await waitTactical(() => window.__level0Scene.umbrella.visible && !window.__level0Scene.registryTags.get('hero').visible);
+    await pressSlot('1', 'umbrella', false);
+    await waitTactical(() => window.__level0Scene.registryTags.get('hero').visible);
+  }
+  async function checkPatrolDistraction() {
+    at('throw a token from the public post onto the loading apron');
+    assert.equal(await page.evaluate(() => window.__level0Scene.model.tactical.distractionsLeft), 3);
+    await pressSlot('2', 'distract', true);
+    const target = await aimAt(points.kioskBack);
+    await page.mouse.click(target.x, target.y);
+    await waitTactical(() => {
+      const scene = window.__level0Scene;
+      return scene.model.tactical.activeDistraction?.source === 'token' && scene.model.tactical.distractionsLeft === 2 &&
+        scene.model.security.mode === 'investigate' && scene.model.suspicion === 0 && scene.investigationBadge.visible;
+    });
+    if (captureSet) await capture('a1-distract');
+  }
+  async function checkBoothCover() {
+    at('slide along the sloping booth wall, then crouch in cover');
+    await walk(points.boothEdge, .18);
+    const origin = await page.evaluate(() => window.__level0Scene.project(window.__level0Scene.model.position));
+    // ArrowUp gives a vertical path on open pavement. The booth's sloping
+    // south edge carries the feet left when the same input hits the wall.
+    await page.keyboard.down('ArrowUp');
+    try {
+      await page.waitForFunction(({ x, y }) => {
+        const scene = window.__level0Scene;
+        const foot = scene.project(scene.model.position);
+        return foot.x < x - 12 && foot.y < y - 6;
+      }, origin, { timeout: 3000 });
+    } finally {
+      await page.keyboard.up('ArrowUp');
+    }
+    await walk(points.cover);
+    await pressSlot('Shift', 'sneak', true);
+    await slot('sneak').and(page.locator('[data-in-cover="true"]')).waitFor({ timeout: 3000 });
+    await waitTactical(() => window.__level0Scene.model.tactical.inCover && window.__level0Scene.coverBadge.visible);
+    if (captureSet) await capture('a1-cover');
+    await pressSlot('Shift', 'sneak', false);
+    await waitTactical(() => !window.__level0Scene.coverBadge.visible);
+  }
   try {
     await page.goto('http://localhost:5174/');
     if (values.uk) await click('level0-locale-toggle');
@@ -234,6 +325,14 @@ async function play(browser, route) {
       : ['Observe O', 'George G', 'Case J', 'Menu Esc', 'Sound M']);
     assert.equal(bar.titled, 0, 'Action buttons must not carry native title tooltips');
     assert.ok(bar.bar.left >= bar.hero.right + 8, 'The action bar collides with the hero card: ' + JSON.stringify(bar));
+    await tactical.waitFor();
+    assert.equal(await tactical.getByRole('button').count(), 3);
+    for (const name of ['sneak', 'umbrella', 'distract']) assert.ok(await slot(name).isVisible());
+    assert.equal(await tactical.locator('[title]').count(), 0);
+    assert.equal(await tactical.getAttribute('title'), null);
+    const tacticalGap = (await tactical.boundingBox()).x - bar.bar.right;
+    assert.ok(tacticalGap >= 8, 'Tactical bar clearance: ' + tacticalGap + 'px');
+    console.log(route, 'tactical bar clearance (CSS px)', tacticalGap);
     // M mutes and unmutes, and the choice persists.
     const sound = page.getByTestId('level0-sound-toggle');
     await page.keyboard.press('m');
@@ -246,6 +345,8 @@ async function play(browser, route) {
       await capture('start');
       await checkObservation('obs-street');
     }
+    const cleanPublic = route === 'public';
+    if (cleanPublic) await checkStreetControls();
     at('accept the job from Lira');
     const liraBody = await page.evaluate(() => {
       const { lira } = window.__level0Scene;
@@ -276,7 +377,6 @@ async function play(browser, route) {
     if (captureSet) await capture('dialogue-lira');
     await answer('accept');
     await answer('accept');
-    const cleanPublic = route === 'public';
     const service = route === 'service';
     at(service ? 'consult Naila' : 'consult Ban');
     await interact(service ? points.naila : points.ban);
@@ -322,6 +422,7 @@ async function play(browser, route) {
     if (service) await walk(points.lira);
     await walk(points.crossing);
     await walk(points.checkpoint);
+    if (cleanPublic) await checkCameraShield();
     if (proofDir && desktopEN && route === 'public-wipe') {
       await page.waitForFunction(() => {
         const scene = window.__level0Scene;
@@ -356,8 +457,14 @@ async function play(browser, route) {
         'Identity must sit at the corner or directly below the observation pill: ' + JSON.stringify(corner));
     }
     if (cleanPublic || service) {
+      if (cleanPublic) {
+        await checkPatrolDistraction();
+        await walk(points.terminal);
+        await checkBoothCover();
+      }
       at('loop the logistics cameras');
       await walk(points.terminal, .15);
+      if (cleanPublic) await pressSlot('1', 'umbrella', true);
       // The booth shelters this side of the terminal. Start on a visible turn so the service crossing can use this loop.
       if (service) await waitForPatrolTurn();
       await page.keyboard.press('e');
@@ -373,6 +480,11 @@ async function play(browser, route) {
           return operation.cameraHistory !== 'unused' && { remaining: operation.cameraUntil - elapsed };
         }, null, { polling: 'raf' }),
         answer('loop'),
+        ...(cleanPublic ? [waitTactical(() => {
+          const scene = window.__level0Scene;
+          return scene.model.operation.terminalAccess !== null && !scene.model.tactical.umbrellaOpen &&
+            !scene.umbrella.visible && document.querySelector('[data-testid="level0-tactical-umbrella"]')?.disabled;
+        })] : []),
       ]);
       const { remaining } = await loopFrame.jsonValue();
       assert.ok(remaining > 14 && remaining <= 15 + 1e-8, 'Camera loop time on first completed frame: ' + remaining);
@@ -473,9 +585,12 @@ async function play(browser, route) {
     await answer('handoff');
     await answer('handoff');
     at('reconcile lot 041 and verify the ending');
-    await interact(points.safehouse);
+    await walk(points.safehouse, .35);
+    if (cleanPublic) assert.equal(await page.evaluate(() => window.__level0Scene.model.tactical.distractionsLeft), 2);
+    await page.keyboard.press('e');
     const reconciliation = page.getByTestId('level0-reconciliation');
     await reconciliation.waitFor();
+    if (cleanPublic) await waitTactical(() => window.__level0Scene.model.tactical.distractionsLeft === 3);
     await checkImage(page.locator('img[data-testid="safehouse-room"][src*="safehouse-room.png"]'), 1920);
     assert.equal(await page.getByTestId('reconciliation-lot-receipt').textContent(), values.uk ? 'Партія 041 · Інсулін' : 'Lot 041 · Insulin');
     assert.equal(await page.getByTestId('reconciliation-lot-extract').textContent(), values.uk ? 'Партія 041 · Знищено' : 'Lot 041 · Destroyed');

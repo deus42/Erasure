@@ -1,4 +1,5 @@
 import { AUGUST_ANCHORS, AUGUST_POST, inQueue, onApron } from './augustGeometry';
+import { SNEAK_CONCERN_FACTOR } from './steering';
 import { PARANOIA_CHANGE } from '../rpg/paranoia';
 import type { WorldPoint } from '../layout/types';
 
@@ -53,6 +54,8 @@ interface NetworkInput {
   network:HidzuNetwork;player:WorldPoint;dt:number;elapsed:number;suspicion:number;
   publicAuthorized:boolean;handling:boolean;medkits:boolean;cameraLoopActive:boolean;
   usingTerminal: boolean;
+  umbrellaBlocksCameras: boolean;
+  sneaking: boolean;
   emptyTag: boolean;
   closeGuardSees: boolean;
   humanSees:boolean;lastSeen:WorldPoint|null;
@@ -78,7 +81,7 @@ export function observeHidzuNetwork(input:NetworkInput,{needleActive}:HidzuEveni
     // Ordinary sight can discover a physical device; contact knowledge is a separate route.
     if(distance(player,camera.position)<7&&input.sees(camera.position,player,direction(player,camera.position))&&!n.discoveredCameraIds.includes(camera.id))n.discoveredCameraIds.push(camera.id);
   }
-  const cameras = input.cameraLoopActive ? [] : logisticsCameraPoses(input.elapsed)
+  const cameras = input.cameraLoopActive || input.umbrellaBlocksCameras ? [] : logisticsCameraPoses(input.elapsed)
     .filter(camera => input.sees(player, camera.position, camera.facing));
   let target:WorldPoint;
   if(!needleActive){
@@ -138,7 +141,7 @@ export function observeHidzuNetwork(input:NetworkInput,{needleActive}:HidzuEveni
   if (capturingCamera) n.concern = FULL_CONCERN;
   else if (humanBreach || needleBreach || cameraConcern) {
     const rate = humanBreach || needleBreach ? BREACH_CONCERN_PER_SECOND : SILHOUETTE_CONCERN_PER_SECOND;
-    n.concern = Math.min(FULL_CONCERN, n.concern + rate * dt);
+    n.concern = Math.min(FULL_CONCERN, n.concern + rate * (input.sneaking ? SNEAK_CONCERN_FACTOR : 1) * dt);
   } else if (suspicion === 0) n.concern = 0;
 
   const newAlert = n.concern >= FULL_CONCERN && suspicion === 0;

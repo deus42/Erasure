@@ -10,7 +10,8 @@ import { synchronizeLevel0ResearchState } from '../rpg/research';
 import { applyClockResult } from '../runtime/safehouse';
 import { acquirePauseOwner, releasePauseOwner, jumpWorldClockMinutes } from '../runtime/worldClock';
 import { applyLevel0ParanoiaEffect, PARANOIA_CHANGE } from '../rpg/paranoia';
-import { createHidzuEpisode, LATCH_SECONDS, UNAIDED_WIPE_MINUTES, EPISODE_SECURITY, guardSeesPlayer, episodeSightDistance, type TerminalAccess, type HidzuEpisodeState } from './hidzuEpisode';
+import { createHidzuEpisode, LATCH_SECONDS, UNAIDED_WIPE_MINUTES, EPISODE_SECURITY, guardSightRange, guardSeesPlayer, lastReportedPlayerPosition, episodeSightDistance, type TerminalAccess, type HidzuEpisodeState } from './hidzuEpisode';
+import { INITIAL_DISTRACTIONS } from './steering';
 import type { WorldPoint } from '../layout/types';
 
 export const OPERATION_CHOICE = 'hidzu-operation:choice';
@@ -52,8 +53,9 @@ export const operationClear = (run:Level0RunState):boolean => run.surveillance.l
 export const knowsCameraTerminal = (run: Level0RunState): boolean =>
   level0ContactPassed(run, 'naila') || hasLitAbility(run, 'ability.terminal_craft');
 export function guardWatchesTerminal(ep: HidzuEpisodeState): boolean {
-  return guardSeesPlayer(ep.position, ep.guardPosition, ep.security.facing) ||
-    guardSeesPlayer(ep.position, EPISODE_SECURITY, AUGUST_POST.publicFacing);
+  const range = guardSightRange(ep.tactical);
+  return guardSeesPlayer(ep.position, ep.guardPosition, ep.security.facing, range) ||
+    guardSeesPlayer(ep.position, EPISODE_SECURITY, AUGUST_POST.publicFacing, range);
 }
 export const createHidzuOperation = (): HidzuEpisodeState => createHidzuEpisode({
   untaggedCueShown: false,
@@ -90,6 +92,9 @@ export function setOperationNode(run:Level0RunState,node:OperationNode|null):Lev
     ...run,
     hidzuEpisode: {
       ...episode,
+      tactical: node === 'safehouse'
+        ? { ...episode.tactical, umbrellaOpen: false, distractionsLeft: Math.max(episode.tactical.distractionsLeft, INITIAL_DISTRACTIONS) }
+        : episode.tactical,
       operation: { ...operation, node, revision: operation.revision + 1 },
       progress: { ...episode.progress, conversation: node ? 'operation' : null },
     },
@@ -237,6 +242,7 @@ function applyOperationChoice(run: Level0RunState, choice: string): Level0RunSta
   if(node==='cache'&&op.departed){
     if(choice==='extract'&&!op.medkits&&operationClear(next)){
       const latchDuration = LATCH_SECONDS[playableParanoiaState(next.paranoia)];
+      ep.tactical.umbrellaOpen = false;
       ep.phase = 'infiltrate';
       ep.feedback = 'episode.extracting';
       ep.progress = { ...ep.progress, extractionSeconds: 0, latchDuration };
@@ -269,6 +275,7 @@ function applyOperationChoice(run: Level0RunState, choice: string): Level0RunSta
     const available = choice === 'loop' ? op.cameraHistory === 'unused' && operationClear(next)
       : op.borrowedNameState === 'traced_to_ban' && next.surveillance.level === 'clear' && !guardWatchesTerminal(ep);
     if (!available) return run;
+    ep.tactical.umbrellaOpen = false;
     op.terminalAccess = { action: choice, withClue: knowsCameraTerminal(next), seconds: 0 };
     record(next, choice === 'wipe' ? 'wipe.started' : 'camera.started', 'Live terminal access');
     ep.feedback = 'operation.camera_start';
@@ -318,7 +325,7 @@ export function syncOperation(run:Level0RunState,episode:HidzuEpisodeState):Leve
     surveillance: {
       level: ep.suspicion > 65 ? 'pursuit' : ep.suspicion > 0 ? 'suspicious' : 'clear',
       directlyObserved: ep.progress.directlyObserved,
-      lastKnownPosition: ep.security?.lastSeen ?? undefined,
+      lastKnownPosition: lastReportedPlayerPosition(ep.security) ?? undefined,
     },
   };
   if (op.accepted) {

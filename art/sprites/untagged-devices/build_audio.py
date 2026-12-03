@@ -161,6 +161,35 @@ def latch(opening):
     return [track]
 
 
+def umbrella_open():
+    rng = Random(1345)
+    track = silence(0.28)
+    vinyl, canopy = NoiseBand(1350, 6600), NoiseBand(180, 1600)
+    for i in range(len(track)):
+        t = i / RATE
+        white = rng.uniform(-1, 1)
+        snap = vinyl.sample(white) * envelope(t - 0.045, 0.0007, 0.009)
+        spring = sin(tau * 286 * t) * envelope(t - 0.045, 0.001, 0.016)
+        whoosh = canopy.sample(white) * envelope(t, 0.03, 0.060)
+        track[i] = snap + 0.14 * spring + 0.85 * whoosh
+    return [track]
+
+
+def token_clink():
+    rng = Random(683)
+    track = silence(0.32)
+    contact = NoiseBand(650, 5400)
+    for start, gain in ((0.004, 1.0), (0.117, 0.46)):
+        for i in range(round(start * RATE), len(track)):
+            t = i / RATE - start
+            ring = (sin(tau * 1640 * t) + 0.39 * sin(tau * 3721 * t)
+                    + 0.18 * sin(tau * 5340 * t))
+            grit = contact.sample(rng.uniform(-1, 1))
+            track[i] += gain * (ring * envelope(t, 0.0006, 0.028)
+                                + grit * envelope(t, 0.0003, 0.006))
+    return [track]
+
+
 def camera():
     track = silence(0.35)
     for start, hz, length in ((0.008, 783, 0.082), (0.12, 1110, 0.125)):
@@ -223,6 +252,8 @@ def main():
         encode(folder, "latch-open", latch(True), 0.43)
         encode(folder, "alert-camera", camera(), 0.28)
         encode(folder, "stage-chime", chime(), 0.26)
+        encode(folder, "umbrella-open", umbrella_open(), 0.36)
+        encode(folder, "token-clink", token_clink(), 0.42)
 
 
 if __name__ == "__main__":

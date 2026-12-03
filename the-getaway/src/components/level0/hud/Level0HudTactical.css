@@ -1,0 +1,161 @@
+/* Street HUD, bottom right: a 44px smoked-glass bar of Sneak, Umbrella and Token, on the actions dock's baseline. */
+.level0-hud-tactical {
+  position: absolute;
+  z-index: 24;
+  right: var(--hud-gutter);
+  bottom: calc(var(--hud-gutter) + 2px);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 4px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--hud-radius);
+  background: color-mix(in srgb, var(--ink-void) 78%, transparent);
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+}
+
+.level0-runtime .level0-hud-tactical__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 36px;
+  min-height: 0;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--hud-radius);
+  background: none;
+  color: var(--ui-text);
+  font: 500 max(12px, calc(var(--hud-u) * 13)) / 1 var(--ui-font);
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.level0-hud-tactical__icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.level0-hud-tactical__label {
+  font-variant-numeric: tabular-nums;
+}
+
+.level0-hud-tactical__key {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--ui-line);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ui-text) 5%, transparent);
+  color: var(--ui-text-soft);
+  font: 500 10px / 1 var(--ui-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.level0-hud-tactical__key-compact {
+  display: none;
+}
+
+/* Sneak and the open umbrella: the quiet cyan wash of an active Observe. */
+.level0-runtime .level0-hud-tactical__button[aria-pressed='true'] {
+  border-color: var(--ui-george-line);
+  background: color-mix(in srgb, var(--ui-george) 14%, transparent);
+  color: var(--ui-george);
+}
+
+.level0-runtime .level0-hud-tactical__button[aria-pressed='true'] .level0-hud-tactical__key {
+  border-color: var(--ui-george-line);
+  color: var(--ui-george);
+}
+
+/* Hidden behind cover, or aiming a token: amber, the colour of things the street does not see yet. */
+.level0-runtime .level0-hud-tactical__button--sneak[data-in-cover='true'],
+.level0-runtime .level0-hud-tactical__button--distract[aria-pressed='true'] {
+  border-color: var(--ui-amber-line);
+  background: color-mix(in srgb, var(--ui-amber) 14%, transparent);
+  color: var(--ui-amber);
+}
+
+.level0-runtime .level0-hud-tactical__button--sneak[data-in-cover='true'] .level0-hud-tactical__key,
+.level0-runtime .level0-hud-tactical__button--distract[aria-pressed='true'] .level0-hud-tactical__key {
+  border-color: var(--ui-amber-line);
+  color: var(--ui-amber);
+}
+
+.level0-runtime .level0-hud-tactical__button:disabled {
+  opacity: 0.4;
+}
+
+.level0-runtime .level0-hud-tactical__button:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.level0-runtime .level0-hud-tactical__button:focus-visible {
+  outline: 1px solid var(--ui-line-strong);
+  outline-offset: 1px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .level0-runtime .level0-hud-tactical__button {
+    transition:
+      color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      border-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
+      background-color 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .level0-runtime .level0-hud-tactical__button:hover:not(:disabled) {
+    border-color: transparent;
+    background: color-mix(in srgb, var(--ui-text) 8%, transparent);
+  }
+
+  .level0-runtime .level0-hud-tactical__button[aria-pressed='true']:hover:not(:disabled) {
+    border-color: var(--ui-george-line);
+    background: color-mix(in srgb, var(--ui-george) 20%, transparent);
+  }
+
+  .level0-runtime .level0-hud-tactical__button--sneak[data-in-cover='true']:hover:not(:disabled),
+  .level0-runtime .level0-hud-tactical__button--distract[aria-pressed='true']:hover:not(:disabled) {
+    border-color: var(--ui-amber-line);
+    background: color-mix(in srgb, var(--ui-amber) 20%, transparent);
+  }
+}
+
+/* Smaller screens: tighter slots and a one-glyph Shift cap, so the bar clears the actions dock. */
+.level0-runtime.is-compact .level0-hud-tactical {
+  padding: 0 3px;
+}
+
+.level0-runtime.is-compact .level0-hud-tactical__button {
+  gap: 4px;
+  padding: 0 6px;
+  font-size: 12px;
+}
+
+.level0-runtime.is-compact .level0-hud-tactical__key-full {
+  display: none;
+}
+
+.level0-runtime.is-compact .level0-hud-tactical__key-compact {
+  display: inline;
+}
+
+/* Below ~1240px the centred dock leaves too little room on the right for icons: label and keycap carry each slot. */
+@media (max-width: 1240px) {
+  .level0-runtime.is-compact .level0-hud-tactical__icon {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level0-runtime .level0-hud-tactical__button {
+    transition: none;
+  }
+}
