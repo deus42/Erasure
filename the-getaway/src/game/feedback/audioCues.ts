@@ -4,6 +4,7 @@ export type Level0FeedbackCue =
 
 const SAMPLES = [
   'rain-street', 'drone-hum', 'footstep-wet-1', 'footstep-wet-2', 'footstep-wet-3',
+  'footstep-dry-1', 'footstep-dry-2', 'footstep-dry-3', 'breaker-clunk', 'door-transition',
   'umbrella-open', 'token-clink', 'latch-tick', 'latch-open', 'alert-camera', 'stage-chime', 'music-night', 'music-tension',
 ] as const;
 export type Level0Sample = typeof SAMPLES[number];

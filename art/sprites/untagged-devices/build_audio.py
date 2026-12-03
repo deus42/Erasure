@@ -190,6 +190,31 @@ def token_clink():
     return [track]
 
 
+def concrete_step(variant):
+    rng = Random(4001 + variant)
+    track = silence(0.20)
+    grit = NoiseBand(900, 4100)
+    for i in range(len(track)):
+        t = i / RATE
+        heel = sin(tau * (83 + 4 * variant) * t) * envelope(t, 0.002, 0.031)
+        scrape = grit.sample(rng.uniform(-1, 1)) * envelope(t - 0.021, 0.003, 0.028)
+        track[i] = heel + 0.55 * scrape
+    return [track]
+
+
+def steel_switch(door):
+    track = silence(0.30 if door else 0.40)
+    rng = Random(1708 if door else 1511)
+    contact = NoiseBand(400, 3100)
+    for i in range(len(track)):
+        t = i / RATE
+        grit = contact.sample(rng.uniform(-1, 1))
+        first = envelope(t, 0.0009, 0.018) * (grit + 0.48 * sin(tau * 520 * t))
+        tail = envelope(t - (0.058 if door else 0.098), 0.002, 0.045)
+        track[i] = first + tail * (sin(tau * (84 if door else 126) * t) + 0.27 * grit)
+    return [track]
+
+
 def camera():
     track = silence(0.35)
     for start, hz, length in ((0.008, 783, 0.082), (0.12, 1110, 0.125)):
@@ -244,6 +269,12 @@ def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=OUTPUT) as tmp:
         folder = Path(tmp)
+        for variant in range(3):
+            encode(folder, f"footstep-dry-{variant + 1}", concrete_step(variant), 0.30)
+        encode(folder, "breaker-clunk", steel_switch(False), 0.48)
+        encode(folder, "door-transition", steel_switch(True), 0.38)
+        if "--warehouse" in sys.argv:
+            return
         encode(folder, "rain-street", rain(), 0.25, loop=True)
         encode(folder, "drone-hum", rotors(), 0.24, loop=True)
         for variant, peak in enumerate((0.31, 0.28, 0.30)):

@@ -1,15 +1,17 @@
+import { STREET_DOORS } from '../episode/warehouseGeometry';
 import Phaser from 'phaser';
-import { AUGUST_ANCHORS, AUGUST_OCCLUDERS, AUGUST_POST, toPlate } from '../episode/augustGeometry';
+import { AUGUST_ANCHORS, AUGUST_OCCLUDERS, type AugustOccluder, AUGUST_POST, toPlate } from '../episode/augustGeometry';
 import { LOGISTICS_CAMERAS, logisticsCameraPoses } from '../episode/hidzuNetwork';
 import type { HidzuEpisodeState } from '../episode/hidzuEpisode';
 import type { WorldPoint } from '../layout/types';
 import { isPointInPolygon } from '../layout/validator';
 
-export function createAugustOccluders(scene: Phaser.Scene, source: HTMLImageElement, density: number) {
-  return AUGUST_OCCLUDERS.map(({ id, pixels, base }) => {
+export function createAugustOccluders(scene: Phaser.Scene, source: HTMLImageElement, density: number,
+  outlines: readonly AugustOccluder[] = AUGUST_OCCLUDERS, zone = 'august') {
+  return outlines.map(({ id, pixels, base }) => {
     const left = Math.min(...pixels.map(p => p.x)), right = Math.max(...pixels.map(p => p.x));
     const top = Math.min(...pixels.map(p => p.y)), bottom = Math.max(...pixels.map(p => p.y));
-    const key = 'august:cutout:' + id;
+    const key = zone + ':cutout:' + id;
     const texture = scene.textures.createCanvas(key, (right - left) * density, (bottom - top) * density)!;
     const ctx = texture.context;
     ctx.scale(density, density);
@@ -77,16 +79,14 @@ export function contactShadow(scene: Phaser.Scene, directional = true): Phaser.G
 }
 
 export const PROP_SCALE = 0.5;
-const PROP_IDS = ['terminal', 'locker', 'drone', 'camera', 'umbrella'] as const;
+const PROP_IDS = ['terminal', 'drone', 'camera', 'umbrella', 'insulin-case'] as const;
 export function preloadAugustProps(scene: Phaser.Scene): void {
   for (const id of PROP_IDS) scene.load.image('august:' + id, '/environment/august/props/' + id + '.png');
 }
 
 // Pins in half-size plate pixels, measured on the trimmed 2× art.
 const terminal = toPlate(AUGUST_ANCHORS.camera);
-const locker = toPlate(AUGUST_POST.lockerBase);
 export const terminalScreen = { x: terminal.x - 3.5, y: terminal.y - 35.5 };
-export const lockerLatch = { x: locker.x + 8.5, y: locker.y - 30 };
 export function cameraMount(position: WorldPoint, facing: WorldPoint) {
   const ground = toPlate(position);
   const flip = toPlate(facing).x > toPlate({ x: 0, y: 0 }).x;
@@ -142,11 +142,13 @@ export function createAugustDevices(scene: Phaser.Scene) {
   const led = (pin: WorldPoint, size: number, depth: number) =>
     softLight(scene, pin.x, pin.y, size, size, 0xffffff, .7, depth + .02);
   shadow(terminal, 26, 7);
-  shadow(locker, 45, 13);
   prop('terminal', terminal);
-  prop('locker', locker);
   const screen = led(terminalScreen, 8, terminal.y).setDisplaySize(8, 6).setAngle(18);
-  const latch = led(lockerLatch, 5, locker.y).setTint(0xffbd60);
+  for (const [door, color] of [[STREET_DOORS.warehouse_public, 0xffc073], [STREET_DOORS.warehouse_service, 0x85d7df]] as const) {
+    const foot = toPlate(door);
+    softLight(scene, foot.x, foot.y - 20, 42, 44, color, .30, foot.y - .1);
+    softLight(scene, foot.x, foot.y, 52, 14, color, .28, -2);
+  }
   const cameras = LOGISTICS_CAMERAS.map(camera => {
     const ground = toPlate(camera.position);
     // The front camera sits on the street face of the painted fence.
@@ -167,7 +169,6 @@ export function createAugustDevices(scene: Phaser.Scene) {
       const traced = operation.borrowedNameState === 'traced_to_ban';
       screen.setTint(traced ? 0xff3e40 : 0x78e8ea)
         .setAlpha(traced ? pulse : looped || operation.cameraHistory === 'unused' ? .72 : .17);
-      latch.setAlpha(model.progress.extractionSeconds === null ? .18 : pulse);
       const poses = logisticsCameraPoses(elapsed);
       poses.forEach(({ position, facing }, index) => {
         const { x, y, lens, flip } = cameraMount(position, facing);

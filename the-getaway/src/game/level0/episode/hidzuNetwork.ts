@@ -1,3 +1,5 @@
+import { WAREHOUSE_CAMERA, inWarehouseReceivingBay, warehouseCameraPose } from './warehouseGeometry';
+import type { EpisodeZoneId } from './zoneRegistry';
 import { AUGUST_ANCHORS, AUGUST_POST, inQueue, onApron } from './augustGeometry';
 import { SNEAK_CONCERN_FACTOR } from './steering';
 import { PARANOIA_CHANGE } from '../rpg/paranoia';
@@ -22,7 +24,9 @@ export const LOGISTICS_CAMERAS = [
 export const logisticsCameraPoses = (seconds: number) => LOGISTICS_CAMERAS.map(camera => ({
   ...camera, facing: camera.id === 'camera.logistics.cache' && seconds % 26 >= 10 ? {x: 0, y: 1} : camera.facing,
 }));
-type CameraId = typeof LOGISTICS_CAMERAS[number]['id'];
+type CameraId = typeof LOGISTICS_CAMERAS[number]['id'] | typeof WAREHOUSE_CAMERA.id;
+export const zoneCameraPoses = (zone: EpisodeZoneId, seconds: number) =>
+  zone === 'warehouse' ? [warehouseCameraPose(seconds)] : logisticsCameraPoses(seconds);
 type CameraExposure = Partial<Record<CameraId, { tamper: number; theft: number }>>;
 
 export interface HidzuNetwork {
@@ -51,6 +55,7 @@ export const createHidzuNetwork=():HidzuNetwork=>({
 });
 export interface HidzuEveningConditions { needleActive:boolean; serviceGapOpen:boolean; medkitsReturned?:boolean }
 interface NetworkInput {
+  zone: EpisodeZoneId;
   network:HidzuNetwork;player:WorldPoint;dt:number;elapsed:number;suspicion:number;
   publicAuthorized:boolean;handling:boolean;medkits:boolean;cameraLoopActive:boolean;
   usingTerminal: boolean;
@@ -59,7 +64,7 @@ interface NetworkInput {
   emptyTag: boolean;
   closeGuardSees: boolean;
   humanSees:boolean;lastSeen:WorldPoint|null;
-  sees:(player:WorldPoint,observer:WorldPoint,facing:WorldPoint)=>boolean;
+  sees:(player:WorldPoint,observer:WorldPoint,facing:WorldPoint,range?:number)=>boolean;
 }
 export interface NetworkObservation {
   network: HidzuNetwork;
@@ -73,16 +78,19 @@ export interface NetworkObservation {
 const distance=(a:WorldPoint,b:WorldPoint)=>Math.hypot(a.x-b.x,a.y-b.y);
 const direction=(a:WorldPoint,b:WorldPoint):WorldPoint=>{const d=distance(a,b);return d>.001?{x:(b.x-a.x)/d,y:(b.y-a.y)/d}:{x:0,y:-1};};
 /** OPEN-SUR-001..004 trial. Detection, discovery and display consume these exact observers. */
-export function observeHidzuNetwork(input:NetworkInput,{needleActive}:HidzuEveningConditions={needleActive:false,serviceGapOpen:false}):NetworkObservation {
+export function observeHidzuNetwork(input:NetworkInput,conditions:HidzuEveningConditions={needleActive:false,serviceGapOpen:false}):NetworkObservation {
   const n:HidzuNetwork={...input.network,discoveredCameraIds:[...input.network.discoveredCameraIds],sightings:[...input.network.sightings]};
   const {player,dt}=input;
+  const indoors = input.zone === 'warehouse';
+  const needleActive = !indoors && conditions.needleActive;
+  const poses = zoneCameraPoses(input.zone, input.elapsed);
   n.escapeGrace=Math.max(0,n.escapeGrace-dt);
-  for(const camera of LOGISTICS_CAMERAS){
+  for(const camera of poses){
     // Ordinary sight can discover a physical device; contact knowledge is a separate route.
     if(distance(player,camera.position)<7&&input.sees(camera.position,player,direction(player,camera.position))&&!n.discoveredCameraIds.includes(camera.id))n.discoveredCameraIds.push(camera.id);
   }
-  const cameras = input.cameraLoopActive || input.umbrellaBlocksCameras ? [] : logisticsCameraPoses(input.elapsed)
-    .filter(camera => input.sees(player, camera.position, camera.facing));
+  const cameras = input.cameraLoopActive || input.umbrellaBlocksCameras ? [] : poses
+    .filter(camera => input.sees(player, camera.position, camera.facing, camera.range));
   let target:WorldPoint;
   if(!needleActive){
     n.needleMode='patrol';n.needleTimer=0;target=n.needlePosition;
@@ -106,7 +114,8 @@ export function observeHidzuNetwork(input:NetworkInput,{needleActive}:HidzuEveni
   }else if(n.needleMode==='verify'){n.needleMode='search';n.needleTimer=0;}
   const visible=input.humanSees || cameras.length > 0 || needleSees;
   // The public frontage is left of the barrier; approaching its desk is lawful.
-  const restricted=isHidzuRestrictedPoint(player);
+  const restricted = indoors ? !(inWarehouseReceivingBay(player) && input.publicAuthorized && !input.medkits)
+    : isHidzuRestrictedPoint(player);
   const theft = input.handling || input.medkits;
   const tampering = theft || input.usingTerminal;
   // Each recording needs one unbroken sightline, including where the cones overlap.
@@ -129,7 +138,7 @@ export function observeHidzuNetwork(input:NetworkInput,{needleActive}:HidzuEveni
   }
   n.closeGuardSeconds = restricted && input.emptyTag && input.closeGuardSees ? n.closeGuardSeconds + dt : 0;
   const cameraConcern = cameras.length > 0 && restricted && input.emptyTag && !tampering;
-  const restrictedBreach = restricted && (!input.publicAuthorized || input.medkits);
+  const restrictedBreach = restricted && (indoors || !input.publicAuthorized || input.medkits);
   const humanBreach = input.humanSees && (input.handling || restrictedBreach);
   const needleBreach = needleSees && (input.handling || restrictedBreach);
   let suspicion=input.suspicion;
@@ -137,7 +146,7 @@ export function observeHidzuNetwork(input:NetworkInput,{needleActive}:HidzuEveni
     if(distance(player,n.verificationOrigin)>1.2){n.verificationSeconds=null;n.verificationState='incomplete';n.concern=100;suspicion=35;n.witnessedSource='verification.incomplete';}
     else {n.verificationSeconds+=dt;if(n.verificationSeconds>=3){n.verificationSeconds=null;n.verificationState='accepted';}}
   }
-  if(visible || !inQueue(player))n.blending=false;
+  if(indoors || visible || !inQueue(player))n.blending=false;
   if (capturingCamera) n.concern = FULL_CONCERN;
   else if (humanBreach || needleBreach || cameraConcern) {
     const rate = humanBreach || needleBreach ? BREACH_CONCERN_PER_SECOND : SILHOUETTE_CONCERN_PER_SECOND;

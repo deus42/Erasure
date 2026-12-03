@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import type { WorldPoint } from '../layout/types';
+import { BREAKER_BLACKOUT_SECONDS } from '../episode/hidzuEpisode';
 import { toPlate } from '../episode/augustGeometry';
 import { DISTRACTION_DURATION_SECONDS, DISTRACTION_VISUAL_RADIUS, type ActiveDistraction } from '../episode/steering';
 import { STREET_CURSORS, type StreetCursorMode } from './streetCursors';
@@ -150,7 +151,8 @@ export class StreetPointer {
   }
 
   drawDistraction(active: ActiveDistraction): void {
-    const age = DISTRACTION_DURATION_SECONDS - active.remaining;
+    const duration = active.source === 'breaker' ? BREAKER_BLACKOUT_SECONDS : DISTRACTION_DURATION_SECONDS;
+    const age = duration - active.remaining;
     const center = toPlate(active.position);
     const phase = this.reducedMotion ? 1 : (age % 1.2) / 1.2;
     const fade = Math.min(1, active.remaining);

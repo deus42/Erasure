@@ -1,4 +1,4 @@
-/* Street HUD, top centre: a slim smoked-glass plate with an amber dot, the goal and a muted step counter. */
+/* Street HUD, top centre: a slim smoked-glass plate with an amber dot, the goal over a one-line hint, and a muted step counter. */
 .level0-hud-goal {
   position: absolute;
   top: var(--hud-gutter);
@@ -8,7 +8,8 @@
   gap: 10px;
   box-sizing: border-box;
   min-height: 36px;
-  max-width: min(calc(var(--hud-u) * 620), calc(100vw - 2 * (var(--hud-gutter) + 300px)));
+  /* Wide enough for the one-line hint at 1180–1280 px; the side columns still keep 300 px each. */
+  max-width: min(calc(var(--hud-u) * 760), calc(100vw - 2 * (var(--hud-gutter) + 300px)));
   padding: 7px 14px;
   border: 1px solid var(--ui-line);
   border-radius: var(--hud-radius);
@@ -28,11 +29,26 @@
   box-shadow: 0 0 8px var(--ui-amber-line);
 }
 
+.level0-hud-goal__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
 .level0-hud-goal b {
   min-width: 0;
   overflow: hidden;
   font: 500 max(13px, calc(var(--hud-u) * 14)) / 1.25 var(--ui-font);
   letter-spacing: 0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.level0-hud-goal__hint {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ui-muted);
+  font: 400 max(11px, calc(var(--hud-u) * 12)) / 1.3 var(--ui-font);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

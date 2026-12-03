@@ -233,7 +233,7 @@ const Level0DialogueWindow = ({ view, ukrainian, minute, onAnswer, aside }: Leve
                         <span
                           className="level0-dialogue__chip"
                           data-lit={answer.check.lit ? 'true' : 'false'}
-                          title={answer.check.hint}
+                          aria-label={answer.check.hint}
                         >
                           {answer.check.lit ? answer.check.label : `${answer.check.label} · ${dialogueLine('check.no', ukrainian)}`}
                         </span>

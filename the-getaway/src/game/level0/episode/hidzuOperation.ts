@@ -1,3 +1,4 @@
+import { STREET_DOORS, STREET_RETURNS, WAREHOUSE_ANCHORS } from './warehouseGeometry';
 import { AUGUST_ANCHORS, AUGUST_HIDES, AUGUST_POST } from './augustGeometry';
 import { createNextState } from '@reduxjs/toolkit';
 import { EVENING_COST, level0Available, level0ContactPassed } from './eveningTimetable';
@@ -10,8 +11,8 @@ import { synchronizeLevel0ResearchState } from '../rpg/research';
 import { applyClockResult } from '../runtime/safehouse';
 import { acquirePauseOwner, releasePauseOwner, jumpWorldClockMinutes } from '../runtime/worldClock';
 import { applyLevel0ParanoiaEffect, PARANOIA_CHANGE } from '../rpg/paranoia';
-import { createHidzuEpisode, LATCH_SECONDS, UNAIDED_WIPE_MINUTES, EPISODE_SECURITY, guardSightRange, guardSeesPlayer, lastReportedPlayerPosition, episodeSightDistance, type TerminalAccess, type HidzuEpisodeState } from './hidzuEpisode';
-import { INITIAL_DISTRACTIONS } from './steering';
+import { createHidzuEpisode, activeSecurity, clearSoundInvestigation, BREAKER_BLACKOUT_SECONDS, BREAKER_COOLDOWN_SECONDS, EMERGENCY_EXIT_SPILL_SECONDS, EPISODE_SEARCH_SECONDS, warehouseWalkable, LATCH_SECONDS, UNAIDED_WIPE_MINUTES, EPISODE_SECURITY, guardSightRange, guardSeesPlayer, lastReportedPlayerPosition, episodeSightDistance, type TerminalAccess, type HidzuEpisodeState } from './hidzuEpisode';
+import { DISTRACTION_VISUAL_RADIUS, INITIAL_DISTRACTIONS, nearestWalkableTarget } from './steering';
 import type { WorldPoint } from '../layout/types';
 
 export const OPERATION_CHOICE = 'hidzu-operation:choice';
@@ -43,10 +44,17 @@ export interface HidzuOperation {
   completedMinute: number | null;
   events: OperationEvent[];
 }
-export const OPERATION_ANCHORS = AUGUST_ANCHORS;
+const indoorAnchors = {
+  cache: WAREHOUSE_ANCHORS.lockerLot041, manifest: WAREHOUSE_ANCHORS.deskManifest, breaker: WAREHOUSE_ANCHORS.panelBreaker,
+  exit_public: WAREHOUSE_ANCHORS.exitPublic, exit_service: WAREHOUSE_ANCHORS.exitService, exit_emergency: WAREHOUSE_ANCHORS.exitEmergency,
+};
+export const OPERATION_ANCHORS = { ...AUGUST_ANCHORS, ...STREET_DOORS, ...indoorAnchors };
+export type WarehouseDoor = keyof typeof STREET_DOORS | keyof typeof STREET_RETURNS;
+export const isWarehouseDoor = (id: string): id is WarehouseDoor => id in STREET_DOORS || id in STREET_RETURNS;
+
 export const OPERATION_HIDING_ENTRANCES = AUGUST_HIDES;
 export type OperationAnchor = keyof typeof OPERATION_ANCHORS;
-export const operationInteractionRadius = (id:string):number => id === 'cache' ? .36 : 1.1;
+export const operationInteractionRadius = (id:string):number => id === 'cache' ? .95 : 1.1;
 export const operationNear = (position:WorldPoint, target:WorldPoint, radius=1.7):boolean => Math.hypot(position.x-target.x,position.y-target.y)<radius;
 export const hasLitAbility = (run:Level0RunState,id:Level0AbilityId):boolean => run.abilities.heldAbilityIds.includes(id)&&resolveLevel0AbilityState(id,run.paranoia).status==='lit';
 export const operationClear = (run:Level0RunState):boolean => run.surveillance.level==='clear'&&!run.surveillance.directlyObserved;
@@ -104,7 +112,12 @@ export function setOperationNode(run:Level0RunState,node:OperationNode|null):Lev
   return next;
 }
 export function operationAnchorPresent(id: string, run: Level0RunState): boolean {
+  const ep = run.hidzuEpisode;
+  if (ep?.zone === 'warehouse') return id in indoorAnchors || id === 'patrol' || id === 'hero';
+  if (id in indoorAnchors) return false;
   const minute = run.worldClock.currentMinute;
+  if (id === 'warehouse_public') return Boolean(ep?.operation.departed && ep.operation.publicAuthorized);
+  if (id === 'warehouse_service') return Boolean(ep?.operation.departed && level0ContactPassed(run, 'naila') && level0Available('route.service_gap', minute));
   if (id === 'brant' || id === 'naila') {
     return run.hidzuEpisode?.operation.node === id || level0Available(`contact.${id}`, minute);
   }
@@ -127,6 +140,91 @@ export function nearestOperationAnchor(run: Level0RunState, position: WorldPoint
   return closest;
 }
 
+export function transitionEpisodeZone(state: HidzuEpisodeState, door: WarehouseDoor): HidzuEpisodeState {
+  const entering = door === 'warehouse_public' || door === 'warehouse_service';
+  if (entering !== (state.zone === 'street')) return state;
+  const via = door === 'warehouse_public' ? 'public' : 'service';
+  const position = entering ? WAREHOUSE_ANCHORS[via === 'public' ? 'entryPublic' : 'entryService'] : STREET_RETURNS[door];
+  const spill = door === 'exit_emergency' && (state.suspicion > 0 || state.progress.directlyObserved);
+  const warehouse = { ...state.warehouse };
+  if (entering) warehouse.enteredVia = via;
+  else warehouse.security = clearSoundInvestigation(warehouse.security, state.suspicion);
+  if (spill) warehouse.emergencyExitSpillUntil = state.elapsed + EMERGENCY_EXIT_SPILL_SECONDS;
+  const security = { ...(entering ? clearSoundInvestigation(state.security, state.suspicion) : state.security) };
+  if (spill) {
+    security.mode = 'investigate';
+    security.lastSeen = { ...AUGUST_POST.patrolNear };
+    delete security.lastReportBeforeToken;
+    security.searchRemaining = EPISODE_SEARCH_SECONDS;
+    security.recoverySeconds = 0;
+  }
+  const route = entering && state.operation.route === 'unentered' ? via : state.operation.route;
+  return {
+    ...state, zone: entering ? 'warehouse' : 'street', position: { ...position }, warehouse, security,
+    suspicion: spill ? Math.max(35, state.suspicion) : state.suspicion,
+    feedback: entering ? 'warehouse.entered_' + via : spill ? 'warehouse.emergency_spill' : 'warehouse.' + door,
+    progress: { ...state.progress, directlyObserved: false, extractionSeconds: null },
+    tactical: { ...state.tactical, umbrellaOpen: false, inCover: false, activeDistraction: null },
+    operation: { ...state.operation, route, revision: state.operation.revision + 1, terminalAccess: null,
+      network: { ...state.operation.network, blending: false, cameraExposure: {}, closeGuardSeconds: 0, confirmation: 0 } },
+  };
+}
+
+function activateDevice(run: Level0RunState, id: 'camera' | 'cache' | 'breaker' | 'manifest'): Level0RunState {
+  return createNextState(run, draft => {
+    const ep = draft.hidzuEpisode!;
+    const op = ep.operation;
+    op.revision++;
+    if (!op.departed) { ep.feedback = 'operation.depart_first'; return; }
+    if (id === 'manifest') {
+      fact(draft, 'fact.cache.manifest_present', 'manifest');
+      Object.assign(draft, setOperationNode(draft, 'manifest'));
+      return;
+    }
+    if (id === 'breaker') {
+      const room = ep.warehouse;
+      if (ep.elapsed < room.breakerCooldownUntil) { ep.feedback = 'warehouse.breaker_cooldown'; return; }
+      room.breakerBlackoutUntil = ep.elapsed + BREAKER_BLACKOUT_SECONDS;
+      room.breakerCooldownUntil = ep.elapsed + BREAKER_COOLDOWN_SECONDS;
+      room.breakerUses++;
+      const panel = WAREHOUSE_ANCHORS.panelBreaker;
+      ep.tactical.activeDistraction = { position: { ...panel }, remaining: BREAKER_BLACKOUT_SECONDS,
+        radius: DISTRACTION_VISUAL_RADIUS, source: 'breaker' };
+      if (ep.suspicion <= 65) {
+        room.security.lastReportBeforeToken = lastReportedPlayerPosition(room.security);
+        room.security.mode = 'investigate';
+        room.security.lastSeen = nearestWalkableTarget(panel, room.guardPosition, warehouseWalkable);
+        room.security.searchRemaining = BREAKER_BLACKOUT_SECONDS;
+      }
+      record(draft, 'warehouse.breaker', 'Warehouse power interrupted');
+      ep.feedback = 'warehouse.breaker_tripped';
+      return;
+    }
+    if (id === 'cache') {
+      if (op.medkits) { ep.feedback = 'warehouse.cooler_empty'; return; }
+      if (!operationClear(draft)) { ep.feedback = 'warehouse.cooler_watched'; return; }
+      ep.tactical.umbrellaOpen = false;
+      ep.phase = 'infiltrate';
+      ep.progress.extractionSeconds = 0;
+      ep.progress.latchDuration = LATCH_SECONDS[playableParanoiaState(draft.paranoia)];
+      record(draft, 'cache.started', 'Opening lot 041 cooler');
+      ep.feedback = 'episode.extracting';
+      return;
+    }
+    if (!level0Available('terminal.camera_loop', draft.worldClock.currentMinute)) { ep.feedback = 'operation.camera_early'; return; }
+    const wipe = op.borrowedNameState === 'traced_to_ban';
+    if (!wipe && op.cameraHistory !== 'unused') { ep.feedback = 'operation.camera_used'; return; }
+    if (wipe ? draft.surveillance.level !== 'clear' || guardWatchesTerminal(ep) : !operationClear(draft)) {
+      ep.feedback = 'operation.watched_blocked';
+      return;
+    }
+    ep.tactical.umbrellaOpen = false;
+    op.terminalAccess = { action: wipe ? 'wipe' : 'loop', withClue: knowsCameraTerminal(draft), seconds: 0 };
+    record(draft, wipe ? 'wipe.started' : 'camera.started', 'Live terminal access');
+    ep.feedback = 'operation.camera_start';
+  });
+}
+
 export function interactOperation(run:Level0RunState,requested?:OperationAnchor):Level0RunState {
   const ep=run.hidzuEpisode, op=ep?.operation;
   if(!ep||!op||op.node||run.mission==='L0_FAILED')return run;
@@ -141,8 +239,10 @@ export function interactOperation(run:Level0RunState,requested?:OperationAnchor)
   }
   const p=ep.position;
   const target = nearestOperationAnchor(run, p, requested);
-  if(target)return setOperationNode(run,target);
-  const feedback=op.departed&&operationNear(p,OPERATION_ANCHORS.cache,1.4)?'operation.cache_approach':'operation.no_interaction';
+  if (target && isWarehouseDoor(target)) return syncOperation(run, transitionEpisodeZone(ep, target));
+  if (target === 'cache' || target === 'breaker' || target === 'camera' || target === 'manifest') return activateDevice(run, target);
+  if (target) return setOperationNode(run, target);
+  const feedback=ep.zone === 'warehouse'&&op.departed&&operationNear(p,OPERATION_ANCHORS.cache,1.4)?'operation.cache_approach':'operation.no_interaction';
   return {...run,hidzuEpisode:{...ep,operation:{...op,revision:op.revision+1},feedback}};
 }
 function advance(run:Level0RunState,minutes:number):Level0RunState {return applyClockResult(run,jumpWorldClockMinutes(run.worldClock,minutes,run.completion));}
@@ -239,18 +339,6 @@ function applyOperationChoice(run: Level0RunState, choice: string): Level0RunSta
     record(next,'route.public','Ten-minute delivery check accepted');ep.feedback='operation.public';
     next=advance(next,EVENING_COST.publicCheck);return setOperationNode(next,null);
   }
-  if(node==='cache'&&op.departed){
-    if(choice==='extract'&&!op.medkits&&operationClear(next)){
-      const latchDuration = LATCH_SECONDS[playableParanoiaState(next.paranoia)];
-      ep.tactical.umbrellaOpen = false;
-      ep.phase = 'infiltrate';
-      ep.feedback = 'episode.extracting';
-      ep.progress = { ...ep.progress, extractionSeconds: 0, latchDuration };
-      record(next, 'cache.started', `Locker latch, ${latchDuration} seconds`);
-      return close();
-    }
-    if(choice==='manifest'){fact(next,'fact.cache.manifest_present','manifest');return setOperationNode(next,'manifest');}
-  }
   if(node==='manifest'){
     if(choice==='recognize'&&(op.evidence==='unknown'||op.evidence==='naila_warning')&&operationClear(next)&&
       (Boolean(next.facts.known['fact.naila.cold_iron_pattern'])||hasLitAbility(next,'ability.spot_patterns'))){
@@ -269,17 +357,6 @@ function applyOperationChoice(run: Level0RunState, choice: string): Level0RunSta
   }
   if(node==='blend'&&choice==='blend'&&!next.surveillance.directlyObserved&&!next.worldClock.curfewActive&&hasLitAbility(next,'ability.blend_in')){
     op.network.blending=true;record(next,'context.blend','Waiting credibly in the transit queue');ep.feedback='operation.blending';return close();
-  }
-  if (node === 'camera' && (choice === 'loop' || choice === 'wipe') && op.departed &&
-      level0Available('terminal.camera_loop', next.worldClock.currentMinute)) {
-    const available = choice === 'loop' ? op.cameraHistory === 'unused' && operationClear(next)
-      : op.borrowedNameState === 'traced_to_ban' && next.surveillance.level === 'clear' && !guardWatchesTerminal(ep);
-    if (!available) return run;
-    ep.tactical.umbrellaOpen = false;
-    op.terminalAccess = { action: choice, withClue: knowsCameraTerminal(next), seconds: 0 };
-    record(next, choice === 'wipe' ? 'wipe.started' : 'camera.started', 'Live terminal access');
-    ep.feedback = 'operation.camera_start';
-    return close();
   }
   if(node==='interception'){
     if(choice==='escape'&&!canPhysicallyEscape(next)){
@@ -300,7 +377,8 @@ function applyOperationChoice(run: Level0RunState, choice: string): Level0RunSta
     const live=next.hidzuEpisode!;live.phase=live.operation!.medkits?'return':'infiltrate';live.suspicion=65;
     live.operation!.network.escapeGrace=8;live.feedback='operation.withdraw';
     // A real escape window, not a teleport or an attention reset.
-    live.security={mode:'return',patrolSeconds:18,facing:{x:-1,y:0},lastSeen:{...live.position},searchRemaining:8,recoverySeconds:0};
+    const guards = live.zone === 'warehouse' ? live.warehouse : live;
+    guards.security={mode:'return',patrolSeconds:18,facing:{x:-1,y:0},lastSeen:{...live.position},searchRemaining:8,recoverySeconds:0};
     return setOperationNode(next,null);
   }
   if(node==='debrief'){
@@ -321,14 +399,14 @@ export function syncOperation(run:Level0RunState,episode:HidzuEpisodeState):Leve
     ...run,
     hidzuEpisode: ep,
     player: { position: ep.position, facing: ep.facing },
-    safehouse: { ...run.safehouse, insideBoundary: operationNear(ep.position, OPERATION_ANCHORS.safehouse, 2) },
+    safehouse: { ...run.safehouse, insideBoundary: ep.zone === 'street' && operationNear(ep.position, OPERATION_ANCHORS.safehouse, 2) },
     surveillance: {
       level: ep.suspicion > 65 ? 'pursuit' : ep.suspicion > 0 ? 'suspicious' : 'clear',
       directlyObserved: ep.progress.directlyObserved,
-      lastKnownPosition: lastReportedPlayerPosition(ep.security) ?? undefined,
+      lastKnownPosition: lastReportedPlayerPosition(activeSecurity(ep)) ?? undefined,
     },
   };
-  if (op.accepted) {
+  if (op.accepted && ep.zone === 'street') {
     for (const [id, point] of Object.entries(OPERATION_HIDING_ENTRANCES)) {
       if (next.mapKnowledge.discoveredLocationIds.includes(id)) continue;
       const dx = point.x - ep.position.x;
@@ -370,9 +448,11 @@ export function syncOperation(run:Level0RunState,episode:HidzuEpisodeState):Leve
   if (next.worldClock.curfewActive && op.network.blending) {
     op.network = { ...op.network, blending: false };
   }
-  if(op.publicAuthorized&&previous&&isHidzuRestrictedPoint(previous.position)&&!isHidzuRestrictedPoint(ep.position)){op.publicAuthorized=false;record(next,'public.closed','Delivery access ended on leaving the restricted zone');}
-  if(op.departed&&!op.medkits&&isHidzuRestrictedPoint(ep.position))next.mission='L0_INFILTRATION';
-  if(isHidzuRestrictedPoint(ep.position)&&op.route==='unentered'&&level0Available('route.service_gap',next.worldClock.currentMinute)&&level0ContactPassed(next,'naila')){op.route='service';record(next,'route.service',next.worldClock.curfewActive?'curfew':'dusk');}
+  const outsideGate = ep.zone === 'street' && !isHidzuRestrictedPoint(ep.position);
+  const leftWithCase = op.medkits && previous?.zone === 'street' && isHidzuRestrictedPoint(previous.position);
+  if(op.publicAuthorized && outsideGate && (leftWithCase || next.worldClock.curfewActive)){op.publicAuthorized=false;record(next,'public.closed','Delivery access ended on leaving the restricted zone');}
+  if(op.departed&&!op.medkits&&(ep.zone === 'warehouse' || isHidzuRestrictedPoint(ep.position)))next.mission='L0_INFILTRATION';
+  if(ep.zone === 'street' && isHidzuRestrictedPoint(ep.position)&&op.route==='unentered'&&level0Available('route.service_gap',next.worldClock.currentMinute)&&level0ContactPassed(next,'naila')){op.route='service';record(next,'route.service',next.worldClock.curfewActive?'curfew':'dusk');}
   if(ep.suspicion>65)op.peakNetwork='pursuit';else if(ep.suspicion>0&&op.peakNetwork==='clear')op.peakNetwork='suspicious';
   op.peakParanoia=Math.max(op.peakParanoia,next.paranoia);
   if(intercepted){

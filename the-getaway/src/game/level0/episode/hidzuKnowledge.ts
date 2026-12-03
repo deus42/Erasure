@@ -2,9 +2,9 @@ import { AUGUST_POST } from './augustGeometry';
 import type { Level0RunState } from '../runtime/types';
 import type { WorldPoint } from '../layout/types';
 import { describeLevel0Fact, describeLevel0Source } from '../../../components/level0/level0RpgCopy';
-import { OPERATION_ANCHORS, OPERATION_HIDING_ENTRANCES, operationAnchorPresent, operationNear, operationInteractionRadius } from './hidzuOperation';
+import { OPERATION_ANCHORS, OPERATION_HIDING_ENTRANCES, operationAnchorPresent } from './hidzuOperation';
 import { currentStep } from './currentStep';
-import { LOGISTICS_CAMERAS, isHidzuRestrictedPoint } from './hidzuNetwork';
+import { LOGISTICS_CAMERAS } from './hidzuNetwork';
 
 export const operationTime=(minute:number):string=>`${Math.floor(minute/60)%24}:${String(Math.floor(minute)%60).padStart(2,'0')}`;
 type Copy={en:string;uk:string};
@@ -36,14 +36,31 @@ export function operationFeed(run:Level0RunState,uk:boolean):string[]{
  return [...PUBLIC_NOTICES.map(entry=>`${labels[entry.family]} · ${entry.copy[uk?'uk':'en']}`),...operationAdvisories(run,uk)];
 }
 export interface KnownMarker {id:string;label:string;position:WorldPoint;exact:boolean}
+export const DEVICE_NAMES = {
+  warehouse_public: ['Warehouse · Receiving', 'Склад · Приймання'], warehouse_service: ['Service hatch', 'Службовий вхід'],
+  breaker: ['Breaker', 'Щиток'], cache: ['Insulin · Lot 041', 'Інсулін · Партія 041'], manifest: ['Manifest desk', 'Стіл із накладною'],
+  exit_emergency: ['Emergency exit', 'Аварійний вихід'], exit_public: ['Receiving exit', 'Вихід до двору'],
+  exit_service: ['Service exit', 'Службовий вихід'],
+} as const;
+export type DeviceId = keyof typeof DEVICE_NAMES;
+export const isDeviceId = (id: string): id is DeviceId => Object.prototype.hasOwnProperty.call(DEVICE_NAMES, id);
+const deviceMarker = (id: DeviceId, uk: boolean): KnownMarker => ({
+  id, label: DEVICE_NAMES[id][uk ? 1 : 0], position: OPERATION_ANCHORS[id], exact: true,
+});
 /** Read-only known locations. District guidance never becomes a safe route. */
 export function operationKnownMarkers(run:Level0RunState,uk:boolean):KnownMarker[]{
+ if (run.hidzuEpisode?.zone === 'warehouse') {
+   return (['breaker','cache','manifest','exit_emergency','exit_public','exit_service'] as const).map(id => deviceMarker(id, uk));
+ }
  const markers:KnownMarker[]=[{id:'safehouse',label:uk?'Сховок':'Safehouse',position:OPERATION_ANCHORS.safehouse,exact:true},{id:'lira',label:uk?'Ліра':'Lira',position:OPERATION_ANCHORS.lira,exact:true}];
  if(run.hidzuEpisode?.operation?.accepted){
   const verified=run.hidzuEpisode.operation.route==='public';
   if (operationAnchorPresent('naila', run)) markers.push({id:'naila',label:uk?'Найла':'Naila',position:OPERATION_ANCHORS.naila,exact:true});
   if (operationAnchorPresent('brant', run)) markers.push({id:'brant',label:uk?'Бан':'Ban',position:OPERATION_ANCHORS.brant,exact:true});
   markers.push({id:'hidzu',label:verified?(uk?'HIDZU · двір доставок':'HIDZU · delivery yard'):'HIDZU',position:verified ? AUGUST_POST.deliveryYard : OPERATION_ANCHORS.gate,exact:verified});
+ }
+ for (const id of ['warehouse_public', 'warehouse_service'] as const) {
+   if (operationAnchorPresent(id, run)) markers.push(deviceMarker(id, uk));
  }
  for(const [id,entrance] of Object.entries(OPERATION_HIDING_ENTRANCES))if(run.mapKnowledge.discoveredLocationIds.includes(id)){
   markers.push({id,position:entrance,exact:true,label:id==='hide.service_recess'?(uk?'Укриття біля огорожі':'Screen cover'):(uk?'Сервісна ніша':'Maintenance recess')});
@@ -76,6 +93,11 @@ export function operationNextAction(run:Level0RunState,uk:boolean):string {
  const op=run.hidzuEpisode?.operation;
  const t=(en:string,ua:string)=>uk?ua:en;
  if(!op)return '';
+ if (run.hidzuEpisode?.zone === 'warehouse') {
+   if (run.surveillance.level !== 'clear') return t('Crouch behind a rack and stay out of sight until the search ends.', 'Пригніться за стелажем і перечекайте обшук.');
+   if (op.medkits) return t('Take the case back to Lira. The emergency door opens into the alley.', 'Віднесіть коробку Лірі. Аварійні двері ведуть у провулок.');
+   return t('Find the cyan cooler. When the guard and camera turn away, press E and stay still.', 'Знайдіть шафу з блакитним підсвічуванням. Коли охоронець і камера відвернуться, натисніть E й стійте нерухомо.');
+ }
  if(run.surveillance.level!=='clear')return run.hidzuEpisode?.feedback==='episode.recovering'
   ?t('Cover is holding. Stay here with time running until Clear; O also pauses recovery.','Укриття працює. Залишайтеся тут із увімкненим часом до зняття підозри; O також зупиняє відновлення.')
   :run.hidzuEpisode?.feedback==='episode.cover_needed'&&!run.surveillance.directlyObserved
@@ -83,11 +105,6 @@ export function operationNextAction(run:Level0RunState,uk:boolean):string {
   :t('Break sight behind the low service screen. O identifies discovered cover positions. Go around the crossing end, turn onto the side away from the watchers and stay until Clear; O pauses recovery.','Сховайтеся за низькою сервісною огорожею. O показує відкриті позиції укриття. Обійдіть її край біля переходу, зверніть на бік, закритий від нагляду, й залишайтеся до зняття підозри; O зупиняє відновлення.');
  if(!op.accepted)return t('Lira waits beside the starting crossing. Walk close and press E. O shows known places.','Ліра чекає біля початкового переходу. Підійдіть і натисніть E. O показує відомі місця.');
  if(!op.departed)return t('Talk to Ban or Naila. The first conversation records your restart point. O shows where they are.','Поговоріть із Баном або Найлою. Перша розмова зафіксує точку перезапуску. O показує, де вони.');
- if(!op.medkits&&run.hidzuEpisode&&operationNear(run.hidzuEpisode.position,OPERATION_ANCHORS.cache,operationInteractionRadius('cache')))return run.surveillance.directlyObserved
-  ?op.publicAuthorized?t('Locker watched. Remain at the latch until the patrol and camera turn away. O pauses them too; resume to wait.','Шафа під наглядом. Залишайтеся біля засувки, доки патруль та камера не відвернуться. O також зупиняє їх; відновіть час, щоб зачекати.')
-   :t('Locker watched. Move behind cover and approach when the patrol and camera turn away. O pauses them too.','Шафа під наглядом. Відійдіть в укриття й підійдіть, коли патруль та камера відвернуться. O також зупиняє їх.')
-  :t('Locker clear. Press E, choose Work the latch and hold still. Moving or E cancels an unfinished opening.','Шафка поза наглядом. Натисніть E, оберіть «Відкрити засувку» і стійте на місці. Рух або E скасовує незавершене відкриття.');
- if(!op.medkits&&run.hidzuEpisode&&isHidzuRestrictedPoint(run.hidzuEpisode.position))return t('Find the service locker beside HIDZU. Wait for the patrol to turn away, approach the latch and press E. Start unobserved; the latch takes a few live seconds, longer when Paranoia is high. Being seen can bring security.','Знайдіть сервісну шафку біля HIDZU. Дочекайтеся розвороту патруля, підійдіть до засувки й натисніть E. Починайте без спостереження; засувка займає кілька секунд, за високої параної довше. Якщо вас помітять, прийде охорона.');
  if(!op.medkits&&op.publicAuthorized)return t('You are in the gate log as Ban. Cross the open barrier to the marked HIDZU delivery yard. Click its ground label to walk there. Keep clear of the patrol.','Ви в журналі поста як Бан. Перетніть відкритий шлагбаум до позначеного двору доставок HIDZU. Натисніть його назву біля землі, щоб підійти. Уникайте поля зору патруля.');
  if(!op.medkits)return run.worldClock.curfewActive
   ?t('Public processing is closed. The service side needs Naila’s camera map. Wait behind cover, not in the light.','Публічний прийом закритий. Для службового боку потрібна схема камер Найли. Чекайте в укритті, а не на світлі.')

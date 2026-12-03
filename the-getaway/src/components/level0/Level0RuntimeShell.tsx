@@ -64,7 +64,7 @@ import Level0HudGeorge from './hud/Level0HudGeorge';
 import Level0HudGoal from './hud/Level0HudGoal';
 import Level0HudHero from './hud/Level0HudHero';
 import Level0HudIdentity from './hud/Level0HudIdentity';
-import Level0HudStatus, { Level0HudCameraLoop } from './hud/Level0HudStatus';
+import Level0HudStatus, { Level0HudCameraLoop, Level0HudCarriedCase, Level0HudZone } from './hud/Level0HudStatus';
 import Level0HudTactical from './hud/Level0HudTactical';
 import Level0MainMenu, { type Level0MainMenuSave } from './hud/Level0MainMenu';
 import Level0SafehouseScreen, { type Level0SafehouseHotspot, type Level0SafehouseResearchOption } from './hud/Level0SafehouseScreen';
@@ -294,6 +294,51 @@ const UNTAGGED_FEEDBACK_COPY: Record<string, Level0LocalizedCopy> = {
   'operation.prepare': {
     en: 'George: Naila waits by the transit shelter; Ban is on the frontage. Speak to either contact or head to the checkpoint.',
     uk: 'Джордж: Найла біля зупинки, Бан біля фасаду. Поговори з кимось із них або йди до поста.',
+  },
+  // Lot 041 now sits in the warehouse cooler, not an outdoor locker.
+  'operation.cache_approach': {
+    en: 'George: Get close to the cooler and press E. The camera still sweeps the aisle.',
+    uk: 'Джордж: Підійди до холодильника й натисни E. Камера досі оглядає прохід.',
+  },
+  'operation.return': {
+    en: 'George: The box is with you. Lose any attention, then hand it to Lira at the crossing.',
+    uk: 'Джордж: Коробка в тебе. Відірвися від охорони й віднеси її Лірі на перехід.',
+  },
+  'episode.cache': {
+    en: 'Lot 041 is in your hands. Get back to Lira at the crossing and stay out of sight.',
+    uk: 'Коробка в тебе. Повернися до Ліри на переході. Оминай патруль.',
+  },
+  'episode.extracting': {
+    en: 'Opening the cooler. Movement or E cancels; the box stays inside.',
+    uk: 'Відчиняєш холодильник. Рух або E перерве дію, коробка лишиться всередині.',
+  },
+  'episode.interrupted': {
+    en: 'You let go of the cooler. Lot 041 is still inside. Pick a safer moment and try again.',
+    uk: 'Дію перервано. Партія 041 досі в холодильнику. Дочекайся слушної миті й спробуй знову.',
+  },
+};
+
+// Inside the warehouse the street lines about the service screen and the yard point the wrong way.
+const WAREHOUSE_FEEDBACK_COPY: Record<string, Level0LocalizedCopy> = {
+  'episode.seen': {
+    en: 'The guard has seen you. Get behind a rack or leave by the nearest door.',
+    uk: 'Охоронець тебе помітив. Сховайся за стелажем або вийди найближчими дверима.',
+  },
+  'episode.searching': {
+    en: 'George: He is checking where he last saw you. Crouch behind a rack and stay low.',
+    uk: 'Джордж: Він перевіряє місце, де бачив тебе востаннє. Пригнися за стелажем.',
+  },
+  'episode.recovering': {
+    en: 'George: The racks hide you. Hold still while the attention settles.',
+    uk: 'Джордж: За стелажами тебе не видно. Зачекай, поки він заспокоїться.',
+  },
+  'episode.cover_needed': {
+    en: 'George: He has stopped searching there, but still remembers you. Crouch behind a rack (Shift).',
+    uk: 'Джордж: Він уже не шукає там, але пам’ятає тебе. Пригнися за стелажем (Shift).',
+  },
+  'episode.movement_blocked': {
+    en: 'The way is blocked. Pick a clear spot on the floor or go around it with WASD.',
+    uk: 'Далі не пройти. Натисни на вільне місце або обійди перешкоду клавішами WASD.',
   },
 };
 
@@ -869,6 +914,7 @@ const Level0RuntimeShell = () => {
     : runtime.feedbackId
       ? localizeLevel0Copy(
         (run ? timedFeedbackCopy(runtime.feedbackId, run) : null) ??
+          (run?.hidzuEpisode?.zone === 'warehouse' ? WAREHOUSE_FEEDBACK_COPY[runtime.feedbackId] : undefined) ??
           UNTAGGED_FEEDBACK_COPY[runtime.feedbackId] ??
           EPISODE_COPY[runtime.feedbackId] ??
           FEEDBACK_COPY[runtime.feedbackId] ??
@@ -965,6 +1011,8 @@ const Level0RuntimeShell = () => {
     const step = currentStep(activeRun, ukrainian);
     const episode = activeRun.hidzuEpisode;
     const cameraLoopSeconds = episode ? Math.max(0, Math.ceil(episode.operation.cameraUntil - episode.elapsed)) : 0;
+    const inWarehouse = episode?.zone === 'warehouse';
+    const carryingCase = Boolean(episode?.operation.medkits) && !activeRun.completion.medkitsReturned;
     // A failed or bittersweet ending covers the evening: a safehouse sheet or a talk open at midnight closes under it (V5).
     const endingOpen = ending !== null && ending.id !== 'success';
     // Under an ending scene the HUD drops George's evening line: it belongs to the evening that just ended.
@@ -996,6 +1044,8 @@ const Level0RuntimeShell = () => {
               <Level0HudStatus surveillance={activeRun.surveillance} ukrainian={ukrainian} />
               <Level0HudIdentity state={activeRun.hidzuEpisode?.operation.borrowedNameState ?? 'unused'} ukrainian={ukrainian} />
               <Level0HudCameraLoop seconds={cameraLoopSeconds} ukrainian={ukrainian} />
+              {inWarehouse ? <Level0HudZone ukrainian={ukrainian} /> : null}
+              {carryingCase ? <Level0HudCarriedCase ukrainian={ukrainian} /> : null}
             </div>
           </header>
 
@@ -1027,6 +1077,7 @@ const Level0RuntimeShell = () => {
                 tactical={episode.tactical}
                 aimingDistraction={aimingDistraction}
                 handsBusy={episode.progress.extractionSeconds !== null || episode.operation.terminalAccess !== null}
+                inWarehouse={inWarehouse}
                 onCommand={sendTacticalCommand}
               />
             ) : null}

@@ -131,6 +131,9 @@ const option = (
 ): Level0DialogueOption => ({ id, answer: (c) => ({ id, ...answer(c) }), effect: { kind: 'operation-choice', choice: id }, ...rules });
 const leave = (text: Level0DialogueLineId): Level0DialogueOption => option('leave', (c) => ({ text: c.say(text) }));
 const watched = (c: Context): string | undefined => watchedReason(c.run, c.uk) ?? undefined;
+/** Lira takes the box only once attention is gone; while it lingers she names the way out: cover. */
+const handoffLocked = (c: Context): string | undefined =>
+  c.run.surveillance.level !== 'clear' ? c.say('locked.handoff_cover') : watched(c);
 const stakesKnown = (c: Context): boolean => Boolean(c.run.facts.known['fact.lira.stakes']);
 const stakes = option('read_stakes', (c) => {
   const lit = hasLitAbility(c.run, 'ability.read_people');
@@ -190,7 +193,7 @@ const groundingDialogue = (id: 'coffee' | 'shrine'): Level0Dialogue => {
 
 function georgeNextAction(c: Context): string {
   const episode = c.run.hidzuEpisode;
-  if (!episode || c.run.surveillance.level !== 'clear' || c.op.medkits) {
+  if (!episode || episode.zone === 'warehouse' || c.run.surveillance.level !== 'clear' || c.op.medkits) {
     return operationNextAction(c.run, c.uk);
   }
   if (isHidzuRestrictedPoint(episode.position)) {
@@ -211,7 +214,7 @@ export const LEVEL0_DIALOGUES: readonly Level0Dialogue[] = [
       body: (c) => ({ ...liraBase(c), lines: [...c.liraAfterLines] }), options: [leave('lira.answer.onway')] },
     { id: 'lira.handoff', when: (c) => c.op.medkits,
       body: (c) => ({ ...liraBase(c), gesture: c.say('lira.handoff.gesture'), lines: [c.say('lira.handoff.say')] }),
-      options: [option('handoff', (c) => ({ text: c.say('lira.answer.handoff'), locked: watched(c),
+      options: [option('handoff', (c) => ({ text: c.say('lira.answer.handoff'), locked: handoffLocked(c),
         reply: { lines: [...c.liraAfterLines], continueText: c.say('naila.answer.thanks') } })), leave('lira.answer.nothere')] },
     // A topic asked on a return visit gets its answer too; the old switch lost it.
     { id: 'lira.stakes', when: (c) => c.lastAnswer === 'read_stakes' && stakesKnown(c),

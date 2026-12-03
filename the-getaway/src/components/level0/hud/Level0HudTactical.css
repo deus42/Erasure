@@ -94,6 +94,11 @@
   opacity: 0.4;
 }
 
+/* Indoors the umbrella is simply out of place: dimmer than a busy-hands lock, same width. */
+.level0-runtime .level0-hud-tactical__button--umbrella[data-indoors='true'] {
+  opacity: 0.26;
+}
+
 .level0-runtime .level0-hud-tactical__button:focus:not(:focus-visible) {
   outline: none;
 }

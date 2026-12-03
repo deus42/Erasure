@@ -16,6 +16,7 @@ const devices = [
   { name: 'drone', width: 100 },
   { name: 'camera', width: 56 },
   { name: 'umbrella', width: 86 },
+  { name: 'insulin-case', width: 38 },
 ];
 
 async function buildSprite({ jpeg, width, height }) {
@@ -176,10 +177,11 @@ const pngBytes = url => Buffer.from(url.split(',')[1], 'base64');
 const browser = await chromium.launch({ channel: 'chromium' });
 try {
   await mkdir(props, { recursive: true });
-  await mkdir(review, { recursive: true });
+  const selected = process.argv[2];
+  if (selected && !devices.some(d => d.name === selected)) throw new Error('Unknown prop: ' + selected);
   const page = await browser.newPage();
   const sprites = [];
-  for (const device of devices) {
+  for (const device of devices.filter(d => !selected || d.name === selected)) {
     const jpg = await readFile(path.join(sources, device.name + '-raw.jpg'));
     const jpeg = 'data:image/jpeg;base64,' + jpg.toString('base64');
     const { png, crop, key } = await page.evaluate(buildSprite, { ...device, jpeg });
@@ -187,8 +189,11 @@ try {
     sprites.push({ name: device.name, png });
     console.log(device.name, { key, crop });
   }
-  const sheet = await page.evaluate(contactSheet, sprites);
-  await writeFile(path.join(review, 'props-sheet.png'), pngBytes(sheet));
+  if (!selected) {
+    await mkdir(review, { recursive: true });
+    const sheet = await page.evaluate(contactSheet, sprites);
+    await writeFile(path.join(review, 'props-sheet.png'), pngBytes(sheet));
+  }
 } finally {
   await browser.close();
 }

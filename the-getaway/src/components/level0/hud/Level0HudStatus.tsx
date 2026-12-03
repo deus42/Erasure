@@ -51,4 +51,27 @@ export const Level0HudCameraLoop = ({ seconds, ukrainian }: Level0HudCameraLoopP
   );
 };
 
+export interface Level0HudZoneProps {
+  ukrainian: boolean;
+}
+
+/** Top-right strip shown only inside the warehouse: where the hero stands. The street never shows it. */
+export const Level0HudZone = ({ ukrainian }: Level0HudZoneProps) => (
+  <section className="level0-hud-zone" data-testid="level0-zone-badge" data-zone="warehouse">
+    {ukrainian ? 'СКЛАД HIDZU · ВИДАЧА' : 'HIDZU WAREHOUSE · BAY'}
+  </section>
+);
+
+export interface Level0HudCarriedCaseProps {
+  ukrainian: boolean;
+}
+
+/** Top-right frost-cyan pill while the hero carries lot 041, matching the glow of the cold-storage cooler. */
+export const Level0HudCarriedCase = ({ ukrainian }: Level0HudCarriedCaseProps) => (
+  <section className="level0-hud-carried" data-testid="level0-carried-case">
+    <i aria-hidden="true" />
+    <span>{ukrainian ? 'ІНСУЛІН · ПАРТІЯ 041' : 'INSULIN · LOT 041'}</span>
+  </section>
+);
+
 export default Level0HudStatus;

@@ -8,7 +8,7 @@ export interface Level0HudGoalProps {
   observationActive: boolean;
 }
 
-/** Top centre, on a slim smoked-glass plate: the current goal behind an amber dot, or the Observation line while it is on. */
+/** Top centre, on a slim smoked-glass plate: the current goal behind an amber dot with a one-line hint under it, or the Observation line while it is on. */
 const Level0HudGoal = ({ step, ukrainian, observationActive }: Level0HudGoalProps) => {
   if (observationActive) {
     return (
@@ -30,7 +30,10 @@ const Level0HudGoal = ({ step, ukrainian, observationActive }: Level0HudGoalProp
       aria-label={ukrainian ? `Мета ${step.number} з 5` : `Goal ${step.number} of 5`}
     >
       <i className="level0-hud-goal__dot" aria-hidden="true" />
-      <b data-testid="level0-step-title">{step.title}</b>
+      <span className="level0-hud-goal__text">
+        <b data-testid="level0-step-title">{step.title}</b>
+        {step.hint ? <span className="level0-hud-goal__hint" data-testid="level0-step-hint">{step.hint}</span> : null}
+      </span>
       <span className="level0-hud-goal__step" aria-hidden="true">{step.number}/5</span>
     </section>
   );

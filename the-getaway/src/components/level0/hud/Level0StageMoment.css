@@ -1,4 +1,4 @@
-/* A stage boundary (21:00, 22:00, 23:30): an italic whisper on one hairline, under the goal. It never dims, pauses or takes input. */
+/* A stage boundary (21:00, 22:00, 23:30): an italic whisper on one hairline, under the two-line goal. It never dims, pauses or takes input. */
 .level0-stage-moment-layer {
   position: absolute;
   z-index: 31;
@@ -8,7 +8,8 @@
 
 .level0-stage-moment {
   position: absolute;
-  top: calc(var(--hud-gutter) + max(44px, calc(var(--hud-u) * 48)));
+  /* Clears the two-line goal plate (title + hint) with a breath of air. */
+  top: calc(var(--hud-gutter) + max(62px, calc(var(--hud-u) * 66)));
   left: 50%;
   display: grid;
   justify-items: center;

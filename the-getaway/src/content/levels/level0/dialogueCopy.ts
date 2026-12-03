@@ -23,7 +23,7 @@ export const LEVEL0_DIALOGUE_COPY = {
   'observation.camera': line('Camera 01', 'Камера 01'),
   'observation.terminal': line('Terminal', 'Термінал'),
   'observation.log': line('Gate · Log', 'Пост · Журнал'),
-  'observation.locker': line('Locker · Lot 041', 'Шафка · Партія 041'),
+  'observation.locker': line('Cooler · Lot 041', 'Холодильник · Партія 041'),
   'observation.apron': line('Loading apron', 'Вантажний двір'),
   'observation.blind': line('9s blind', '9 с сліпого вікна'),
   // Names and object plates.
@@ -33,7 +33,7 @@ export const LEVEL0_DIALOGUE_COPY = {
   'name.gate': line('HIDZU delivery check', 'Пост доставок HIDZU'),
   'name.interception': line('HIDZU security', 'Охорона HIDZU'),
   'name.george': line('George', 'Джордж'),
-  'plate.locker': line('HIDZU · Service locker', 'HIDZU · Сервісна шафа'),
+  'plate.locker': line('HIDZU · Cold storage', 'HIDZU · Холодильна шафа'),
   'plate.manifest': line('Logistics manifest', 'Логістична накладна'),
   'plate.camera': line('Logistics feed terminal', 'Термінал камер логістики'),
   'plate.coffee': line('Vending machine', 'Автомат'),
@@ -69,8 +69,8 @@ export const LEVEL0_DIALOGUE_COPY = {
     'Вона просить не для себе. Вона просить для своїх пацієнтів.'
   ),
   'lira.accept.say.1': line(
-    '“The box sits in a locker behind HIDZU’s delivery post. Our clinic’s number on the seal, their word ‘destroyed’ on the paperwork.”',
-    '«Коробка в шафці за постом доставок HIDZU. На пломбі номер нашої клініки, у паперах — їхнє слово „знищено“.»'
+    '“The box sits in a cooler inside HIDZU’s warehouse, past the delivery post. Our clinic’s number on the seal, their word ‘destroyed’ on the paperwork.”',
+    '«Коробка в холодильнику на складі HIDZU, за постом доставок. На пломбі номер нашої клініки, у паперах — їхнє слово „знищено“.»'
   ),
   'lira.accept.say.2': line(
     '“Ban, under the corner lamp, can walk you in on his name. If a camera films you carrying the box out, they take his next delivery. Naila at the shelter knows the back way.”',
@@ -88,8 +88,8 @@ export const LEVEL0_DIALOGUE_COPY = {
     'Журавлик досі на поруччі. Краї вже розмокли.'
   ),
   'lira.return.say': line(
-    '“The locker is still behind the post. Midnight is still at midnight.”',
-    '«Шафка досі за постом. Північ досі опівночі.»'
+    '“The box is still in their cooler. Midnight is still at midnight.”',
+    '«Коробка досі в їхньому холодильнику. Північ досі опівночі.»'
   ),
   'lira.answer.onway': line('“On my way.”', '«Уже йду.»'),
   'lira.handoff.gesture': line(
@@ -136,12 +136,12 @@ export const LEVEL0_DIALOGUE_COPY = {
     '«Термінал камер стоїть за будкою, як бойлер, який ніхто не обслуговує. З моєю схемою камери двічі дивитимуться ту саму хвилину.»'
   ),
   'naila.consult.say.2': line(
-    '“The service gap leaks like old plumbing once the evening shift starts. Wait for the patrol to turn its back on the locker. It always does.”',
-    '«Службовий прохід протікає, як старі труби, щойно заступає вечірня зміна. Дочекайся, поки патруль стане до шафки спиною. Він завжди стає.»'
+    '“The service gap leaks like old plumbing once the evening shift starts. Wait for the patrol to turn its back on the hatch. It always does.”',
+    '«Службовий прохід протікає, як старі труби, щойно заступає вечірня зміна. Дочекайся, поки патруль стане до люка спиною. Він завжди стає.»'
   ),
   'naila.consult.say.3': line(
-    '“There’s a manifest beside the locker. If it lists verifier modules for Cold Iron, that isn’t medicine. I used to install the small ones. I didn’t ask either.”',
-    '«Біля шафки лежить накладна. Якщо там модулі верифікаторів для Cold Iron — це не ліки. Я колись ставила менші. Теж нічого не питала.»'
+    '“There’s a manifest on the desk inside. If it lists verifier modules for Cold Iron, that isn’t medicine. I used to install the small ones. I didn’t ask either.”',
+    '«На столі всередині лежить накладна. Якщо там модулі верифікаторів для Cold Iron — це не ліки. Я колись ставила менші. Теж нічого не питала.»'
   ),
   'naila.consult.outcome': line(
     'She folds the map into a square small enough to forget.',
@@ -238,7 +238,7 @@ export const LEVEL0_DIALOGUE_COPY = {
     'Contents held pending verification. Thank you for your patience.',
     'Вміст утримується до завершення перевірки. Дякуємо за терпіння.'
   ),
-  'locker.empty.say': line('Locker empty. Discrepancy logged.', 'Шафа порожня. Розбіжність зафіксовано.'),
+  'locker.empty.say': line('Cooler empty. Discrepancy logged.', 'Холодильник порожній. Розбіжність зафіксовано.'),
   'locker.answer.extract': line('Work the latch.', 'Відкрити засувку.'),
   'locker.answer.manifest': line('Read the manifest beside it.', 'Прочитати накладну поруч.'),
   'locker.answer.leave': line('Step away.', 'Відійти.'),
@@ -272,6 +272,7 @@ export const LEVEL0_DIALOGUE_COPY = {
     'Заберіть коробку, потім ідіть або зітріть відеозапис на терміналі'
   ),
   'identity.trace.choice': line('Leave, or wipe the footage at the terminal', 'Ідіть або зітріть відеозапис на терміналі'),
+  'identity.trace.hint': line('The feed terminal sits behind the guard booth.', 'Термінал камер стоїть за будкою охорони.'),
   'ending.ban.traced': line("Ban's next delivery has been reassigned. They have the footage and his name.", "Наступну доставку Бана віддали іншому. У них є відео та його ім'я."),
   'ending.ban.logged': line("Ban's name is in the gate log. His next delivery is still on the board.", "Ім'я Бана є в журналі поста. Наступна доставка досі за ним."),
   'ending.ban.unused': line("Ban's name never went in the gate log for this lot. He keeps his next delivery.", "У журналі поста немає підпису Бана за цю партію. Наступна доставка за ним."),
@@ -335,6 +336,7 @@ export const LEVEL0_DIALOGUE_COPY = {
   'locked.readfirst': line('Read it properly first', 'Спершу прочитайте уважно'),
   'locked.studymap': line('Study Naila’s map at the safehouse', 'Вивчіть схему Найли в сховку'),
   'locked.late': line('Too late tonight', 'Сьогодні вже пізно'),
+  'locked.handoff_cover': line('Hide in cover (Shift) until the guards lose you', 'Сховайтеся в укритті (Shift), доки охорона вас не загубить'),
   'check.no': line('no', 'немає'),
   'check.slip': line('Ban’s delivery protocol', 'Протокол доставки Бана'),
   'check.warning': line('Naila’s warning', 'Попередження Найли'),
@@ -352,8 +354,8 @@ export const LEVEL0_DIALOGUE_COPY = {
     'Ліхтарі у дворі гаснуть один за одним. Десь черговий закриває відомість і йде додому.'
   ),
   'ending.midnight.george.locker': line(
-    '“Midnight came with the box still in the locker. The ledger closed on schedule. Schedules are the one thing here that never lie.”',
-    '«Північ настала, а коробка ще в шафці. Відомість закрили за розкладом. Розклад — єдине, що тут ніколи не бреше.»'
+    '“Midnight came with the box still in their cooler. The ledger closed on schedule. Schedules are the one thing here that never lie.”',
+    '«Північ настала, а коробка ще в їхньому холодильнику. Відомість закрили за розкладом. Розклад — єдине, що тут ніколи не бреше.»'
   ),
   'ending.midnight.george.hands': line(
     '“Midnight came with the box still in your hands. Lira never got it.”',
@@ -459,8 +461,8 @@ export const LEVEL0_DIALOGUE_COPY = {
     'Жоден свідок не зв’язав обличчя з цим вечором. У відомостях для тебе досі немає рядка.'
   ),
   'menu.premise': line(
-    'The city erased you fourteen months ago. Tonight there is insulin in a locker and a lie in a ledger.',
-    'Місто стерло тебе чотирнадцять місяців тому. Сьогодні в шафці лежить інсулін, а у відомості — брехня.'
+    'The city erased you fourteen months ago. Tonight there is insulin in a warehouse cooler and a lie in a ledger.',
+    'Місто стерло тебе чотирнадцять місяців тому. Сьогодні в холодильнику на складі лежить інсулін, а у відомості — брехня.'
   ),
   'ending.button.restart': line('Restart from departure', 'Заново з виходу'),
   'ending.button.newgame': line('New game', 'Нова гра'),

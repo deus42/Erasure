@@ -67,6 +67,47 @@
   transition: width 250ms linear;
 }
 
+/* Warehouse zone: a quiet strip like the identity line, muted, with a hairline right edge. */
+.level0-hud-zone {
+  padding: max(5px, calc(var(--hud-u) * 6)) max(10px, calc(var(--hud-u) * 12));
+  border-right: 2px solid var(--ui-line-strong);
+  background: linear-gradient(90deg, transparent, var(--ink-veil) 28%);
+  color: var(--ui-text-soft);
+  font: 500 max(11px, calc(var(--hud-u) * 12)) / 1 var(--ui-mono);
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Carried lot 041: frost-cyan border and a softly lit dot, the colour of the cooler it came from. */
+.level0-hud-carried {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 30px;
+  padding: 6px 12px;
+  border: 1px solid var(--ui-george-line);
+  border-right: 2px solid var(--ui-george);
+  border-radius: var(--hud-radius);
+  background: color-mix(in srgb, var(--ink-void) 78%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--ui-george);
+  font: 500 max(11px, calc(var(--hud-u) * 12)) / 1 var(--ui-mono);
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.level0-hud-carried i {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ui-george);
+  box-shadow: 0 0 8px var(--ui-george-line);
+}
+
 @keyframes level0-hud-status-pulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.3; }

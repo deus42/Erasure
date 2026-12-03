@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
@@ -10,6 +10,7 @@ const { values } = parseArgs({
     size: { type: 'string', default: '1920x1080' },
     dpr: { type: 'string', default: '1' },
     route: { type: 'string', default: 'both' },
+    'video-dir': { type: 'string' },
     'proof-dir': { type: 'string' },
   },
 });
@@ -25,9 +26,30 @@ const points = {
   crossing: [880, 438], checkpoint: [998, 388],
   terminal: [990, 301], publicGate: [1171, 358], publicMouth: [1186, 330], apron: [1190, 295],
   kioskBack: [1147, 273], serviceStaging: [1060, 315], serviceMouth: [1082, 292],
-  locker: [1095, 253], cover: [969, 292],
+  publicDoor: [1196, 266], serviceDoor: [1088, 252], cover: [969, 292],
   boothEdge: [1016, 306], aimStreet: [692, 575],
 };
+
+// Ground waypoints follow the receiving arch, the west ends of the racks and
+// the clear aisle along the north wall. Device feet are approached with keys
+// so a click on a painted hotspot cannot activate it before we test E.
+const room = {
+  publicSpawn: [1212, 812], serviceSpawn: [214, 456], arch: [1152, 734],
+  southAisle: [730, 637], rackEnd: [507, 506], westAisle: [498, 402],
+  rackToe: [523, 466], rackCorner: [580, 523], rackCover: [611, 502],
+  aisleBetweenRacks: [878, 355], northRackTip: [820, 273],
+  coolerCorner: [1090, 372], coolerStaging: [1210, 395],
+  breaker: [468, 352], cooler: [1126, 328], desk: [1332, 430],
+  eastAisle: [1135, 487], eastRackEnd: [1030, 545],
+  exitWing: [546, 686], emergencyExit: [318, 748],
+  serviceExit: [178, 436], publicExit: [1268, 854],
+};
+
+const hudDir = new URL('../src/components/level0/hud/', import.meta.url);
+for (const name of await readdir(hudDir)) {
+  if (name.endsWith('.css')) assert.doesNotMatch(await readFile(new URL(name, hudDir), 'utf8'),
+    /#[a-f\d]{3,8}\b/i, 'Hard-coded HUD colour in ' + name);
+}
 
 const arrowDirections = [
   ['ArrowRight'], ['ArrowRight', 'ArrowDown'], ['ArrowDown'], ['ArrowDown', 'ArrowLeft'],
@@ -35,14 +57,23 @@ const arrowDirections = [
 ];
 
 async function play(browser, route) {
-  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor });
+  const videoDir = values['video-dir'];
+  if (videoDir) assert.ok(values.uk && route === 'public' && width === 1280 && height === 720);
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor,
+    ...(videoDir && { recordVideo: { dir: videoDir, size: { width, height } } }) });
+  const recordingStart = performance.now();
   const page = await context.newPage();
   page.setDefaultTimeout(60000);
   const errors = [];
+
   page.on('pageerror', e => errors.push({ type: 'pageerror', message: e.stack ?? e.message }));
   page.on('console', m => { if (m.type() === 'error') errors.push({ type: 'console', message: m.text() }); });
   const click = id => page.getByTestId(id).click();
-  const answer = id => click('level0-dialogue-answer-' + id);
+  const hold = ms => videoDir ? page.waitForTimeout(ms) : Promise.resolve();
+  const answer = async id => {
+    await hold(790);
+    await click('level0-dialogue-answer-' + id);
+  };
   const proofDir = values['proof-dir'];
   const desktopEN = width === 1920 && height === 1080 && !values.uk;
   const retinaUK = width === 1280 && height === 720 && deviceScaleFactor === 2 && values.uk;
@@ -58,9 +89,10 @@ async function play(browser, route) {
     await page.waitForFunction(() => {
       const scene = window.__level0Scene;
       return scene.runtime.isObservationActive() && scene.registryTags.get('hero').visible &&
-        scene.wiring.labels.every(label => label.visible) && scene.model.operation.untaggedCueShown;
+        scene.wiring.ink.visible && scene.wiring.labels.some(label => label.visible);
     });
     if (proofName) await capture(proofName);
+    await hold(1500);
     await page.keyboard.press('o');
     await page.waitForFunction(() => !window.__level0Scene.runtime.isObservationActive());
   }
@@ -76,7 +108,7 @@ async function play(browser, route) {
   let step = 'New Game';
   const at = name => {
     step = name;
-    console.log(route, name);
+    console.log(route, name, ((performance.now() - recordingStart) / 1000).toFixed(2) + 's');
   };
   // Project the waypoint through the current camera. All movement is ordinary canvas input.
   async function canvasPoint(pixel) {
@@ -98,7 +130,7 @@ async function play(browser, route) {
       const p = window.__level0Scene.model.position;
       return Math.hypot(x - p.x, y - p.y) <= radius;
     };
-    if (point) {
+    if (point && input !== 'keys') {
       await page.mouse.click(point.x, point.y);
       if (input === 'auto') await page.waitForTimeout(70);
     }
@@ -129,15 +161,16 @@ async function play(browser, route) {
       const angle = Math.round(Math.atan2(dx - dy, dx + dy) / (Math.PI / 4));
       const keys = arrowDirections[(angle + 8) % 8];
       for (const key of keys) await page.keyboard.down(key);
+      const pulse = Math.min(220, Math.max(45, Math.hypot(dx, dy) * 170));
       try {
-        await page.waitForFunction(arrived, target, { timeout: 220, polling: 'raf' }).catch(e => {
+        await page.waitForFunction(arrived, target, { timeout: pulse, polling: 'raf' }).catch(e => {
           if (e.name !== 'TimeoutError') throw e;
         });
       } finally {
         for (const key of keys) await page.keyboard.up(key);
       }
     }
-    throw new Error('Unreached waypoint ' + [x, y]);
+    throw new Error('Unreached plate point ' + pixel);
   }
   // Watch the rendered facing change. The same northeast walk cycle is visible
   // to the player in the street. Allow a full second to react to the turn.
@@ -153,6 +186,7 @@ async function play(browser, route) {
   // No Japanese script may render anywhere in the interface (menus, HUD, banners, endings).
   async function assertNoKanji(where) {
     const found = await page.evaluate(() => document.body.innerText.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+/gu));
+    assert.equal(await page.locator('body [title]').count(), 0, 'Native title on ' + where);
     assert.equal(found, null, 'Japanese text rendered on ' + where + ': ' + found);
   }
   async function interact(point, radius = .35) {
@@ -182,12 +216,12 @@ async function play(browser, route) {
     await waitTactical(() => window.__level0Scene.model.tactical.stance === 'walk');
     await pressSlot('1', 'umbrella', true);
     await waitTactical(() => window.__level0Scene.umbrella.visible);
-    if (captureSet) await capture('a1-umbrella');
+
     await pressSlot('1', 'umbrella', false);
     await waitTactical(() => !window.__level0Scene.umbrella.visible);
     await pressSlot('2', 'distract', true);
     await aimAt(points.aimStreet);
-    if (captureSet) await capture('a1-aim');
+
     await pressSlot('Escape', 'distract', false);
     assert.ok(await page.getByTestId('level0-new-game').isHidden(), 'Escape opened the menu while aiming');
     await waitTactical(() => {
@@ -223,7 +257,7 @@ async function play(browser, route) {
       return scene.model.tactical.activeDistraction?.source === 'token' && scene.model.tactical.distractionsLeft === 2 &&
         scene.model.security.mode === 'investigate' && scene.model.suspicion === 0 && scene.investigationBadge.visible;
     });
-    if (captureSet) await capture('a1-distract');
+
   }
   async function checkBoothCover() {
     at('slide along the sloping booth wall, then crouch in cover');
@@ -245,12 +279,100 @@ async function play(browser, route) {
     await pressSlot('Shift', 'sneak', true);
     await slot('sneak').and(page.locator('[data-in-cover="true"]')).waitFor({ timeout: 3000 });
     await waitTactical(() => window.__level0Scene.model.tactical.inCover && window.__level0Scene.coverBadge.visible);
-    if (captureSet) await capture('a1-cover');
+    if (captureSet) {
+      await page.getByTestId('level0-stage-moment').waitFor({ state: 'detached' });
+      await capture('a2-street-gate');
+    }
     await pressSlot('Shift', 'sneak', false);
     await waitTactical(() => !window.__level0Scene.coverBadge.visible);
   }
+  async function checkHud(stage = false) {
+    const goal = page.getByTestId('level0-goal');
+    const hint = goal.getByTestId('level0-step-hint');
+    assert.ok(await hint.isVisible() && (await hint.innerText()).trim());
+    const gap = await goal.evaluate((el, withStage) => {
+      const box = selector => document.querySelector(selector).getBoundingClientRect();
+      const bounds = el.getBoundingClientRect();
+      return {
+        left: bounds.left - box('.level0-timebar').right,
+        right: box('.level0-runtime__topright').left - bounds.right,
+        tactical: box('[data-testid="level0-hud-tactical"]').left - box('.level0-hud-actions').right,
+        ...(withStage && { banner: box('.level0-stage-moment').top - bounds.bottom }),
+      };
+    }, stage);
+    assert.ok(Object.values(gap).every(value => value >= 0) && gap.tactical >= 8, JSON.stringify(gap));
+    console.log(route, 'HUD gaps (CSS px)', gap);
+  }
+
+  async function directTerminal(action, withClue, modalCount) {
+    const before = await modalCount();
+    await page.keyboard.press('e');
+    const active = await page.waitForFunction(expected => {
+      const s = window.__level0Scene;
+      const access = s.model.operation.terminalAccess;
+      return access?.action === expected && s.actionProgressBar.visible &&
+        !s.model.tactical.umbrellaOpen && { withClue: access.withClue, start: s.model.elapsed - access.seconds };
+    }, action, { timeout: 1800, polling: 'raf' });
+    const first = await active.jsonValue();
+    assert.equal(first.withClue, withClue);
+    assert.equal(await page.getByTestId('level0-dialogue').count(), 0);
+    const complete = await page.waitForFunction(expected => {
+      const { operation, elapsed } = window.__level0Scene.model;
+      const done = expected === 'wipe' ? operation.borrowedNameState === 'wiped_clean' : operation.cameraHistory !== 'unused';
+      return done && !operation.terminalAccess && { elapsed, until: operation.cameraUntil, history: operation.cameraHistory };
+    }, action, { timeout: 10000, polling: 'raf' });
+    const end = await complete.jsonValue();
+    const loopSeconds = action === 'wipe' ? 10 : 15;
+    const cost = action === 'wipe' ? 4.5 : withClue ? 2 : 3.5;
+    const holdSeconds = end.until - loopSeconds - first.start;
+    assert.ok(Math.abs(holdSeconds - cost) < .1, 'Terminal action lasted ' + holdSeconds);
+    assert.ok(end.until - end.elapsed > loopSeconds - 1 && end.until - end.elapsed <= loopSeconds + 1e-8);
+    assert.equal(end.history, action === 'wipe' ? 'unused' : withClue ? 'clean' : 'traced');
+    if (action === 'loop' && !withClue) await waitTactical(() => window.__level0Scene.runtime.getRun().rpg.paranoiaEvents
+      .some(e => e.sourceId === 'camera.loop' && e.amount === 5));
+    assert.equal(await modalCount(), before, 'Direct terminal action opened a dialogue');
+    console.log(route, action, 'hold / remaining (s)', holdSeconds.toFixed(2), (end.until - end.elapsed).toFixed(2));
+  }
+
+  async function changeZone(point, zone, spawn, canvas) {
+    if (point) await walk(point, .48, 'keys');
+    await page.keyboard.press('e');
+    await page.waitForFunction(expected => {
+      const s = window.__level0Scene;
+      return !s.transitioningZone && s.model.zone === expected;
+    }, zone, { timeout: 4500 });
+    const actual = await page.evaluate(() => { const s = window.__level0Scene; return s.project(s.model.position); });
+    assert.ok(Math.hypot(actual.x - spawn[0], actual.y - spawn[1]) < 2, 'Unexpected door arrival ' + JSON.stringify(actual));
+    assert.ok(await page.locator('canvas').evaluate((el, original) => el === original, canvas), 'Zone transition replaced the canvas');
+  }
   try {
     await page.goto('http://localhost:5174/');
+    // Observe the whole run, including transient overlays between assertions.
+    const uiWatch = await page.evaluateHandle(() => {
+      const issues = new Set();
+      let dialogues = 0;
+      const inspect = node => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(node.textContent)) issues.add(node.textContent);
+          return;
+        }
+        if (!(node instanceof Element) || node.matches('script, style')) return;
+        if (node.hasAttribute('title')) issues.add('Native tooltip: ' + node.title);
+        if (node.matches('[data-testid="level0-dialogue"]')) dialogues++;
+        node.childNodes.forEach(inspect);
+      };
+      inspect(document.body);
+      const observer = new MutationObserver(changes => {
+        for (const change of changes) {
+          if (change.type === 'childList') change.addedNodes.forEach(inspect);
+          else inspect(change.target);
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true, characterData: true,
+        attributes: true, attributeFilter: ['title'] });
+      return { issues, get dialogues() { return dialogues; }, observer };
+    });
+    const modalCount = () => uiWatch.evaluate(watch => watch.dialogues);
     if (values.uk) await click('level0-locale-toggle');
     assert.equal(await page.getByTestId('level0-continue').count(), 0);
     assert.equal(await page.title(), 'UNTAGGED');
@@ -266,7 +388,7 @@ async function play(browser, route) {
     assert.equal(await page.getByTestId('level0-sound-toggle').count(), 1);
     assert.ok(await canvas.evaluate(el => el.offsetWidth > 0 && el.offsetHeight > 0));
     const menuCanvas = await canvas.elementHandle();
-    if (captureSet) await capture('menu');
+    await hold(1300);
     await assertNoKanji('the main menu');
     assert.deepEqual(await page.evaluate(() => [innerWidth, innerHeight, devicePixelRatio]), [width, height, deviceScaleFactor]);
     const newGame = page.getByTestId('level0-new-game');
@@ -298,7 +420,7 @@ async function play(browser, route) {
     const dialogue = page.getByTestId('level0-dialogue');
     await checkImage(dialogue.locator('img[src*="george.png"]'), 256);
     await assertNoKanji('the opening dialogue');
-    if (captureSet) await capture('dialogue-george');
+
     await answer('begin');
     await dialogue.waitFor({ state: 'detached' });
     const hero = page.getByTestId('level0-character-open');
@@ -341,12 +463,10 @@ async function play(browser, route) {
     await page.keyboard.press('m');
     assert.match(await sound.textContent(), values.uk ? /Звук/u : /Sound/);
     assert.equal(await page.evaluate(() => localStorage.getItem('untagged-audio-muted')), '0');
-    if (captureSet) {
-      await capture('start');
-      await checkObservation('obs-street');
-    }
+    await checkHud();
+    if (captureSet) await capture('start');
     const cleanPublic = route === 'public';
-    if (cleanPublic) await checkStreetControls();
+    if (cleanPublic && !videoDir) await checkStreetControls();
     at('accept the job from Lira');
     const liraBody = await page.evaluate(() => {
       const { lira } = window.__level0Scene;
@@ -374,7 +494,7 @@ async function play(browser, route) {
     await dialogue.waitFor();
     await checkImage(dialogue.locator('img[src*="contact_lira.png"]'));
     await assertNoKanji('Lira dialogue');
-    if (captureSet) await capture('dialogue-lira');
+
     await answer('accept');
     await answer('accept');
     const service = route === 'service';
@@ -385,17 +505,18 @@ async function play(browser, route) {
     await page.waitForFunction(() => window.__level0Scene?.model.operation.departed);
     // The 21:00 stage boundary arrives as a banner that never pauses the evening or takes input.
     const stageBanner = page.getByTestId('level0-stage-moment');
-    if (await stageBanner.waitFor({ timeout: 3000 }).then(() => true, () => false)) {
-      const owners = await page.evaluate(() => window.__level0Scene.runtime.getRun().worldClock.pauseOwners);
-      assert.ok(!owners.includes('stage'), 'The stage banner must not pause the evening: ' + owners);
-      assert.equal(await page.locator('.level0-stage-moment__dim').count(), 0);
-      await assertNoKanji('the stage banner');
-    }
+    await stageBanner.and(page.locator('.is-shown')).waitFor({ timeout: 6000 });
+    assert.match(await stageBanner.innerText(), /21:00/);
+    await checkHud(true);
+    const owners = await page.evaluate(() => window.__level0Scene.runtime.getRun().worldClock.pauseOwners);
+    assert.ok(!owners.includes('stage'), 'The stage banner must not pause the evening: ' + owners);
+    assert.equal(await page.locator('.level0-stage-moment__dim').count(), 0);
+    await assertNoKanji('the stage banner');
     const baselineKey = 'the-getaway-level0-august-attempt-baseline-v3';
     const baseline = await page.evaluate(key => JSON.parse(localStorage.getItem(key))?.payload, baselineKey);
     const contact = service ? 'naila' : 'brant';
     assert.ok(baseline?.contacts[contact].consulted && baseline.hidzuEpisode.operation.departed);
-    if (cleanPublic) {
+    if (cleanPublic && !videoDir) {
       at('open and close the unified Case screen');
       await dialogue.waitFor({ state: 'detached' });
       const panel = page.getByTestId('level0-character-panel');
@@ -411,7 +532,7 @@ async function play(browser, route) {
         assert.ok(fits, 'The Case sheet must fit without scrolling at 1920×1080');
       }
       await assertNoKanji('the Case screen');
-      if (captureSet) await capture('case');
+
       await page.keyboard.press('c');
       await panel.waitFor({ state: 'detached' });
       await page.keyboard.press('c');
@@ -422,7 +543,12 @@ async function play(browser, route) {
     if (service) await walk(points.lira);
     await walk(points.crossing);
     await walk(points.checkpoint);
-    if (cleanPublic) await checkCameraShield();
+    if (cleanPublic && !videoDir) await checkCameraShield();
+    if (videoDir) {
+      await pressSlot('1', 'umbrella', true);
+      await hold(800);
+      await pressSlot('1', 'umbrella', false);
+    }
     if (proofDir && desktopEN && route === 'public-wipe') {
       await page.waitForFunction(() => {
         const scene = window.__level0Scene;
@@ -457,38 +583,16 @@ async function play(browser, route) {
         'Identity must sit at the corner or directly below the observation pill: ' + JSON.stringify(corner));
     }
     if (cleanPublic || service) {
-      if (cleanPublic) {
+      if (cleanPublic && !videoDir) {
         await checkPatrolDistraction();
         await walk(points.terminal);
         await checkBoothCover();
       }
-      at('loop the logistics cameras');
+      at('loop the logistics cameras directly');
       await walk(points.terminal, .15);
       if (cleanPublic) await pressSlot('1', 'umbrella', true);
-      // The booth shelters this side of the terminal. Start on a visible turn so the service crossing can use this loop.
       if (service) await waitForPatrolTurn();
-      await page.keyboard.press('e');
-      const loop = page.getByTestId('level0-dialogue-answer-loop');
-      assert.ok(await loop.isEnabled(), 'Camera terminal disabled: ' + await loop.textContent());
-      const terminalCost = await loop.textContent();
-      assert.ok(terminalCost.includes(service ? '2 ' : '3.5 '), 'Incorrect terminal cost: ' + terminalCost);
-      // Read the first completed frame in the browser. A second round trip can
-      // sample a later frame; subtracting two simulation times can also round up.
-      const [loopFrame] = await Promise.all([
-        page.waitForFunction(() => {
-          const { operation, elapsed } = window.__level0Scene.model;
-          return operation.cameraHistory !== 'unused' && { remaining: operation.cameraUntil - elapsed };
-        }, null, { polling: 'raf' }),
-        answer('loop'),
-        ...(cleanPublic ? [waitTactical(() => {
-          const scene = window.__level0Scene;
-          return scene.model.operation.terminalAccess !== null && !scene.model.tactical.umbrellaOpen &&
-            !scene.umbrella.visible && document.querySelector('[data-testid="level0-tactical-umbrella"]')?.disabled;
-        })] : []),
-      ]);
-      const { remaining } = await loopFrame.jsonValue();
-      assert.ok(remaining > 14 && remaining <= 15 + 1e-8, 'Camera loop time on first completed frame: ' + remaining);
-      if (!service) await page.waitForFunction(() => window.__level0Scene.runtime.getRun().rpg.paranoiaEvents.some(e => e.sourceId === 'camera.loop' && e.amount === 5));
+      await directTerminal('loop', service, modalCount);
     }
     if (service) {
       at('cross from the alley when the patrol turns toward the truck');
@@ -504,68 +608,179 @@ async function play(browser, route) {
       await walk(points.publicMouth, 0.22, 'mouse');
       console.log(route, 'entry from New Game (s)', ((performance.now() - start) / 1000).toFixed(2));
       await walk(points.apron);
-      await walk(points.kioskBack);
-      assert.equal(await page.evaluate(() => window.__level0Scene.model.operation.publicAuthorized), true,
-        'Delivery access was lost while approaching the locker');
+      if (cleanPublic && !videoDir) {
+        await walk(points.publicMouth);
+        await walk(points.publicGate, .22, 'keys');
+        assert.equal(await page.evaluate(() => window.__level0Scene.model.operation.publicAuthorized), true,
+          'Stepping back through the empty-handed gate revoked the pass');
+        await walk(points.publicMouth);
+        await walk(points.apron);
+      }
     }
-    at('extract the medkits');
-    await walk(points.locker);
-    if (proofDir && ((desktopEN && route === 'public-trace') || (retinaUK && cleanPublic))) await checkObservation();
-    const framing = await page.evaluate(() => {
-      const scene = window.__level0Scene;
-      const camera = scene.cameras.main;
-      const view = camera.worldView;
-      // The HIDZU LOGISTICS sign on the plate, in screen CSS pixels.
-      const toScreen = (x, y) => ({
-        x: (x - view.left) * camera.zoom / scene.dpr,
-        y: (y - view.top) * camera.zoom / scene.dpr,
-      });
-      const signFrom = toScreen(1190, 20);
-      const signTo = toScreen(1300, 80);
-      const signCovered = ['.level0-timebar', '.level0-hud-goal', '.level0-hud-status', '.level0-hud-identity'].some((selector) => {
-        const box = document.querySelector(selector)?.getBoundingClientRect();
-        return Boolean(box) && box.left < signTo.x && box.right > signFrom.x && box.top < signTo.y && box.bottom > signFrom.y;
-      });
-      return { left: view.left, top: view.top, right: view.right, bottom: view.bottom,
-        signCovered, relativeZoom: camera.zoom / scene.fitZoom };
-    });
-    assert.ok(framing.left <= 1190 && framing.top <= 18 && framing.right >= 1305 && framing.bottom >= 385,
-      'HIDZU sign, truck and apron must fit in the camera at the locker: ' + JSON.stringify(framing));
-    assert.ok(!framing.signCovered && framing.relativeZoom <= 1.25,
-      'A top capsule covers the HIDZU sign, or the zoom is too close: ' + JSON.stringify(framing));
+    const zoneBadge = page.getByTestId('level0-zone-badge');
+    const casePill = page.getByTestId('level0-carried-case');
+    at('enter the warehouse by its ' + (service ? 'service hatch' : 'receiving bay'));
+    await changeZone(service ? points.serviceDoor : points.publicDoor, 'warehouse',
+      service ? room.serviceSpawn : room.publicSpawn, menuCanvas);
+    assert.equal(await page.evaluate(() => window.__level0Scene.model.warehouse.enteredVia), service ? 'service' : 'public');
+    assert.equal(await page.evaluate(() => window.__level0Scene.textures.get('episode:warehouse').getSourceImage().width),
+      deviceScaleFactor >= 1.5 ? 3172 : 1586);
+    await zoneBadge.waitFor();
+    assert.equal(await zoneBadge.innerText(), values.uk ? 'СКЛАД HIDZU · ВИДАЧА' : 'HIDZU WAREHOUSE · BAY');
+    assert.ok(await slot('umbrella').isDisabled());
+    assert.equal(await slot('umbrella').getAttribute('data-indoors'), 'true');
+    await page.keyboard.press('1');
+    assert.equal(await page.evaluate(() => window.__level0Scene.model.tactical.umbrellaOpen), false);
+    await checkHud();
+    await assertNoKanji('warehouse receiving');
+    if (captureSet) await capture('a2-warehouse-receiving');
+    if (cleanPublic) await checkObservation(captureSet && 'a2-warehouse-obs');
 
-    if (!service) await page.waitForFunction(() => !window.__level0Scene.model.progress.directlyObserved);
-    await page.keyboard.press('e');
-    await answer('extract');
-    const latch = await page.evaluate(() => window.__level0Scene.runtime.getRun().hidzuEpisode.progress.latchDuration);
-    assert.ok([3.5, 4, 5.5].includes(latch));
-    await page.waitForFunction(() => window.__level0Scene.model.operation.medkits);
-    at('leave the yard');
-    if (service) {
-      await walk(points.serviceMouth);
-      await walk(points.serviceStaging);
+    const directActionsStart = await modalCount();
+    if (!service) await walk(room.arch);
+    if (cleanPublic || service) {
+      at('follow the shelves to the breaker');
+      if (cleanPublic) {
+        await pressSlot('Shift', 'sneak', true);
+        await walk(room.southAisle);
+        await walk(room.rackEnd);
+        await pressSlot('Shift', 'sneak', false);
+      } else {
+        await walk([320, 427]);
+      }
+      await walk(room.westAisle);
+      await walk(room.breaker, .5, 'keys');
+      await page.keyboard.press('e');
+      await waitTactical(() => {
+        const { model, investigationBadge } = window.__level0Scene;
+        return model.warehouse.breakerBlackoutUntil > model.elapsed && model.warehouse.breakerUses === 1 &&
+          model.warehouse.security.mode === 'investigate' && investigationBadge.visible;
+      });
+      assert.equal(await dialogue.count(), 0);
+      if (cleanPublic) {
+        await walk(room.rackToe, .30, 'keys');
+        await walk(room.rackCorner, .25, 'keys');
+        await walk(room.rackCover, .25, 'keys');
+        await pressSlot('Shift', 'sneak', true);
+        await waitTactical(() => {
+          const { model, coverBadge, investigationBadge } = window.__level0Scene;
+          return model.tactical.inCover && coverBadge.visible && investigationBadge.visible &&
+            model.warehouse.breakerBlackoutUntil > model.elapsed;
+        });
+        if (captureSet) await capture('a2-warehouse-breaker');
+        await hold(800);
+        await pressSlot('Shift', 'sneak', false);
+        await walk(room.aisleBetweenRacks);
+      } else {
+        await walk([569, 401]);
+        await walk(room.northRackTip);
+      }
+      await walk(room.coolerCorner);
     } else {
-      await walk(points.kioskBack);
+      await walk(room.eastRackEnd);
+      await walk(room.eastAisle);
+    }
+    // The manifest alcove is outside the storekeeper's sneak sight range.
+    // Wait there on the longer west-rack route; the east aisle reaches the
+    // cooler immediately after the patrol passes it.
+    if (cleanPublic) {
+      await pressSlot('Shift', 'sneak', true);
+      await walk([1300, 426], .4, 'keys');
+    } else {
+      await walk(room.coolerStaging);
+    }
+    at('open the cooler directly');
+    // From the open floor outside camera range, watch the rendered cone sweep
+    // across the latch and away. Its full clear sweep lasts about ten seconds.
+    for (const watched of [true, false]) {
+      await page.waitForFunction(({ pixel, watched }) => {
+        const s = window.__level0Scene;
+        const beam = s.cones[2];
+        if (!beam.ink.visible || !beam.previous) return false;
+        const { position, facing } = beam.previous;
+        const latch = s.unproject({ x: pixel[0], y: pixel[1] });
+        const dx = latch.x - position.x, dy = latch.y - position.y;
+        const dot = (dx * facing.x + dy * facing.y) / Math.hypot(dx, dy);
+        return (dot >= .55) === watched;
+      }, { pixel: room.cooler, watched }, { timeout: 30000 });
+    }
+    await page.waitForTimeout(250);
+    await walk(room.cooler, .48, 'keys');
+    await waitTactical(() => {
+      const { surveillance } = window.__level0Scene.runtime.getRun();
+      return surveillance.level === 'clear' && !surveillance.directlyObserved;
+    });
+    await page.keyboard.press('e');
+    await waitTactical(() => {
+      const s = window.__level0Scene;
+      return s.model.progress.extractionSeconds !== null && s.actionProgressBar.visible;
+    });
+    assert.equal(await dialogue.count(), 0);
+    if (captureSet) {
+      await waitTactical(() => window.__level0Scene.model.progress.extractionSeconds >= 1);
+      await capture('a2-warehouse-cooler');
+    }
+    await page.waitForFunction(() => window.__level0Scene.model.operation.medkits && window.__level0Scene.carriedCase.visible,
+      null, { timeout: 9000 });
+    assert.equal(await modalCount(), directActionsStart, 'Direct warehouse action opened a dialogue');
+    await casePill.waitFor();
+    assert.equal(await casePill.innerText(), values.uk ? 'ІНСУЛІН · ПАРТІЯ 041' : 'INSULIN · LOT 041');
+    if (cleanPublic) await pressSlot('Shift', 'sneak', false);
+    await walk(room.coolerStaging, .3, 'keys');
+    if (service) {
+      at('inspect the indoor Cold Iron manifest');
+      await walk(room.desk, .5, 'keys');
+      await page.keyboard.press('e');
+      await dialogue.waitFor();
+      assert.equal(await page.evaluate(() => window.__level0Scene.model.operation.node), 'manifest');
+      await page.getByTestId('level0-dialogue-answer-recognize').waitFor();
+      await assertNoKanji('the manifest');
+      await answer('leave');
+      await dialogue.waitFor({ state: 'detached' });
+    }
+    await walk(room.eastAisle);
+    await walk(room.eastRackEnd);
+    await walk(room.southAisle);
+    if (service || cleanPublic) {
+      at('leave via the emergency exit');
+      await walk(room.exitWing);
+      await walk(room.emergencyExit, .45, 'keys');
+      if (captureSet) await capture('a2-warehouse-carrying-exit');
+      await changeZone(null, 'street', points.cover, menuCanvas);
+    } else {
+      at('return through the receiving bay to the gate camera');
+      assert.equal(await page.evaluate(() => window.__level0Scene.model.operation.borrowedNameState), 'signed_in');
+      await walk(room.arch);
+      await changeZone(room.publicExit, 'street', [1196, 276], menuCanvas);
+    }
+    await zoneBadge.waitFor({ state: 'detached' });
+    assert.ok(await casePill.isVisible());
+    assert.ok(await page.evaluate(() => window.__level0Scene.carriedCase.visible));
+    await assertNoKanji('the street with the case');
+    if ((service || cleanPublic) && await page.evaluate(() => window.__level0Scene.runtime.getRun().surveillance.level !== 'clear')) {
+      at('shake off alert in alley cover');
+      await pressSlot('Shift', 'sneak', true);
+      await page.waitForFunction(() => window.__level0Scene.runtime.getRun().surveillance.level === 'clear', null, { timeout: 25000 });
+      await pressSlot('Shift', 'sneak', false);
+    }
+    if (cleanPublic) {
+      await walk([935, 354]);
+      if (captureSet) await capture('a2-street-carrying');
+    }
+    if (!service && !cleanPublic) {
       await walk(points.apron);
       await walk(points.publicMouth);
-      if (!cleanPublic) {
-        at('let the gate camera see the case');
-        await page.locator('[data-identity="traced_to_ban"]').waitFor({ timeout: 7000 });
-      }
+      await page.locator('[data-identity="traced_to_ban"]').waitFor({ timeout: 7000 });
       await walk(points.publicGate);
-    }
-    await walk(points.checkpoint);
-    if (!service && !cleanPublic) {
+      await walk(points.checkpoint);
       at('break sight behind the booth');
       await walk(points.terminal);
       await walk(points.cover);
       await page.waitForFunction(() => window.__level0Scene.runtime.getRun().surveillance.level === 'clear');
       if (route === 'public-wipe') {
         at('wipe the footage without Naila');
-        await interact(points.terminal, .15);
-        const wipe = page.getByTestId('level0-dialogue-answer-wipe');
-        assert.match(await wipe.textContent(), /4\.5/);
-        await answer('wipe');
+        await walk(points.terminal, .15);
+        await directTerminal('wipe', false, modalCount);
         await page.locator('[data-identity="wiped_clean"]').waitFor();
         const result = await page.evaluate(() => window.__level0Scene.runtime.getRun());
         assert.ok(result.rpg.paranoiaEvents.some(e => e.sourceId === 'camera.wiped' && e.amount === 12));
@@ -586,7 +801,7 @@ async function play(browser, route) {
     await answer('handoff');
     at('reconcile lot 041 and verify the ending');
     await walk(points.safehouse, .35);
-    if (cleanPublic) assert.equal(await page.evaluate(() => window.__level0Scene.model.tactical.distractionsLeft), 2);
+    if (cleanPublic && !videoDir) assert.equal(await page.evaluate(() => window.__level0Scene.model.tactical.distractionsLeft), 2);
     await page.keyboard.press('e');
     const reconciliation = page.getByTestId('level0-reconciliation');
     await reconciliation.waitFor();
@@ -597,8 +812,7 @@ async function play(browser, route) {
     const reconcileFits = await reconciliation.evaluate(panel => panel.scrollHeight <= panel.clientHeight + 1);
     assert.ok(reconcileFits, 'The reconciliation screen must fit without scrolling');
     await assertNoKanji('the reconciliation');
-    if (captureSet) {
-      await capture('reconciliation');
+    if (captureSet && !videoDir) {
       await click('reconciliation-other');
       await reconciliation.waitFor({ state: 'detached' });
       for (const id of ['safehouse-rest', 'safehouse-research', 'safehouse-terminal']) {
@@ -611,12 +825,13 @@ async function play(browser, route) {
         assert.ok(fits, id + ' must fit inside the viewport');
       }
       await assertNoKanji('the safehouse');
-      await capture('safehouse-room');
+
       await click('safehouse-terminal');
       await reconciliation.waitFor();
     }
     const expose = page.getByTestId('safehouse-choice-validate');
     assert.match(await expose.textContent(), values.uk ? /Зафіксувати розбіжність і викрити/u : /Log discrepancy and expose/);
+    await hold(1600);
     await expose.click();
     await page.locator('[data-testid="level0-ending"][data-ending="success"]').waitFor();
     assert.equal(await page.getByTestId('level0-hud-george').count(), 0, 'George\'s street toast must hide under the ending');
@@ -637,7 +852,8 @@ async function play(browser, route) {
         ? ["Ban's next delivery has been reassigned. They have the footage and his name.", "Наступну доставку Бана віддали іншому. У них є відео та його ім'я."]
         : ["Ban's name is in the gate log. His next delivery is still on the board.", "Ім'я Бана є в журналі поста. Наступна доставка досі за ним."];
     assert.equal(await page.getByTestId('level0-ending-ban').textContent(), banLine[values.uk ? 1 : 0]);
-    if (captureSet) await capture('ending-success');
+    await hold(3000);
+    if (videoDir) console.log('ending hold complete at recording wall second', (performance.now() - recordingStart) / 1000);
     await assertNoKanji('the ending');
     at('restart at the first consultation');
     await click('level0-ending-end');
@@ -647,18 +863,24 @@ async function play(browser, route) {
     const restored = await page.evaluate(() => window.__level0Scene.runtime.getRun());
     assert.equal(restored.hidzuEpisode.operation.borrowedNameState, 'unused');
     assert.equal(await page.getByTestId('level0-identity').count(), 0);
+    assert.equal(restored.hidzuEpisode.zone, 'street');
+    assert.equal(restored.hidzuEpisode.operation.medkits, false);
     assert.deepEqual(restored.contacts, baseline.contacts);
     assert.deepEqual(restored.player.position, baseline.player.position);
     assert.equal(restored.paranoia, baseline.paranoia);
     assert.ok(Math.abs(restored.worldClock.currentMinute - baseline.createdAtWorldMinute) < 1);
     assert.deepEqual(errors, []);
-    console.log(route, 'PASS', values.size, 'DPR', deviceScaleFactor, values.uk ? 'UK' : 'EN', '(0 console errors, 0 page errors)');
+    assert.deepEqual(await uiWatch.evaluate(watch => [...watch.issues]), []);
+    console.log(route, 'New Game to Restart (s)', ((performance.now() - start) / 1000).toFixed(2));
+    console.log(route, 'PASS', values.size, 'DPR', deviceScaleFactor, values.uk ? 'UK' : 'EN', '(0 console errors, 0 page errors, no Japanese UI text or native titles in checked screens)');
   } catch (error) {
     const state = await page.evaluate(() => {
       const scene = window.__level0Scene;
       return {
         paused: scene?.runtime.getRun()?.worldClock.pauseOwners,
-        destination: scene?.destination,
+        destination: scene?.destination, zone: scene?.model.zone, positionPx: scene?.project(scene.model.position),
+        warehouse: scene?.model.warehouse, observed: scene?.model.progress.directlyObserved,
+        stance: scene?.model.tactical, clock: scene?.runtime.getRun()?.worldClock.currentMinute,
         position: scene?.model.position,
         feedback: scene?.model.feedback,
         phase: scene?.model.phase, suspicion: scene?.model.suspicion, elapsed: scene?.model.elapsed,
@@ -674,6 +896,7 @@ async function play(browser, route) {
     throw new Error(route + ' / ' + step + ': ' + error.stack + '\n' + JSON.stringify({ state, errors }));
   } finally {
     await context.close();
+    if (videoDir) console.log('Raw recording', await page.video().path());
   }
 }
 

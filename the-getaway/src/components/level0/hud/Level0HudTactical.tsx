@@ -11,6 +11,8 @@ export interface Level0HudTacticalProps {
   aimingDistraction: boolean;
   /** Locker extraction or terminal access holds both hands: the umbrella stays folded. */
   handsBusy: boolean;
+  /** Indoors there is no rain: the umbrella stays folded and its slot is disabled. */
+  inWarehouse?: boolean;
   onCommand: (command: TacticalCommand) => void;
 }
 
@@ -26,6 +28,7 @@ interface TacticalSlot {
   disabled: boolean;
   command: TacticalCommand;
   inCover?: boolean;
+  indoors?: boolean;
 }
 
 // 14px monochrome glyphs; colour follows the button text, as in the actions dock.
@@ -58,6 +61,7 @@ const Level0HudTactical = ({
   tactical,
   aimingDistraction,
   handsBusy,
+  inWarehouse = false,
   onCommand,
 }: Level0HudTacticalProps) => {
   const sneakLabel = tactical.inCover
@@ -83,8 +87,9 @@ const Level0HudTactical = ({
       keycap: '1',
       shortcut: '1',
       pressed: tactical.umbrellaOpen,
-      disabled: disabled || !tactical.umbrellaOwned || handsBusy,
+      disabled: disabled || !tactical.umbrellaOwned || handsBusy || inWarehouse,
       command: 'toggle-umbrella',
+      indoors: inWarehouse,
     },
     {
       id: 'distract',
@@ -114,6 +119,7 @@ const Level0HudTactical = ({
           aria-keyshortcuts={slot.shortcut}
           data-testid={`level0-tactical-${slot.id}`}
           data-in-cover={slot.inCover ? 'true' : undefined}
+          data-indoors={slot.indoors ? 'true' : undefined}
           disabled={slot.disabled}
           onClick={() => onCommand(slot.command)}
         >

@@ -106,7 +106,7 @@ const createNoiseBuffer = (context: BaseAudioContext, seconds: number): AudioBuf
 
 const buildEmitterVoice = (
   context: BaseAudioContext,
-  id: AmbienceEmitterId,
+  id: AmbienceEmitterId | 'warehouse',
   destination: AudioNode
 ): EmitterNodes => {
   const input = context.createGain();
@@ -163,7 +163,10 @@ const buildEmitterVoice = (
     sources.push(oscillator);
   };
 
-  if (id === 'ambience.restaurant') {
+  if (id === 'warehouse') {
+    addNoise(420, .18);
+    addTone(100, .24, 'triangle');
+  } else if (id === 'ambience.restaurant') {
     addNoise(900, 0.55);
     addTone(196, 0.1, 'sine', 0.35);
     addTone(247, 0.07, 'sine', 0.22);
@@ -197,6 +200,8 @@ export interface AmbienceFrameInput {
   stage: StreetStage;
   paused: boolean;
   inSafehouse?: boolean;
+  inWarehouse?: boolean;
+  warehouseBlackout?: boolean;
   needle: { x: number; y: number } | null;
   emitters: Array<{ id: AmbienceEmitterId; x: number; y: number; radius: number }>;
 }
@@ -205,7 +210,7 @@ export class Level0ThresholdAmbience {
   private musicStartedAt: number | null = null;
   private rainCutoff = 18000;
 
-  private voices = new Map<AmbienceEmitterId, EmitterNodes>();
+  private voices = new Map<AmbienceEmitterId | 'warehouse', EmitterNodes>();
 
   private disposed = false;
   private loops = new Map<StreetLoopId, StreetLoop>();
@@ -256,8 +261,12 @@ export class Level0ThresholdAmbience {
     if (!output || output.context.state !== 'running') return;
 
     const duck = input.paused ? PAUSED_DUCK : 1;
-    this.updateLoop(output, 'rain-street', input.inSafehouse ? .18 : .27 * duck);
-    const cutoff = input.inSafehouse ? 520 : 18000;
+    const indoors = Boolean(input.inWarehouse);
+    const rainLevel = indoors ? .14 * duck : input.inSafehouse ? .18 : .27 * duck;
+    this.updateLoop(output, 'rain-street', rainLevel);
+    if (indoors && !this.voices.has('warehouse')) this.voices.set('warehouse', buildEmitterVoice(output.context, 'warehouse', output));
+    this.voices.get('warehouse')?.gain.gain.setTargetAtTime(indoors && !input.warehouseBlackout ? .065 * duck : 0, output.context.currentTime, .14);
+    const cutoff = indoors || input.inSafehouse ? 520 : 18000;
     const rainFilter = this.loops.get('rain-street')?.filter;
     if (rainFilter && cutoff !== this.rainCutoff) {
       rainFilter.frequency.setTargetAtTime(cutoff, output.context.currentTime, .25);
@@ -270,7 +279,7 @@ export class Level0ThresholdAmbience {
     const musicDuck = input.paused ? .5 : 1;
     this.updateLoop(output, 'music-night', input.inSafehouse ? .22 : .18 * musicDuck);
     this.updateLoop(output, 'music-tension', input.inSafehouse ? 0 : tension * musicDuck);
-    const drone = input.inSafehouse ? null : input.needle;
+    const drone = indoors || input.inSafehouse ? null : input.needle;
     const distance = drone ? Math.hypot(drone.x - input.playerX, drone.y - input.playerY) : Infinity;
     // Screen-right is the sum of both isometric ground axes.
     const balance = drone ? Math.max(-1, Math.min(1, (drone.x - input.playerX + drone.y - input.playerY) / 8)) : 0;
@@ -294,7 +303,7 @@ export class Level0ThresholdAmbience {
           distance,
           radius: emitter.radius,
           stage: input.stage,
-        }) * duck * MASTER_AMBIENCE_VOLUME;
+        }) * (indoors ? 0 : duck) * MASTER_AMBIENCE_VOLUME;
       const now = output.context.currentTime;
       voice.gain.gain.setTargetAtTime(gain, now, 0.12);
       voice.pan.pan.setTargetAtTime(computeAmbiencePan(input.playerX, emitter.x), now, 0.2);

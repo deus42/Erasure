@@ -4,8 +4,11 @@ import { resolveLevel0StageCopy, type Level0StageCopy } from '../city/streetMome
 import type { Level0RunState } from '../runtime/types';
 import { EVENING, level0Available, level0ContactPassed } from './eveningTimetable';
 
-/** Ids of the places the current step points at (V3 marks them in amber). */
-export type Level0StepTargetId = 'lira' | 'brant' | 'naila' | 'safehouse' | 'gate' | 'hidzu';
+/** Ids of the places the current step points at (V3 marks them in amber). Device ids match `DEVICE_NAMES`. */
+export type Level0StepTargetId =
+  | 'lira' | 'brant' | 'naila' | 'safehouse' | 'gate' | 'hidzu'
+  | 'warehouse_public' | 'warehouse_service' | 'cache' | 'exit_emergency' | 'exit_public'
+  | 'hide.service_recess';
 
 export interface Level0CurrentStep {
   number: 1 | 2 | 3 | 4 | 5;
@@ -53,17 +56,29 @@ const ROWS = {
     hint: { en: "Use {courier}'s delivery protocol at the gate.", uk: 'Скористайтеся протоколом доставки {courierGen} на посту.' },
     targets: ['gate'],
   },
-  recoverCase: {
+  enterWarehouse: {
     number: 3,
-    title: { en: 'Take the insulin box from the locker', uk: 'Заберіть коробку з інсуліном із шафки' },
-    hint: { en: 'Ban’s name holds until you leave the yard.', uk: 'Ім’я Бана діє, доки ви не вийдете з двору.' },
-    targets: ['hidzu'],
+    title: { en: 'Enter HIDZU Warehouse', uk: 'Увійдіть на склад HIDZU' },
+    hint: { en: 'Cross the open gate and step into the receiving bay.', uk: 'Перетніть відкритий пост і зайдіть у ворота приймання.' },
+    targets: ['warehouse_public'],
   },
-  serviceSide: {
+  serviceHatch: {
     number: 3,
-    title: { en: 'Get in through the service side', uk: 'Пройдіть зі службового боку' },
-    hint: { en: "Naila's camera map shows the gap behind the screen.", uk: 'Схема камер Найли показує щілину за екраном.' },
-    targets: ['hidzu'],
+    title: { en: 'Enter via the service hatch', uk: 'Пройдіть на склад службовим входом' },
+    hint: { en: 'Behind the guard booth. Slip past when the patrol turns away.', uk: 'Люк за будкою охорони. Прослизніть, коли патруль відвернеться.' },
+    targets: ['warehouse_service'],
+  },
+  takeFromCooler: {
+    number: 3,
+    title: { en: 'Take Lot 041 insulin from the cooler', uk: 'Заберіть інсулін із холодильника (Партія 041)' },
+    hint: { en: 'Use racks for cover (Shift), toss a token (2), or trip the breaker.', uk: 'Ховайтеся за стелажами (Shift), киньте жетон (2) або вимкніть щиток.' },
+    targets: ['cache'],
+  },
+  leaveWarehouse: {
+    number: 4,
+    title: { en: 'Leave the warehouse with the box', uk: 'Вийдіть зі складу з коробкою' },
+    hint: { en: 'Emergency EXIT on the left leads to the alley; the bay door to the gate.', uk: 'Аварійний EXIT ліворуч — у провулок, ворота — на пост.' },
+    targets: ['exit_emergency'],
   },
   approach: {
     number: 3,
@@ -80,19 +95,38 @@ const ROWS = {
   tracedAtLocker: {
     number: 3,
     title: LEVEL0_DIALOGUE_COPY['identity.trace.locker'],
-    hint: { en: '', uk: '' },
+    hint: LEVEL0_DIALOGUE_COPY['identity.trace.hint'],
     targets: ['hidzu'],
+  },
+  tracedInWarehouse: {
+    number: 3,
+    title: LEVEL0_DIALOGUE_COPY['identity.trace.locker'],
+    hint: LEVEL0_DIALOGUE_COPY['identity.trace.hint'],
+    targets: ['cache'],
   },
   traceChoice: {
     number: 4,
     title: LEVEL0_DIALOGUE_COPY['identity.trace.choice'],
-    hint: { en: '', uk: '' },
+    hint: LEVEL0_DIALOGUE_COPY['identity.trace.hint'],
     targets: [],
+  },
+  // Indoors the bay door is the way back to the booth and its terminal.
+  traceChoiceInWarehouse: {
+    number: 4,
+    title: LEVEL0_DIALOGUE_COPY['identity.trace.choice'],
+    hint: LEVEL0_DIALOGUE_COPY['identity.trace.hint'],
+    targets: ['exit_public'],
+  },
+  loseAttention: {
+    number: 4,
+    title: { en: 'Lose security attention before meeting Lira', uk: 'Скиньте увагу охорони перед зустріччю з Лірою' },
+    hint: { en: 'Hide in cover (Shift) and wait. Lira won’t take the box while you’re hunted.', uk: 'Сховайтеся в укритті (Shift) й перечекайте. Поки вас шукають, Ліра коробку не візьме.' },
+    targets: ['hide.service_recess'],
   },
   bringCase: {
     number: 4,
     title: { en: 'Bring the box to Lira', uk: 'Віднесіть коробку Лірі' },
-    hint: { en: 'Stay out of sight on the way back.', uk: 'Тримайтеся поза увагою дорогою назад.' },
+    hint: { en: 'Lira waits by the lamp at the crossing.', uk: 'Ліра чекає біля ліхтаря на переході.' },
     targets: ['lira'],
   },
   validateRoute: {
@@ -117,13 +151,17 @@ const selectRow = (run: Level0RunState): StepRow => {
   const naila = level0ContactPassed(run, 'naila');
 
   if (!op?.accepted) return ROWS.meetLira;
-  if (op.borrowedNameState === 'traced_to_ban' && isHidzuRestrictedPoint(run.player.position)) {
-    return op.medkits ? ROWS.traceChoice : ROWS.tracedAtLocker;
+  // Warehouse coordinates are a separate plane: never test them against street zones.
+  const indoors = run.hidzuEpisode?.zone === 'warehouse';
+  if (op.borrowedNameState === 'traced_to_ban') {
+    if (indoors) return op.medkits ? ROWS.traceChoiceInWarehouse : ROWS.tracedInWarehouse;
+    if (isHidzuRestrictedPoint(run.player.position)) return op.medkits ? ROWS.traceChoice : ROWS.tracedAtLocker;
   }
+  if (indoors) return op.medkits ? ROWS.leaveWarehouse : ROWS.takeFromCooler;
   if (!op.medkits) {
-    if (op.publicAuthorized) return ROWS.recoverCase;
+    if (op.publicAuthorized) return ROWS.enterWarehouse;
     if (courier && level0Available('route.public_check', minute)) return ROWS.gateCheck;
-    if (naila && level0Available('route.service_gap', minute)) return ROWS.serviceSide;
+    if (naila && level0Available('route.service_gap', minute)) return ROWS.serviceHatch;
     if (!courier && !naila) {
       if (level0Available('contact.brant', minute)) return ROWS.findWayIn;
       if (level0Available('contact.naila', minute)) return ROWS.talkToNaila;
@@ -132,7 +170,12 @@ const selectRow = (run: Level0RunState): StepRow => {
     if (level0Available('route.service_gap', minute)) return ROWS.serviceWithoutMap;
     return ROWS.noContactLeft;
   }
-  if (!run.completion.medkitsReturned) return ROWS.bringCase;
+  if (!run.completion.medkitsReturned) {
+    if (run.surveillance.level === 'clear') return ROWS.bringCase;
+    // Point at the cover only once the player has found it.
+    return run.mapKnowledge.discoveredLocationIds.includes('hide.service_recess')
+      ? ROWS.loseAttention : { ...ROWS.loseAttention, targets: [] };
+  }
   if (!run.completion.transitValidated) return ROWS.validateRoute;
   return ROWS.complete;
 };

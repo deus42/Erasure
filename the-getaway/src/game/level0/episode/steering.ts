@@ -1,4 +1,5 @@
-import { AUGUST_FOOTPRINTS, inAlleyCover } from './augustGeometry';
+import { inAlleyCover } from './augustGeometry';
+import { getZoneGeometry, type EpisodeZoneId } from './zoneRegistry';
 import type { WorldPoint, WorldPolygon } from '../layout/types';
 
 export type PlayerStance = 'walk' | 'sneak';
@@ -90,21 +91,12 @@ export function moveWithPolygonSlide(origin: WorldPoint, velocity: WorldPoint, s
   return best;
 }
 
-const coverIds = new Set(['guard-booth', 'blue-kiosk', 'shelter', 'cafe-tables', 'west-fence', 'east-fence']);
-const coverFootprints = AUGUST_FOOTPRINTS.filter(({ id }) => coverIds.has(id)).map(({ polygon }) => ({
-  polygon,
-  center: {
-    x: polygon.reduce((sum, p) => sum + p.x, 0) / polygon.length,
-    y: polygon.reduce((sum, p) => sum + p.y, 0) / polygon.length,
-  },
-}));
-
 export function isPointInTacticalCover(player: WorldPoint, stance: PlayerStance,
-  observers: readonly WorldPoint[], sightDistance: SightDistance): boolean {
+  observers: readonly WorldPoint[], sightDistance: SightDistance, zone: EpisodeZoneId = 'street'): boolean {
   if (stance !== 'sneak' || !observers.length) return false;
-  const nearby = coverFootprints.filter(({ polygon }) => polygon.some((a, i) =>
+  const nearby = getZoneGeometry(zone).cover.filter(({ polygon }) => polygon.some((a, i) =>
     edgeDistanceSquared(player, a, polygon[(i + 1) % polygon.length]) <= COVER_EDGE_DISTANCE ** 2));
-  if (!nearby.length && !inAlleyCover(player)) return false;
+  if (!nearby.length && !(zone === 'street' && inAlleyCover(player))) return false;
 
   let nearest = observers[0], closest = Infinity;
   for (const observer of observers) {
