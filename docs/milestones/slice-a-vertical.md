@@ -1,6 +1,6 @@
 # Slice A — Full Vertical Slice (`A0 → A1 → A2 → A3`)
 
-Status: Active (approved by Deus 2026-12-02: «all recommended» on Q1–Q5)  
+Status: Complete (checkpoint committed locally as `4559c17e` on 2026-12-06; superseded by [Slice B](slice-b-elevation.md) for demo elevation and final title lock)
 Baseline: `demo-0.2` (`e82ac696`)  
 Spec: [docs/superpowers/specs/2026-12-02-slice-a-vertical-design.md](../superpowers/specs/2026-12-02-slice-a-vertical-design.md)
 
@@ -28,11 +28,11 @@ Spec: [docs/superpowers/specs/2026-12-02-slice-a-vertical-design.md](../superpow
   - [x] Direct in-world actions on physical devices (camera terminal, breaker panel, insulin cooler/locker — immediate hold/action without modal dialogue wrappers) + visual carried-case state on hero/HUD.
   - [x] Street & HUD clarity fixes: render `step.hint` cleanly under Goal plate, cap overlapping world label clutter, clearly signpost public gate vs service hatch entrances, prevent accidental one-step Ban pass revocation, and clearly cue cover recovery when Lira blocks handoff under alert.
   - [x] Smooth zone transitions (`camera.fadeOut`/`fadeIn`, zero WebGL remount), indoor audio (low-pass rain, fluorescent hum, dry concrete steps) & lighting, breaker distraction (8 s storekeeper lure + section blackout), cross-zone alarm spill on emergency exit, `persistence.ts` v3 zone backfill, expanded `playcheck.mjs`, live A2 gate + fresh `72.32 s` Ukrainian walkthrough video (`output/review/2026-12-03-slice-a2/playthrough-uk.mp4`).
-- [ ] **A3 — Interactive Reconciliation board, hero action sprites, SFX & final title.** *(Built, 5/5 verified, reviewed & published at `https://untagged.exmachina/review/2026-12-03-slice-a3/`, uncommitted above `9252b98d` alongside the Vonnegut voice rewrite; awaiting Deus's gate acceptance, final title pick, and local commit permission.)*
-  - [x] Interactive 2-contradiction (+ optional Cold Iron bonus) pairing board in `Level0ReconciliationPanel.tsx` / `.css` (SVG Bezier links `0.000 px` pin error, dry EN/UK George feedback, tactile `Discrepancy logged` stamp, sole `Escape` owner).
+- [x] **A3 — Interactive Reconciliation board, hero action sprites, SFX & burner-phone polish.** *(Committed locally on `main` as `4559c17e` on 2026-12-06 with Deus's permission, no push; final title lock beyond preview `ERAS` and 6-pillar elevation carried forward into [docs/milestones/slice-b-elevation.md](slice-b-elevation.md).)*
+  - [x] Interactive 2-contradiction (+ optional Cold Iron bonus) pairing board in `Level0ReconciliationPanel.tsx` / `.css` (SVG Bezier links `0.000 px` pin error, dry EN/UK feedback, tactile `Discrepancy logged` stamp, sole `Escape` owner).
   - [x] Dedicated hero crouch/sneak (`182 px`) and interact/hack (`200 px`) frames in `art/sprites/untagged-cast/` & `the-getaway/public/characters/untagged-cast/hero.png` (`1024×1280`, 20 frames, 0 magenta rim) + `spriteManifest.ts` + scene wiring (replacing `scaleY * 0.90`).
   - [x] Remaining SFX (`paper-stamp.mp3`, `0.30 s`) + background-tab audio auto-pause (`visibilitychange` → `AudioContext.suspend()`) + breaker spark/flicker & cooler frost-cyan pulse + active-device static marker suppression + tightened UK `loseAttention` hint (58 chars).
-  - [ ] Deus's A3 gate acceptance + final title selection locked in `src/content/brand.ts` & `index.html` + approved local commit.
+  - [x] Post-feedback declutter, hologram orb removal, unnamed burner Phone (`phone.png`) + `ERAS` live preview + phone toast priority fix; committed as `4559c17e` (final title lock deferred to `Slice B · B3`).
 
 ## Progress Log
 
