@@ -5,7 +5,7 @@ export type Level0FeedbackCue =
 const SAMPLES = [
   'rain-street', 'drone-hum', 'footstep-wet-1', 'footstep-wet-2', 'footstep-wet-3',
   'footstep-dry-1', 'footstep-dry-2', 'footstep-dry-3', 'breaker-clunk', 'door-transition',
-  'umbrella-open', 'token-clink', 'latch-tick', 'latch-open', 'alert-camera', 'stage-chime', 'music-night', 'music-tension',
+  'umbrella-open', 'token-clink', 'latch-tick', 'latch-open', 'paper-stamp', 'alert-camera', 'stage-chime', 'music-night', 'music-tension',
 ] as const;
 export type Level0Sample = typeof SAMPLES[number];
 
@@ -13,6 +13,7 @@ let context: AudioContext | null = null;
 let output: GainNode | null = null;
 const buffers = new Map<Level0Sample, AudioBuffer>();
 let listening = false;
+let resumeOnVisible = false;
 const MUTE_KEY = 'untagged-audio-muted';
 
 function readStoredMute(fallback: boolean): boolean {
@@ -40,6 +41,9 @@ export function setLevel0AudioMuted(next: boolean): void {
     gain.linearRampToValueAtTime(next ? 0 : 1, now + .08);
   }
   muted = next;
+  if (!muted && context?.state === 'suspended' && (typeof document === 'undefined' || !document.hidden)) {
+    void context.resume().catch(() => {});
+  }
   try {
     window.localStorage.setItem(MUTE_KEY, next ? '1' : '0');
   } catch {
@@ -70,6 +74,10 @@ async function loadSample(audio: AudioContext, id: Level0Sample): Promise<void> 
 
 function unlockAudio(): void {
   if (!window.AudioContext) return;
+  if (typeof document !== 'undefined' && document.hidden) {
+    if (context) resumeOnVisible = !muted;
+    return;
+  }
   try {
     if (!context) {
       context = new AudioContext();
@@ -78,7 +86,7 @@ function unlockAudio(): void {
       output.connect(context.destination);
       for (const id of SAMPLES) void loadSample(context, id);
     }
-    if (context.state !== 'running') void context.resume().catch(() => {});
+    if (!muted && context.state !== 'running') void context.resume().catch(() => {});
   } catch {
     // Keep the next genuine gesture eligible to unlock playback.
   }
@@ -89,6 +97,16 @@ export function primeLevel0AudioCues(): void {
   if (typeof window === 'undefined' || listening) return;
   listening = true;
   muted = readStoredMute(muted);
+  document.addEventListener('visibilitychange', () => {
+    if (!context) return;
+    if (document.hidden && context.state === 'running') {
+      resumeOnVisible = true;
+      void context.suspend().catch(() => {});
+    } else if (!document.hidden && resumeOnVisible) {
+      resumeOnVisible = false;
+      if (!muted) void context.resume().catch(() => {});
+    }
+  });
   window.addEventListener('level0:audio-mute', (event) => {
     const next = (event as CustomEvent<unknown>).detail;
     if (typeof next === 'boolean') setLevel0AudioMuted(next);

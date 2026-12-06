@@ -1,4 +1,5 @@
-/* Slice step 7: the reconciliation over the safehouse room — Lira's paper receipt against the warehouse's cold extract. */
+/* Slice step 7: the reconciliation board over the safehouse room — Lira's paper receipt against the warehouse's cold extract,
+   each lie pinned to the line that denies it. */
 .level0-reconcile__scrim {
   position: absolute;
   z-index: 46;
@@ -13,14 +14,16 @@
   --reconcile-ink-soft: color-mix(in srgb, var(--ink-void) 70%, var(--reconcile-paper));
   --reconcile-terminal: color-mix(in srgb, var(--ui-george) 6%, var(--ink-void));
   --reconcile-lock: var(--ui-amber);
+  --reconcile-pad: max(14px, calc(var(--hud-u) * 22));
+  --reconcile-ease: cubic-bezier(0.23, 1, 0.32, 1);
   position: absolute;
   z-index: 47;
   top: 50%;
   left: 50%;
   display: flex;
   flex-direction: column;
-  gap: max(12px, calc(var(--hud-u) * 20));
-  width: min(max(640px, calc(var(--hud-u) * 1040)), calc(100vw - 32px));
+  gap: max(10px, calc(var(--hud-u) * 16));
+  width: min(max(720px, calc(var(--hud-u) * 1120)), calc(100vw - 32px));
   max-height: calc(100vh - 32px);
   box-sizing: border-box;
   padding: max(16px, calc(var(--hud-u) * 26)) max(18px, calc(var(--hud-u) * 30));
@@ -52,28 +55,84 @@
   font: 400 max(18px, calc(var(--hud-u) * 26)) / 1.15 var(--ui-serif);
 }
 
-.level0-reconcile__head span {
+.level0-reconcile__meta {
+  display: flex;
+  align-items: baseline;
+  gap: max(10px, calc(var(--hud-u) * 16));
   color: var(--ui-muted);
   font: 500 max(11px, calc(var(--hud-u) * 13)) / 1 var(--ui-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.06em;
+  white-space: nowrap;
 }
 
-.level0-reconcile__cards {
+.level0-reconcile__progress {
+  padding-right: max(10px, calc(var(--hud-u) * 16));
+  border-right: 1px solid var(--ui-line);
+  color: var(--ui-text-soft);
+}
+
+.level0-reconcile__progress[data-ready='true'] {
+  color: var(--ui-amber);
+}
+
+/* George's dry running commentary: one line, a cyan rule, no box. */
+.level0-reconcile__feedback {
+  display: flex;
+  align-items: baseline;
+  gap: max(10px, calc(var(--hud-u) * 14));
+  min-height: 1.35em;
+  margin: 0;
+  padding-left: max(10px, calc(var(--hud-u) * 14));
+  border-left: 2px solid var(--ui-george);
+  color: var(--ui-text-soft);
+  font: italic 400 max(13px, calc(var(--hud-u) * 16)) / 1.35 var(--ui-serif);
+}
+
+.level0-reconcile__speaker {
+  flex: none;
+  color: var(--ui-george);
+  font: 500 max(10px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
+  font-style: normal;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* The board: two documents and an open gutter; rows line up across both papers. */
+.level0-reconcile__board {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: stretch;
-  gap: max(10px, calc(var(--hud-u) * 18));
+  grid-template-columns: minmax(0, 1fr) clamp(56px, 6vw, 96px) minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  row-gap: 0;
+}
+
+.level0-reconcile__board[data-coldiron='true'] {
+  grid-template-rows: auto auto auto auto;
 }
 
 .level0-reconcile__card {
-  display: flex;
-  flex-direction: column;
-  gap: max(6px, calc(var(--hud-u) * 10));
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: subgrid;
+  row-gap: 0;
   min-width: 0;
   margin: 0;
-  padding: max(14px, calc(var(--hud-u) * 22));
+  padding: var(--reconcile-pad);
   border-radius: var(--hud-radius);
+}
+
+.level0-reconcile__card--receipt {
+  grid-column: 1;
+}
+
+.level0-reconcile__card--extract {
+  grid-column: 3;
+}
+
+.level0-reconcile__gutter {
+  grid-column: 2;
+  grid-row: 1 / -1;
 }
 
 .level0-reconcile__card p {
@@ -87,7 +146,7 @@
   background: var(--reconcile-paper);
   box-shadow: 0 calc(var(--hud-u) * 8) calc(var(--hud-u) * 24) color-mix(in srgb, var(--ui-black) 40%, transparent);
   color: var(--reconcile-ink);
-  transform: rotate(-0.6deg);
+  transform: rotate(-0.5deg);
 }
 
 /* Cold HIDZU: the warehouse extract. */
@@ -99,6 +158,7 @@
 }
 
 .level0-reconcile__kicker {
+  padding-bottom: max(8px, calc(var(--hud-u) * 12));
   font: 500 max(11px, calc(var(--hud-u) * 12)) / 1.1 var(--ui-mono);
   letter-spacing: 0.12em;
 }
@@ -111,14 +171,115 @@
   color: var(--ui-george);
 }
 
+/* One selectable line of evidence, edge to edge across its card, hairline above. */
+.level0-runtime .level0-reconcile__field {
+  --field-rule: transparent;
+  --field-tint: transparent;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: max(3px, calc(var(--hud-u) * 5));
+  min-width: 0;
+  min-height: 0;
+  margin: 0 calc(var(--reconcile-pad) * -1);
+  padding: max(9px, calc(var(--hud-u) * 13)) var(--reconcile-pad);
+  border: 0;
+  border-top: 1px solid var(--field-divider);
+  border-radius: 0;
+  background: var(--field-tint);
+  box-shadow: inset 2px 0 0 var(--field-rule);
+  color: inherit;
+  font: inherit;
+  letter-spacing: 0;
+  text-align: left;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.level0-reconcile__card--receipt .level0-reconcile__field {
+  --field-divider: color-mix(in srgb, var(--reconcile-ink) 16%, transparent);
+  --field-hover: color-mix(in srgb, var(--reconcile-ink) 6%, transparent);
+  --field-pick: color-mix(in srgb, var(--ui-amber) 26%, transparent);
+  --pin-ring: color-mix(in srgb, var(--reconcile-ink) 45%, var(--reconcile-paper));
+}
+
+.level0-reconcile__card--extract .level0-reconcile__field {
+  --field-divider: var(--ui-george-line);
+  --field-hover: color-mix(in srgb, var(--ui-george) 7%, transparent);
+  --field-pick: color-mix(in srgb, var(--ui-amber) 14%, transparent);
+  --pin-ring: var(--ui-george-line);
+}
+
+.level0-runtime .level0-reconcile__field:focus-visible {
+  outline: 1px solid var(--ui-amber);
+  outline-offset: -1px;
+}
+
+.level0-reconcile__field[data-selected='true'] {
+  --field-rule: var(--ui-amber);
+  --field-tint: var(--field-pick);
+}
+
+.level0-reconcile__field[data-linked='true'] {
+  --field-rule: var(--reconcile-lock);
+  cursor: default;
+}
+
+.level0-reconcile__field--coldiron[data-linked='true'] {
+  --field-rule: var(--ui-george);
+}
+
+.level0-reconcile__field[data-mismatch='true'] {
+  --field-rule: var(--ui-danger);
+  --field-tint: color-mix(in srgb, var(--ui-danger) 14%, transparent);
+  animation: level0-reconcile-shake 360ms var(--reconcile-ease);
+}
+
+/* The anchor pin on each card's inner edge, where a link line lands. */
+.level0-reconcile__pin {
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--pin-ring);
+  border-radius: 50%;
+  background: var(--ink-void);
+  transform: translate(0, -50%);
+  transition: background-color 160ms var(--reconcile-ease), border-color 160ms var(--reconcile-ease), transform 160ms var(--reconcile-ease);
+}
+
+.level0-reconcile__card--receipt .level0-reconcile__pin {
+  right: -5px;
+  background: var(--reconcile-paper);
+}
+
+.level0-reconcile__card--extract .level0-reconcile__pin {
+  left: -5px;
+  background: var(--reconcile-terminal);
+}
+
+.level0-reconcile__field[data-selected='true'] .level0-reconcile__pin {
+  border-color: var(--ui-amber);
+  background: var(--ui-amber);
+  transform: translate(0, -50%) scale(1.25);
+}
+
+.level0-reconcile__field[data-linked='true'] .level0-reconcile__pin {
+  border-color: var(--reconcile-lock);
+  background: var(--reconcile-lock);
+}
+
+.level0-reconcile__field--coldiron[data-linked='true'] .level0-reconcile__pin {
+  border-color: var(--ui-george);
+  background: var(--ui-george);
+}
+
 .level0-reconcile__lot {
-  align-self: flex-start;
-  padding: max(3px, calc(var(--hud-u) * 4)) max(6px, calc(var(--hud-u) * 8));
-  border-radius: var(--hud-radius);
-  font: 500 max(18px, calc(var(--hud-u) * 30)) / 1.1 var(--ui-mono);
+  font: 500 max(17px, calc(var(--hud-u) * 28)) / 1.1 var(--ui-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
-  transition: background-color 400ms ease, box-shadow 400ms ease, color 400ms ease;
 }
 
 .level0-reconcile__card--receipt .level0-reconcile__lot {
@@ -129,59 +290,101 @@
   color: var(--ui-text);
 }
 
-.level0-reconcile__detail {
-  font-size: max(12px, calc(var(--hud-u) * 15));
-  line-height: 1.4;
+.level0-reconcile__primary {
+  font-size: max(13px, calc(var(--hud-u) * 16));
+  line-height: 1.3;
 }
 
-.level0-reconcile__card--receipt .level0-reconcile__detail {
+.level0-reconcile__card--receipt .level0-reconcile__primary {
   font-family: var(--ui-serif);
 }
 
-.level0-reconcile__card--extract .level0-reconcile__detail {
-  color: var(--ui-text-soft);
-  font-size: max(11px, calc(var(--hud-u) * 14));
+.level0-reconcile__card--extract .level0-reconcile__primary {
+  color: var(--ui-text);
+  font-size: max(12px, calc(var(--hud-u) * 15));
 }
 
-.level0-reconcile__chip {
-  align-self: flex-start;
-  padding: 3px 7px;
-  border: 1px solid var(--ui-amber-line);
-  border-radius: var(--hud-radius);
-  color: var(--ui-amber);
-  font: 500 max(11px, calc(var(--hud-u) * 12)) / 1.2 var(--ui-mono);
-}
-
-.level0-reconcile__card .level0-reconcile__sign {
-  margin-top: auto;
-  padding-top: max(8px, calc(var(--hud-u) * 10));
-  border-top: 1px dashed color-mix(in srgb, var(--reconcile-ink) 25%, transparent);
-  color: var(--reconcile-ink-soft);
-  font: italic 400 max(12px, calc(var(--hud-u) * 14)) / 1.3 var(--ui-serif);
-}
-
-.level0-reconcile__card .level0-reconcile__query {
-  margin-top: auto;
-  padding-top: max(8px, calc(var(--hud-u) * 10));
-  border-top: 1px dashed var(--ui-george-line);
-  color: var(--ui-muted);
+.level0-reconcile__sub {
   font: 500 max(11px, calc(var(--hud-u) * 12)) / 1.35 var(--ui-mono);
 }
 
-.level0-reconcile__versus {
-  align-self: center;
+.level0-reconcile__card--receipt .level0-reconcile__sub {
+  color: var(--reconcile-ink-soft);
+}
+
+.level0-reconcile__card--receipt .level0-reconcile__sub--sign {
+  font: italic 400 max(12px, calc(var(--hud-u) * 14)) / 1.3 var(--ui-serif);
+}
+
+.level0-reconcile__card--extract .level0-reconcile__sub {
+  color: var(--ui-muted);
+}
+
+/* The link layer sits over the whole board and never takes a click. */
+.level0-reconcile__svg {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.level0-reconcile__link {
+  --link-color: var(--ui-amber);
+}
+
+.level0-reconcile__link--bonus {
+  --link-color: var(--ui-george);
+}
+
+.level0-reconcile__line {
+  fill: none;
+  stroke: var(--link-color);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: level0-reconcile-draw 240ms var(--reconcile-ease);
+}
+
+.level0-reconcile__badge {
+  fill: var(--ink-void);
+  stroke: var(--link-color);
+  stroke-width: 1.5;
+}
+
+.level0-reconcile__badge-mark {
+  fill: var(--link-color);
+  font: 500 13px / 1 var(--ui-mono);
+}
+
+/* The ink stamp: double-ruled, slightly skewed, slammed onto the sheet. */
+.level0-reconcile__stamp {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-6deg);
+}
+
+.level0-reconcile__stamp span {
+  display: block;
+  padding: max(8px, calc(var(--hud-u) * 12)) max(16px, calc(var(--hud-u) * 26));
+  border: 3px double var(--ui-amber);
+  outline: 1px solid var(--ui-amber-line);
+  outline-offset: 3px;
+  background: color-mix(in srgb, var(--ink-void) 72%, transparent);
   color: var(--ui-amber);
-  font: 400 max(22px, calc(var(--hud-u) * 36)) / 1 var(--ui-serif);
+  font: 600 max(18px, calc(var(--hud-u) * 30)) / 1 var(--ui-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: level0-reconcile-stamp 160ms var(--reconcile-ease);
 }
 
-/* The lock-in: both lot numbers light up together before the ending takes over. */
-.level0-reconcile[data-locking='true'] .level0-reconcile__lot {
-  background: color-mix(in srgb, var(--reconcile-lock) 30%, transparent);
-  box-shadow: 0 0 0 1px var(--reconcile-lock);
-}
-
-.level0-reconcile[data-locking='true'] .level0-reconcile__versus {
-  color: var(--ui-text);
+.level0-reconcile[data-locking='true'] .level0-reconcile__card {
+  filter: saturate(0.7);
 }
 
 .level0-reconcile__foot {
@@ -213,7 +416,8 @@
 }
 
 .level0-runtime .level0-reconcile__expose:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
+  cursor: default;
 }
 
 .level0-reconcile__reason {
@@ -254,12 +458,18 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .level0-runtime .level0-reconcile__field,
   .level0-runtime .level0-reconcile__expose,
   .level0-runtime .level0-reconcile__quiet button {
     transition:
-      color 160ms cubic-bezier(0.23, 1, 0.32, 1),
-      border-color 160ms cubic-bezier(0.23, 1, 0.32, 1),
-      background-color 160ms cubic-bezier(0.23, 1, 0.32, 1);
+      color 160ms var(--reconcile-ease),
+      border-color 160ms var(--reconcile-ease),
+      background-color 160ms var(--reconcile-ease),
+      box-shadow 160ms var(--reconcile-ease);
+  }
+
+  .level0-runtime .level0-reconcile__field:hover:not([data-linked='true'], [data-selected='true'], [aria-disabled='true']) {
+    background: var(--field-hover);
   }
 
   .level0-runtime .level0-reconcile__expose:hover:not(:disabled) {
@@ -276,19 +486,45 @@
 
 /* 1280×720: tighter rhythm so the whole sheet fits without scrolling. */
 .level0-runtime.is-compact .level0-reconcile {
+  --reconcile-pad: 14px;
   gap: 10px;
   padding: 14px 18px;
 }
 
-.level0-runtime.is-compact .level0-reconcile__card {
-  gap: 6px;
-  padding: 12px 14px;
+.level0-runtime.is-compact .level0-reconcile__field {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+@keyframes level0-reconcile-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  45% { transform: translateX(3px); }
+  70% { transform: translateX(-2px); }
+}
+
+@keyframes level0-reconcile-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes level0-reconcile-stamp {
+  from { opacity: 0; transform: scale(1.5); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .level0-reconcile__lot,
+  .level0-reconcile__pin,
+  .level0-runtime .level0-reconcile__field,
   .level0-runtime .level0-reconcile__expose,
   .level0-runtime .level0-reconcile__quiet button {
     transition: none;
+  }
+
+  /* A wrong pair is a colour flash only; lines and the stamp appear without motion. */
+  .level0-reconcile__field[data-mismatch='true'],
+  .level0-reconcile__line,
+  .level0-reconcile__stamp span {
+    animation: none;
   }
 }

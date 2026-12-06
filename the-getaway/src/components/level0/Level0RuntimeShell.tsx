@@ -276,33 +276,33 @@ const FEEDBACK_COPY: Record<string, Level0LocalizedCopy> = {
 // Operation feedback lines whose wording predates Untagged; the shell shows these instead.
 const UNTAGGED_FEEDBACK_COPY: Record<string, Level0LocalizedCopy> = {
   'operation.intro': {
-    en: 'George: Lira is beside the crossing. Hear her out before you go near HIDZU.',
-    uk: 'Джордж: Ліра біля переходу. Вислухай її, перш ніж іти до HIDZU.',
+    en: 'Lira is beside the crossing. Hear her out before you go near HIDZU.',
+    uk: 'Ліра біля переходу. Вислухай її, перш ніж іти до HIDZU.',
   },
   'operation.transit': {
-    en: 'George: Lira gave you her receipt for lot 041. Match it against the warehouse extract at the safehouse before midnight.',
-    uk: 'George: Ліра віддала квитанцію на партію 041. Звір її з витягом складу в сховку до півночі.',
+    en: 'Lira gave you her receipt for lot 041. Match it against the warehouse extract at the safehouse before midnight.',
+    uk: 'Ліра віддала квитанцію на партію 041. Звір її з витягом складу в сховку до півночі.',
   },
   'operation.complete': {
-    en: 'George: Lot 041 is in Lira’s clinic and destroyed in the warehouse ledger. The discrepancy is logged.',
-    uk: 'George: Партія 041 у клініці Ліри й знищена у складській відомості. Розбіжність зафіксовано.',
+    en: 'Lot 041 is in Lira’s clinic and destroyed in the warehouse ledger. The discrepancy is logged.',
+    uk: 'Партія 041 у клініці Ліри й знищена у складській відомості. Розбіжність зафіксовано.',
   },
   'operation.public': {
     en: 'Security: Signed in as Ban. Entry does not authorize removal of seized goods.',
     uk: 'Охорона: Записано як Бан. Вхід не дозволяє забирати конфісковане.',
   },
   'operation.prepare': {
-    en: 'George: Naila waits by the transit shelter; Ban is on the frontage. Speak to either contact or head to the checkpoint.',
-    uk: 'Джордж: Найла біля зупинки, Бан біля фасаду. Поговори з кимось із них або йди до поста.',
+    en: 'Naila waits by the transit shelter; Ban is on the frontage. Speak to either contact or head to the checkpoint.',
+    uk: 'Найла біля зупинки, Бан біля фасаду. Поговори з кимось із них або йди до поста.',
   },
   // Lot 041 now sits in the warehouse cooler, not an outdoor locker.
   'operation.cache_approach': {
-    en: 'George: Get close to the cooler and press E. The camera still sweeps the aisle.',
-    uk: 'Джордж: Підійди до холодильника й натисни E. Камера досі оглядає прохід.',
+    en: 'Get close to the cooler and press E. The camera still sweeps the aisle.',
+    uk: 'Підійди до холодильника й натисни E. Камера досі оглядає прохід.',
   },
   'operation.return': {
-    en: 'George: The box is with you. Lose any attention, then hand it to Lira at the crossing.',
-    uk: 'Джордж: Коробка в тебе. Відірвися від охорони й віднеси її Лірі на перехід.',
+    en: 'The box is with you. Lose any attention, then hand it to Lira at the crossing.',
+    uk: 'Коробка в тебе. Відірвися від охорони й віднеси її Лірі на перехід.',
   },
   'episode.cache': {
     en: 'Lot 041 is in your hands. Get back to Lira at the crossing and stay out of sight.',
@@ -325,16 +325,16 @@ const WAREHOUSE_FEEDBACK_COPY: Record<string, Level0LocalizedCopy> = {
     uk: 'Охоронець тебе помітив. Сховайся за стелажем або вийди найближчими дверима.',
   },
   'episode.searching': {
-    en: 'George: He is checking where he last saw you. Crouch behind a rack and stay low.',
-    uk: 'Джордж: Він перевіряє місце, де бачив тебе востаннє. Пригнися за стелажем.',
+    en: 'He is checking where he last saw you. Crouch behind a rack and stay low.',
+    uk: 'Він перевіряє місце, де бачив тебе востаннє. Пригнися за стелажем.',
   },
   'episode.recovering': {
-    en: 'George: The racks hide you. Hold still while the attention settles.',
-    uk: 'Джордж: За стелажами тебе не видно. Зачекай, поки він заспокоїться.',
+    en: 'The racks hide you. Hold still while the attention settles.',
+    uk: 'За стелажами тебе не видно. Зачекай, поки він заспокоїться.',
   },
   'episode.cover_needed': {
-    en: 'George: He has stopped searching there, but still remembers you. Crouch behind a rack (Shift).',
-    uk: 'Джордж: Він уже не шукає там, але пам’ятає тебе. Пригнися за стелажем (Shift).',
+    en: 'He has stopped searching there, but still remembers you. Crouch behind a rack (Shift).',
+    uk: 'Він уже не шукає там, але пам’ятає тебе. Пригнися за стелажем (Shift).',
   },
   'episode.movement_blocked': {
     en: 'The way is blocked. Pick a clear spot on the floor or go around it with WASD.',
@@ -344,13 +344,13 @@ const WAREHOUSE_FEEDBACK_COPY: Record<string, Level0LocalizedCopy> = {
 
 // The job-accepted line goes stale as the evening moves: contacts leave and the curfew closes the gate.
 const PREPARE_AFTER_BAN_COPY: Level0LocalizedCopy = {
-  en: 'George: Ban has left his post. Naila is still by the bus shelter until 22:00.',
-  uk: 'Джордж: Бан уже пішов. Найла ще біля зупинки до 22:00.',
+  en: 'Ban has left his post. Naila is still by the bus shelter until 22:00.',
+  uk: 'Бан уже пішов. Найла ще біля зупинки до 22:00.',
 };
 
 const PREPARE_AFTER_CURFEW_COPY: Level0LocalizedCopy = {
-  en: 'George: Curfew closed the gate and contacts. Only the service gap behind the booth is open.',
-  uk: 'Джордж: Комендантська зачинила пост і контакти. Лишився службовий прохід за будкою.',
+  en: 'Curfew closed the gate and contacts. Only the service gap behind the booth is open.',
+  uk: 'Комендантська зачинила пост і контакти. Лишився службовий прохід за будкою.',
 };
 
 const timedFeedbackCopy = (feedbackId: string, run: Level0RunState): Level0LocalizedCopy | null => {
@@ -908,7 +908,7 @@ const Level0RuntimeShell = () => {
       .map((event) => {
         const base = describeLevel0ParanoiaEvent(event, ukrainian);
         const georgeLine = run ? getGeorgeThresholdLine(run, event, ukrainian) : null;
-        return georgeLine ? `${base} · George: ${georgeLine}` : base;
+        return georgeLine ? `${base} · ${georgeLine}` : base;
       })
       .join(' · ')
     : runtime.feedbackId
@@ -1118,7 +1118,7 @@ const Level0RuntimeShell = () => {
                 ukrainian={ukrainian}
                 clock={clock}
                 tierLabel={tierLabel}
-                manifestCopied={activeRun.hidzuEpisode?.operation?.evidence === 'manifest_copied'}
+                coldIronEvidence={activeRun.hidzuEpisode?.operation?.evidence ?? 'unknown'}
                 blockedReason={reconcileBlockedReason}
                 onExpose={() => sendOperationChoice('validate')}
                 onOtherActions={() => setReconcileSetAside(true)}

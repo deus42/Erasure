@@ -1,8 +1,7 @@
 /*
- * Block 1, V4b (GDR-DLG-004): every line of the Level 0 conversations, in the
- * voice Deus accepted on 2026-10-21 (docs/specs/block-1/V4-dialogue.md, V4b §6–7).
- * Lines have stable IDs so the dialogue code today and the V4c graph later read
- * the same text. Rule numbers live on chips and costs, never in speech.
+ * Level 0 conversations, phone observations, endings, and UI labels.
+ * 65% Cold Noir / 35% Brautigan-Vonnegut bilingual copy (EN-first -> EN->UA).
+ * Stable IDs preserve dialogue graph and runtime bindings; rules live on chips, not speech.
  */
 export interface Level0DialogueLine {
   en: string;
@@ -12,503 +11,254 @@ export interface Level0DialogueLine {
 const line = (en: string, uk: string): Level0DialogueLine => ({ en, uk });
 
 export const LEVEL0_DIALOGUE_COPY = {
-  'registry.hero': line('UNTAGGED', 'UNTAGGED · БЕЗ ЗАПИСУ'),
-  'registry.borrowed': line('→ BAN', '→ БАН'),
-  'registry.brant': line('Ban · on shift', 'Бан · на зміні'),
-  'registry.lira': line('Lira · revoked', 'Ліра · статус анульовано'),
-  'registry.naila': line('Naila · contractor', 'Найла · підрядник'),
-  'registry.security': line('HIDZU · security', 'HIDZU · охорона'),
-  'registry.commuter': line('Indexed', 'Реєстр · ОК'),
-  'registry.firstTag': line('The camera sees your face, but all it has for a name is UNTAGGED.', 'Камера бачить твоє обличчя, а замість імені в неї лише UNTAGGED.'),
-  'observation.camera': line('Camera 01', 'Камера 01'),
-  'observation.terminal': line('Terminal', 'Термінал'),
-  'observation.log': line('Gate · Log', 'Пост · Журнал'),
-  'observation.locker': line('Cooler · Lot 041', 'Холодильник · Партія 041'),
-  'observation.apron': line('Loading apron', 'Вантажний двір'),
-  'observation.blind': line('9s blind', '9 с сліпого вікна'),
-  // Names and object plates.
-  'name.lira': line('Lira', 'Ліра'),
-  'name.naila': line('Naila', 'Найла'),
-  'name.brant': line('Ban', 'Бан'),
-  'name.gate': line('HIDZU delivery check', 'Пост доставок HIDZU'),
-  'name.interception': line('HIDZU security', 'Охорона HIDZU'),
-  'name.george': line('George', 'Джордж'),
-  'plate.locker': line('HIDZU · Cold storage', 'HIDZU · Холодильна шафа'),
-  'plate.manifest': line('Logistics manifest', 'Логістична накладна'),
-  'plate.camera': line('Logistics feed terminal', 'Термінал камер логістики'),
-  'plate.coffee': line('Vending machine', 'Автомат'),
-  'plate.shrine': line('Street shrine', 'Вуличне святилище'),
-  'plate.blend': line('Transit shelter', 'Зупинка'),
-  'plate.departure': line('Departure', 'Вихід'),
-  'plate.dossier': line('Dossier · known facts', 'Досьє · відомі факти'),
-  'plate.feed': line('Civic feed', 'Міська стрічка'),
-
-  // Lira — first meeting.
-  'lira.first.gesture': line(
-    'She folds a pharmacy receipt into a paper crane and leaves it on the railing for the rain.',
-    'Вона складає аптечний чек у паперового журавлика й лишає його на поруччі для дощу.'
-  ),
-  'lira.first.say': line(
-    '“They struck the clinic off the recipients list and kept our insulin. HIDZU calls that compliance.”',
-    '«Нас викреслили зі списку одержувачів, а наш інсулін лишили собі. HIDZU називає це дотриманням правил.»'
-  ),
-  'lira.request.say': line(
-    '“Eleven people need that insulin tonight. Bring it back and find out where the warehouse says it went.”',
-    '«Одинадцятьом людям сьогодні потрібен інсулін. Принеси його й дізнайся, куди він подівся за документами.»'
-  ),
-  'lira.answer.stakes.read': line('“Why can’t the clinic just appeal?”', '«Чому клініка просто не оскаржить?»'),
-  'lira.answer.stakes.ask': line('“Tell me what happened.”', '«Розкажи, що сталося.»'),
-  'lira.answer.accept': line('“I’ll bring it back.”', '«Я його поверну.»'),
-  'lira.answer.leave': line('“Not tonight.”', '«Не сьогодні.»'),
-  'lira.stakes.say': line(
-    '“An appeal needs a recognized clinic. We stopped being recognized on Tuesday. Nobody sent the patients a memo.”',
-    '«Для оскарження потрібна визнана клініка. Нас перестали визнавати у вівторок. Пацієнтам службової записки ніхто не надіслав.»'
-  ),
-  'lira.stakes.outcome': line(
-    'She isn’t asking for herself. She is asking for her patients.',
-    'Вона просить не для себе. Вона просить для своїх пацієнтів.'
-  ),
-  'lira.accept.say.1': line(
-    '“The box sits in a cooler inside HIDZU’s warehouse, past the delivery post. Our clinic’s number on the seal, their word ‘destroyed’ on the paperwork.”',
-    '«Коробка в холодильнику на складі HIDZU, за постом доставок. На пломбі номер нашої клініки, у паперах — їхнє слово „знищено“.»'
-  ),
-  'lira.accept.say.2': line(
-    '“Ban, under the corner lamp, can walk you in on his name. If a camera films you carrying the box out, they take his next delivery. Naila at the shelter knows the back way.”',
-    '«Бан під ліхтарем на розі може провести тебе під своїм іменем. Якщо камера зніме, як ти виносиш коробку, наступну доставку заберуть у нього. Найла на зупинці знає обхід.»'
-  ),
-  'lira.accept.outcome': line(
-    'Lira nods once, the way people sign forms they intend to keep.',
-    'Ліра коротко киває — так підписують папери, які збираються дотримати.'
-  ),
-  'lira.leave.say': line('“The rain can wait. The patients can’t.”', '«Дощ може чекати. Пацієнти — ні.»'),
-
-  // Lira — return visit, handoff, after.
-  'lira.return.gesture': line(
-    'The paper crane is still on the railing. It has gone soft at the edges.',
-    'Журавлик досі на поруччі. Краї вже розмокли.'
-  ),
-  'lira.return.say': line(
-    '“The box is still in their cooler. Midnight is still at midnight.”',
-    '«Коробка досі в їхньому холодильнику. Північ досі опівночі.»'
-  ),
-  'lira.answer.onway': line('“On my way.”', '«Уже йду.»'),
-  'lira.handoff.gesture': line(
-    'She checks the number on the seal against her receipt twice, the way you count stairs in the dark.',
-    'Вона двічі звіряє номер на пломбі зі своєю квитанцією — так рахують сходинки в темряві.'
-  ),
-  'lira.handoff.say': line(
-    '“Eleven people get their insulin tonight. HIDZU will call it a discrepancy.”',
-    '«Одинадцятеро людей отримають інсулін сьогодні. HIDZU назве це розбіжністю.»'
-  ),
-  'lira.answer.handoff': line('“It’s yours.”', '«Це ваше.»'),
-  'lira.answer.nothere': line('“Not here.”', '«Не тут.»'),
-  'lira.after.say': line(
-    '“Lot 041, seal intact. Take my receipt. Match the lot number before they close the books.”',
-    '«Партія 041, пломба ціла. Тримай квитанцію. Звір номер партії, поки відомість відкрита.»'
-  ),
-  // Lira's second line at the handoff, by how the evening went (V5 §4, GDR-MIS-014).
-  'lira.debrief.clean': line(
-    '“All of them. And nobody saw you. That’s the nicest thing I can say about anyone tonight.”',
-    '«Усі. І тебе ніхто не бачив. Це найкраще, що я сьогодні можу про когось сказати.»'
-  ),
-  'lira.debrief.chase': line(
-    '“You brought half of HIDZU’s attention with it. Don’t bring that here twice.”',
-    '«А з нею ти привів половину уваги HIDZU. Не приводь її сюди вдруге.»'
-  ),
-  'lira.debrief.coldiron': line(
-    '“That manifest isn’t medicine. It may be why they wanted us quiet. Keep it at the safehouse, not on you.”',
-    '«Цей маніфест — не ліки. Можливо, через нього нас і хотіли змусити мовчати. Тримай його в сховку, не при собі.»'
-  ),
-
-  // Naila.
-  'naila.first.gesture': line(
-    'She reads the timetable on the bus shelter the way other people read faces.',
-    'Вона читає розклад на зупинці так, як інші читають обличчя.'
-  ),
-  'naila.first.say': line(
-    '“I used to keep their cameras awake. Now I’m one of the things they look past.”',
-    '«Колись я стежила, щоб їхні камери не спали. Тепер я одна з тих речей, повз які вони дивляться.»'
-  ),
-  'naila.answer.consult': line('“What do I need to know?”', '«Що мені треба знати?»'),
-  'naila.answer.leave': line('“Another time.”', '«Іншим разом.»'),
-  'naila.consult.say.1': line(
-    '“Their feed terminal sits behind the booth like a boiler nobody services. With my map, the cameras watch the same minute twice.”',
-    '«Термінал камер стоїть за будкою, як бойлер, який ніхто не обслуговує. З моєю схемою камери двічі дивитимуться ту саму хвилину.»'
-  ),
-  'naila.consult.say.2': line(
-    '“The service gap leaks like old plumbing once the evening shift starts. Wait for the patrol to turn its back on the hatch. It always does.”',
-    '«Службовий прохід протікає, як старі труби, щойно заступає вечірня зміна. Дочекайся, поки патруль стане до люка спиною. Він завжди стає.»'
-  ),
-  'naila.consult.say.3': line(
-    '“There’s a manifest on the desk inside. If it lists verifier modules for Cold Iron, that isn’t medicine. I used to install the small ones. I didn’t ask either.”',
-    '«На столі всередині лежить накладна. Якщо там модулі верифікаторів для Cold Iron — це не ліки. Я колись ставила менші. Теж нічого не питала.»'
-  ),
-  'naila.consult.outcome': line(
-    'She folds the map into a square small enough to forget.',
-    'Вона складає схему в квадратик, достатньо малий, щоб про нього забути.'
-  ),
-  'naila.return.say': line('“The cameras haven’t changed their minds.”', '«Камери своєї думки не змінили.»'),
-  'naila.answer.thanks': line('“Thanks.”', '«Дякую.»'),
-  'naila.closed.say': line('“Curfew. I’m a person they count now. Go.”', '«Комендантська. Тепер мене рахують. Іди.»'),
-
-  // Ban, the courier (internal IDs keep `brant`, GDR-SET-010).
-  'brant.first.gesture': line(
-    'He leans on a hand truck stacked with boxes marked FRAGILE in three languages, none of them his.',
-    'Він спирається на візок із коробками, на яких «КРИХКЕ» написано трьома мовами, і жодна з них не його.'
-  ),
-  'brant.first.say': line(
-    '“No tag over your head. The gate won’t know what to call you.”',
-    '«Над тобою жодної мітки. На посту не знатимуть, як тебе записати.»'
-  ),
-  'brant.answer.consult': line('“How does a delivery get in?”', '«Як доставка потрапляє всередину?»'),
-  'brant.answer.leave': line('“Not now.”', '«Не зараз.»'),
-  'brant.consult.say.1': line(
-    '“In the evening rush they let in anything with a name in the registry. After ten they don’t let in the rain.”',
-    '«У вечірній наплив пропускають усе, що має ім’я в реєстрі. Після десятої не пускають навіть дощ.»'
-  ),
-  'brant.consult.say.2': line(
-    '“Give them my name. Say you’re collecting a held delivery, then wait in the lane like it’s your hundredth time. Bored people get waved through.”',
-    '«Назвися мною. Скажи, що забираєш затриману доставку, і чекай у смузі так, ніби робиш це всоте. Знудьгованих пропускають.»'
-  ),
-  'brant.consult.say.3': line(
-    '“My name gets you into the yard. Get filmed carrying anything out and my next delivery goes to someone else. A name isn’t a coat. You can’t hand it back wet.”',
-    '«Моє ім’я пропустить тебе у двір. Якщо камера зніме, як ти щось виносиш, мою наступну доставку віддадуть іншому. Ім’я — не куртка. Мокрим його не повернеш.»'
-  ),
-  'brant.consult.outcome': line(
-    'He tears a slip with his name on it off his pad and hands it over like a train ticket.',
-    'Він відриває з блокнота накладну зі своїм іменем і простягає її, як квиток на потяг.'
-  ),
-  'brant.return.say': line(
-    '“Slip’s good while the gate’s taking deliveries. After that it’s just paper with my name on it.”',
-    '«Накладна діє, поки пост приймає доставки. Потім це просто папірець із моїм іменем.»'
-  ),
-  'brant.answer.gotit': line('“Got it.”', '«Зрозумів.»'),
-  'brant.closed.say': line('“Last load’s out. So am I.”', '«Останню доставку вивезено. Я теж іду.»'),
-
-  // Delivery gate.
-  'gate.gesture': line(
-    'His tablet says HAVE A VERIFIED EVENING. He has read it aloud eleven times tonight.',
-    'На його планшеті написано «ГАРНОГО ПЕРЕВІРЕНОГО ВЕЧОРА». Сьогодні він прочитав це вголос одинадцять разів.'
-  ),
-  'gate.early.say': line(
-    '“Pedestrian lane. Don’t stop. Stopping looks like thinking. Deliveries from nine.”',
-    '«Пішохідна смуга. Не зупиняйтеся. Зупинка схожа на роздуми. Доставки — з дев’ятої.»'
-  ),
-  'gate.answer.moveon': line('“Moving on.”', '«Іду далі.»'),
-  'gate.open.say': line(
-    '“UNTAGGED. Hm. The form has no box for that. I need a registered name.”',
-    '«UNTAGGED. Хм. У формі немає такої графи. Мені потрібне ім’я з реєстру.»'
-  ),
-  'gate.answer.enter': line('Sign in as Ban', 'Записатися під іменем Бана'),
-  'gate.answer.wrong': line('“Wrong gate.”', '«Не той пост.»'),
-  'gate.enter.outcome': line(
-    'He enters Ban’s name in the gate log and raises the barrier.',
-    'Він записує ім’я Бана в журнал і піднімає шлагбаум.'
-  ),
-  'gate.closed.say': line(
-    '“Processing closed at ten. After ten I’m not a door. I’m a wall.”',
-    '«Прийом закрито о десятій. Після десятої я не двері. Я стіна.»'
-  ),
-  'gate.answer.understood': line('“Understood.”', '«Зрозуміло.»'),
-
-  // Interception.
-  'interception.gesture': line(
-    'Her umbrella has a QR code on it. It scans you before she does.',
-    'На її парасолі QR-код. Він сканує тебе раніше, ніж вона.'
-  ),
-  'interception.say.case': line(
-    '“Stop. That box belongs to an ongoing verification.”',
-    '«Стійте. Ця коробка належить до перевірки, що триває.»'
-  ),
-  'interception.say.plain': line('“Stop. Your evening is being verified.”', '«Стійте. Ваш вечір перевіряють.»'),
-  'interception.answer.talk': line('“I’m expected. You can call them and ask.”', '«Мене чекають. Можете подзвонити й спитати.»'),
-  'interception.answer.escape': line('“Run.”', '«Тікати.»'),
-  'interception.answer.evade': line('“Step back into the crowd.”', '«Відступити в натовп.»'),
-  'interception.talk.say': line(
-    '“Go. If I see you again, I’ll have to remember the first time.”',
-    '«Ідіть. Якщо побачу вас знову, мені доведеться згадати перший раз.»'
-  ),
-  'interception.escape.george': line(
-    'She has your face now. Talking won’t work on her twice. Get out of her sight — fast.',
-    'Тепер у неї є твоє обличчя. Удруге розмова з нею не спрацює. Зникни з її поля зору — швидко.'
-  ),
-
-  // Objects, in HIDZU's voice.
-  'locker.say': line(
-    'Contents held pending verification. Thank you for your patience.',
-    'Вміст утримується до завершення перевірки. Дякуємо за терпіння.'
-  ),
-  'locker.empty.say': line('Cooler empty. Discrepancy logged.', 'Холодильник порожній. Розбіжність зафіксовано.'),
-  'locker.answer.extract': line('Work the latch.', 'Відкрити засувку.'),
-  'locker.answer.manifest': line('Read the manifest beside it.', 'Прочитати накладну поруч.'),
-  'locker.answer.leave': line('Step away.', 'Відійти.'),
-  'manifest.unread.say': line(
-    'Rows of part numbers. Nothing here says medicine. Nothing here says anything.',
-    'Рядки артикулів. Ніде не написано «ліки». Ніде взагалі нічого не написано.'
-  ),
-  'manifest.read.say': line(
-    'Identity-scoring accelerators. Verifier inference modules. Consignee: ESD staging, Cold Iron.',
-    'Прискорювачі оцінки ідентичності. Модулі інференсу верифікаторів. Одержувач: склад ESD, Cold Iron.'
-  ),
-  'manifest.answer.recognize': line('Read it properly.', 'Прочитати уважно.'),
-  'manifest.answer.study': line('Study it.', 'Вивчити.'),
-  'manifest.answer.copy': line('Copy it.', 'Скопіювати.'),
-  'manifest.answer.leave': line('Leave it.', 'Залишити.'),
-  'camera.early.say': line(
-    'Maintenance window opens at 21:00. Have a verified evening.',
-    'Вікно обслуговування відкривається о 21:00. Гарного перевіреного вечора.'
-  ),
-  'camera.say': line(
-    'Feed status: nominal. Loop requests are not a supported feature.',
-    'Стан потоку: штатний. Зациклення не є підтримуваною функцією.'
-  ),
-  'camera.answer.wipe': line('Wipe gate footage', 'Стерти відеозапис із журналу'),
-  'identity.signed': line('LOGGED AS: BAN', 'У ЖУРНАЛІ: БАН'),
-  'identity.traced': line('TRACE ON BAN', 'СЛІД НА БАНІ'),
-  'identity.wiped': line('LOG WIPED', 'ЖУРНАЛ ОЧИЩЕНО'),
-  'identity.trace.cue': line("Trace bound to Ban. Leave, or wipe the footage at the terminal.", "Слід прив'язано до Бана. Ідіть або зітріть відеозапис на терміналі."),
-  'identity.trace.locker': line(
-    'Take the box, then leave or wipe the footage at the terminal',
-    'Заберіть коробку, потім ідіть або зітріть відеозапис на терміналі'
-  ),
-  'identity.trace.choice': line('Leave, or wipe the footage at the terminal', 'Ідіть або зітріть відеозапис на терміналі'),
-  'identity.trace.hint': line('The feed terminal sits behind the guard booth.', 'Термінал камер стоїть за будкою охорони.'),
-  'ending.ban.traced': line("Ban's next delivery has been reassigned. They have the footage and his name.", "Наступну доставку Бана віддали іншому. У них є відео та його ім'я."),
-  'ending.ban.logged': line("Ban's name is in the gate log. His next delivery is still on the board.", "Ім'я Бана є в журналі поста. Наступна доставка досі за ним."),
-  'ending.ban.unused': line("Ban's name never went in the gate log for this lot. He keeps his next delivery.", "У журналі поста немає підпису Бана за цю партію. Наступна доставка за ним."),
-  'camera.answer.loop': line('Loop the cameras.', 'Зациклити камери.'),
-  'camera.answer.leave': line('Step away.', 'Відійти.'),
-  'coffee.say': line('HOT. SWEET. VERIFIED.', 'ГАРЯЧЕ. СОЛОДКЕ. ПЕРЕВІРЕНЕ.'),
-  'coffee.used.say': line('The machine remembers you. It offers you water.', 'Автомат тебе пам’ятає. Пропонує воду.'),
-  'coffee.answer.ground': line('Drink it slowly.', 'Пити повільно.'),
-  'shrine.say': line(
-    'Someone has left a ten-yen coin and a HIDZU badge with the photo scratched out.',
-    'Хтось залишив монету в десять єн і бейдж HIDZU з видряпаним фото.'
-  ),
-  'shrine.answer.ground': line('Stand here a while.', 'Постояти тут трохи.'),
-  'blend.say': line(
-    'The queue faces the same way, like a sentence everyone agreed on.',
-    'Черга дивиться в один бік, як речення, з яким усі погодилися.'
-  ),
-  'blend.answer.blend': line('Join the queue.', 'Стати в чергу.'),
-  'departure.say': line(
-    'Once you go, this is the night you restart from.',
-    'Щойно вийдеш, з цієї миті почнеться кожна нова спроба.'
-  ),
-  'departure.answer.go': line('Go.', 'Іти.'),
-  'departure.answer.notyet': line('Not yet.', 'Ще ні.'),
-
-  // George, in his own scenes.
-  'george.intro.title': line('Tokyo, 2036. One evening, one district.', 'Токіо, 2036. Один вечір, один квартал.'),
-  'george.intro.say.1': line(
-    '“Fourteen months ago someone erased your record. Cameras still see a face, just no name. Lira once sewed up your arm. This week HIDZU struck her clinic off its list.”',
-    '«Чотирнадцять місяців тому хтось стер твій запис. Камери бачать обличчя, але не ім’я. Колись Ліра зашила тобі руку. Цього тижня HIDZU викреслила її клініку зі списку.»'
-  ),
-  'george.intro.say.2': line(
-    '“Lira is by the crossing. Curfew at ten. At midnight the warehouse closes its ledger, and after that nothing happened. Your room is above the corner café; use the street door.”',
-    '«Ліра біля переходу. О десятій комендантська. Опівночі склад закриє відомість, і після цього нічого не відбувалося. Твоя кімната над кав’ярнею на розі, вхід із вулиці.»'
-  ),
-  'george.intro.controls': line(
-    'Click to move · WASD · E interact · O observe',
-    'Клік / WASD — рух · E — дія · O — огляд'
-  ),
-  'george.intro.answer.begin': line('Step outside.', 'Вийти на вулицю.'),
-  'george.ask.open': line('“Here’s what I know, and what I don’t.”', '«Ось що я знаю, а що ні.»'),
-  'george.ask.close': line(
-    '“I know where the cameras looked. I don’t know what they inferred.”',
-    '«Я знаю, куди дивилися камери. Я не знаю, які висновки вони зробили.»'
-  ),
-  'george.ask.answer.thanks': line('Thanks, George.', 'Дякую, Джордже.'),
-
-  // Locked-answer reasons and cost words for the window (V4a).
-  'locked.watched': line('Not while watched', 'Не під наглядом'),
-  'locked.pursuit': line('Lose the pursuit first', 'Спершу відірвіться від погоні'),
-  'locked.noslip': line('Ask Ban for his protocol', 'Дізнайтеся протокол у Бана'),
-  'locked.once': line('Only works once', 'Двічі не спрацює'),
-  'locked.asked': line('Already asked', 'Уже питали'),
-  'locked.nomap': line('Needs Naila’s camera map', 'Потрібна схема Найли'),
-  'locked.queueclosed': line('Queue closed', 'Черга розійшлася'),
-  'locked.suspicion': line('Shake the suspicion first', 'Спершу позбудьтеся підозри'),
-  'locked.lirafirst': line('Talk to Lira first', 'Спершу поговоріть із Лірою'),
-  'locked.departfirst': line('Confirm departure first', 'Спершу підтвердьте вихід'),
-  'locked.ability': line('Ability not lit', 'Здібність не активна'),
-  'locked.warning': line('Needs Naila’s warning', 'Потрібне попередження Найли'),
-  'locked.readfirst': line('Read it properly first', 'Спершу прочитайте уважно'),
-  'locked.studymap': line('Study Naila’s map at the safehouse', 'Вивчіть схему Найли в сховку'),
-  'locked.late': line('Too late tonight', 'Сьогодні вже пізно'),
-  'locked.handoff_cover': line('Hide in cover (Shift) until the guards lose you', 'Сховайтеся в укритті (Shift), доки охорона вас не загубить'),
-  'check.no': line('no', 'немає'),
-  'check.slip': line('Ban’s delivery protocol', 'Протокол доставки Бана'),
-  'check.warning': line('Naila’s warning', 'Попередження Найли'),
-  'hint.lit': line('lit', 'активна'),
-  'hint.locked': line('dimmed', 'згасла'),
-  'hint.missing': line('not held', 'немає'),
-  'hint.fact.known': line('you know this', 'ви це знаєте'),
-  'hint.fact.missing': line('you don’t know this yet', 'ви цього ще не знаєте'),
-  'cost.capture': line('Capture', 'Затримання'),
-
-  // Endings of the evening (V5 §4): strips, narrator, people, George, buttons, summary.
-  'ending.midnight.title': line('Midnight', 'Північ'),
-  'ending.midnight.narrator': line(
-    'The yard lights go off one by one. Somewhere a clerk closes the ledger and goes home.',
-    'Ліхтарі у дворі гаснуть один за одним. Десь черговий закриває відомість і йде додому.'
-  ),
-  'ending.midnight.george.locker': line(
-    '“Midnight came with the box still in their cooler. The ledger closed on schedule. Schedules are the one thing here that never lie.”',
-    '«Північ настала, а коробка ще в їхньому холодильнику. Відомість закрили за розкладом. Розклад — єдине, що тут ніколи не бреше.»'
-  ),
-  'ending.midnight.george.hands': line(
-    '“Midnight came with the box still in your hands. Lira never got it.”',
-    '«Північ настала, а коробка досі у твоїх руках. Ліра її так і не отримала.»'
-  ),
-  'ending.capture.title': line('Detained', 'Затримано'),
-  'ending.capture.gesture': line(
-    'She reads the empty name field on her screen twice, as if it might fill itself in.',
-    'Вона двічі перечитує порожню графу імені на екрані, ніби та може заповнитися сама.'
-  ),
-  'ending.capture.say': line(
-    '“No name. That’s all right. We have your face.”',
-    '«Імені немає. Нічого. У нас є ваше обличчя.»'
-  ),
-  'ending.capture.george.second': line(
-    '“She remembered your face from the first time. A second breakaway had nowhere to go.”',
-    '«Вона запам’ятала твоє обличчя з першого разу. Другому ривку не було куди вести.»'
-  ),
-  'ending.capture.george.other': line(
-    '“Security closed in before you found cover. That is what ended it.”',
-    '«Охорона підійшла раніше, ніж ти знайшов укриття. Саме це все й закінчило.»'
-  ),
-  'ending.capture.report': line('What they saw', 'Що вони бачили'),
-  'ending.breakdown.title': line('Breakdown', 'Зрив'),
-  'ending.breakdown.narrator': line(
-    'The stop is still lit. The queue has gone home. Nobody is looking at you, and it doesn’t help.',
-    'Зупинка ще світиться. Черга розійшлася. Ніхто на тебе не дивиться, і це не допомагає.'
-  ),
-  'ending.breakdown.george': line(
-    '“You sat down under the transit awning, and the rain kept to its schedule. I kept talking. I don’t know if you heard any of it.”',
-    '«Ти сів під навісом зупинки, а дощ ішов за розкладом. Я говорив далі. Не знаю, чи ти щось почув.»'
-  ),
-  'ending.bittersweet.title': line('Ledger closed', 'Відомість закрито'),
-  'ending.bittersweet.gesture': line(
-    'She checks the number on the box against the receipt you never used.',
-    'Вона звіряє номер на коробці з квитанцією, яку ти так і не використав.'
-  ),
-  'ending.bittersweet.say': line(
-    '“The medicine made it. The record didn’t. Tomorrow the warehouse will certify the next lot the same way.”',
-    '«Ліки дійшли. Запис — ні. Завтра склад так само засвідчить наступну партію.»'
-  ),
-  'ending.bittersweet.george': line(
-    '“The insulin reached the clinic. Nobody matched the extract before midnight, so the warehouse still signs for itself.”',
-    '«Інсулін дійшов до клініки. Витяг до півночі ніхто не звірив, тож склад і далі сам за себе розписується.»'
-  ),
-  'ending.success.title': line('Lot 041 exposed', 'Партію 041 викрито'),
-  'ending.success.george': line(
-    '“Two records, one lot. That’s the first thing in this district HIDZU can’t certify away.”',
-    '«Два записи, одна партія. Це перше в цьому кварталі, що HIDZU не зможе просто списати.»'
-  ),
-  // The line each ending closes on (docs/concept/untagged.md §6); the evening summary repeats it.
-  'ending.success.line': line(
-    'Lira has lot 041. The warehouse certified its destruction. Starting tomorrow, it takes two signatures to release a shipment.',
-    'Партія 041 у Ліри. Склад засвідчив її знищення. Із завтрашнього дня кожна видача потребує другого підпису.'
-  ),
-  'ending.bittersweet.line': line(
-    'Lira has the insulin. The ledger closed before you could match the number.',
-    'Інсулін у Ліри. Відомість закрили, перш ніж ти встиг звірити номер.'
-  ),
-  'ending.midnight.line': line(
-    'Midnight. Eleven patients are still waiting for their insulin.',
-    'Північ. Одинадцятеро пацієнтів досі чекають на інсулін.'
-  ),
-  'ending.capture.line': line(
-    'The guard recognised your face. The name field on the arrest report is blank.',
-    'Охоронець упізнав тебе. Графа «Ім’я» у протоколі затримання порожня.'
-  ),
-  'ending.breakdown.line': line(
-    'You sit down on the bench. George keeps talking. You can’t get up.',
-    'Ти сідаєш на лавку. Джордж далі щось говорить. Підвестися вже несила.'
-  ),
-  // George's playstyle-aware closing lines (traced_to_ban > chase > clean) and the witness bridge (spec §5.4, §6).
-  'ending.success.george.clean': line(
-    '“No trace on Ban, no chase in the yard. Two records, one lot. Even HIDZU can’t certify both.”',
-    '«Жодного сліду на Бані, жодної погоні у дворі. Два записи, одна партія. Обидва навіть HIDZU не засвідчить.»'
-  ),
-  'ending.success.george.chase': line(
-    '“Loud night. They’ll file the noise under weather. The two records stay filed under Lot 041.”',
-    '«Гучна ніч. Шум вони спишуть на погоду. А два записи так і лишаться під партією 041.»'
-  ),
-  'ending.success.george.traced_to_ban': line(
-    '“Lot 041 is exposed. Ban’s name is still in the gate log, under the footage. The ledger broke, and the bill went to the man with the hand truck.”',
-    '«Партію 041 викрито. А ім’я Бана досі в журналі поста, під записом камер. Відомість тріснула, і рахунок прийшов чоловікові з візком.»'
-  ),
-  'ending.bittersweet.george.clean': line(
-    '“Nobody saw you, and the insulin got out. Midnight reached the extract first, so the warehouse still signs for itself.”',
-    '«Тебе ніхто не бачив, і інсулін вийшов. Але до витягу першою дісталася північ, тож склад і далі сам за себе розписується.»'
-  ),
-  'ending.bittersweet.george.chase': line(
-    '“You carried the insulin past half the district’s attention. The paperwork outran you. The patients are fine. So, unfortunately, is the ledger.”',
-    '«Ти проніс інсулін повз половину уваги кварталу. Папери виявилися швидшими. Пацієнти в порядку. На жаль, відомість теж.»'
-  ),
-  'ending.bittersweet.george.traced_to_ban': line(
-    '“Lira has the insulin. The ledger closed without a single question, and Ban’s name is still under the footage. I don’t know yet what that costs him.”',
-    '«Інсулін у Ліри. Відомість закрили без жодного питання, а ім’я Бана досі під записом камер. Скільки це йому коштуватиме, я ще не знаю.»'
-  ),
-  'ending.witness.witnessed': line(
-    'District security opened a description file: unidentified male, dark coat, name field blank.',
-    'Охорона кварталу завела орієнтування за прикметами: невідомий у темній куртці, графа імені порожня.'
-  ),
-  'ending.witness.unseen': line(
-    'No witness put a face to the evening. The ledger still has no line for you.',
-    'Жоден свідок не зв’язав обличчя з цим вечором. У відомостях для тебе досі немає рядка.'
-  ),
-  'menu.premise': line(
-    'The city erased you fourteen months ago. Tonight there is insulin in a warehouse cooler and a lie in a ledger.',
-    'Місто стерло тебе чотирнадцять місяців тому. Сьогодні в холодильнику на складі лежить інсулін, а у відомості — брехня.'
-  ),
-  'ending.button.restart': line('Restart from departure', 'Заново з виходу'),
-  'ending.button.newgame': line('New game', 'Нова гра'),
-  'ending.button.menu': line('Menu', 'Меню'),
-  'ending.button.end': line('End demo', 'Завершити демо'),
-  'ending.button.stay': line('Stay in the quarter', 'Лишитися в кварталі'),
-  'summary.spare': line('min to spare', 'хв у запасі'),
-  'summary.public': line('public delivery', 'публічна доставка'),
-  'summary.service': line('service side', 'службовий бік'),
-  'summary.peak': line('peak', 'пік'),
-  'summary.interception.one': line('interception', 'перехоплення'),
-  'summary.interception.many': line('interceptions', 'перехоплення'),
-  'summary.interception.genitive': line('interceptions', 'перехоплень'),
-  'summary.coldiron.copy': line('Cold Iron copy', 'копія Cold Iron'),
-  'summary.coldiron.seen': line('Cold Iron seen', 'Cold Iron побачено'),
-
-  // Safehouse reconciliation (slice step 7): Lira's receipt against the warehouse extract.
-  'reconcile.title': line('Reconciliation · Lot 041', 'Звірка · Партія 041'),
-  'reconcile.receipt.kicker': line('Clinic receipt', 'Квитанція клініки'),
-  'reconcile.receipt.lot': line('Lot 041 · Insulin', 'Партія 041 · Інсулін'),
-  'reconcile.receipt.detail': line('Seal intact · Delivered to Lira’s clinic', 'Пломба ціла · Передано в клініку Ліри'),
-  'reconcile.receipt.sign': line('Received · Lira, clinic', 'Отримала · Ліра, клініка'),
-  'reconcile.extract.kicker': line('HIDZU warehouse extract', 'Витяг зі складу HIDZU'),
-  'reconcile.extract.lot': line('Lot 041 · Destroyed', 'Партія 041 · Знищено'),
-  'reconcile.extract.text': line(
-    'HIDZU warehouse manifest extract · Insulin · Lot 041. Lot destroyed. Certified by the HIDZU warehouse.',
-    'Витяг зі складського маніфесту HIDZU · Інсулін · Партія 041. Партію знищено. Засвідчив склад HIDZU.'
-  ),
-  'reconcile.extract.manifest': line('+ Cold Iron manifest copy', '+ Копія маніфесту Cold Iron'),
-  'reconcile.extract.query': line(
-    'Registry query: record erased 14 months ago · reason sealed',
-    'Запит реєстру: запис видалено 14 місяців тому · підстава прихована'
-  ),
-  'reconcile.expose': line('Log discrepancy and expose', 'Зафіксувати розбіжність і викрити'),
-  'reconcile.other': line('Other safehouse actions', 'Інші дії у сховку'),
-  'reconcile.leave': line('Return to the street', 'Повернутися на вулицю'),
-
-  // Object panels and summaries that show data (V4a).
-  'dossier.answer.feed': line('Read the civic feed.', 'Читати міську стрічку.'),
-  'dossier.answer.close': line('Close the dossier.', 'Закрити досьє.'),
-  'feed.answer.back': line('Back to the dossier.', 'Назад до досьє.'),
-  'george.ask.answer.dossier': line('Show me what we have.', 'Покажіть, що в нас є.'),
-  'departure.contacts': line('Contacts', 'Контакти'),
-  'departure.consulted': line('talked', 'розмовляли'),
-  'departure.skipped': line('skipped', 'пропущено'),
-  'departure.abilities': line('Abilities', 'Здібності'),
+  'registry.hero': line("UNTAGGED", "UNTAGGED"),
+  'registry.borrowed': line("→ BAN", "→ БАН"),
+  'registry.brant': line("Ban · on shift", "Бан · на зміні"),
+  'registry.lira': line("Lira · clinic delisted", "Ліра · клініку викреслено"),
+  'registry.naila': line("Naila · former contractor", "Найла · колишня підрядниця"),
+  'registry.security': line("HIDZU · security", "HIDZU · охорона"),
+  'registry.commuter': line("Indexed", "Індексовано"),
+  'registry.firstTag': line("The camera finds your face. The name field comes back UNTAGGED.", "Камера знаходить твоє обличчя. Поле імені відповідає: UNTAGGED."),
+  'observation.camera': line("Camera 01", "Камера 01"),
+  'observation.terminal': line("Feed terminal", "Термінал камер"),
+  'observation.log': line("Gate log", "Журнал брами"),
+  'observation.locker': line("Lot 041 cooler", "Холодильник партії 041"),
+  'observation.apron': line("Loading apron", "Вантажний майданчик"),
+  'observation.blind': line("Blind for 9s", "Не бачить 9 с"),
+  'name.lira': line("Lira", "Ліра"),
+  'name.naila': line("Naila", "Найла"),
+  'name.brant': line("Ban", "Бан"),
+  'name.gate': line("HIDZU delivery check", "Контроль доставок HIDZU"),
+  'name.interception': line("HIDZU security", "Охорона HIDZU"),
+  'name.george': line("Phone", "Телефон"),
+  'plate.locker': line("HIDZU · Medical cooler", "HIDZU · Медичний холодильник"),
+  'plate.manifest': line("Logistics manifest", "Вантажна накладна"),
+  'plate.camera': line("Camera feed terminal", "Термінал камер спостереження"),
+  'plate.coffee': line("Vending machine", "Автомат із напоями"),
+  'plate.shrine': line("Street shrine", "Вуличне святилище"),
+  'plate.blend': line("Transit shelter", "Навіс зупинки"),
+  'plate.departure': line("Departure", "Вихід"),
+  'plate.dossier': line("Dossier", "Досьє"),
+  'plate.feed': line("Civic feed", "Громадська стрічка"),
+  'lira.first.gesture': line("She folds a pharmacy receipt into a paper crane and sets it on the railing. The rain reaches the wings first.", "Вона складає з аптечного чека паперового журавлика і ставить на поруччя. Дощ спершу береться за крила."),
+  'lira.first.say': line("“HIDZU took us off the recipients list on Tuesday. They kept the insulin cold.”", "«У вівторок HIDZU викреслила нас зі списку отримувачів. А інсулін і далі тримає в холоді.»"),
+  'lira.request.say': line("“Eleven people need that insulin before midnight. Bring me the box, and find out where the warehouse says it went.”", "«Одинадцятьом людям цей інсулін потрібен до півночі. Принеси мені коробку і дізнайся, куди вона ділася, якщо вірити складу.»"),
+  'lira.answer.stakes.read': line("“Can the clinic appeal?”", "«Клініка може оскаржити?»"),
+  'lira.answer.stakes.ask': line("“How’d it happen?”", "«Як це сталося?»"),
+  'lira.answer.accept': line("“I’ll get the insulin.”", "«Я дістану інсулін.»"),
+  'lira.answer.leave': line("“I can’t tonight.”", "«Сьогодні не можу.»"),
+  'lira.stakes.say': line("“It took one form. Only a recognized clinic can appeal, and recognized is the part they took. Nobody sent their blood sugar a memo.”", "«Вистачило одного бланка. Оскаржити може тільки визнана клініка, а визнання в нас якраз і забрали. Цукор у крові пацієнтів службової записки не отримав.»"),
+  'lira.stakes.outcome': line("She puts a finger on each of the eleven names, as if you might recognize one.", "Вона по черзі кладе палець на кожне з одинадцяти імен, ніби ти можеш котресь упізнати."),
+  'lira.accept.say.1': line("“The box is in the warehouse cooler, past the delivery post. The seal has our clinic number on it. The paperwork says ‘destroyed.’”", "«Коробка в складському холодильнику, за постом доставки. На пломбі номер нашої клініки. У паперах написано „знищено“.»"),
+  'lira.accept.say.2': line("“Ban’s under the corner lamp. His name gets you through the gate, and he pays for it if a camera sees you leave with the box. Naila’s at the shelter. She knows a back way.”", "«Бан під ліхтарем на розі. Його ім’я проведе тебе крізь браму, а платити за це йому, якщо камера побачить, як ти виходиш із коробкою. Найла на зупинці. Вона знає чорний хід.»"),
+  'lira.accept.outcome': line("Lira nods once and puts both hands flat on the railing, one on each side of the crane.", "Ліра раз киває і кладе обидві долоні на поруччя, по одній з кожного боку від журавлика."),
+  'lira.leave.say': line("“Their doses are due before midnight either way. I’ll be at the crossing.”", "«Їхні дози все одно треба ввести до півночі. Я буду на переході.»"),
+  'lira.return.gesture': line("The crane is still on the railing. Its wings have gone soft around the folds.", "Журавлик досі на поруччі. Крила розм’якли на згинах."),
+  'lira.return.say': line("“The box is still in their cooler. They’re taking good care of it. I need it here before midnight.”", "«Коробка досі в їхньому холодильнику. Там про неї добре дбають. Мені вона потрібна тут, до півночі.»"),
+  'lira.answer.onway': line("“I’m going.”", "«Я пішов.»"),
+  'lira.handoff.gesture': line("She checks the seal against her receipt twice, counting the digits with a damp thumbnail.", "Вона двічі звіряє пломбу зі своєю квитанцією, відлічуючи цифри вологим нігтем великого пальця."),
+  'lira.handoff.say': line("“Eleven people get their insulin tonight. I’d been rehearsing the other phone call.”", "«Сьогодні одинадцять людей отримають свій інсулін. А я вже репетирувала інший дзвінок.»"),
+  'lira.answer.handoff': line("“Here’s the box.”", "«Тримай коробку.»"),
+  'lira.answer.nothere': line("“Not here.”", "«Не тут.»"),
+  'lira.after.say': line("“Lot 041, seal intact. Take the receipt and match it against their record before midnight. As far as they know, this box was destroyed.”", "«Партія 041, пломба ціла. Візьми квитанцію і до півночі звір її з їхнім записом. Наскільки їм відомо, цю коробку знищено.»"),
+  'lira.debrief.clean': line("“Nobody saw you bring it in. I can call all eleven now. Some of them will pretend they weren’t waiting up.”", "«Ніхто не бачив, як ти її приніс. Тепер можу обдзвонити всіх одинадцятьох. Дехто вдаватиме, що вже спав.»"),
+  'lira.debrief.chase': line("“Half of HIDZU was looking your way. The insulin doesn’t mind. Next time, make sure nobody follows you here.”", "«Половина HIDZU дивилася в твій бік. Інсуліну байдуже. Наступного разу подбай, щоб ніхто не прийшов сюди слідом за тобою.»"),
+  'lira.debrief.coldiron': line("“Cold Iron might explain why they wanted one small clinic quiet. Leave the manifest at the safehouse.”", "«Cold Iron може пояснити, навіщо їм треба було, щоб одна маленька клініка мовчала. Залиш накладну в сховку.»"),
+  'naila.first.gesture': line("She wipes the shelter timetable with her sleeve and reads the weekday column from the bottom up.", "Вона витирає рукавом розклад на зупинці й читає стовпчик буднів знизу догори."),
+  'naila.first.say': line("“I used to keep their cameras awake. It’s restful, being something they sleep through.”", "«Колись я не давала їхнім камерам заснути. Тепер я те, що вони просипають. Добре відпочивається.»"),
+  'naila.answer.consult': line("“What should I watch for?”", "«На що мені зважати?»"),
+  'naila.answer.leave': line("“Some other time.”", "«Іншим разом.»"),
+  'naila.consult.say.1': line("“The feed terminal’s behind the guard booth. With my map you can make the cameras watch a minute they’ve already seen.”", "«Термінал камер стоїть за будкою охорони. З моєю мапою змусиш камери дивитися хвилину, яку вони вже бачили.»"),
+  'naila.consult.say.2': line("“The service gap opens on the evening shift. All that money and it still drips like a basement. Wait for the patrol to turn away from the hatch.”", "«Службовий лаз відчиняють у вечірню зміну. Стільки грошей, а тече, як у підвалі. Дочекайся, поки патруль відвернеться від люка.»"),
+  'naila.consult.say.3': line("“Check the desk manifest for Cold Iron verifier modules. I used to install the little ones. I never asked where the big ones went.”", "«Пошукай у накладній на столі модулі верифікатора Cold Iron. Маленькі я колись ставила сама. Куди йшли великі, я ніколи не питала.»"),
+  'naila.consult.outcome': line("She folds the map small enough to fit in the change pocket of your coat.", "Вона складає мапу так дрібно, що та влазить у кишеньку для монет у твоєму пальті."),
+  'naila.return.say': line("“Same cameras, same wet wires. Nothing’s been fixed since you left. You’ve got the map.”", "«Ті самі камери, ті самі мокрі дроти. Відколи ти пішов, нічого не полагодили. Мапа в тебе є.»"),
+  'naila.answer.thanks': line("“Thanks for the map.”", "«Дякую за мапу.»"),
+  'naila.closed.say': line("“They start counting me at curfew. You should go.”", "«Від комендантської мене починають рахувати. Тобі краще йти.»"),
+  'brant.first.gesture': line("He leans on a hand truck stacked with boxes marked FRAGILE in three languages. The bottom one is going soft.", "Він спирається на візок із коробками, на яких трьома мовами написано КРИХКЕ. Нижня вже розкисає."),
+  'brant.first.say': line("“You’ve got no tag. The man at the gate is going to want a name, and he isn’t fussy whose.”", "«Мітки в тебе нема. Чоловік на брамі захоче ім’я, а чиє, він не перебирає.»"),
+  'brant.answer.consult': line("“How do I get in on a delivery?”", "«Як мені пройти з доставкою?»"),
+  'brant.answer.leave': line("“I’ll come back.”", "«Я ще повернуся.»"),
+  'brant.consult.say.1': line("“During the evening rush, a name in the registry gets you through. After ten they wouldn’t sign for their own lunch.”", "«У вечірню годину пік вистачить імені з реєстру. Після десятої вони й за власний обід не розпишуться.»"),
+  'brant.consult.say.2': line("“Give them my name and say you’re collecting a held delivery. Then wait in the lane like you’ve got a full shift in your boots already.”", "«Назви моє ім’я і скажи, що забираєш затриману доставку. А тоді стій у смузі так, ніби в черевиках у тебе вже ціла зміна.»"),
+  'brant.consult.say.3': line("“My name gets you into the yard. If a camera catches you carrying the box out, somebody else gets my next load. A name isn’t a coat. You can’t hand it back wet.”", "«Моє ім’я заведе тебе у двір. Якщо камера зловить тебе з коробкою на виході, мій наступний вантаж віддадуть іншому. Ім’я не пальто. Мокрим його не повернеш.»"),
+  'brant.consult.outcome': line("He tears his name off the pad and gives you the end that’s still dry.", "Він відриває своє ім’я від блокнота і подає тобі тим краєм, що досі сухий."),
+  'brant.return.say': line("“The slip’s good till deliveries close. I’d keep it out of the rain anyway.”", "«Папірець годиться, поки приймають доставки. Але від дощу я б його все одно беріг.»"),
+  'brant.answer.gotit': line("“I’ve got it.”", "«Він при мені.»"),
+  'brant.closed.say': line("“Last load’s gone. Time I went too.”", "«Останній вантаж поїхав. Пора й мені.»"),
+  'gate.gesture': line("His tablet says HAVE A VERIFIED EVENING. There’s a thumbprint over VERIFIED.", "На його планшеті світиться: ВЕРИФІКОВАНОГО ВАМ ВЕЧОРА. На слові ВЕРИФІКОВАНОГО лишився відбиток великого пальця."),
+  'gate.early.say': line("“Please keep moving in the pedestrian lane. Delivery intake begins at nine. I’m not able to see you before then.”", "«Будь ласка, проходьте далі пішохідною смугою. Приймання доставок починається о дев’ятій. До того часу я не маю змоги вас бачити.»"),
+  'gate.answer.moveon': line("“I’ll keep moving.”", "«Уже проходжу.»"),
+  'gate.open.say': line("“I’m sorry, the form has no row for UNTAGGED. Any registered name will do, thank you.”", "«Перепрошую, у формі немає рядка для UNTAGGED. Підійде будь-яке зареєстроване ім’я, дякую.»"),
+  'gate.answer.enter': line("Sign in as Ban", "Записатися під іменем Бана"),
+  'gate.answer.wrong': line("“I have the wrong gate.”", "«Я помилився брамою.»"),
+  'gate.enter.outcome': line("He logs Ban’s name without looking up. The barrier rises with rain still running off it.", "Він вносить ім’я Бана в журнал, не підводячи очей. Шлагбаум піднімається, і з нього досі стікає дощ."),
+  'gate.closed.say': line("“Delivery intake closed at ten. Please keep the lane clear, and have a verified evening.”", "«Приймання доставок завершилося о десятій. Будь ласка, не займайте смугу. Верифікованого вам вечора.»"),
+  'gate.answer.understood': line("“Understood.”", "«Зрозумів.»"),
+  'interception.gesture': line("She tilts her umbrella to see your face. The umbrella has a QR code printed on it, and the rain runs off that too.", "Вона відхиляє парасолю, щоб роздивитися твоє обличчя. На парасолі надруковано QR-код, і дощ стікає з нього теж."),
+  'interception.say.case': line("“Please stop there. I’m afraid that box is still under inventory review.”", "«Зупиніться, будь ласка. Боюся, ця коробка досі на інвентарній перевірці.»"),
+  'interception.say.plain': line("“One moment, please. We need to verify your presence. It won’t take long.”", "«Хвилинку, будь ласка. Нам потрібно верифікувати вашу присутність. Це ненадовго.»"),
+  'interception.answer.talk': line("“They’re expecting me. You can call them and ask.”", "«Мене чекають. Можете подзвонити й спитати.»"),
+  'interception.answer.escape': line("“Make a run for it.”", "«Кинутися навтьоки.»"),
+  'interception.answer.evade': line("“Back into the crowd.”", "«Назад у натовп.»"),
+  'interception.talk.say': line("“You may go. If I see you again, I’ll have to file it as a repeat sighting. Those take longer.”", "«Можете йти. Якщо я побачу вас знову, доведеться оформити це як повторну фіксацію. Такі розглядають довше.»"),
+  'interception.escape.george': line("She has your face now. I don’t think talking works on her twice. Get out of sight.", "Тепер у неї є твоє обличчя. Не думаю, що розмова подіє на неї вдруге. Зникни з поля зору."),
+  'locker.say': line("Lot 041 is held for inventory review. It is perfectly safe here. Thank you for waiting.", "Партію 041 затримано для інвентарної перевірки. Тут вона в цілковитій безпеці. Дякуємо, що чекаєте."),
+  'locker.empty.say': line("Cooler empty. Inventory discrepancy on file. Thank you for waiting.", "Холодильник порожній. Інвентарну розбіжність підшито до справи. Дякуємо, що чекаєте."),
+  'locker.answer.extract': line("Open the latch.", "Відкрити защіпку."),
+  'locker.answer.manifest': line("Read the desk manifest.", "Прочитати накладну на столі."),
+  'locker.answer.leave': line("Step back.", "Відступити."),
+  'manifest.unread.say': line("Part numbers all the way down the page. You look twice for the name of a drug.", "Номери деталей до самого низу сторінки. Ти двічі шукаєш серед них назву ліків."),
+  'manifest.read.say': line("Identity-scoring accelerators. Verifier inference modules. Consignee · ESD staging, Cold Iron.", "Прискорювачі оцінювання особи. Інференс-модулі верифікатора. Вантажоодержувач · ESD-зона, Cold Iron."),
+  'manifest.answer.recognize': line("Read the entries.", "Прочитати позиції."),
+  'manifest.answer.study': line("Study the manifest.", "Вивчити накладну."),
+  'manifest.answer.copy': line("Copy the manifest.", "Скопіювати накладну."),
+  'manifest.answer.leave': line("Leave the manifest.", "Відкласти накладну."),
+  'camera.early.say': line("Scheduled maintenance opens at 21:00. Have a verified evening.", "Планове обслуговування відкривається о 21:00. Верифікованого вам вечора."),
+  'camera.say': line("All camera feeds are normal. Repeat playback is outside the scope of this terminal. Thank you for being verifiable.", "Усі потоки з камер у нормі. Повторне відтворення не входить до функцій цього термінала. Дякуємо, що піддаєтеся верифікації."),
+  'camera.answer.wipe': line("Erase gate footage", "Стерти відео з брами"),
+  'identity.signed': line("LOGGED AS: BAN", "У ЖУРНАЛІ: БАН"),
+  'identity.traced': line("FOOTAGE LINKED TO BAN", "ВІДЕО ПРИВ’ЯЗАНО ДО БАНА"),
+  'identity.wiped': line("GATE FOOTAGE ERASED", "ВІДЕО З БРАМИ СТЕРТО"),
+  'identity.trace.cue': line("The footage is filed under Ban’s name now. Leave it there, or erase it at the feed terminal.", "Відео тепер підшито під іменем Бана. Залиш як є або зітри на терміналі камер."),
+  'identity.trace.locker': line("Take the box, then leave or erase the footage", "Забери коробку, а тоді залиш або зітри відео"),
+  'identity.trace.choice': line("Leave or erase the footage", "Залиш відео або зітри його"),
+  'identity.trace.hint': line("Erase the footage at the feed terminal behind the guard booth.", "Зітри відео на терміналі камер за будкою охорони."),
+  'ending.ban.traced': line("HIDZU gave Ban's next delivery to someone else. The footage is filed under his name.", "HIDZU віддала наступну доставку Бана комусь іншому. Відео підшито під його іменем."),
+  'ending.ban.logged': line("Ban's name is in the gate log. His next delivery is still on the board.", "У журналі брами є рядок з іменем Бана. Його наступна доставка досі висить на дошці."),
+  'ending.ban.unused': line("Ban keeps his next delivery. His name stayed out of the gate log for Lot 041.", "Наступна доставка лишається за Баном. У журналі брами за партією 041 його імені немає."),
+  'camera.answer.loop': line("Loop the feeds.", "Пустити камери по колу."),
+  'camera.answer.leave': line("Leave the terminal.", "Відійти від термінала."),
+  'coffee.say': line("HOT. SWEET. VERIFIED.", "ГАРЯЧА. СОЛОДКА. ВЕРИФІКОВАНА."),
+  'coffee.used.say': line("The machine remembers you. It offers you water.", "Автомат тебе пам’ятає. Пропонує воду."),
+  'coffee.answer.ground': line("Take a slow sip.", "Зробити повільний ковток."),
+  'shrine.say': line("Rain has collected in the scratched-out photo on a HIDZU badge. Someone left a ten-yen coin beside it.", "У видряпаному фото на бейджі HIDZU зібрався дощ. Хтось лишив поруч монету в десять єн."),
+  'shrine.answer.ground': line("Stay here a moment.", "Постояти тут хвилину."),
+  'blend.say': line("The whole queue faces one way, like a sentence everyone agreed on.", "Уся черга дивиться в один бік, як речення, на яке всі погодилися."),
+  'blend.answer.blend': line("Take your place in the queue.", "Стати в чергу."),
+  'departure.say': line("A restart will bring you back to this departure. It will be the same rain.", "Якщо почнеш заново, повернешся до цього виходу. Дощ буде той самий."),
+  'departure.answer.go': line("Head out.", "Вирушити."),
+  'departure.answer.notyet': line("Stay a little longer.", "Побути ще трохи."),
+  'george.intro.title': line("HIDZU Block, Tokyo · 2036", "Квартал HIDZU, Токіо · 2036"),
+  'george.intro.say.1': line("“Fourteen months ago someone erased your record. I don’t know who. Cameras see a face, no name. Lira sewed up your arm once, and this week HIDZU struck her clinic off its list.”", "«Чотирнадцять місяців тому хтось стер твій запис. Хто, я не знаю. Камери бачать обличчя без імені. Ліра зашивала тобі руку, а цього тижня HIDZU викреслила її клініку зі списку.»"),
+  'george.intro.say.2': line("“Lira’s waiting at the crossing in the rain. Curfew starts at ten, and the warehouse closes its ledger at midnight. Your room is above the corner café, through the street door.”", "«Ліра чекає на переході під дощем. Комендантська година починається о десятій, а опівночі склад закриває відомість. Твоя кімната над кав’ярнею на розі, вхід із вулиці.»"),
+  'george.intro.controls': line("Move with a click or WASD · E interact · O observe", "Рух кліком або WASD · E взаємодія · O спостереження"),
+  'george.intro.answer.begin': line("Go out into the rain.", "Вийти під дощ."),
+  'george.ask.open': line("“I can tell you what I saw. There are gaps.”", "«Можу розповісти, що я бачив. Є прогалини.»"),
+  'george.ask.close': line("“I know where the cameras were pointing. I don’t know what they made of you.”", "«Я знаю, куди дивилися камери. Не знаю, що вони про тебе подумали.»"),
+  'george.ask.answer.thanks': line("Got it. Hanging up.", "Зрозумів. Відбій."),
+  'locked.watched': line("Wait until nobody’s looking", "Зачекай, поки ніхто не дивитиметься"),
+  'locked.pursuit': line("Lose the guard first", "Спершу відірвися від охорони"),
+  'locked.noslip': line("Ask Ban how deliveries get in", "Спитай Бана, як заходять доставки"),
+  'locked.once': line("You can only do this once", "Це можна зробити лише раз"),
+  'locked.asked': line("You’ve already asked", "Ти вже питав"),
+  'locked.nomap': line("Get Naila’s camera map first", "Спершу візьми в Найли мапу камер"),
+  'locked.queueclosed': line("The queue is closed", "Чергу закрито"),
+  'locked.suspicion': line("Wait until suspicion drops", "Зачекай, поки підозра вляжеться"),
+  'locked.lirafirst': line("Speak to Lira first", "Спершу поговори з Лірою"),
+  'locked.departfirst': line("Confirm your departure first", "Спершу підтвердь вихід"),
+  'locked.ability': line("Wait for the ability to light up", "Зачекай, поки вміння засвітиться"),
+  'locked.warning': line("Get Naila’s warning first", "Спершу вислухай застереження Найли"),
+  'locked.readfirst': line("Read the entries first", "Спершу прочитай позиції"),
+  'locked.studymap': line("Study the map in your room", "Вивчи мапу у своїй кімнаті"),
+  'locked.late': line("You’re too late tonight", "Сьогодні ти вже запізнився"),
+  'locked.handoff_cover': line("Stay in cover (Shift) until the guards lose you", "Лишайся в укритті (Shift), поки охорона тебе не загубить"),
+  'check.no': line("no", "ні"),
+  'check.slip': line("Ban’s delivery instructions", "Вказівки Бана щодо доставки"),
+  'check.warning': line("Naila’s warning", "Застереження Найли"),
+  'hint.lit': line("ready", "готово"),
+  'hint.locked': line("dimmed", "пригашено"),
+  'hint.missing': line("missing", "бракує"),
+  'hint.fact.known': line("known", "відомо"),
+  'hint.fact.missing': line("still unknown", "ще невідомо"),
+  'cost.capture': line("Detention", "Затримання"),
+  'ending.midnight.title': line("Midnight", "Північ"),
+  'ending.midnight.narrator': line("The yard lights go out one by one. A clerk closes the ledger, shakes open an umbrella and goes home.", "Ліхтарі у дворі гаснуть один за одним. Клерк закриває відомість, одним струсом розкриває парасолю і йде додому."),
+  'ending.midnight.george.locker': line("“The box is still in their cooler. I checked twice.”", "«Коробка досі в їхньому холодильнику. Я перевірив двічі.»"),
+  'ending.midnight.george.hands': line("“You’re holding the box, and Lira never got it. I think she’s still at the crossing.”", "«Ти тримаєш коробку, а Ліра її так і не отримала. Думаю, вона досі на переході.»"),
+  'ending.capture.title': line("In custody", "Під вартою"),
+  'ending.capture.gesture': line("She taps the empty name field twice. The second tap is a little harder.", "Вона двічі стукає по порожньому полю імені. Другий раз трохи сильніше."),
+  'ending.capture.say': line("“We can leave the name blank. Your face is sufficient for intake.”", "«Ім’я можемо не заповнювати. Для оформлення достатньо вашого обличчя.»"),
+  'ending.capture.george.second': line("“She kept your face from the first stop. When she saw you again, there was nothing left to say to her.”", "«Вона зберегла твоє обличчя ще з першої перевірки. Коли побачила тебе знову, казати їй уже не було чого.»"),
+  'ending.capture.george.other': line("“Security reached you before you reached cover. I didn’t see another way through. That doesn’t mean there wasn’t one.”", "«Охорона дісталася до тебе раніше, ніж ти до укриття. Іншого шляху я не побачив. Це не означає, що його не було.»"),
+  'ending.capture.report': line("Confirmed sightings", "Підтверджені фіксації"),
+  'ending.breakdown.title': line("Under the awning", "Під навісом"),
+  'ending.breakdown.narrator': line("The queue has gone home. The shelter light is still on, and your hands are flat on the bench.", "Черга розійшлася по домівках. Лампа на зупинці досі горить, а твої руки лежать долонями на лавці."),
+  'ending.breakdown.george': line("“You sat down under the awning and I kept talking. I don’t know how much you heard over the rain.”", "«Ти сів під навісом, а я все говорив. Не знаю, скільки ти розчув крізь дощ.»"),
+  'ending.bittersweet.title': line("Ledger closed", "Відомість закрито"),
+  'ending.bittersweet.gesture': line("She smooths the receipt you never used and holds it against the number on the box.", "Вона розгладжує квитанцію, якою ти так і не скористався, і прикладає її до номера на коробці."),
+  'ending.bittersweet.say': line("“We have the insulin. Tomorrow they’ll put the same stamp on somebody else’s box.”", "«Інсулін у нас. Завтра вони поставлять той самий штамп на чиюсь іншу коробку.»"),
+  'ending.bittersweet.george': line("“The insulin reached the clinic. Midnight passed before anyone matched the receipt, so the warehouse still signs for itself.”", "«Інсулін дійшов до клініки. Північ минула раніше, ніж хтось звірив квитанцію, тож склад і далі розписується сам за себе.»"),
+  'ending.success.title': line("Lot 041 exposed", "Партію 041 викрито"),
+  'ending.success.george': line("“The clinic receipt and the warehouse extract carry the same lot number. One says received, one says destroyed. HIDZU will need a second signature tomorrow.”", "«На квитанції клініки і на складському витягу той самий номер партії. В одній стоїть „отримано“, в другому „знищено“. Завтра HIDZU знадобиться другий підпис.»"),
+  'ending.success.line': line("Lira received Lot 041. The warehouse signed for its destruction. From tomorrow, releasing a shipment takes two signatures.", "Ліра отримала партію 041. Склад розписався за її знищення. Від завтра на видачу вантажу потрібні два підписи."),
+  'ending.bittersweet.line': line("Lira has the insulin. Midnight closed the ledger with the receipt still in your pocket.", "Інсулін у Ліри. Північ закрила відомість, а квитанція так і лишилася в тебе в кишені."),
+  'ending.midnight.line': line("Midnight. Eleven patients are still waiting for their insulin.", "Північ. Одинадцять пацієнтів досі чекають на свій інсулін."),
+  'ending.capture.line': line("The guard knew your face. The custody record has a photo where the name should be.", "Охоронниця знала твоє обличчя. У протоколі затримання на місці імені стоїть фото."),
+  'ending.breakdown.line': line("You sit on the bench, and your legs won’t get you up.", "Ти сидиш на лавці, а ноги не хочуть тебе піднімати."),
+  'ending.success.george.clean': line("“Nobody chased you in the yard, and there’s no footage tied to Ban. The ledger has both records for Lot 041 now.”", "«У дворі за тобою ніхто не гнався, і жодне відео не прив’язане до Бана. У відомості тепер обидва записи про партію 041.»"),
+  'ending.success.george.chase': line("“I heard them calling across the yard after you. Both records for Lot 041 are on file anyway.”", "«Я чув, як вони гукали тобі вслід через увесь двір. Обидва записи про партію 041 однаково підшито до справи.»"),
+  'ending.success.george.traced_to_ban': line("“Both records for Lot 041 are on file. The bill went to the man with the hand truck.”", "«Обидва записи про партію 041 підшито до справи. Рахунок виписали чоловікові з візком.»"),
+  'ending.bittersweet.george.clean': line("“Nobody saw you, start to finish. The warehouse still signs for itself.”", "«Тебе ніхто не бачив, від початку до кінця. Склад і далі розписується сам за себе.»"),
+  'ending.bittersweet.george.chase': line("“They followed you most of the way out. Eleven people are all right tonight. Unfortunately, so is the ledger.”", "«Вони йшли за тобою майже до самого виходу. Сьогодні з одинадцятьма людьми все гаразд. З відомістю, на жаль, теж.»"),
+  'ending.bittersweet.george.traced_to_ban': line("“The bill for the footage went to Ban. I don’t think he knows yet.”", "«Рахунок за відео виписали на ім’я Бана. Не думаю, що він уже знає.»"),
+  'ending.witness.witnessed': line("District security opened a description file for an unidentified male in a dark coat. Name field blank.", "Районна охорона завела орієнтування на невстановленого чоловіка в темному пальті. Поле імені порожнє."),
+  'ending.witness.unseen': line("No witness reported a sighting. The description file stayed closed.", "Жоден свідок не повідомив, що когось бачив. Орієнтування так і не завели."),
+  'menu.premise': line("Fourteen months ago someone erased you from Tokyo’s registry. Tonight a warehouse is holding a box of insulin it says it destroyed.", "Чотирнадцять місяців тому хтось стер тебе з реєстру Токіо. Сьогодні ввечері склад тримає коробку інсуліну, яку, за його ж словами, знищив."),
+  'ending.button.restart': line("Restart from departure", "Почати знову від виходу"),
+  'ending.button.newgame': line("New game", "Нова гра"),
+  'ending.button.menu': line("Main menu", "Головне меню"),
+  'ending.button.end': line("End demo", "Завершити демо"),
+  'ending.button.stay': line("Stay in the block", "Лишитися у кварталі"),
+  'summary.spare': line("min to spare", "хв у запасі"),
+  'summary.public': line("delivery gate", "брама доставки"),
+  'summary.service': line("service hatch", "службовий люк"),
+  'summary.peak': line("peak", "пік"),
+  'summary.interception.one': line("interception", "перехоплення"),
+  'summary.interception.many': line("interceptions", "перехоплення"),
+  'summary.interception.genitive': line("interceptions", "перехоплень"),
+  'summary.coldiron.copy': line("Cold Iron copied", "Cold Iron скопійовано"),
+  'summary.coldiron.seen': line("Cold Iron seen", "Cold Iron переглянуто"),
+  'reconcile.title': line("Match records · Lot 041", "Звірка записів · Партія 041"),
+  'reconcile.receipt.kicker': line("Clinic receipt", "Квитанція клініки"),
+  'reconcile.receipt.lot': line("Lot 041 · Insulin", "Партія 041 · Інсулін"),
+  'reconcile.receipt.detail': line("Seal intact · Received at Lira’s clinic", "Пломба ціла · Отримано в клініці Ліри"),
+  'reconcile.receipt.sign': line("Signed on receipt · Lira, clinic", "Підписано під час отримання · Ліра, клініка"),
+  'reconcile.extract.kicker': line("HIDZU warehouse extract", "Витяг зі складу HIDZU"),
+  'reconcile.extract.lot': line("Lot 041 · Destroyed", "Партія 041 · Знищено"),
+  'reconcile.extract.text': line("HIDZU warehouse manifest · Insulin, Lot 041. Destruction certified by the warehouse.", "Складська накладна HIDZU · Інсулін, партія 041. Знищення засвідчено складом."),
+  'reconcile.extract.manifest': line("+ Cold Iron manifest copy", "+ Копія накладної Cold Iron"),
+  'reconcile.extract.query': line("Registry query · Record erased 14 months ago · Reason sealed", "Запит до реєстру · Запис стерто 14 місяців тому · Причину засекречено"),
+  'reconcile.expose': line("Log discrepancy and expose", "Зафіксувати розбіжність і викрити"),
+  'reconcile.other': line("Back to safehouse options", "Назад до справ у сховку"),
+  'reconcile.leave': line("Back to the street", "Назад на вулицю"),
+  'reconcile.receipt.seal': line("Seal intact · 11 clinic patients", "Пломба ціла · 11 пацієнтів клініки"),
+  'reconcile.receipt.custody': line("Received at Lira’s clinic", "Отримано в клініці Ліри"),
+  'reconcile.receipt.coldiron': line("Clinic struck off the HIDZU recipient registry", "Клініку викреслено з реєстру отримувачів HIDZU"),
+  'reconcile.receipt.coldironSub': line("Same evening · allocation reassigned", "Того ж вечора · квоту віддали іншим"),
+  'reconcile.extract.lotSub': line("HIDZU warehouse manifest · Insulin, Lot 041", "Накладна HIDZU · Інсулін, партія 041"),
+  'reconcile.extract.custody': line("Destruction certified by the warehouse", "Знищення засвідчено складом"),
+  'reconcile.extract.manifestSeen': line("Cold Iron manifest noted", "Накладна Cold Iron (помічено)"),
+  'reconcile.extract.coldironSub': line("Identity accelerators · priority dispatch", "Прискорювачі ідентичності · першочергова відправка"),
+  'reconcile.progress.coldiron': line("+ Cold Iron", "+ Cold Iron"),
+  'reconcile.george': line("Phone", "Телефон"),
+  'reconcile.feedback.idle': line("Two papers, one lot. One of them lies on purpose.", "Два папери, одна партія. Один із них бреше навмисно."),
+  'reconcile.feedback.selected': line("Now the line on the other paper that says otherwise.", "Тепер рядок на іншому папері, що каже інакше."),
+  'reconcile.feedback.mismatch': line("Those two don’t argue. They just stand near each other.", "Ці двоє не сперечаються. Просто стоять поруч."),
+  'reconcile.feedback.mismatchCold': line("Cold Iron has its own quarrel. Not with that line.", "У Cold Iron своя суперечка. Не з цим рядком."),
+  'reconcile.feedback.one': line("One lie on the table. The paper owes us another.", "Одна брехня на столі. Папір винен нам ще одну."),
+  'reconcile.feedback.ready': line("Two lies, one lot. That’s enough to file.", "Дві брехні, одна партія. Цього досить, щоб подати."),
+  'reconcile.feedback.readyCold': line("Two lies, one lot. Enough to file. Cold Iron can ride along.", "Дві брехні, одна партія. Цього досить. Cold Iron можна взяти з собою."),
+  'reconcile.feedback.cold': line("Cold Iron goes in the file too. Somebody upstairs won’t sleep tonight.", "Cold Iron теж іде в справу. Хтось нагорі сьогодні не засне."),
+  'reconcile.stamp': line("Discrepancy logged", "Розбіжність зафіксовано"),
+  'dossier.answer.feed': line("Open the civic feed.", "Відкрити громадську стрічку."),
+  'dossier.answer.close': line("Put away the dossier.", "Сховати досьє."),
+  'feed.answer.back': line("Return to the dossier.", "Повернутися до досьє."),
+  'george.ask.answer.dossier': line("Show me the dossier.", "Покажи досьє."),
+  'departure.contacts': line("Contacts", "Контакти"),
+  'departure.consulted': line("spoken to", "поговорив"),
+  'departure.skipped': line("skipped", "пропустив"),
+  'departure.abilities': line("Abilities", "Вміння"),
 } satisfies Record<string, Level0DialogueLine>;
 
 export type Level0DialogueLineId = keyof typeof LEVEL0_DIALOGUE_COPY;

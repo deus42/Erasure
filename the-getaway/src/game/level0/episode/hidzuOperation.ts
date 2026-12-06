@@ -288,7 +288,7 @@ function applyOperationChoice(run: Level0RunState, choice: string): Level0RunSta
   if(choice==='social'&&node==='dossier')return setOperationNode(next,'social');
   if(choice==='dossier')return setOperationNode(next,'dossier');
   if(choice==='george')return setOperationNode(next,'george');
-  if(node==='intro'&&choice==='begin'){record(next,'intro','George established the Miami and Cold Iron lead');return close();}
+  if(node==='intro'&&choice==='begin'){record(next,'intro','Phone line confirmed the evening brief and Cold Iron lead');return close();}
   if(node==='lira'&&level0Available('contact.lira',next.worldClock.currentMinute)){
     if(choice==='read_stakes'&&!next.facts.known['fact.lira.stakes']){
       commitOperationGate(next,'gate.lira_read_stakes');fact(next,'fact.lira.stakes','lira');

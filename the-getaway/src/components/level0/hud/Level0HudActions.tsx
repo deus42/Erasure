@@ -10,7 +10,7 @@ export interface Level0HudActionsProps {
   onToggleMute: () => void;
   onObserve: () => void;
   onMenu: () => void;
-  /** Absent outside the HIDZU operation, where there is no George talk. */
+  /** Absent outside the HIDZU operation, where the phone has nothing to say. */
   onGeorge?: () => void;
   /** Opens the Case screen (J / C). */
   onCase?: () => void;
@@ -40,12 +40,11 @@ const EyeIcon = () => (
   </svg>
 );
 
-// George's orb reduced to line work: the outer disk, the inner ring and the core.
+// A plain burner handset: body, screen line and speaker slot, same weight as the other icons.
 const GeorgeIcon = () => (
   <svg className="level0-hud-actions__icon" viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
-    <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-    <circle cx="12" cy="12" r="1.4" fill="currentColor" />
+    <rect x="6.5" y="2.5" width="11" height="19" rx="2.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+    <path d="M10.5 5.5h3 M10 18.2h4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
   </svg>
 );
 
@@ -72,7 +71,7 @@ const SoundIcon = ({ muted }: { muted: boolean }) => (
   </svg>
 );
 
-/** Bottom-centre dock: Observe (O), George (G), Case (J) | Menu (Esc), Sound (M), each with an icon, a label and a keycap. */
+/** Bottom-centre dock: Observe (O), Phone (G), Case (J) | Menu (Esc), Sound (M), each with an icon, a label and a keycap. */
 const Level0HudActions = ({
   ukrainian,
   disabled,
@@ -97,7 +96,7 @@ const Level0HudActions = ({
     {
       id: 'george',
       icon: <GeorgeIcon />,
-      label: ukrainian ? 'Джордж' : 'George',
+      label: ukrainian ? 'Телефон' : 'Phone',
       keycap: 'G',
       onClick: onGeorge,
     },

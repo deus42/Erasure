@@ -22,89 +22,62 @@ export const LEVEL0_ABILITY_COPY: Record<Level0AbilityId, {
   description: Level0LocalizedCopy;
 }> = {
   'ability.read_people': {
-    label: { en: 'Read People', uk: 'Читати людей' },
-    description: {
-      en: 'Recognize what another person is protecting or withholding.',
-      uk: 'Розпізнавати, що інша людина захищає або приховує.',
-    },
+    label: { en: "Read People", uk: "Читати людей" },
+    description: { en: "Pick up on what someone is holding back or trying to keep safe.", uk: "Ти помічаєш, про що людина мовчить і що намагається вберегти." },
   },
   'ability.negotiate': {
-    label: { en: 'Negotiate', uk: 'Домовлятися' },
-    description: {
-      en: 'Turn a credible conversation into a practical opening.',
-      uk: 'Перетворювати правдоподібну розмову на практичну можливість.',
-    },
+    label: { en: "Negotiate", uk: "Домовлятися" },
+    description: { en: "Give someone a reason to let you through that they can live with later.", uk: "Ти даєш людині причину тебе пропустити, з якою вона потім зможе жити." },
   },
   'ability.blend_in': {
-    label: { en: 'Blend In', uk: 'Зливатися з оточенням' },
-    description: {
-      en: 'Behave like you belong inside an authored public context.',
-      uk: 'Поводитися доречно в конкретному публічному контексті.',
-    },
+    label: { en: "Blend In", uk: "Не вирізнятися" },
+    description: { en: "Join a queue or a crowd and face the way it faces until you’re part of it.", uk: "Ти приєднуєшся до черги чи натовпу й дивишся туди, куди дивляться всі, доки не станеш їхньою частиною." },
   },
   'ability.steady_voice': {
-    label: { en: 'Steady Voice', uk: 'Рівний голос' },
-    description: {
-      en: 'Keep a borrowed name steady while scrutiny rises.',
-      uk: 'Тримати чуже ім’я рівно під зростаючою перевіркою.',
-    },
+    label: { en: "Steady Voice", uk: "Рівний голос" },
+    description: { en: "Say someone else’s name like it’s the one you’ve answered to your whole life.", uk: "Ти називаєш чуже ім’я так, ніби все життя на нього озиваєшся." },
   },
   'ability.spot_patterns': {
-    label: { en: 'Spot Patterns', uk: 'Бачити закономірності' },
-    description: {
-      en: 'Recognize a meaningful connection across ordinary records.',
-      uk: 'Розпізнавати важливий зв’язок між звичайними записами.',
-    },
+    label: { en: "Spot Patterns", uk: "Бачити закономірності" },
+    description: { en: "Notice when two ordinary records keep turning up together.", uk: "Ти помічаєш, коли два звичайні записи раз у раз трапляються поруч." },
   },
   'ability.terminal_craft': {
-    label: { en: 'Terminal Craft', uk: 'Робота з терміналами' },
-    description: {
-      en: 'Operate a connected terminal for its declared function.',
-      uk: 'Керувати підключеним терміналом у межах його заявленої функції.',
-    },
+    label: { en: "Terminal Craft", uk: "Знатися на терміналах" },
+    description: { en: "Know what a connected terminal is wired to do and how to make it do it.", uk: "Ти знаєш, на що здатен під’єднаний термінал і як змусити його це зробити." },
   },
   'ability.trace_discipline': {
-    label: { en: 'Trace Discipline', uk: 'Дисципліна сліду' },
-    description: {
-      en: 'Use a system without creating avoidable evidence.',
-      uk: 'Користуватися системою без зайвих доказів втручання.',
-    },
+    label: { en: "Trace Discipline", uk: "Не лишати слідів" },
+    description: { en: "Leave as little as you can for whoever reads the logs in the morning.", uk: "Ти лишаєш якомога менше тому, хто вранці читатиме журнали." },
   },
   'ability.slip_away': {
-    label: { en: 'Slip Away', uk: 'Вислизнути' },
-    description: {
-      en: 'Break an interception through a prepared physical exit.',
-      uk: 'Вийти з перехоплення через підготовлений фізичний шлях.',
-    },
+    label: { en: "Slip Away", uk: "Вислизати" },
+    description: { en: "Use the way out you spotted before security stopped you.", uk: "Ти йдеш тим виходом, який примітив ще до того, як тебе зупинила охорона." },
   },
   'ability.quiet_feet': {
-    label: { en: 'Quiet Feet', uk: 'Тихий крок' },
-    description: {
-      en: 'Reach a valid hiding context without betraying the route.',
-      uk: 'Дістатися до придатного укриття, не видавши маршрут.',
-    },
+    label: { en: "Quiet Feet", uk: "Тихі кроки" },
+    description: { en: "Reach cover without giving away which way you went.", uk: "Ти дістаєшся укриття, не виказавши, в який бік пішов." },
   },
 };
 
 export const LEVEL0_PARANOIA_TIER_COPY: Record<Level0ParanoiaTier, Level0LocalizedCopy> = {
-  calm: { en: 'Calm', uk: 'Спокій' },
-  tense: { en: 'Tense', uk: 'Напруга' },
-  on_edge: { en: 'On the edge', uk: 'На межі' },
-  breakdown: { en: 'Breakdown', uk: 'Зрив' },
+  calm: { en: "Calm", uk: "Спокій" },
+  tense: { en: "Tense", uk: "Напруга" },
+  on_edge: { en: "On edge", uk: "На межі" },
+  breakdown: { en: "Breakdown", uk: "Зрив" },
 };
 
 export const LEVEL0_GATE_LABELS: Record<Level0GateId, Level0LocalizedCopy> = {
-  'gate.lira_read_stakes': { en: 'Read Lira’s stakes', uk: 'Зрозуміти ставки Ліри' },
-  'gate.naila_opsec': { en: 'Read Naila’s warning', uk: 'Зрозуміти застереження Найли' },
-  'gate.brant_credibility': { en: 'Establish credibility', uk: 'Підтвердити довіру' },
-  'gate.public_blend': { en: 'Blend with public activity', uk: 'Злитися з публічним рухом' },
-  'gate.camera_loop': { en: 'Loop the connected camera', uk: 'Зациклити підключену камеру' },
-  'gate.camera_trace': { en: 'Camera trace outcome', uk: 'Наслідок трасування камери' },
-  'gate.manifest_recognition': { en: 'Recognize the manifest', uk: 'Розпізнати маніфест' },
-  'gate.intercept_social': { en: 'Talk through interception', uk: 'Вийти з перехоплення розмовою' },
-  'gate.intercept_composure': { en: 'Hold your story', uk: 'Втримати свою версію' },
-  'gate.intercept_evasion': { en: 'Escape interception', uk: 'Вирватися з перехоплення' },
-  'gate.pursuit_hide': { en: 'Hide during pursuit', uk: 'Сховатися під час переслідування' },
+  'gate.lira_read_stakes': { en: "Read what Lira is up against", uk: "Зрозумій, що в Ліри на кону" },
+  'gate.naila_opsec': { en: "Catch what Naila is warning you about", uk: "Улови, від чого застерігає Найла" },
+  'gate.brant_credibility': { en: "Give Ban a reason to trust you", uk: "Дай Банові причину тобі довіряти" },
+  'gate.public_blend': { en: "Fit in with the people around you", uk: "Стань своїм серед людей довкола" },
+  'gate.camera_loop': { en: "Put the connected camera on a loop", uk: "Зацикли під’єднану камеру" },
+  'gate.camera_trace': { en: "Check what the loop leaves on file", uk: "Перевір, що петля лишає в журналі" },
+  'gate.manifest_recognition': { en: "Recognize the Cold Iron manifest", uk: "Упізнай маніфест Cold Iron" },
+  'gate.intercept_social': { en: "Talk your way past security", uk: "Відбалакайся від охорони" },
+  'gate.intercept_composure': { en: "Keep your story straight", uk: "Тримайся своєї версії" },
+  'gate.intercept_evasion': { en: "Break away from security", uk: "Вирвися від охорони" },
+  'gate.pursuit_hide': { en: "Get to cover while they’re looking", uk: "Дістанься укриття, поки вони шукають" },
 };
 
 export const LEVEL0_RESEARCH_COPY: Record<Level0ResearchOptionId, {
@@ -112,94 +85,61 @@ export const LEVEL0_RESEARCH_COPY: Record<Level0ResearchOptionId, {
   description: Level0LocalizedCopy;
 }> = {
   'research.naila_camera_topology': {
-    label: { en: 'Study Naila’s camera topology', uk: 'Вивчити топологію камер Найли' },
-    description: {
-      en: 'Use Naila’s camera map to learn Terminal Craft.',
-      uk: 'Схема камер Найли відкриває здібність «Робота з терміналами».',
-    },
+    label: { en: "Study Naila’s camera map", uk: "Вивчи Найлину карту камер" },
+    description: { en: "Work through Naila’s notes on what the cameras are wired to. Teaches Terminal Craft.", uk: "Розбери нотатки Найли про те, до чого під’єднано камери. Навчає здібності «Знатися на терміналах»." },
   },
   'research.brant_delivery_protocol': {
-    label: { en: 'Rehearse Ban’s delivery protocol', uk: 'Відрепетирувати протокол доставки Бана' },
-    description: {
-      en: 'Use Ban’s delivery protocol to learn Steady Voice.',
-      uk: 'Протокол доставки Бана відкриває здібність «Рівний голос».',
-    },
+    label: { en: "Practice Ban’s gate routine", uk: "Відпрацюй, як Бан проходить браму" },
+    description: { en: "Rehearse Ban’s delivery protocol until it sounds like your own. Teaches Steady Voice.", uk: "Повторюй Банів протокол доставки, доки не зазвучить як твій власний. Навчає здібності «Рівний голос»." },
   },
 };
 
 const FACT_COPY: Record<string, Level0LocalizedCopy> = {
-  'fact.lira.public_entrance':{en:'Public delivery processing closes at 22:00',uk:'Публічний прийом доставок зачиняється о 22:00'},
-  'fact.lira.curfew_service_side':{en:'The service side remains reachable after curfew',uk:'Сервісний бік доступний після комендантської години'},
-  'fact.lira.midnight_deadline':{en:'Bring back the insulin and match lot 041 before midnight',uk:'Поверніть інсулін і звірте партію 041 до півночі'},
-  'fact.brant.delivery_window':{en:'Ban confirmed the public delivery window before 22:00',uk:'Бан підтвердив прийом публічних доставок до 22:00'},
-  'fact.transit.credential_issued':{en:'Lira’s clinic receipt for lot 041, seal intact',uk:'Квитанція клініки Ліри на партію 041, пломба ціла'},
-  'fact.transit.validated':{en:'The warehouse certified a delivered lot destroyed: discrepancy logged',uk:'Склад засвідчив знищення доставленої партії: розбіжність зафіксовано'},
-  'fact.lira.stakes':{en:'HIDZU struck Lira’s clinic off the recipients list',uk:'HIDZU викреслила клініку Ліри зі списку одержувачів'},
-  'fact.lira.medkits_seized':{en:'The clinic’s insulin is held in a HIDZU locker',uk:'Інсулін клініки тримають у шафці HIDZU'},
-  'fact.lira.passage_bargain':{en:'Eleven patients need the insulin tonight',uk:'Одинадцятьом пацієнтам сьогодні потрібен інсулін'},
-  'fact.brant.service_route':{en:'Ban identified the screened service bypass',uk:'Бан указав сервісний обхід за ширмою'},
-  'fact.cache.cold_iron_copied':{en:'A copy of the Cold Iron shipping manifest',uk:'Копія вантажної накладної Cold Iron'},
-  'fact.brant.delivery_protocol': {
-    en: 'Ban’s delivery protocol',
-    uk: 'Протокол доставки Бана',
-  },
-  'fact.naila.camera_topology': {
-    en: 'Naila’s camera topology',
-    uk: 'Топологія камер Найли',
-  },
-  'fact.naila.connected_terminal': {
-    en: 'Connected camera terminal',
-    uk: 'Підключений термінал камер',
-  },
-  'fact.naila.cold_iron_pattern': {
-    en: 'Cold Iron logistics pattern',
-    uk: 'Логістичний патерн Cold Iron',
-  },
-  'fact.cache.manifest_present': {
-    en: 'Manifest present at the cache',
-    uk: 'Маніфест біля схованки',
-  },
-  'fact.cache.cold_iron_recognized': {
-    en: 'Hidzu–Cold Iron link recognized',
-    uk: 'Розпізнано зв’язок Hidzu–Cold Iron',
-  },
+  'fact.lira.public_entrance': { en: "The public delivery gate shuts at 22:00", uk: "Загальна брама доставки зачиняється о 22:00" },
+  'fact.lira.curfew_service_side': { en: "You can still reach the service side after curfew", uk: "До службового боку можна дістатися й після комендантської" },
+  'fact.lira.midnight_deadline': { en: "Get the insulin back to Lira and reconcile Lot 041 before midnight", uk: "Поверни інсулін Лірі та звір партію 041 до півночі" },
+  'fact.brant.delivery_window': { en: "Ban confirmed deliveries go through the public gate until 22:00", uk: "Бан підтвердив: доставки йдуть через загальну браму до 22:00" },
+  'fact.transit.credential_issued': { en: "Clinic receipt from Lira for Lot 041, with the seal intact", uk: "Квитанція клініки від Ліри на партію 041, пломба ціла" },
+  'fact.transit.validated': { en: "Lot 041 was certified destroyed. Lira’s clinic receipt says it was delivered. The discrepancy is on file.", uk: "Партію 041 засвідчено як знищену. Квитанція Ліриної клініки каже, що її доставлено. Розбіжність зафіксовано." },
+  'fact.lira.stakes': { en: "HIDZU crossed Lira’s clinic off the recipients list", uk: "У HIDZU викреслили Лірину клініку зі списку отримувачів" },
+  'fact.lira.medkits_seized': { en: "HIDZU has the clinic’s insulin in the Lot 041 cooler", uk: "HIDZU тримає інсулін клініки в холодильнику партії 041" },
+  'fact.lira.passage_bargain': { en: "Eleven people at Lira’s clinic need the insulin tonight", uk: "Одинадцятьом людям із Ліриної клініки інсулін потрібен цієї ночі" },
+  'fact.brant.service_route': { en: "Ban showed the way around the screen on the service side", uk: "Бан показав, як обійти ширму зі службового боку" },
+  'fact.cache.cold_iron_copied': { en: "Copy of the Cold Iron shipping manifest", uk: "Копія вантажного маніфесту Cold Iron" },
+  'fact.brant.delivery_protocol': { en: "Ban’s routine at the delivery gate", uk: "Як Бан проходить браму доставки" },
+  'fact.naila.camera_topology': { en: "Naila’s map of the cameras", uk: "Найлина карта камер" },
+  'fact.naila.connected_terminal': { en: "Terminal wired to the camera feed", uk: "Термінал, під’єднаний до каналу камер" },
+  'fact.naila.cold_iron_pattern': { en: "Pattern in the way Cold Iron shipments move", uk: "Закономірність у тому, як рухаються вантажі Cold Iron" },
+  'fact.cache.manifest_present': { en: "Shipping manifest at the warehouse desk", uk: "Вантажний маніфест на складському столі" },
+  'fact.cache.cold_iron_recognized': { en: "The manifest ties HIDZU to Cold Iron", uk: "Маніфест пов’язує HIDZU з Cold Iron" },
 };
 
 const SOURCE_COPY: Record<string, Level0LocalizedCopy> = {
-  'clock.curfew': { en: 'Curfew began while you were outside', uk: 'Комендантська почалася, коли ви були надворі' },
-  'dialogue.lira':{en:'Lira’s briefing',uk:'Розмова з Лірою'},
-  'dialogue.naila':{en:'Naila’s explanation',uk:'Пояснення Найли'},
-  'dialogue.brant':{en:'Ban’s delivery protocol',uk:'Протокол доставок Бана'},
-  'terminal.cache_manifest':{en:'Service-locker manifest',uk:'Накладна біля сервісної шафи'},
-  'terminal.outbound_transit':{en:'Safehouse terminal',uk:'Термінал у сховку'},
-  'contact.naila.pressure':{en:'Exposed contact with Naila',uk:'Незахищений контакт із Найлою'},
-  'interception.failed_breakaway':{en:'HIDZU security blocked the repeated breakaway and confirmed custody',uk:'Охорона HIDZU заблокувала повторну втечу та підтвердила затримання'},
-  'camera.feed_change':{en:'Detected logistics camera feed alteration',uk:'Виявлена зміна відеопотоку логістики'},
-  'camera.loop':{en:'Logistics camera loop',uk:'Зациклення камер логістики'},
-  'camera.wiped':{en:'Logistics camera log wipe',uk:'Очищення журналу камер'},
-  'verification.incomplete':{en:'Pedestrian verification left incomplete',uk:'Незавершена пішохідна перевірка'},
-  'camera.logistics.entry':{en:'Logistics entrance camera',uk:'Камера входу в логістику'},
-  'camera.logistics.cache':{en:'Service locker camera',uk:'Камера сервісної шафи'},
-  'needle':{en:'Needle verification',uk:'Перевірка Needle'},
-  'security.human':{en:'HIDZU security sighting',uk:'Спостереження охорони HIDZU'},
-  'interception.escape':{en:'Physical escape',uk:'Фізична втеча'},
-  'safehouse.rest': { en: 'Safehouse recovery', uk: 'Відновлення в безпечному місці' },
-  'clock.deadline': { en: 'Midnight deadline', uk: 'Опівнічний дедлайн' },
-  'camera.identity_gate': { en: 'Identity-gate camera', uk: 'Камера перевірки особи' },
-  'drone.verification': { en: 'Needle verification', uk: 'Перевірка Needle' },
-  'interception.identity_gate': { en: 'Identity interception', uk: 'Перехоплення ідентифікації' },
-  'grounding.transit-road-vending-coffee': {
-    en: 'Vending-machine coffee on Transit Road',
-    uk: 'Кава з автомата на Транзитній дорозі',
-  },
-  'grounding.market-ring-shrine': {
-    en: 'Shrine at the Market Ring junction',
-    uk: 'Святилище на розвилці Ринкового кільця',
-  },
-  'relief.difficult_escape': {
-    en: 'Slipping a difficult surveillance escape',
-    uk: 'Вислизання зі складного стеження',
-  },
+  'clock.curfew': { en: "Outside when curfew began", uk: "Був надворі, коли почалася комендантська" },
+  'dialogue.lira': { en: "What Lira told you at the crossing", uk: "Що сказала тобі Ліра біля переходу" },
+  'dialogue.naila': { en: "What Naila told you about the cameras", uk: "Що Найла розповіла тобі про камери" },
+  'dialogue.brant': { en: "Ban’s account of the delivery check", uk: "Що Бан розповів про перевірку доставок" },
+  'terminal.cache_manifest': { en: "Manifest at the warehouse desk", uk: "Маніфест на складському столі" },
+  'terminal.outbound_transit': { en: "Terminal at the safehouse", uk: "Термінал у сховку" },
+  'contact.naila.pressure': { en: "Someone saw you talking to Naila", uk: "Хтось бачив твою розмову з Найлою" },
+  'interception.failed_breakaway': { en: "HIDZU blocked another breakaway and took you into custody", uk: "Охорона HIDZU перекрила ще одну втечу й узяла тебе під варту" },
+  'camera.feed_change': { en: "Change detected in the logistics feed", uk: "У логістичному каналі помічено зміну" },
+  'camera.loop': { en: "Loop on the logistics feed", uk: "Петля в логістичному каналі" },
+  'camera.wiped': { en: "Log wiped on the logistics camera", uk: "Журнал логістичної камери стерто" },
+  'verification.incomplete': { en: "Pedestrian check ended before clearance", uk: "Перевірка пішохода урвалася до допуску" },
+  'camera.logistics.entry': { en: "Camera at the logistics entrance", uk: "Камера на логістичному вході" },
+  'camera.logistics.cache': { en: "Camera over the Lot 041 cooler", uk: "Камера над холодильником партії 041" },
+  'needle': { en: "Needle’s ID check", uk: "Перевірка особи від Needle" },
+  'security.human': { en: "Seen by a HIDZU guard", uk: "Потрапив на очі охоронцеві HIDZU" },
+  'interception.escape': { en: "Broke away on foot", uk: "Утік на своїх двох" },
+  'safehouse.rest': { en: "Rest at the safehouse", uk: "Перепочинок у сховку" },
+  'clock.deadline': { en: "Ledger closes at midnight", uk: "Відомість закривається опівночі" },
+  'camera.identity_gate': { en: "Camera at the ID checkpoint", uk: "Камера на пункті перевірки особи" },
+  'drone.verification': { en: "Needle’s ID check", uk: "Перевірка особи від Needle" },
+  'interception.identity_gate': { en: "Stopped at the ID checkpoint", uk: "Зупинили на пункті перевірки особи" },
+  'grounding.transit-road-vending-coffee': { en: "Coffee from the machine on Transit Road", uk: "Кава з автомата на Транзитній дорозі" },
+  'grounding.market-ring-shrine': { en: "The shrine where Market Ring meets the crossing", uk: "Святилище там, де Ринкове кільце виходить до переходу" },
+  'relief.difficult_escape': { en: "Lost the search after a close escape", uk: "Ледве втік і збив пошук зі сліду" },
 };
 
 const humanizeStableId = (value: string): string => value
@@ -229,8 +169,8 @@ export const describeLevel0ParanoiaEvent = (
   event: Level0ParanoiaEvent,
   ukrainian: boolean
 ): string => `${event.amount > 0
-  ? ukrainian ? 'Параноя посилилася' : 'Paranoia intensified'
-  : ukrainian ? 'Параноя послабилася' : 'Paranoia eased'} · ${describeLevel0Source(
+  ? ukrainian ? "Параноя зросла" : "Paranoia rose"
+  : ukrainian ? "Параноя відпустила" : "Paranoia eased"} · ${describeLevel0Source(
   event.sourceId,
   ukrainian
 )}`;
@@ -241,40 +181,50 @@ export const describeLevel0GateReason = (
 ): string => {
   if (verdict.reasonId === 'gate.met.ability' && verdict.abilityId) {
     return ukrainian
-      ? `Умова виконана: ${describeLevel0Ability(verdict.abilityId, true)}.`
-      : `Met: ${describeLevel0Ability(verdict.abilityId, false)}.`;
+      ? `Спрацювала здібність · ${describeLevel0Ability(verdict.abilityId, true)}`
+      : `Ability used · ${describeLevel0Ability(verdict.abilityId, false)}`;
   }
   if (verdict.reasonId === 'gate.met.fact' && verdict.factId) {
     return ukrainian
-      ? `Умова виконана фактом: ${describeLevel0Fact(verdict.factId, true)}.`
-      : `Met by fact: ${describeLevel0Fact(verdict.factId, false)}.`;
+      ? `Знадобився факт · ${describeLevel0Fact(verdict.factId, true)}`
+      : `Fact used · ${describeLevel0Fact(verdict.factId, false)}`;
   }
   if (verdict.reasonId === 'gate.met.costed' && verdict.costedPathId) {
-    const costs:Record<string,Level0LocalizedCopy>={
-      'cost.listen_longer_5m':{en:'Listen longer: five world minutes.',uk:'Вислухати докладніше: п’ять ігрових хвилин.'},
-      'cost.press_naila_paranoia':{en:'First conversation: 15 minutes. +5 Paranoia only under direct observation.',uk:'Перша розмова: 15 хвилин. +5 параної лише під прямим спостереженням.'},
-      'cost.buy_time_10m':{en:'First conversation: 15 minutes. +5 Paranoia only under direct observation.',uk:'Перша розмова: 15 хвилин. +5 параної лише під прямим спостереженням.'},
-      'cost.wait_busy_window_10m':{en:'Manual delivery review: ten world minutes.',uk:'Ручна перевірка доставки: десять ігрових хвилин.'},
-      'cost.accept_trace_risk':{en:'The loop works but leaves a persistent trace and Suspicious.',uk:'Цикл працює, але залишає постійний слід і створює підозру.'},
-      'cost.study_manifest_5m':{en:'Study the manifest: five world minutes. Copying is separate.',uk:'Вивчити накладну: п’ять ігрових хвилин. Копіювання окреме.'},
-      'cost.use_avoidance_route':{en:'No camera access. Use the physical avoidance route.',uk:'Доступу до камер немає. Скористайтеся фізичним обходом.'},
-      'cost.use_sibling_interception_path':{en:'Choose another supported response; this does not pass the selected check.',uk:'Оберіть іншу доступну відповідь; це не проходження обраної перевірки.'},
+    const costs: Record<string, Level0LocalizedCopy> = {
+      'cost.listen_longer_5m': { en: "Hear them out. Costs five minutes.", uk: "Вислухай до кінця. Це забере п’ять хвилин." },
+      'cost.press_naila_paranoia': { en: "First conversation takes 15 minutes. +5 Paranoia only if you’re seen directly.", uk: "Перша розмова забирає 15 хвилин. +5 Параної, лише якщо тебе бачать напряму." },
+      'cost.buy_time_10m': { en: "First conversation takes 15 minutes. +5 Paranoia only if you’re seen directly.", uk: "Перша розмова забирає 15 хвилин. +5 Параної, лише якщо тебе бачать напряму." },
+      'cost.wait_busy_window_10m': { en: "Allow ten minutes for staff to review the delivery.", uk: "Заклади десять хвилин на те, щоб персонал перевірив доставку." },
+      'cost.accept_trace_risk': { en: "The loop runs, leaves a lasting camera trace, and puts you at Suspicious.", uk: "Петля спрацює, лишить на камері стійкий слід і переведе тебе в «Підозру»." },
+      'cost.study_manifest_5m': { en: "Reading the manifest takes five minutes. Copying it is a separate step.", uk: "Читання маніфесту забере п’ять хвилин. Копіювання йде окремим кроком." },
+      'cost.use_avoidance_route': { en: "Camera access is closed. Take the route that stays out of view.", uk: "Доступ до камери закрито. Іди тим шляхом, де тебе не видно." },
+      'cost.use_sibling_interception_path': { en: "Choose another response. This check stays unmet.", uk: "Обери іншу відповідь. Ця перевірка лишається непройденою." },
     };
-    return costs[verdict.costedPathId]?localizeLevel0Copy(costs[verdict.costedPathId],ukrainian):ukrainian ? 'Умова виконана через заявлену ціну.' : 'Met by accepting the declared cost.';
+    return costs[verdict.costedPathId]
+      ? localizeLevel0Copy(costs[verdict.costedPathId], ukrainian)
+      : ukrainian ? "Перевірку пройдено. Вказану ціну сплачено." : "Check passed. You paid the listed cost.";
   }
   if (verdict.reasonId === 'gate.blocked.ability_locked.tense') {
     return ukrainian
-      ? 'Здатність заблокована зі стану «Напруга».'
-      : 'This ability locks at Tense.';
+      ? "Ця здібність блокується, щойно дійдеш до «Напруги»."
+      : "This ability locks once you reach Tense.";
   }
   if (verdict.reasonId === 'gate.blocked.ability_missing') {
-    return ukrainian ? 'Не виконано: потрібної здатності немає.' : 'Not met: required ability is not held.';
+    return ukrainian
+      ? "Тобі бракує здібності для цієї перевірки."
+      : "You don’t have the ability this check needs.";
   }
   if (verdict.reasonId === 'gate.blocked.fact_missing') {
-    return ukrainian ? 'Не виконано: потрібний факт невідомий.' : 'Not met: required fact is unknown.';
+    return ukrainian
+      ? "Тобі бракує факту для цієї перевірки."
+      : "You’re missing the fact this check needs.";
   }
   if (verdict.reasonId === 'gate.blocked.cost_not_accepted') {
-    return ukrainian ? 'Не виконано: заявлену ціну не прийнято.' : 'Not met: declared cost was not accepted.';
+    return ukrainian
+      ? "Для цієї перевірки треба погодитися на вказану ціну."
+      : "This check needs you to accept the listed cost.";
   }
-  return ukrainian ? 'Цей шлях зараз недоступний.' : 'This path is currently unavailable.';
+  return ukrainian
+    ? "Поки що цей варіант закритий."
+    : "This option is closed for now.";
 };

@@ -67,7 +67,7 @@ export const LEVEL0_DIALOGUE_PORTRAITS: Readonly<Record<string, string>> = {
   brant: '/portraits/level0/contact_brant.png',
   gate: '/portraits/level0/security_hidzu_identity.png',
   interception: '/portraits/level0/security_hidzu_service.png',
-  george: '/portraits/level0/george.png',
+  george: '/portraits/level0/phone.png',
 };
 
 /** Painted device props shown on the left of an object conversation. */

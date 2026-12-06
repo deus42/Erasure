@@ -8,12 +8,12 @@ type AnnouncedTier = Exclude<Level0ParanoiaTier, 'calm' | 'breakdown'>;
 // never grants relief himself. Numberless per the tier-gauge rule.
 export const LEVEL0_GEORGE_THRESHOLD_LINES: Record<AnnouncedTier, Level0CityCopy> = {
   tense: {
-    en: 'Your breathing changed. Your hands are a step ahead of you. Let them catch up.',
-    uk: 'Твоє дихання змінилося. Руки поспішають поперед тебе. Дай їм наздогнати.',
+    en: "Your breathing’s gone shallow. Give your hands a moment to settle.",
+    uk: "Ти дихаєш поверхово. Дай рукам хвилину, хай заспокояться.",
   },
   on_edge: {
-    en: 'Listen to me. Your voice is starting to crack. Find somewhere quiet while it still holds.',
-    uk: 'Послухай мене. Голос у тебе вже тріщить. Знайди тихе місце, поки він ще тримається.',
+    en: "Your voice caught on that last word. Find somewhere quiet and let it come back.",
+    uk: "Голос у тебе затнувся на останньому слові. Знайди тихе місце й дай йому повернутися.",
   },
 };
 

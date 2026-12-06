@@ -76,6 +76,8 @@ const Level0SafehouseScreen = ({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+      // While the reconciliation board is open, it owns Escape (clear selection first, then leave).
+      if (reconciling) return;
       if (event.key === 'Escape' || event.code === 'Escape') {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -83,7 +85,6 @@ const Level0SafehouseScreen = ({
         else onLeave();
         return;
       }
-      if (reconciling) return;
       if (researchChoice) {
         const option = research.options.find((_, index) => isDigit(event, index + 1));
         if (!option) return;
@@ -137,7 +138,7 @@ const Level0SafehouseScreen = ({
       <div className="level0-safehouse__vignette" aria-hidden="true" />
 
       <header className="level0-safehouse__head">
-        <h2 id="level0-safehouse-title">{ukrainian ? 'Кімната над кафе · Сховок' : 'Room above the café · Safehouse'}</h2>
+        <h2 id="level0-safehouse-title">{ukrainian ? "Сховок · Кімната над кав’ярнею" : "Safehouse · Room above the café"}</h2>
         <span>{clock} · {tierLabel}</span>
       </header>
 
@@ -148,7 +149,7 @@ const Level0SafehouseScreen = ({
             <div className="level0-safehouse__research">
               {spot('research', research, selectResearch, research.options.length > 1 ? researchChoice : undefined)}
               {researchChoice ? (
-                <ul className="level0-safehouse__choice" aria-label={ukrainian ? 'Що розібрати' : 'What to work through'}>
+                <ul className="level0-safehouse__choice" aria-label={ukrainian ? "Що тобі потрібно?" : "What do you need?"}>
                   {research.options.map((option, index) => (
                     <li key={option.id}>
                       <button
@@ -173,11 +174,11 @@ const Level0SafehouseScreen = ({
           </div>
 
           <footer className="level0-safehouse__foot">
-            <span><kbd data-tone="amber">1</kbd>{ukrainian ? 'Перевести подих' : 'Catch your breath'}</span>
-            <span><kbd data-tone="amber">2</kbd>{ukrainian ? 'Розібрати факти' : 'Work through facts'}</span>
-            <span><kbd data-tone="cyan">3</kbd>{ukrainian ? 'Термінал' : 'Terminal'}</span>
+            <span><kbd data-tone="amber">1</kbd>{ukrainian ? "Посидіти й подихати" : "Sit and breathe"}</span>
+            <span><kbd data-tone="amber">2</kbd>{ukrainian ? "Перебрати все, що знаєш" : "Go through what you know"}</span>
+            <span><kbd data-tone="cyan">3</kbd>{ukrainian ? "Сісти за термінал" : "Use the terminal"}</span>
             <button type="button" className="level0-safehouse__leave" data-testid="safehouse-leave" onClick={onLeave}>
-              {ukrainian ? 'Вийти назад під дощ' : 'Step back into the rain'} <kbd>Esc</kbd>
+              {ukrainian ? "Вийти надвір" : "Go back outside"} <kbd>Esc</kbd>
             </button>
           </footer>
         </>

@@ -25,7 +25,7 @@ export const UNTAGGED_CAST_MANIFEST = {
   footY: 242 / 256,
   portrait: HIDZU_EPISODE_ACTOR_MANIFEST.portrait,
   sheets: {
-    hero: castSheet('hero', 3),
+    hero: castSheet('hero', 5),
     // Street observers read patrol facing from the legacy guard frame IDs (8–11).
     guard: castSheet('guard', 3, 8),
     guardGate: castSheet('guard-gate', 2),
@@ -35,6 +35,9 @@ export const UNTAGGED_CAST_MANIFEST = {
     commuter: castSheet('commuter', 2),
   },
 } as const;
+
+export const HERO_SPRITE_ROWS = { idle: 0, strideA: 1, strideB: 2, crouch: 3, interact: 4 } as const;
+export const HERO_CROUCH_HEIGHT_RATIO = 182 / UNTAGGED_CAST_MANIFEST.figureHeightPx;
 
 export const CHARACTER_SPRITE_STATES = ['idle', 'move', 'interact'] as const;
 export type CharacterSpriteState = (typeof CHARACTER_SPRITE_STATES)[number];

@@ -190,6 +190,24 @@ def token_clink():
     return [track]
 
 
+def paper_stamp():
+    rng = Random(4126)
+    track = silence(0.30)
+    paper, rubber = NoiseBand(1900, 6200), NoiseBand(380, 2100)
+    for i in range(len(track)):
+        t = i / RATE
+        rustle = paper.sample(rng.uniform(-1, 1))
+        slap = rubber.sample(rng.uniform(-1, 1))
+        impact = max(0, t - 0.008)
+        # The desk resonance settles from 122 to 108 Hz under the rubber strike.
+        phase = tau * (108 * impact + 14 * 0.018 * (1 - exp(-impact / 0.018)))
+        wood = sin(phase) * envelope(impact, 0.0016, 0.036)
+        track[i] = (0.36 * rustle * envelope(t, 0.0007, 0.012)
+                    + 0.68 * wood + 1.35 * slap * envelope(impact, 0.0006, 0.018)
+                    + 0.22 * (slap + rustle) * envelope(t - 0.115, 0.0015, 0.013))
+    return [track]
+
+
 def concrete_step(variant):
     rng = Random(4001 + variant)
     track = silence(0.20)
@@ -269,6 +287,10 @@ def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=OUTPUT) as tmp:
         folder = Path(tmp)
+        if "--stamp" in sys.argv or "--warehouse" not in sys.argv:
+            encode(folder, "paper-stamp", paper_stamp(), 0.46)
+        if "--stamp" in sys.argv:
+            return
         for variant in range(3):
             encode(folder, f"footstep-dry-{variant + 1}", concrete_step(variant), 0.30)
         encode(folder, "breaker-clunk", steel_switch(False), 0.48)

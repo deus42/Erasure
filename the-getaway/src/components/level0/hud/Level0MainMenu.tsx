@@ -45,7 +45,7 @@ const Level0MainMenu = ({
     aria-labelledby="level0-menu-title"
   >
     <header className="level0-menu__top">
-      <span>{ukrainian ? 'Токіо · 2036 · Квартал HIDZU' : 'Tokyo · 2036 · HIDZU Block'}</span>
+      <span>{ukrainian ? "Токіо, 2036 · Квартал HIDZU" : "Tokyo, 2036 · HIDZU Block"}</span>
     </header>
 
     <div className="level0-menu__body">
@@ -55,8 +55,8 @@ const Level0MainMenu = ({
       {retiredSave ? (
         <p className="level0-menu__notice" data-testid="retired-save-notice">
           {ukrainian
-            ? 'Старе збереження прототипу несумісне. Почніть нову гру, щоб створити спробу за чинними правилами.'
-            : 'A retired prototype save is incompatible. Start a new game to create an attempt under the current rules.'}
+            ? "Це збереження лишилося від попереднього прототипу. Почни нову гру, щоб зіграти в поточну версію."
+            : "This save is from an earlier prototype. Start a new game to play the current build."}
         </p>
       ) : null}
 
@@ -106,10 +106,10 @@ const Level0MainMenu = ({
 
     <footer className="level0-menu__foot">
       <p className="level0-menu__civic">
-        <span>{ukrainian ? 'HIDZU · Громадське повідомлення' : 'HIDZU · Civic notice'}</span>{' '}
+        <span>{ukrainian ? "Громадське оголошення HIDZU" : "HIDZU civic notice"}</span>{' '}
         {ukrainian
-          ? 'Комендантська година о 22:00. Незареєстровану присутність перевіряють заради вашої безпеки.'
-          : 'Curfew begins at 22:00. Unregistered presence is reviewed for your safety.'}
+          ? "Комендантська година починається о 22:00. Задля вашої безпеки незареєстрована присутність підлягає перевірці."
+          : "Curfew begins at 22:00. For your safety, unregistered presence is subject to review."}
       </p>
       <button
         type="button"

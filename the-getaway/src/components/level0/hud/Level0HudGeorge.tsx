@@ -15,8 +15,8 @@ const GEORGE_PORTRAIT = LEVEL0_DIALOGUE_PORTRAITS.george;
 const SHORT_TIERS: ReadonlySet<Level0ParanoiaTier> = new Set(['on_edge', 'breakdown']);
 
 const firstSentence = (text: string): string => /^.*?[.!?](?=\s|$)/.exec(text)?.[0] ?? text;
-// Feedback copy is written as a transcript line; the toast header already names George.
-const withoutSpeaker = (text: string): string => text.replace(/^(George|Джордж):\s*/u, '');
+// Feedback copy is written as a transcript line; the toast header already says Phone.
+const withoutSpeaker = (text: string): string => text.replace(/^(George|Джордж|Phone|Телефон):\s*/u, '');
 
 export interface Level0HudGeorgeProps {
   ukrainian: boolean;
@@ -29,7 +29,7 @@ export interface Level0HudGeorgeProps {
   fallbackLine: string;
 }
 
-/** George's latest line as a borderless whisper above the hero. */
+/** The phone's latest line as a borderless whisper above the hero. */
 const Level0HudGeorge = ({
   ukrainian,
   minute,
@@ -43,7 +43,27 @@ const Level0HudGeorge = ({
     ? stageLine
     : null;
   const stageText = live ? resolveLevel0StageCopy(live.text, ukrainian) : null;
-  const line = withoutSpeaker(stageText ? (SHORT_TIERS.has(tier) ? firstSentence(stageText) : stageText) : fallbackLine);
+  // Show whichever line arrived most recently so a live event (e.g. first camera tag) is never hidden behind a 10-minute stage notice.
+  const stageKey = live ? `${stageLineArrivedAt}:${live.minute}:${live.text.en}` : null;
+  const [feed, setFeed] = useState<{
+    stageKey: string | null;
+    ukrainian: boolean;
+    lastFallback: string;
+    preferStage: boolean;
+  }>({ stageKey, ukrainian, lastFallback: fallbackLine, preferStage: Boolean(stageKey) });
+
+  let next = feed;
+  if (feed.stageKey !== stageKey) {
+    next = { stageKey, ukrainian, lastFallback: fallbackLine, preferStage: Boolean(stageKey) };
+  } else if (feed.ukrainian !== ukrainian) {
+    next = { ...feed, ukrainian, lastFallback: fallbackLine };
+  } else if (feed.lastFallback !== fallbackLine) {
+    next = { ...feed, lastFallback: fallbackLine, preferStage: !fallbackLine && Boolean(stageKey) };
+  }
+  if (next !== feed) setFeed(next);
+
+  const showStage = Boolean(stageText) && next.preferStage;
+  const line = withoutSpeaker(showStage ? (SHORT_TIERS.has(tier) ? firstSentence(stageText!) : stageText!) : fallbackLine);
   const pursuit = observationStateOf(surveillance) === 'pursuit';
 
   // The line text is the toast's identity: a new line shows again, an old one stays hidden.
@@ -63,7 +83,7 @@ const Level0HudGeorge = ({
     >
       <img className="level0-hud-george__avatar" src={GEORGE_PORTRAIT} alt="" />
       <header className="level0-hud-george__head">
-        <span>{ukrainian ? 'Джордж' : 'George'}</span>
+        <span>{ukrainian ? 'Телефон' : 'Phone'}</span>
         <button
           type="button"
           className="level0-hud-george__close"
@@ -79,7 +99,7 @@ const Level0HudGeorge = ({
         role="status"
         aria-live="polite"
         data-testid="level0-george-line"
-        data-source={stageText ? 'stage' : 'feedback'}
+        data-source={showStage ? 'stage' : 'feedback'}
       >
         {line}
       </p>

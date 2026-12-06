@@ -34,53 +34,29 @@ export const LEVEL0_STREET_MOMENT_CONTENT: Record<StreetMomentId, StreetMomentCo
     id: 'clock.2100',
     boundaryMinute: LEVEL0_STREET_WIND_DOWN_FIRST_MINUTE,
     cueId: 'cue.street.wind_down_first',
-    announcement: {
-      en: 'District notice: evening services are ending. Curfew begins at 22:00.',
-      uk: 'Повідомлення по району: вечірні служби завершують роботу. Комендантська година починається о 22:00.',
-    },
-    subtitle: {
-      en: 'PA announcement: evening wind-down',
-      uk: 'Оголошення гучномовця: згортання вечора',
-    },
+    announcement: { en: "Evening services are winding down. Please be indoors by 22:00. Your home is expecting you.", uk: "Вечірнє обслуговування добігає кінця. Просимо до 22:00 бути в приміщенні. Ваш дім на вас чекає." },
+    subtitle: { en: "PA · Evening services winding down", uk: "Гучномовець · Вечірнє обслуговування завершується" },
   },
   'clock.2130': {
     id: 'clock.2130',
     boundaryMinute: LEVEL0_STREET_WIND_DOWN_SECOND_MINUTE,
     cueId: 'cue.street.wind_down_second',
-    announcement: {
-      en: 'Reminder: stalls along Market Ring are closing. Clear the lanes before curfew.',
-      uk: 'Нагадування: ятки вздовж Ринкового кільця зачиняються. Звільніть проїзди до комендантської години.',
-    },
-    subtitle: {
-      en: 'PA announcement: market closing',
-      uk: 'Оголошення гучномовця: ринок зачиняється',
-    },
+    announcement: { en: "Market Ring stalls are closing. Please take your evening with you and leave the lanes clear for curfew.", uk: "Ятки Ринкового кільця зачиняються. Просимо забрати свій вечір із собою і залишити ряди вільними для комендантської години." },
+    subtitle: { en: "PA · Market Ring closing", uk: "Гучномовець · Ринкове кільце зачиняється" },
   },
   'clock.2200': {
     id: 'clock.2200',
     boundaryMinute: LEVEL0_CURFEW_MINUTE,
     cueId: 'cue.street.curfew_lockdown',
-    announcement: {
-      en: 'Curfew is in effect. Hidzu Corporation monitoring is active. Remain indoors until 06:00.',
-      uk: 'Комендантська година діє. Моніторинг корпорації Хідзу активний. Залишайтеся в приміщеннях до 06:00.',
-    },
-    subtitle: {
-      en: 'PA announcement: curfew in effect',
-      uk: 'Оголошення гучномовця: комендантська година діє',
-    },
+    announcement: { en: "Curfew has begun. HIDZU is watching the district so you don’t have to. Please remain indoors until 06:00.", uk: "Комендантська година почалася. HIDZU пильнує район, щоб вам не довелося. Просимо залишатися в приміщенні до 06:00." },
+    subtitle: { en: "PA · Curfew in force", uk: "Гучномовець · Діє комендантська година" },
   },
   'clock.2330': {
     id: 'clock.2330',
     boundaryMinute: LEVEL0_STREET_LAST_TRAIN_MINUTE,
     cueId: 'cue.street.last_train',
-    announcement: {
-      en: 'Final service: the last train is leaving Transit Road. The warehouse ledger closes at midnight.',
-      uk: 'Останній рейс: останній потяг відходить із Транзитної дороги. Складська відомість закривається опівночі.',
-    },
-    subtitle: {
-      en: 'Last-train chime and final call',
-      uk: 'Сигнал останнього потяга й фінальне оголошення',
-    },
+    announcement: { en: "The last train is leaving Transit Road. We hope you are on it. The warehouse ledger stays open until midnight.", uk: "Останній потяг відправляється з Транзитної дороги. Сподіваємося, ви в ньому. Складська відомість відкрита до півночі." },
+    subtitle: { en: "Last-train chime · Final call", uk: "Сигнал останнього потяга · Посадка закінчується" },
   },
 };
 
@@ -165,10 +141,10 @@ export interface Level0EveningStage {
 }
 
 export const LEVEL0_EVENING_STAGES: ReadonlyArray<Level0EveningStage> = [
-  { id: 'evening', startMinute: EVENING.start, endMinute: EVENING.gatesOpen, label: { en: 'Evening', uk: 'Вечір' } },
-  { id: 'deliveries', startMinute: EVENING.gatesOpen, endMinute: EVENING.curfew, label: { en: 'Deliveries', uk: 'Доставки' } },
-  { id: 'curfew', startMinute: EVENING.curfew, endMinute: EVENING.lastTrain, label: { en: 'Curfew', uk: 'Комендантська' } },
-  { id: 'last-train', startMinute: EVENING.lastTrain, endMinute: EVENING.ledgerCloses, label: { en: 'Last train', uk: 'Потяг' } },
+  { id: 'evening', startMinute: EVENING.start, endMinute: EVENING.gatesOpen, label: { en: "Evening service", uk: "Вечірнє обслуговування" } },
+  { id: 'deliveries', startMinute: EVENING.gatesOpen, endMinute: EVENING.curfew, label: { en: "Delivery hours", uk: "Години доставки" } },
+  { id: 'curfew', startMinute: EVENING.curfew, endMinute: EVENING.lastTrain, label: { en: "Curfew hours", uk: "Комендантська година" } },
+  { id: 'last-train', startMinute: EVENING.lastTrain, endMinute: EVENING.ledgerCloses, label: { en: "Final departure", uk: "Останнє відправлення" } },
 ];
 
 // The courier keeps this name until C0 renames him (F0 §5).
@@ -221,31 +197,31 @@ export const LEVEL0_STAGE_MOMENTS: ReadonlyArray<Level0StageMoment> = [
   {
     id: 'stage.2100',
     minute: EVENING.gatesOpen,
-    name: { en: 'Delivery window', uk: 'Вікно доставок' },
+    name: { en: "Delivery gate open", uk: "Браму доставки відчинено" },
     chips: [
-      { text: { en: 'Service gap and camera terminal open', uk: 'Службовий прохід і термінал камер відкрито' }, tone: 'blue', when: 'always' },
-      { text: { en: 'Gate accepts deliveries until 22:00', uk: 'Пост приймає доставки до 22:00' }, tone: 'blue', when: 'always' },
-      { text: { en: "Needs {courier}'s protocol", uk: 'Потрібен протокол {courierGen}' }, tone: 'plain', when: 'courier-not-passed' },
-      { text: { en: '{courier} leaves at 21:30', uk: '{courier} піде о 21:30' }, tone: 'plain', when: 'courier-not-passed' },
+      { text: { en: "Service gap open · Camera terminal live", uk: "Службовий прохід відкрито · Термінал камер увімкнено" }, tone: 'blue', when: 'always' },
+      { text: { en: "Deliveries accepted until 22:00", uk: "Доставки приймають до 22:00" }, tone: 'blue', when: 'always' },
+      { text: { en: "{courier}'s delivery protocol required", uk: "Потрібен протокол доставки {courierGen}" }, tone: 'plain', when: 'courier-not-passed' },
+      { text: { en: "{courier} off shift at 21:30", uk: "{courier} закінчує зміну о 21:30" }, tone: 'plain', when: 'courier-not-passed' },
     ],
   },
   {
     id: 'stage.2200',
     minute: EVENING.curfew,
-    name: { en: 'Curfew', uk: 'Комендантська година' },
+    name: { en: "Curfew in force", uk: "Діє комендантська година" },
     chips: [
-      { text: { en: 'Stop queue gone', uk: 'Черги на зупинці немає' }, tone: 'plain', when: 'always' },
-      { text: { en: 'Public gate closed', uk: 'Публічний пост зачинено' }, tone: 'plain', when: 'always' },
-      { text: { en: 'Needle drone on patrol', uk: 'Дрон Needle патрулює' }, tone: 'red', when: 'always' },
-      { text: { en: 'Outside now: +10 Paranoia', uk: 'Ви надворі: +10 до параної' }, tone: 'blue', when: 'outside-safehouse' },
+      { text: { en: "Transit queue dispersed", uk: "Черга на зупинці розійшлася" }, tone: 'plain', when: 'always' },
+      { text: { en: "Public delivery gate shut", uk: "Загальну браму доставки зачинено" }, tone: 'plain', when: 'always' },
+      { text: { en: "Needle airborne", uk: "Needle у повітрі" }, tone: 'red', when: 'always' },
+      { text: { en: "+10 Paranoia outdoors", uk: "+10 Параної надворі" }, tone: 'blue', when: 'outside-safehouse' },
     ],
   },
   {
     id: 'stage.2330',
     minute: EVENING.lastTrain,
-    name: { en: 'Last train', uk: 'Останній потяг' },
+    name: { en: "Last train departing", uk: "Останній потяг відправляється" },
     chips: [
-      { text: { en: 'Ledger closes at 24:00', uk: 'Відомість закриють о 24:00' }, tone: 'red', when: 'always' },
+      { text: { en: "Warehouse ledger closes at 24:00", uk: "Складська відомість закривається о 24:00" }, tone: 'red', when: 'always' },
     ],
   },
 ];
@@ -259,12 +235,12 @@ export interface Level0PaAnnouncement {
 // Pre-warnings only. At 21:00, 22:00 and 23:30 the stage banner speaks for the
 // street (and rings the chime), so no PA line repeats it on top.
 export const LEVEL0_PA_SCHEDULE: ReadonlyArray<Level0PaAnnouncement> = [
-  { minute: 20 * 60 + 50, en: 'Public delivery processing opens in 10 minutes.', uk: 'Публічний прийом доставок відкриється за 10 хвилин.' },
-  { minute: EVENING.banLeaves, en: 'Public delivery processing closes in 30 minutes.', uk: 'Публічний прийом доставок закриється за 30 хвилин.' },
-  { minute: EVENING.gatesOpen + 50, en: 'Curfew begins in 10 minutes. Please complete your journey. Thank you for being verifiable.', uk: 'Комендантська година почнеться за 10 хвилин. Будь ласка, завершіть поїздку. Дякуємо, що ви доступні для перевірки.' },
-  { minute: 23 * 60, en: 'The final service departs in 30 minutes.', uk: 'Останній потяг відправляється за 30 хвилин.' },
-  { minute: 23 * 60 + 20, en: 'The final service departs in 10 minutes.', uk: 'Останній потяг відправляється за 10 хвилин.' },
-  { minute: 23 * 60 + 50, en: 'Ledger reconciliation in 10 minutes.', uk: 'Звірка відомостей за 10 хвилин.' },
+  { minute: 20 * 60 + 50, en: "The public delivery gate opens at 21:00. Please have your papers ready and kindly resemble them.", uk: "Загальна брама доставки відчиняється о 21:00. Приготуйте, будь ласка, документи. Люб’язно просимо бути на них схожими." },
+  { minute: EVENING.banLeaves, en: "The public delivery gate closes at 22:00. Please allow enough time to be reviewed.", uk: "Загальна брама доставки зачиняється о 22:00. Просимо залишити достатньо часу, щоб вас устигли розглянути." },
+  { minute: EVENING.gatesOpen + 50, en: "Curfew begins at 22:00. Please complete your journey. Thank you for being verifiable.", uk: "Комендантська година починається о 22:00. Просимо завершити свій маршрут. Дякуємо, що піддаєтеся верифікації." },
+  { minute: 23 * 60, en: "The last train leaves Transit Road at 23:30. Please have your pass ready. The train regrets it cannot wait.", uk: "Останній потяг відправляється з Транзитної дороги о 23:30. Приготуйте, будь ласка, перепустку. Потяг шкодує, що не може чекати." },
+  { minute: 23 * 60 + 20, en: "Ten minutes to the final departure from Transit Road. Please do not run. The platform is wet.", uk: "До останнього відправлення з Транзитної дороги десять хвилин. Просимо не бігти. Платформа мокра." },
+  { minute: 23 * 60 + 50, en: "The warehouse ledger closes at 24:00. Please submit any corrections now. After midnight, the ledger will be correct.", uk: "Складська відомість закривається о 24:00. Просимо подати виправлення зараз. Після півночі відомість буде правильною." },
 ];
 
 export interface Level0GeorgeStageLine {
@@ -274,21 +250,21 @@ export interface Level0GeorgeStageLine {
 }
 
 export const LEVEL0_GEORGE_STAGE_LINES: ReadonlyArray<Level0GeorgeStageLine> = [
-  { minute: 20 * 60 + 50, when: 'always', text: { en: 'Ten minutes until the gate takes deliveries.', uk: 'Десять хвилин — і пост почне приймати доставки.' } },
-  { minute: EVENING.gatesOpen, when: 'courier-not-passed', text: { en: "The gate takes deliveries until ten. Without {courier}'s protocol, it takes nothing from us.", uk: 'Пост приймає доставки до десятої. Без протоколу {courierGen} нас він не прийме.' } },
-  { minute: EVENING.banLeaves, when: 'courier-not-passed', text: { en: '{courier} just took his last delivery out. If we needed him, that was him leaving.', uk: '{courier} щойно вивіз останню доставку. Якщо він був нам потрібен — це він пішов.' } },
-  { minute: EVENING.gatesOpen + 50, when: 'no-contact-passed', text: { en: 'Neither {courier} nor Naila. Without one of them, there is no way in tonight.', uk: 'Ні {courierGen}, ні Найли. Без когось із них сьогодні всередину не потрапимо.' } },
-  { minute: EVENING.gatesOpen + 50, when: 'some-contact-passed', text: { en: 'Ten minutes to curfew. Then the drone goes up.', uk: 'Десять хвилин до комендантської. Потім у небо підніметься дрон.' } },
-  { minute: EVENING.curfew, when: 'outside-safehouse', text: { en: "We're outside after curfew. That's +10, and the drone is up.", uk: 'Ми надворі після комендантської. Це +10, і дрон уже в небі.' } },
-  { minute: 23 * 60, when: 'always', text: { en: 'Thirty minutes to the last train.', uk: 'Тридцять хвилин до останнього потяга.' } },
-  { minute: 23 * 60 + 20, when: 'always', text: { en: 'Ten minutes to the last train. After that the stop is a bench with cameras.', uk: 'Десять хвилин до останнього потяга. Потім зупинка — це лавка з камерами.' } },
-  { minute: 23 * 60 + 50, when: 'always', text: { en: 'Ten minutes. The ledger closes at midnight, with or without us.', uk: 'Десять хвилин. Відомість закриють опівночі — з нами чи без нас.' } },
+  { minute: 20 * 60 + 50, when: 'always', text: { en: "The delivery gate opens at 21:00. The forms will be dry on their side of the glass.", uk: "Брама доставки відчиняється о 21:00. По їхній бік скла бланки будуть сухі." } },
+  { minute: EVENING.gatesOpen, when: 'courier-not-passed', text: { en: "The gate takes deliveries until 22:00. It won’t take us without {courier}'s delivery protocol.", uk: "Брама бере доставки до 22:00. Нас без протоколу {courierGen} не візьме." } },
+  { minute: EVENING.banLeaves, when: 'courier-not-passed', text: { en: "{courier} just left with his last delivery. His side of the awning is empty.", uk: "{courier} щойно пішов з останньою доставкою. З його боку під навісом порожньо." } },
+  { minute: EVENING.gatesOpen + 50, when: 'no-contact-passed', text: { en: "We have ten minutes of street left. Without {courier} or Naila, I don’t know a way in tonight.", uk: "Вулиці нам лишилося на десять хвилин. Без {courierGen} чи Найли я не знаю, як сьогодні потрапити всередину." } },
+  { minute: EVENING.gatesOpen + 50, when: 'some-contact-passed', text: { en: "Curfew in ten. Needle goes up at 22:00. I’ve never seen it run late.", uk: "До комендантської десять хвилин. Needle злітає о 22:00. Я ще не бачив, щоб він спізнився." } },
+  { minute: EVENING.curfew, when: 'outside-safehouse', text: { en: "Needle’s up. We’re still in the street. Let’s get under something solid.", uk: "Needle у повітрі. А ми досі на вулиці. Ходімо під щось міцне." } },
+  { minute: 23 * 60, when: 'always', text: { en: "Half an hour to the last train from Transit Road. Nobody’s waiting for it that I can see.", uk: "До останнього потяга з Транзитної дороги пів години. Наскільки мені видно, його ніхто не чекає." } },
+  { minute: 23 * 60 + 20, when: 'always', text: { en: "Ten minutes to the last train. After that the stop is a bench with cameras.", uk: "До останнього потяга десять хвилин. Потім зупинка стане лавкою з камерами." } },
+  { minute: 23 * 60 + 50, when: 'always', text: { en: "The warehouse has ten minutes left in its day. The ledger shuts at midnight.", uk: "У складу лишилося десять хвилин до кінця дня. Відомість закривають опівночі." } },
 ];
 
 // Replaces the 22:00 line when curfew began inside an action (F0 §5).
 export const LEVEL0_GEORGE_CURFEW_WHILE_BUSY: Level0StageCopy = {
-  en: 'Curfew started at 22:00 while we were busy.',
-  uk: 'Комендантська почалася о 22:00, поки ми були зайняті.',
+  en: "22:00 went past while we were busy. I should have said. Curfew’s in force.",
+  uk: "22:00 минула, поки ми були зайняті. Я мав би сказати. Комендантська вже діє.",
 };
 
 // The boundaries that end a stage: 21:00, 22:00, 23:30 and 24:00.

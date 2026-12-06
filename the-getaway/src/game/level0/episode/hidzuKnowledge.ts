@@ -9,19 +9,19 @@ import { LOGISTICS_CAMERAS } from './hidzuNetwork';
 export const operationTime=(minute:number):string=>`${Math.floor(minute/60)%24}:${String(Math.floor(minute)%60).padStart(2,'0')}`;
 type Copy={en:string;uk:string};
 export interface PublicNotice {id:string;family:string;copy:Copy}
-const PUBLIC_NOTICES:PublicNotice[]=[
- {id:'feed.safety',family:'HIDZU',copy:{en:'A recognized identity keeps Tokyo moving. Safety begins with verification.',uk:'Визнана ідентичність забезпечує рух Токіо. Безпека починається з перевірки.'}},
- {id:'feed.curfew',family:'CIVIC',copy:{en:'Public delivery processing closes at 22:00. Remain in the marked lane until verification finishes.',uk:'Публічний прийом доставок закривається о 22:00. Залишайтеся в позначеній смузі до завершення перевірки.'}},
- {id:'feed.sentiment',family:'CURATED',copy:{en:'Selected resident comment: “Queues are shorter when everyone has their documents ready.” Responses are curated by the civic office.',uk:'Відібраний відгук мешканця: «Черги коротші, коли всі підготували документи». Відгуки добирає міська служба.'}},
- {id:'feed.suppressed',family:'MODERATION',copy:{en:'This submission is unavailable following an identity-compliance review. No public appeal thread is open.',uk:'Цей допис недоступний після перевірки відповідності ідентичності. Публічне обговорення оскарження закрите.'}},
- {id:'feed.ledger',family:'LEDGER',copy:{en:'Nightly warehouse reconciliation closes the ledger at 24:00. Certified write-offs are final.',uk:'Нічна звірка складу закриває відомість о 24:00. Засвідчені списання остаточні.'}},
+const PUBLIC_NOTICES: PublicNotice[] = [
+  { id: 'feed.safety', family: 'HIDZU', copy: { en: "Tokyo moves more smoothly when it knows who you are. Please keep your identity current.", uk: "Токіо рухається плавніше, коли знає, хто ви. Просимо підтримувати свою особу в актуальному стані." } },
+  { id: 'feed.curfew', family: 'CIVIC', copy: { en: "Public delivery intake ends at 22:00. Please remain in the marked lane until you have been verified. We appreciate your stillness.", uk: "Загальне приймання доставок завершується о 22:00. Просимо залишатися в позначеній смузі до завершення верифікації. Ми цінуємо вашу непорушність." } },
+  { id: 'feed.sentiment', family: 'CURATED', copy: { en: "Curated resident sentiment: “I keep my papers in a sandwich bag. Saves time at the scanner. I eat my sandwiches at home now.” Sentiment is curated by your civic office.", uk: "Добірка настроїв мешканців: «Документи ношу в пакетику для бутербродів. На сканері так швидше. Бутерброди тепер їм удома». Настрої мешканців курує ваше муніципальне управління." } },
+  { id: 'feed.suppressed', family: 'MODERATION', copy: { en: "This submission was withheld after an identity review. We were unable to confirm that anyone wrote it. Public appeals are closed.", uk: "Це звернення притримано після перевірки особи. Нам не вдалося підтвердити, що його хтось написав. Приймання публічних апеляцій закрито." } },
+  { id: 'feed.ledger', family: 'LEDGER', copy: { en: "The warehouse ledger closes at 24:00. Certified write-offs carry forward as final. Items certified destroyed are expected to remain so.", uk: "Складська відомість закривається о 24:00. Засвідчені списання переносяться як остаточні. Очікується, що позиції, засвідчені як знищені, такими й залишаться." } },
 ];
-const ADVISORIES:Record<string,Copy>={
- 'camera.loop':{en:'HIDZU logistics sector: camera-feed integrity is under review.',uk:'Логістичний сектор HIDZU: перевірка цілісності відеопотоку.'},
- 'verification.incomplete':{en:'HIDZU logistics sector: interrupted verification sessions require manual review.',uk:'Логістичний сектор HIDZU: незавершені сеанси перевіряються вручну.'},
- 'needle.verified':{en:'HIDZU logistics sector: mobile verification is active. Follow staff directions.',uk:'Логістичний сектор HIDZU: діє мобільна перевірка. Виконуйте вказівки персоналу.'},
- 'public.closed':{en:'HIDZU logistics sector: public access is closed for curfew.',uk:'Логістичний сектор HIDZU: публічний доступ закритий на комендантську годину.'},
- 'cache.witnessed':{en:'HIDZU logistics sector: a protected shipment is under inventory review.',uk:'Логістичний сектор HIDZU: триває перевірка обліку захищеної партії.'},
+const ADVISORIES: Record<string, Copy> = {
+  'camera.loop': { en: "HIDZU logistics sector · We are looking into a small fault in the camera feed. Please continue to behave as if observed.", uk: "Логістичний сектор HIDZU · Ми з’ясовуємо причину невеликого збою в каналі камер. Просимо й далі поводитися так, ніби за вами спостерігають." },
+  'verification.incomplete': { en: "HIDZU logistics sector · A check was left unfinished. Staff will be glad to complete it in person.", uk: "Логістичний сектор HIDZU · Одну верифікацію залишено незавершеною. Персонал радо завершить її особисто." },
+  'needle.verified': { en: "HIDZU logistics sector · Mobile verification is in service overhead. Please follow staff directions and look up when asked.", uk: "Логістичний сектор HIDZU · Над вами працює мобільна верифікація. Просимо виконувати вказівки персоналу й дивитися вгору, коли вас попросять." },
+  'public.closed': { en: "HIDZU logistics sector · Public entry is closed for curfew. Thank you for planning ahead.", uk: "Логістичний сектор HIDZU · Загальний вхід зачинено на час комендантської години. Дякуємо, що спланували все заздалегідь." },
+  'cache.witnessed': { en: "HIDZU logistics sector · A protected shipment has been referred for inventory review. Nothing is missing until the count is complete.", uk: "Логістичний сектор HIDZU · Один охоронюваний вантаж передано на інвентаризаційну перевірку. Нічого не зникло, доки підрахунок не завершено." },
 };
 /** Public notices use confirmed local events after the recorded OPEN-SOC-001 latency. */
 export function operationAdvisories(run:Level0RunState,uk:boolean):string[]{
@@ -37,10 +37,14 @@ export function operationFeed(run:Level0RunState,uk:boolean):string[]{
 }
 export interface KnownMarker {id:string;label:string;position:WorldPoint;exact:boolean}
 export const DEVICE_NAMES = {
-  warehouse_public: ['Warehouse · Receiving', 'Склад · Приймання'], warehouse_service: ['Service hatch', 'Службовий вхід'],
-  breaker: ['Breaker', 'Щиток'], cache: ['Insulin · Lot 041', 'Інсулін · Партія 041'], manifest: ['Manifest desk', 'Стіл із накладною'],
-  exit_emergency: ['Emergency exit', 'Аварійний вихід'], exit_public: ['Receiving exit', 'Вихід до двору'],
-  exit_service: ['Service exit', 'Службовий вихід'],
+  warehouse_public: ["Warehouse receiving bay", "Зона приймання складу"],
+  warehouse_service: ["Service hatch", "Службовий люк"],
+  breaker: ["Power breaker", "Щиток"],
+  cache: ["Lot 041 cooler", "Холодильник партії 041"],
+  manifest: ["Warehouse manifest desk", "Стіл маніфестів на складі"],
+  exit_emergency: ["Emergency exit to alley", "Аварійний вихід у провулок"],
+  exit_public: ["Receiving bay exit", "Вихід із зони приймання"],
+  exit_service: ["Service hatch exit", "Вихід через службовий люк"],
 } as const;
 export type DeviceId = keyof typeof DEVICE_NAMES;
 export const isDeviceId = (id: string): id is DeviceId => Object.prototype.hasOwnProperty.call(DEVICE_NAMES, id);
@@ -69,14 +73,24 @@ export function operationKnownMarkers(run:Level0RunState,uk:boolean):KnownMarker
  for(const camera of LOGISTICS_CAMERAS)if(run.contacts.naila.consulted||run.hidzuEpisode?.operation?.network.discoveredCameraIds.includes(camera.id))markers.push({id:camera.id,label:uk?'Камера':'Camera',position:camera.position,exact:true});
  return markers;
 }
-const TIMELINE:Record<string,Copy>={
- 'mission.accepted':{en:'Accepted Lira’s request',uk:'Прийнято прохання Ліри'},'mission.departed':{en:'Operation departure confirmed',uk:'Підтверджено вихід на операцію'},
- 'contact.naila':{en:'Consulted Naila',uk:'Розмова з Найлою'},'contact.brant':{en:'Consulted Ban',uk:'Розмова з Баном'},
- 'route.public':{en:'Public delivery access accepted',uk:'Прийнято публічний доступ доставки'},'route.service':{en:'Entered the service side',uk:'Вхід сервісним обходом'},
- 'manifest.recognized':{en:'Recognized the Cold Iron shipment',uk:'Розпізнано партію Cold Iron'},'manifest.studied':{en:'Studied the manifest',uk:'Вивчено накладну'},'manifest.copied':{en:'Copied the manifest',uk:'Скопійовано накладну'},
- 'medkits.secured':{en:'Took the insulin box',uk:'Забрано коробку з інсуліном'},'medkits.returned':{en:'Box handed to Lira; receipt for lot 041',uk:'Коробку передано Лірі; квитанція на партію 041'},'transit.validated':{en:'Discrepancy logged; lot 041 exposed',uk:'Розбіжність зафіксовано; партію 041 викрито'},
- 'interception':{en:'Intercepted by security',uk:'Перехоплено охороною'},'interception.escape':{en:'Costed physical breakaway',uk:'Фізичний відрив із заявленою ціною'},'recovery.hide':{en:'Recovered to Clear in cover',uk:'Увагу скинуто в укритті'},'recovery.blend':{en:'Recovered to Clear in the queue',uk:'Увагу скинуто в черзі'},
- 'camera.loop':{en:'Used the logistics camera loop',uk:'Використано цикл камер логістики'},
+const TIMELINE: Record<string, Copy> = {
+  'mission.accepted': { en: "Took the job from Lira", uk: "Узяв у Ліри роботу" },
+  'mission.departed': { en: "Set out for the warehouse", uk: "Вирушив до складу" },
+  'contact.naila': { en: "Spoke to Naila", uk: "Поговорив із Найлою" },
+  'contact.brant': { en: "Spoke to Ban", uk: "Поговорив із Баном" },
+  'route.public': { en: "Cleared the gate as a delivery courier", uk: "Пройшов браму як кур’єр доставки" },
+  'route.service': { en: "Went in through the service side", uk: "Зайшов зі службового боку" },
+  'manifest.recognized': { en: "Picked out the Cold Iron shipment", uk: "Упізнав вантаж Cold Iron" },
+  'manifest.studied': { en: "Read the manifest", uk: "Прочитав маніфест" },
+  'manifest.copied': { en: "Copied the manifest", uk: "Скопіював маніфест" },
+  'medkits.secured': { en: "Lifted Lot 041 from the cooler", uk: "Витяг партію 041 з холодильника" },
+  'medkits.returned': { en: "Handed Lira the insulin and got a clinic receipt for Lot 041", uk: "Віддав Лірі інсулін і отримав квитанцію клініки на партію 041" },
+  'transit.validated': { en: "Logged the discrepancy and exposed Lot 041", uk: "Зафіксував розбіжність і викрив партію 041" },
+  'interception': { en: "Stopped by security", uk: "Зупинила охорона" },
+  'interception.escape': { en: "Broke away from security at a cost", uk: "Вирвався від охорони, і не задарма" },
+  'recovery.hide': { en: "Returned to Clear in cover", uk: "Пересидів до «Чисто» в укритті" },
+  'recovery.blend': { en: "Returned to Clear in the queue", uk: "Достояв до «Чисто» в черзі" },
+  'camera.loop': { en: "Set the logistics feed on a loop", uk: "Зациклив логістичний канал" },
 };
 export function operationDossier(run:Level0RunState,uk:boolean):string[]{
  const t=(en:string,ua:string)=>uk?ua:en;
@@ -89,27 +103,33 @@ export function operationDossier(run:Level0RunState,uk:boolean):string[]{
 }
 
 /** A concrete next action from known mission state, never a hidden route. */
-export function operationNextAction(run:Level0RunState,uk:boolean):string {
- const op=run.hidzuEpisode?.operation;
- const t=(en:string,ua:string)=>uk?ua:en;
- if(!op)return '';
- if (run.hidzuEpisode?.zone === 'warehouse') {
-   if (run.surveillance.level !== 'clear') return t('Crouch behind a rack and stay out of sight until the search ends.', 'Пригніться за стелажем і перечекайте обшук.');
-   if (op.medkits) return t('Take the case back to Lira. The emergency door opens into the alley.', 'Віднесіть коробку Лірі. Аварійні двері ведуть у провулок.');
-   return t('Find the cyan cooler. When the guard and camera turn away, press E and stay still.', 'Знайдіть шафу з блакитним підсвічуванням. Коли охоронець і камера відвернуться, натисніть E й стійте нерухомо.');
- }
- if(run.surveillance.level!=='clear')return run.hidzuEpisode?.feedback==='episode.recovering'
-  ?t('Cover is holding. Stay here with time running until Clear; O also pauses recovery.','Укриття працює. Залишайтеся тут із увімкненим часом до зняття підозри; O також зупиняє відновлення.')
-  :run.hidzuEpisode?.feedback==='episode.cover_needed'&&!run.surveillance.directlyObserved
-   ?t('Out of sight, but outside a hiding position. Move to Screen cover beside the wall, then stay unobserved until Clear. O pauses recovery.','Вас не видно, але ви поза місцем укриття. Підійдіть до мітки «Укриття біля огорожі» й залишайтеся непомітними до зняття підозри. O зупиняє відновлення.')
-  :t('Break sight behind the low service screen. O identifies discovered cover positions. Go around the crossing end, turn onto the side away from the watchers and stay until Clear; O pauses recovery.','Сховайтеся за низькою сервісною огорожею. O показує відкриті позиції укриття. Обійдіть її край біля переходу, зверніть на бік, закритий від нагляду, й залишайтеся до зняття підозри; O зупиняє відновлення.');
- if(!op.accepted)return t('Lira waits beside the starting crossing. Walk close and press E. O shows known places.','Ліра чекає біля початкового переходу. Підійдіть і натисніть E. O показує відомі місця.');
- if(!op.departed)return t('Talk to Ban or Naila. The first conversation records your restart point. O shows where they are.','Поговоріть із Баном або Найлою. Перша розмова зафіксує точку перезапуску. O показує, де вони.');
- if(!op.medkits&&op.publicAuthorized)return t('You are in the gate log as Ban. Cross the open barrier to the marked HIDZU delivery yard. Click its ground label to walk there. Keep clear of the patrol.','Ви в журналі поста як Бан. Перетніть відкритий шлагбаум до позначеного двору доставок HIDZU. Натисніть його назву біля землі, щоб підійти. Уникайте поля зору патруля.');
- if(!op.medkits)return run.worldClock.curfewActive
-  ?t('Public processing is closed. The service side needs Naila’s camera map. Wait behind cover, not in the light.','Публічний прийом закритий. Для службового боку потрібна схема камер Найли. Чекайте в укритті, а не на світлі.')
-  :t('From 21:00 both ways in are open: the post takes Ban’s name until 22:00, and the service gap needs Naila’s map.','З 21:00 відкриті обидва шляхи: пост приймає ім’я Бана до 22:00, а для службового проходу потрібна схема Найли.');
- if(!run.completion.medkitsReturned)return t('Bring the box to Lira at the starting crossing. Press E and hand it over.','Віднесіть коробку Лірі біля початкового переходу. Натисніть E і передайте її.');
- if(!run.completion.transitValidated)return t('At the safehouse door, press E and match Lira’s receipt against the warehouse extract before midnight.','Біля дверей сховку натисніть E і звірте квитанцію Ліри з витягом складу до півночі.');
- return t('Lot 041 is exposed. Review the outcome, keep exploring or end the demo.','Партію 041 викрито. Перегляньте підсумок, продовжте дослідження або завершіть демо.');
+export function operationNextAction(run: Level0RunState, uk: boolean): string {
+  const op = run.hidzuEpisode?.operation;
+  const t = (en: string, ua: string) => (uk ? ua : en);
+  if (!op) return '';
+  if (run.hidzuEpisode?.zone === 'warehouse') {
+    if (run.surveillance.level !== 'clear') return t("Crouch behind a rack. Stay out of sight until the search ends.", "Присядь за стелажем. Не показуйся, доки пошук не скінчиться.");
+    if (op.medkits) return t("Bring the case to Lira. The green emergency door lets out into the alley.", "Віднеси коробку Лірі. Зелені аварійні двері виходять у провулок.");
+    return t("At the cyan cooler, wait for the guard and camera to turn away. Press E and hold still.", "Біля блакитного холодильника дочекайся, доки охоронець і камера відвернуться. Натисни E і не рухайся.");
+  }
+  if (run.surveillance.level !== 'clear') {
+    if (run.hidzuEpisode?.feedback === 'episode.recovering') {
+      return t("Stay in cover and let the clock run until Clear. O pauses recovery.", "Сиди в укритті, і хай годинник іде, доки не стане «Чисто». Клавіша O ставить відновлення на паузу.");
+    }
+    if (run.hidzuEpisode?.feedback === 'episode.cover_needed' && !run.surveillance.directlyObserved) {
+      return t("You’re out of sight. Go to Screen cover by the wall and stay until Clear. O pauses recovery.", "Тебе не видно. Іди до укриття «Ширма» біля стіни й сиди там, доки не стане «Чисто». Клавіша O ставить відновлення на паузу.");
+    }
+    return t("Cut around the screen at the crossing end and stay on its hidden side until Clear. O shows discovered cover and pauses recovery.", "Обійди ширму біля переходу й лишайся за нею, доки не стане «Чисто». Клавіша O показує знайдені укриття й ставить відновлення на паузу.");
+  }
+  if (!op.accepted) return t("Lira’s by the starting crossing. Walk up and press E. O shows known places.", "Ліра біля переходу, з якого ти почав. Підійди й натисни E. Клавіша O показує відомі місця.");
+  if (!op.departed) return t("Talk to Ban or Naila. Your first contact sets your restart point. O shows where they are.", "Поговори з Баном або Найлою. Від першої розмови залежить, звідки почнеш наступну спробу. Клавіша O показує, де вони.");
+  if (!op.medkits && op.publicAuthorized) return t("The gate logged you as Ban. Click the HIDZU delivery yard’s ground label to walk through the open barrier. Stay out of the patrol’s sight.", "Брама записала тебе як Бана. Клацни на підпис вантажного двору HIDZU на землі, щоб пройти через відкритий шлагбаум. Не потрапляй патрулю на очі.");
+  if (!op.medkits) {
+    return run.worldClock.curfewActive
+      ? t("The public gate is shut. Take the service side with Naila’s camera map. Wait in cover.", "Загальну браму зачинено. Іди службовим боком за Найлиною картою камер. Перечекай в укритті.")
+      : t("Both routes open at 21:00. The gate takes Ban’s name until 22:00. The service gap needs Naila’s map.", "Обидва шляхи відкриваються о 21:00. Брама приймає ім’я Бана до 22:00. Для службового проходу потрібна Найлина карта.");
+  }
+  if (!run.completion.medkitsReturned) return t("Take the box to Lira at the starting crossing. Press E to hand it over.", "Віднеси коробку Лірі до переходу, з якого ти почав. Натисни E, щоб віддати.");
+  if (!run.completion.transitValidated) return t("Press E at the safehouse door. Match the clinic receipt to the warehouse extract before midnight.", "Натисни E біля дверей сховку. До півночі звір квитанцію клініки зі складською випискою.");
+  return t("Lot 041 is public. Read the outcome, stay in the district, or end your run.", "Про партію 041 тепер знають усі. Прочитай, чим усе скінчилося, залишся в районі або заверши спробу.");
 }

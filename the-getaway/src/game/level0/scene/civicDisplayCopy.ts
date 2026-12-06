@@ -27,18 +27,17 @@ interface CivicStatusCopy {
 const status = (en: string, uk: string): CivicStatusCopy => ({ en, uk });
 
 export const CIVIC_STATUS_COPY: Record<CivicStatusId, CivicStatusCopy> = {
-  evening_services: status('Evening services', 'Вечірні рейси'),
-  final_service: status('Final service', 'Останній рейс'),
-  closed_2200: status('Closed at 22:00', 'Зачинено о 22:00'),
-  access_accepted: status('Access accepted', 'Доступ прийнято'),
-  manual_review: status('Manual review', 'Ручна перевірка'),
-  remain_in_lane: status('Remain in lane', 'Залишайтеся у смузі'),
-  deliveries_until_2200: status('Deliveries until 22:00', 'Доставки до 22:00'),
-  sector_review: status('Sector review active', 'Діє перевірка сектора'),
-  follow_verification: status('Follow verification', 'Дотримуйтеся процедури'),
-  reconciliation_complete: status('RECONCILIATION COMPLETE', 'ЗВІРКУ ЗАВЕРШЕНО'),
-  // Shown once the lot 041 discrepancy is logged (the id is kept for the scene).
-  cargo_route_verified: status('LOT 041 · DISCREPANCY LOGGED', 'ПАРТІЯ 041 · РОЗБІЖНІСТЬ ЗАФІКСОВАНО'),
+  evening_services: status("Evening trains running", "Вечірні потяги курсують"),
+  final_service: status("Final departure", "Останнє відправлення"),
+  closed_2200: status("Service ends at 22:00", "Обслуговування до 22:00"),
+  access_accepted: status("Entry approved", "Вхід дозволено"),
+  manual_review: status("Staff review", "Розгляд персоналом"),
+  remain_in_lane: status("Please stay in lane", "Просимо залишатися у смузі"),
+  deliveries_until_2200: status("Delivery intake until 22:00", "Приймання доставок до 22:00"),
+  sector_review: status("Sector under review", "Сектор на розгляді"),
+  follow_verification: status("Please follow verification instructions", "Просимо виконувати вказівки з верифікації"),
+  reconciliation_complete: status("LEDGER RECONCILED", "ВІДОМІСТЬ ЗВІРЕНО"),
+  cargo_route_verified: status("LOT 041 · DISCREPANCY ON FILE", "ПАРТІЯ 041 · РОЗБІЖНІСТЬ ЗАФІКСОВАНО"),
 };
 
 /** The three displays in scene order: transit, delivery verification, HIDZU logistics. */
@@ -59,39 +58,39 @@ export function deriveCityBureaucraticNotices(run: Level0RunState, uk: boolean):
     notices.push({
       id: 'lot.discrepancy',
       shortStatus: uk ? 'Партія 041 · розбіжність' : 'Lot 041 discrepancy',
-      feedLine: uk ? 'Склад 04 · Розбіжність за партією 041 зафіксовано. Видача — за двома підписами.'
-        : 'Warehouse 04 · Lot 041 discrepancy logged. Dual-signature release in effect tomorrow.',
+      feedLine: uk ? "Склад 04 · Зафіксовано розбіжність щодо партії 041. Як запобіжний захід завтрашні видачі потребуватимуть двох підписів."
+        : "Warehouse 04 · Lot 041 discrepancy on file. As a precaution, tomorrow’s releases will require two signatures.",
     });
   }
   if (op?.borrowedNameState === 'traced_to_ban') {
     notices.push({
       id: 'shift.reassignment',
       shortStatus: uk ? 'Зміну передано іншому' : 'Shift reassignment queued',
-      feedLine: uk ? 'Диспетчерська HIDZU · Зміну кур’єра передано іншому до перевірки вантажного двору.'
-        : 'HIDZU Dispatch · One courier shift reassigned pending loading-bay review. No action needed.',
+      feedLine: uk ? "Диспетчерська HIDZU · Одну кур’єрську зміну перепризначено на час перевірки зони приймання. Дякуємо кур’єрові за гнучкість."
+        : "HIDZU Dispatch · One courier shift has been reassigned while we review the loading bay. We thank the courier for his flexibility.",
     });
   }
   if (op && (op.cameraHistory !== 'unused' || op.borrowedNameState === 'wiped_clean')) {
     notices.push({
       id: 'optical.resync',
       shortStatus: uk ? 'Камери пересинхронізовано' : 'Optical feed resynced',
-      feedLine: uk ? 'Логістика Сектора 3 · Відеопотік пересинхронізовано. Пост переведено на ручний аудит.'
-        : 'Sector 3 Logistics · Optical feed resynchronized. Manual gate audit enabled. Thank you.',
+      feedLine: uk ? "Логістика, сектор 3 · Канал камер знову синхронізовано. Перепрошуємо за хвилини, що минули без нагляду. Увімкнено ручний аудит брами."
+        : "Sector 3 Logistics · Camera feed back in sync. We apologize for the minutes that went unobserved. Manual gate audit enabled.",
     });
   }
   if (run.facts.known['fact.lira.stakes'] || run.facts.known['fact.lira.medkits_seized']) {
     notices.push({
       id: 'clinic.suspended',
       shortStatus: uk ? 'Клініку 04 призупинено' : 'Clinic 04 suspended',
-      feedLine: uk ? 'Клініка 04 · Статус одержувача призупинено за перевіркою. Пацієнти можуть звернутися повторно.'
-        : 'Clinic 04 · Recipient status suspended per compliance review. Patients may reapply.',
+      feedLine: uk ? "Клініка 04 · Статус отримувача призупинено за підсумками перевірки відповідності. Пацієнтів запрошуємо подати заяву повторно."
+        : "Clinic 04 · Recipient status suspended after compliance review. Patients are welcome to reapply.",
     });
   }
   if (notices.length < 4) notices.push({
     id: 'curfew',
     shortStatus: uk ? 'Комендантська о 22:00' : 'Curfew at 22:00',
-    feedLine: uk ? 'Сектор 3 · Вечірні перепустки обробляються штатно. Комендантська о 22:00.'
-      : 'Sector 3 · Evening pass processing normal. Curfew at 22:00. Have a verified evening.',
+    feedLine: uk ? "Сектор 3 · Вечірні перепустки опрацьовуються у звичайному режимі. Комендантська о 22:00. Верифікованого вам вечора."
+        : "Sector 3 · Evening passes are processing as usual. Curfew starts at 22:00. Have a verified evening.",
   });
   return notices;
 }

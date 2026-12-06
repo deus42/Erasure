@@ -9,10 +9,16 @@ const root = path.resolve(source, '../../..');
 const publicDir = path.join(root, 'the-getaway/public');
 const output = path.join(publicDir, 'characters/untagged-cast');
 const review = path.join(root, 'output/review/2026-11-29-cast');
+const heroReview = path.join(root, 'output/review/2026-12-03-slice-a3');
 const { chromium } = createRequire(path.join(root, 'the-getaway/package.json'))('playwright');
 
 // Native columns, in output order SW / SE / NW / NE.
 const flip = col => ({ flipped: col });
+// A ~29 px head at atlas scale, measured across the front-facing temples.
+const heroActions = [
+  { height: 182, columns: [1, 0, 3, 2] },
+  { height: 200, columns: [flip(0), 0, 3, flip(3)] },
+];
 // Front-step landmarks are measured on the 212 px extracted figures. The seam
 // follows the walking coat and bag; the source hip edges exclude idle accessories.
 const recipes = {
@@ -46,7 +52,7 @@ async function dataUrl(file, mime) {
   return 'data:' + mime + ';base64,' + (await readFile(file)).toString('base64');
 }
 
-async function buildAtlas({ name, url, recipe, cell, height, foot }) {
+async function buildAtlas({ name, url, recipe, actionUrl, actions, cell, height, foot }) {
   const source = await createImageBitmap(await (await fetch(url)).blob());
   function canvas(width, height) {
     const node = document.createElement('canvas');
@@ -54,17 +60,24 @@ async function buildAtlas({ name, url, recipe, cell, height, foot }) {
     node.height = height;
     return node.getContext('2d', { willReadFrequently: true });
   }
-  const atlas = canvas(cell * 4, cell * recipe.poses.length);
-  let verifiedFrames = 0;
-  const cache = new Map();
-
   // The three-row drawings slightly overlap an even grid. Cut in the measured gutters.
   const rowEdges = [0, ...(recipe.rowCuts ?? [Math.round(source.height / 2)]), source.height];
-  function extract(row, col) {
+  const rows = recipe.poses.map((columns, i) => ({
+    source, columns, height, y: rowEdges[i], end: rowEdges[i + 1],
+  }));
+  if (actionUrl) {
+    const sheet = await createImageBitmap(await (await fetch(actionUrl)).blob());
+    actions.forEach((action, i) => rows.push({
+      ...action, source: sheet, y: i * sheet.height / 2, end: (i + 1) * sheet.height / 2,
+    }));
+  }
+  const atlas = canvas(cell * 4, cell * rows.length);
+  let verifiedFrames = 0;
+
+  function extract({ source, y, end, height }, col) {
     const x = Math.round(col * source.width / 4);
-    const y = rowEdges[row];
     const w = Math.round((col + 1) * source.width / 4) - x;
-    const h = rowEdges[row + 1] - y;
+    const h = end - y;
     const ctx = canvas(w, h);
     ctx.drawImage(source, x, y, w, h, 0, 0, w, h);
     const pixels = ctx.getImageData(0, 0, w, h);
@@ -94,7 +107,7 @@ async function buildAtlas({ name, url, recipe, cell, height, foot }) {
       bottom = Math.max(bottom, Math.floor(i / w));
     }
     if (right < left || left === 0 || right === w - 1 || top === 0 || bottom === h - 1) {
-      throw new Error('Empty or clipped source at row ' + row + ', column ' + col);
+      throw new Error('Empty or clipped source at y=' + y + ', column ' + col);
     }
     ctx.putImageData(pixels, 0, 0);
     const figure = canvas(Math.round((right - left + 1) * height / (bottom - top + 1)), height);
@@ -104,7 +117,7 @@ async function buildAtlas({ name, url, recipe, cell, height, foot }) {
     return figure.canvas;
   }
 
-  function stance(pixels) {
+  function stance(pixels, height) {
     let weight = 0, moment = 0;
     for (let y = foot.y - Math.ceil(height * .15) + 1; y <= foot.y; y++) {
       for (let x = 0; x < cell; x++) {
@@ -119,8 +132,8 @@ async function buildAtlas({ name, url, recipe, cell, height, foot }) {
   // Rounding coverage to PNG's 8-bit alpha leaves a tiny first-moment error.
   // Balance it between existing antialiased shoe edges on the same scanline.
   // The total opacity, fully painted pixels and silhouette bounds stay exact.
-  function balanceStance(pixels) {
-    const { weight, moment } = stance(pixels);
+  function balanceStance(pixels, height) {
+    const { weight, moment } = stance(pixels, height);
     let remainder = foot.x * weight - moment;
     const d = pixels.data, direction = Math.sign(remainder);
     function transfer(left, right) {
@@ -207,7 +220,7 @@ async function buildAtlas({ name, url, recipe, cell, height, foot }) {
     return false;
   }
 
-  function pack(figure, mirror) {
+  function pack(figure, mirror, height) {
     const ctx = canvas(cell, cell);
     const top = foot.y + 1 - height;
     ctx.translate(foot.x, top);
@@ -219,7 +232,7 @@ async function buildAtlas({ name, url, recipe, cell, height, foot }) {
     const data = pixels.data;
     // Canvas implementations can snap a fractional drawImage translation to a
     // device pixel. Shift premultiplied samples explicitly at export resolution.
-    const shift = foot.x - stance(original).center;
+    const shift = foot.x - stance(original, height).center;
     const whole = Math.floor(shift), fraction = shift - whole;
     for (let y = top; y <= foot.y; y++) {
       for (let x = 1; x < cell - 1; x++) {
@@ -246,7 +259,7 @@ async function buildAtlas({ name, url, recipe, cell, height, foot }) {
       if (data[best + 3] < 40) throw new Error('Uncertain tip of hair or sole');
       data[best + 3] = 255;
     }
-    balanceStance(pixels);
+    balanceStance(pixels, height);
     for (let y = top; y <= foot.y; y++) {
       for (let x = 1; x < cell - 1; x++) {
         const i = 4 * (y * cell + x);
@@ -260,19 +273,19 @@ async function buildAtlas({ name, url, recipe, cell, height, foot }) {
     return ctx.canvas;
   }
 
-  for (const [row, columns] of recipe.poses.entries()) {
-    for (const [col, entry] of columns.entries()) {
+  for (const [row, layout] of rows.entries()) {
+    const cache = new Map();
+    for (const [col, entry] of layout.columns.entries()) {
       const mirror = typeof entry !== 'number';
       const sourceCol = mirror ? entry.flipped : entry;
-      const id = row * 4 + sourceCol;
-      if (!cache.has(id)) {
-        let figure = extract(row, sourceCol);
+      if (!cache.has(sourceCol)) {
+        let figure = extract(layout, sourceCol);
         if (row === 2 && recipe.oppositeFrontStep && sourceCol === 0) {
-          figure = oppositeStep(figure, extract(0, 0), recipe.oppositeFrontStep);
+          figure = oppositeStep(figure, extract(rows[0], 0), recipe.oppositeFrontStep);
         }
-        cache.set(id, figure);
+        cache.set(sourceCol, figure);
       }
-      atlas.drawImage(pack(cache.get(id), mirror), col * cell, row * cell);
+      atlas.drawImage(pack(cache.get(sourceCol), mirror, layout.height), col * cell, row * cell);
     }
   }
   // Check the encoded PNG, including transparent holes and antialiased edges.
@@ -280,10 +293,10 @@ async function buildAtlas({ name, url, recipe, cell, height, foot }) {
   const decoded = await createImageBitmap(await (await fetch(packed)).blob());
   atlas.clearRect(0, 0, decoded.width, decoded.height);
   atlas.drawImage(decoded, 0, 0);
-  for (let row = 0; row < recipe.poses.length; row++) {
+  for (const [row, { height }] of rows.entries()) {
     for (let col = 0; col < 4; col++) {
       const frame = atlas.getImageData(col * cell, row * cell, cell, cell);
-      const data = frame.data, center = stance(frame).center;
+      const data = frame.data, center = stance(frame, height).center;
       let top = cell, bottom = -1, opaqueTop = cell, opaqueBottom = -1;
       for (let i = 0; i < data.length; i += 4) {
         if (!data[i + 3]) continue;
@@ -307,7 +320,7 @@ async function buildAtlas({ name, url, recipe, cell, height, foot }) {
       verifiedFrames++;
     }
   }
-  return { url: packed, verifiedFrames };
+  return { url: packed, verifiedFrames, heights: rows.map(row => row.height) };
 }
 
 async function makeReview({ sprites, plate, cell }) {
@@ -337,7 +350,7 @@ async function makeReview({ sprites, plate, cell }) {
       ctx.textAlign = 'left';
       ctx.fillStyle = '#e7e9e9';
       ctx.fillText(sprite.name, 10, y + tileH / 2 - 5);
-      const labels = sprite.rows === 3 ? ['Idle', 'Stride A', 'Stride B'] : ['At rest', 'Action'];
+      const labels = sprite.rows === 2 ? ['At rest', 'Action'] : ['Idle', 'Stride A', 'Stride B', 'Crouch', 'Interact'];
       ctx.fillText(labels[row], 10, y + tileH / 2 + 15);
       for (let col = 0; col < 8; col++) {
         const x = gutter + col * tileW;
@@ -364,20 +377,28 @@ async function makeReview({ sprites, plate, cell }) {
 const browser = await chromium.launch({ channel: 'chromium' });
 try {
   const page = await browser.newPage();
+  const heroOnly = process.argv.includes('--hero-only');
   const sprites = [];
   for (const [name, recipe] of Object.entries(recipes)) {
+    if (heroOnly && name !== 'hero') continue;
     const url = await dataUrl(path.join(source, name + '-sheet-raw.jpg'), 'image/jpeg');
-    const result = await page.evaluate(buildAtlas, { name, url, recipe, cell, height, foot });
+    const actionUrl = name === 'hero' ? await dataUrl(path.join(source, 'hero-actions-sheet-raw.jpg'), 'image/jpeg') : null;
+    const result = await page.evaluate(buildAtlas, { name, url, recipe, actionUrl, actions: heroActions, cell, height, foot });
     console.log(`${name}: ${result.verifiedFrames} frames, 0 high-chroma magenta pixels, ` +
-      `${height} px height, stance (${foot.x}, ${foot.y})`);
-    sprites.push({ name, rows: recipe.poses.length, url: result.url });
+      `0 magenta rim pixels, row heights ${result.heights.join('/')} px, stance (${foot.x}, ${foot.y})`);
+    sprites.push({ name, rows: result.heights.length, url: result.url });
   }
   const plate = await dataUrl(path.join(publicDir, 'environment/august/2x/world.png'), 'image/png');
-  const sheet = await page.evaluate(makeReview, { sprites, plate, cell });
   await mkdir(output, { recursive: true });
-  await mkdir(review, { recursive: true });
   for (const sprite of sprites) await writeFile(path.join(output, sprite.name + '.png'), png(sprite.url));
-  await writeFile(path.join(review, 'cast-sheet.png'), png(sheet));
+  const heroSheet = await page.evaluate(makeReview, { sprites: sprites.filter(sprite => sprite.name === 'hero'), plate, cell });
+  await mkdir(heroReview, { recursive: true });
+  await writeFile(path.join(heroReview, 'hero-cast-check.png'), png(heroSheet));
+  if (!heroOnly) {
+    const sheet = await page.evaluate(makeReview, { sprites, plate, cell });
+    await mkdir(review, { recursive: true });
+    await writeFile(path.join(review, 'cast-sheet.png'), png(sheet));
+  }
 } finally {
   await browser.close();
 }

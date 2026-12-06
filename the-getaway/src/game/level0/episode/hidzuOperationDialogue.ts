@@ -11,7 +11,7 @@ export function getSafehouseChoices(run: Level0RunState, ukrainian: boolean) {
     ...(!op.departed ? [choice('departure', 'Review departure', 'Перевірити готовність до виходу', !op.accepted || !clear)] : []),
     choice('validate', 'Validate outbound credential', 'Підтвердити транзитний пропуск', !clear || run.safehouse.transitCredentialState !== 'issued'),
     choice('dossier', 'Dossier · known facts', 'Досьє · відомі факти'),
-    choice('george', 'Ask George about the operation', 'Запитати George про операцію'),
+    choice('george', 'Check the phone', 'Перевірити телефон'),
     choice('leave', 'Return to the street', 'Повернутися на вулицю'),
   ];
 }
