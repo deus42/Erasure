@@ -1,4 +1,4 @@
-/* Street HUD, bottom left: a 48px smoked-glass control with the hero's face, the Paranoia gauge and a J keycap. */
+/* Street HUD, bottom left: a 42px horizon strip with the hero's face, the Paranoia gauge and a J keycap; same glass, hairline and baseline as the actions and tactical bars. */
 .level0-runtime .level0-hud-hero {
   position: absolute;
   z-index: 24;
@@ -8,13 +8,14 @@
   align-items: center;
   gap: 10px;
   box-sizing: border-box;
-  height: 48px;
+  height: 42px;
   min-height: 0;
-  padding: 3px 12px 3px 3px;
-  border: 1px solid var(--ui-line);
-  border-radius: var(--hud-radius);
-  background: color-mix(in srgb, var(--ink-void) 78%, transparent);
-  backdrop-filter: blur(8px);
+  padding: 0 10px 0 4px;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--ui-text) 16%, transparent);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--ink-void) 48%, transparent);
+  backdrop-filter: blur(6px);
   color: var(--ui-text);
   font: inherit;
   letter-spacing: normal;
@@ -34,10 +35,10 @@
 
 .level0-hud-hero__portrait {
   flex: none;
-  width: 40px;
-  height: 40px;
+  width: 34px;
+  height: 34px;
   box-sizing: border-box;
-  border: 1px solid var(--ui-line-strong);
+  border: 1px solid color-mix(in srgb, var(--ui-text) 22%, transparent);
   border-radius: var(--hud-radius);
   background: var(--ink-void);
   object-fit: cover;
@@ -46,7 +47,7 @@
 
 .level0-hud-hero__paranoia {
   display: grid;
-  gap: 7px;
+  gap: 6px;
   width: 164px;
 }
 
@@ -91,9 +92,9 @@
   box-sizing: border-box;
   width: 18px;
   height: 18px;
-  border: 1px solid var(--ui-line);
+  border: 1px solid color-mix(in srgb, var(--ui-text) 14%, transparent);
   border-radius: 2px;
-  background: color-mix(in srgb, var(--ui-text) 5%, transparent);
+  background: color-mix(in srgb, var(--ui-text) 4%, transparent);
   color: var(--ui-muted);
   font: 500 10px / 1 var(--ui-mono);
 }
@@ -123,9 +124,9 @@
   background: var(--ui-line-strong);
 }
 
-/* On the street the track is a 4px gauge; at zero a 2px lead still marks where it starts. */
+/* On the street the track is a 3px gauge; at zero a 2px lead still marks where it starts. */
 .level0-hud-hero .level0-hud-hero__bar {
-  height: 4px;
+  height: 3px;
   background: color-mix(in srgb, var(--ui-text) 16%, transparent);
 }
 
@@ -135,7 +136,7 @@
 
 .level0-hud-hero .level0-hud-hero__bar s {
   top: -2px;
-  height: 8px;
+  height: 7px;
   background: var(--ui-text-soft);
   opacity: 0.55;
 }
@@ -168,8 +169,8 @@
   }
 
   .level0-runtime .level0-hud-hero:hover:not(:disabled) {
-    border-color: var(--ui-line-strong);
-    background: color-mix(in srgb, var(--ink-void) 84%, transparent);
+    border-top-color: var(--ui-line-strong);
+    background: color-mix(in srgb, var(--ink-void) 64%, transparent);
   }
 
   .level0-runtime .level0-hud-hero:hover:not(:disabled) .level0-hud-hero__portrait {

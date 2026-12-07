@@ -9,7 +9,7 @@ const root = path.resolve(source, '../../..');
 const publicDir = path.join(root, 'the-getaway/public');
 const output = path.join(publicDir, 'characters/untagged-cast');
 const review = path.join(root, 'output/review/2026-11-29-cast');
-const heroReview = path.join(root, 'output/review/2026-12-03-slice-a3');
+const heroReview = path.join(root, 'output/review/2026-12-06-slice-b1');
 const { chromium } = createRequire(path.join(root, 'the-getaway/package.json'))('playwright');
 
 // Native columns, in output order SW / SE / NW / NE.
@@ -19,6 +19,29 @@ const heroActions = [
   { height: 182, columns: [1, 0, 3, 2] },
   { height: 200, columns: [flip(0), 0, 3, flip(3)] },
 ];
+// Landmarks measured on the 182 px crouched figures (SE and NW). Each joint
+// maps a donor coordinate to its new contact, from hip through knee to ankle.
+// Separate boot contacts keep the lifted heel and planted sole in perspective.
+const crouchSteps = {
+  0: {
+    hem: [[0,121],[29,120],[46,115],[52,104],[69,96],[80,100],[89,97],[93,116],[109,116]],
+    legs: [
+      { mask: [[41,90],[61,86],[83,101],[98,120],[98,165],[49,165],[47,117],[41,102]],
+        joints: [[53,95,58,98],[77,116,76,125],[65,143,32,150]], bootAngle: 24 },
+      { mask: [[17,106],[33,106],[42,101],[46,103],[47,132],[33,149],[34,182],[0,182],[0,138],[20,121]],
+        joints: [[32,106,38,109],[31,128,56,138],[16,162,66,163]], bootAngle: -15 },
+    ],
+  },
+  3: {
+    hem: [[0,115],[28,110],[38,114],[51,117],[64,116],[79,111],[84,114],[101,118]],
+    legs: [
+      { mask: [[13,119],[40,119],[47,122],[41,142],[46,182],[0,182],[0,122]],
+        joints: [[30,121,40,113],[24,131,43,134],[31,166,78,152]], bootAngle: -38 },
+      { mask: [[57,111],[76,108],[90,139],[90,153],[74,153],[71,146],[62,137],[56,132]],
+        joints: [[67,114,71,112],[72,133,51,138],[80,151,35,166]], bootAngle: 0, boot: [31,166,0,49] },
+    ],
+  },
+};
 // Front-step landmarks are measured on the 212 px extracted figures. The seam
 // follows the walking coat and bag; the source hip edges exclude idle accessories.
 const recipes = {
@@ -52,7 +75,7 @@ async function dataUrl(file, mime) {
   return 'data:' + mime + ';base64,' + (await readFile(file)).toString('base64');
 }
 
-async function buildAtlas({ name, url, recipe, actionUrl, actions, cell, height, foot }) {
+async function buildAtlas({ name, url, recipe, actionUrl, actions, crouchUrl, crouchSteps, baselineUrl, cell, height, foot }) {
   const source = await createImageBitmap(await (await fetch(url)).blob());
   function canvas(width, height) {
     const node = document.createElement('canvas');
@@ -70,6 +93,12 @@ async function buildAtlas({ name, url, recipe, actionUrl, actions, cell, height,
     actions.forEach((action, i) => rows.push({
       ...action, source: sheet, y: i * sheet.height / 2, end: (i + 1) * sheet.height / 2,
     }));
+  }
+  if (crouchUrl) {
+    const sheet = await createImageBitmap(await (await fetch(crouchUrl)).blob());
+    const stride = { source: sheet, height: 182, y: 0, end: sheet.height / 2 };
+    rows.push({ ...stride, columns: [1, 0, 3, { flipped: 3 }] },
+      { ...stride, columns: [{ flipped: 0 }, 0, 3, { flipped: 3 }] });
   }
   const atlas = canvas(cell * 4, cell * rows.length);
   let verifiedFrames = 0;
@@ -220,6 +249,54 @@ async function buildAtlas({ name, url, recipe, actionUrl, actions, cell, height,
     return false;
   }
 
+  function oppositeCrouchStep(pose, donor, profile) {
+    const ctx = canvas(cell, pose.height);
+    ctx.translate(Math.floor((cell - pose.width) / 2), 0);
+    function clip(ctx, points) {
+      ctx.beginPath();
+      ctx.moveTo(...points[0]);
+      for (const [x, y] of points.slice(1)) ctx.lineTo(x, y);
+      ctx.closePath();
+      ctx.clip();
+    }
+    for (const { mask, joints, bootAngle, boot } of profile.legs) {
+      const leg = canvas(donor.width, donor.height);
+      clip(leg, mask);
+      leg.drawImage(donor, 0, 0);
+      // Rotate each painted limb about its joint. A short overlap keeps the
+      // bent knee and ankle continuous without stretching the painted boot.
+      for (let i = 0; i < joints.length; i++) {
+        const [x, y, targetX, targetY] = joints[i];
+        const next = joints[i + 1];
+        const start = i === 0 ? 0 : y - 3;
+        const end = next ? next[1] + 1 : donor.height;
+        ctx.save();
+        ctx.translate(targetX, targetY);
+        if (next) {
+          const [sx, sy, dx, dy] = next;
+          const sourceAngle = Math.atan2(sy - y, sx - x);
+          ctx.rotate(Math.atan2(dy - targetY, dx - targetX));
+          ctx.scale(Math.hypot(dx - targetX, dy - targetY) / Math.hypot(sx - x, sy - y), 1);
+          ctx.rotate(-sourceAngle);
+        } else {
+          ctx.rotate(bootAngle * Math.PI / 180);
+          if (boot) {
+            const [bx, by, left, width] = boot;
+            ctx.drawImage(donor, left, by - 3, width, donor.height - by + 3,
+              left - bx, -3, width, donor.height - by + 3);
+            ctx.restore();
+            continue;
+          }
+        }
+        ctx.drawImage(leg.canvas, 0, start, donor.width, end - start, -x, start - y, donor.width, end - start);
+        ctx.restore();
+      }
+    }
+    clip(ctx, [[0, 0], ...profile.hem, [pose.width, 0]]);
+    ctx.drawImage(pose, 0, 0);
+    return ctx.canvas;
+  }
+
   function pack(figure, mirror, height) {
     const ctx = canvas(cell, cell);
     const top = foot.y + 1 - height;
@@ -256,7 +333,7 @@ async function buildAtlas({ name, url, recipe, actionUrl, actions, cell, height,
         const i = 4 * (y * cell + x);
         if (data[i + 3] > data[best + 3]) best = i;
       }
-      if (data[best + 3] < 40) throw new Error('Uncertain tip of hair or sole');
+      if (data[best + 3] < 40) throw new Error('Uncertain tip of hair or sole at y=' + y);
       data[best + 3] = 255;
     }
     balanceStance(pixels, height);
@@ -282,10 +359,16 @@ async function buildAtlas({ name, url, recipe, actionUrl, actions, cell, height,
         let figure = extract(layout, sourceCol);
         if (row === 2 && recipe.oppositeFrontStep && sourceCol === 0) {
           figure = oppositeStep(figure, extract(rows[0], 0), recipe.oppositeFrontStep);
+        } else if (row === 6) {
+          figure = oppositeCrouchStep(figure, extract(rows[3], sourceCol), crouchSteps[sourceCol]);
         }
         cache.set(sourceCol, figure);
       }
-      atlas.drawImage(pack(cache.get(sourceCol), mirror, layout.height), col * cell, row * cell);
+      try {
+        atlas.drawImage(pack(cache.get(sourceCol), mirror, layout.height), col * cell, row * cell);
+      } catch (error) {
+        throw new Error(name + ' row ' + row + ' column ' + col + ': ' + error.message);
+      }
     }
   }
   // Check the encoded PNG, including transparent holes and antialiased edges.
@@ -293,6 +376,28 @@ async function buildAtlas({ name, url, recipe, actionUrl, actions, cell, height,
   const decoded = await createImageBitmap(await (await fetch(packed)).blob());
   atlas.clearRect(0, 0, decoded.width, decoded.height);
   atlas.drawImage(decoded, 0, 0);
+  if (baselineUrl) {
+    const baseline = await createImageBitmap(await (await fetch(baselineUrl)).blob());
+    const original = canvas(cell * 4, cell * 5);
+    original.drawImage(baseline, 0, 0);
+    const before = original.getImageData(0, 0, cell * 4, cell * 5).data;
+    const after = atlas.getImageData(0, 0, cell * 4, cell * 5).data;
+    if (!before.every((v, i) => v === after[i])) throw new Error('Hero baseline rows 0..4 changed');
+  }
+  if (crouchUrl) {
+    for (let facing = 0; facing < 4; facing++) {
+      const legs = [3, 5, 6].map(row => atlas.getImageData(facing * cell, row * cell + foot.y - 72, cell, 73).data);
+      for (const [left, right] of [[0, 1], [1, 2], [0, 2]]) {
+        let changed = 0, union = 0;
+        for (let i = 3; i < legs[left].length; i += 4) {
+          const a = legs[left][i] > 127, b = legs[right][i] > 127;
+          if (a !== b) changed++;
+          if (a || b) union++;
+        }
+        if (changed < union * .20) throw new Error('Crouch silhouettes too similar, facing ' + facing);
+      }
+    }
+  }
   for (const [row, { height }] of rows.entries()) {
     for (let col = 0; col < 4; col++) {
       const frame = atlas.getImageData(col * cell, row * cell, cell, cell);
@@ -350,7 +455,7 @@ async function makeReview({ sprites, plate, cell }) {
       ctx.textAlign = 'left';
       ctx.fillStyle = '#e7e9e9';
       ctx.fillText(sprite.name, 10, y + tileH / 2 - 5);
-      const labels = sprite.rows === 2 ? ['At rest', 'Action'] : ['Idle', 'Stride A', 'Stride B', 'Crouch', 'Interact'];
+      const labels = sprite.rows === 2 ? ['At rest', 'Action'] : ['Idle', 'Stride A', 'Stride B', 'Crouch', 'Interact', 'Crouch A', 'Crouch B'];
       ctx.fillText(labels[row], 10, y + tileH / 2 + 15);
       for (let col = 0; col < 8; col++) {
         const x = gutter + col * tileW;
@@ -383,7 +488,14 @@ try {
     if (heroOnly && name !== 'hero') continue;
     const url = await dataUrl(path.join(source, name + '-sheet-raw.jpg'), 'image/jpeg');
     const actionUrl = name === 'hero' ? await dataUrl(path.join(source, 'hero-actions-sheet-raw.jpg'), 'image/jpeg') : null;
-    const result = await page.evaluate(buildAtlas, { name, url, recipe, actionUrl, actions: heroActions, cell, height, foot });
+    const crouchUrl = name === 'hero' ? await dataUrl(path.join(source, 'hero-crouch-walk-raw.jpg'), 'image/jpeg') : null;
+    const baselineUrl = name === 'hero' ? await dataUrl(path.join(output, 'hero.png'), 'image/png').catch(error => {
+      if (error.code !== 'ENOENT') throw error;
+      return null;
+    }) : null;
+    const result = await page.evaluate(buildAtlas, {
+      name, url, recipe, actionUrl, actions: heroActions, crouchUrl, crouchSteps, baselineUrl, cell, height, foot,
+    });
     console.log(`${name}: ${result.verifiedFrames} frames, 0 high-chroma magenta pixels, ` +
       `0 magenta rim pixels, row heights ${result.heights.join('/')} px, stance (${foot.x}, ${foot.y})`);
     sprites.push({ name, rows: result.heights.length, url: result.url });

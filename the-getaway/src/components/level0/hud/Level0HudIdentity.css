@@ -8,6 +8,7 @@
   color: var(--identity-color);
   font: 500 max(11px, calc(var(--hud-u) * 12)) / 1 var(--ui-mono);
   letter-spacing: 0.12em;
+  text-shadow: 0 1px 3px color-mix(in srgb, var(--ink-void) 88%, transparent);
   white-space: nowrap;
   pointer-events: none;
 }

@@ -1,4 +1,4 @@
-/* Street HUD, top left: a compact smoked-glass plate with the clock, the 24:00 deadline in amber and the next event. */
+/* Street HUD, top left: the clock, the 24:00 deadline in amber and the next event on an amber edge that fades into the night. No box. */
 .level0-timebar {
   position: absolute;
   top: var(--hud-gutter);
@@ -7,14 +7,15 @@
   align-items: center;
   gap: 12px;
   box-sizing: border-box;
-  min-height: 44px;
-  padding: 6px 14px 6px 12px;
-  border: 1px solid var(--ui-line);
+  min-height: 40px;
+  padding: 4px 16px 4px 12px;
+  border: 0;
   border-left: 2px solid var(--ui-amber);
-  border-radius: var(--hud-radius);
-  background: color-mix(in srgb, var(--ink-void) 78%, transparent);
-  backdrop-filter: blur(8px);
+  border-radius: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ink-void) 58%, transparent), color-mix(in srgb, var(--ink-void) 24%, transparent) 78%, transparent);
+  backdrop-filter: blur(4px);
   color: var(--ui-text);
+  text-shadow: 0 1px 3px color-mix(in srgb, var(--ink-void) 88%, transparent);
   pointer-events: none;
 }
 
@@ -30,7 +31,7 @@
   align-content: center;
   gap: 4px;
   padding-left: 12px;
-  border-left: 1px solid var(--ui-line);
+  border-left: 1px solid color-mix(in srgb, var(--ui-text) 12%, transparent);
 }
 
 .level0-timebar__deadline {

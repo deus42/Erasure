@@ -5,55 +5,89 @@ import { zoneSightDistance, SIGHT_MIN_DOT, SIGHT_RANGE } from '../episode/hidzuE
 import type { WorldPoint } from '../layout/types';
 
 type VisionMode = 'ambient' | 'observing' | 'alert';
-const STYLE = {
-  ambient: { bandAlpha: .04, edgeAlpha: .36 },
-  observing: { bandAlpha: .07, edgeAlpha: .52 },
-  alert: { bandAlpha: .085, edgeAlpha: .62 },
-};
 const HALF_ANGLE = Math.acos(SIGHT_MIN_DOT);
 const SEGMENTS = 26;
-const BANDS = 4;
+// Outer to inner. The seven translucent washes composite to 0.24 at the apex.
+const WASH_ALPHA = [.035, .031, .035, .043, .048, .042, .035] as const;
+const ORIGIN = toPlate({ x: 0, y: 0 });
+const AX = toPlate({ x: 1, y: 0 });
+const AY = toPlate({ x: 0, y: 1 });
 
-/** Shade concentric bands inside the same clipped sight lines used by the simulation. */
+/** Reuse the clipped ray fan for fill, edges and the alert pulse. */
 export class SightCone {
   private readonly ink: Phaser.GameObjects.Graphics;
-  private previous: { position: WorldPoint; facing: WorldPoint; mode: VisionMode; range: number; zone: EpisodeZoneId } | null = null;
+  private readonly rays = Array.from({ length: SEGMENTS + 1 }, () => ({ dx: 0, dy: 0, hit: 0 }));
+  private readonly direction = { x: 0, y: 0 };
+  // The play-check also reads the last rendered pose to time the cooler sweep.
+  private readonly previous = {
+    position: { x: NaN, y: NaN }, facing: { x: NaN, y: NaN },
+    range: NaN, zone: 'street' as EpisodeZoneId, mode: 'ambient' as VisionMode,
+  };
 
   constructor(scene: Phaser.Scene, private readonly camera: boolean) {
-    this.ink = scene.add.graphics().setDepth(-1);
+    this.ink = scene.add.graphics().setDepth(-1).setVisible(false);
   }
 
   hide(): void {
     this.ink.setVisible(false);
   }
 
-  draw(position: WorldPoint, facing: WorldPoint, visible: boolean, alert: boolean,
-    mode: VisionMode = alert ? 'alert' : 'observing', zone: EpisodeZoneId = 'street', range = SIGHT_RANGE): void {
-    this.ink.setVisible(visible);
+  draw(position: WorldPoint, facing: WorldPoint, visible: boolean, mode: VisionMode,
+    zone: EpisodeZoneId = 'street', range = SIGHT_RANGE, pulse = 1): void {
+    const ink = this.ink.setVisible(visible);
+    if (!visible) return;
+    // Leave headroom for the pulse so it never invalidates cached geometry.
+    ink.setAlpha(mode === 'alert' ? pulse / 1.1 : 1);
     const prev = this.previous;
-    if (!visible || (prev?.mode === mode && prev.range === range && prev.zone === zone && prev.position.x === position.x && prev.position.y === position.y &&
-        prev.facing.x === facing.x && prev.facing.y === facing.y)) return;
-    this.previous = { position: { ...position }, facing: { ...facing }, mode, zone, range };
-
-    const origin = toPlate(position);
-    const angle = Math.atan2(facing.y, facing.x);
-    const rays = Array.from({ length: SEGMENTS + 1 }, (_, i) => {
-      const bearing = angle - HALF_ANGLE + 2 * HALF_ANGLE * i / SEGMENTS;
-      const direction = { x: Math.cos(bearing), y: Math.sin(bearing) };
-      return { direction, hit: zoneSightDistance(zone, position, direction, range) };
-    });
-
-    const ink = this.ink.clear();
-    const fill = mode === 'alert' ? 0xd95b4e : this.camera ? 0x81b9cb : 0xcfaa79;
-    const edge = mode === 'alert' ? 0xffad68 : this.camera ? 0x99c8d6 : 0xd3b58a;
-    const { bandAlpha, edgeAlpha } = STYLE[mode];
-    for (let band = BANDS; band > 0; band--) {
-      const points = rays.map(({ direction, hit }) => {
-        const distance = Math.min(hit, range * band / BANDS);
-        return toPlate({ x: position.x + direction.x * distance, y: position.y + direction.y * distance });
-      });
-      ink.fillStyle(fill, bandAlpha).fillPoints([origin, ...points], true);
-      if (band === BANDS) ink.lineStyle(1, edge, edgeAlpha).strokePoints(points);
+    const moved = prev.position.x !== position.x || prev.position.y !== position.y ||
+      prev.facing.x !== facing.x || prev.facing.y !== facing.y || prev.range !== range || prev.zone !== zone;
+    if (!moved && prev.mode === mode) return;
+    if (moved) {
+      prev.position.x = position.x;
+      prev.position.y = position.y;
+      prev.facing.x = facing.x;
+      prev.facing.y = facing.y;
+      prev.range = range;
+      prev.zone = zone;
+      const angle = Math.atan2(facing.y, facing.x);
+      for (let i = 0; i <= SEGMENTS; i++) {
+        const bearing = angle - HALF_ANGLE + 2 * HALF_ANGLE * i / SEGMENTS;
+        const direction = this.direction;
+        direction.x = Math.cos(bearing);
+        direction.y = Math.sin(bearing);
+        const ray = this.rays[i];
+        ray.hit = zoneSightDistance(zone, position, direction, range);
+        ray.dx = (AX.x - ORIGIN.x) * direction.x + (AY.x - ORIGIN.x) * direction.y;
+        ray.dy = (AX.y - ORIGIN.y) * direction.x + (AY.y - ORIGIN.y) * direction.y;
+      }
+      ink.setPosition(ORIGIN.x + (AX.x - ORIGIN.x) * position.x + (AY.x - ORIGIN.x) * position.y,
+        ORIGIN.y + (AX.y - ORIGIN.y) * position.x + (AY.y - ORIGIN.y) * position.y);
     }
+    prev.mode = mode;
+    ink.clear();
+    const alert = mode === 'alert';
+    const fill = alert ? 0xdc5749 : this.camera ? 0x6bc2d6 : 0xd4ae77;
+    const edge = alert ? 0xffb06b : this.camera ? 0x9be0ee : 0xe5c898;
+    const clarity = alert ? 1.30 * 1.1 : mode === 'observing' ? 1.22 : 1;
+    const edgeAlpha = alert ? .72 * 1.1 : mode === 'observing' ? .66 : this.camera ? .54 : .48;
+    for (let i = 0; i < WASH_ALPHA.length; i++) {
+      const radius = range * (1 - i / WASH_ALPHA.length);
+      ink.fillStyle(fill, WASH_ALPHA[i] * clarity * (this.camera ? 1.1 : 1)).beginPath().moveTo(0, 0);
+      for (const ray of this.rays) {
+        const d = Math.min(ray.hit, radius);
+        ink.lineTo(ray.dx * d, ray.dy * d);
+      }
+      ink.closePath().fillPath();
+    }
+    const first = this.rays[0], last = this.rays[SEGMENTS];
+    ink.lineStyle(.85, edge, edgeAlpha * .45)
+      .lineBetween(0, 0, first.dx * first.hit, first.dy * first.hit)
+      .lineBetween(0, 0, last.dx * last.hit, last.dy * last.hit);
+    ink.lineStyle(1, edge, edgeAlpha).beginPath().moveTo(first.dx * first.hit, first.dy * first.hit);
+    for (let i = 1; i <= SEGMENTS; i++) {
+      const ray = this.rays[i];
+      ink.lineTo(ray.dx * ray.hit, ray.dy * ray.hit);
+    }
+    ink.strokePath().fillStyle(edge, edgeAlpha * .6).fillCircle(0, 0, 1.55);
   }
 }

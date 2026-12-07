@@ -33,11 +33,15 @@ export function createWarehouseDevices(scene: Phaser.Scene, reducedMotion: boole
   const { breaker, cache } = WAREHOUSE_CONTROLS;
   const fixtures = [
     softLight(scene, 1220, 770, 160, 82, 0xffb35b, .23, -2),
+    softLight(scene, 1150, 720, 210, 62, 0xffb463, .15, -1.8).setAngle(-24),
     softLight(scene, cache.x, cache.y, 150, 100, 0x72ddf0, .28, -2),
     softLight(scene, 1440, 393, 90, 62, 0xffb16a, .26, -2),
     softLight(scene, breaker.x, breaker.y, 14, 12, 0x7ae4cc, .55, 350),
   ];
   const fixtureAlphas = fixtures.map(light => light.alpha);
+  const mist = [[1105, 328], [1140, 305], [1171, 320]].map(([x, y], i) => ({
+    x, y, wisp: softLight(scene, x, y, 68 + i * 8, 15 + i * 2, 0x9beeff, .11, -1.6),
+  }));
   const exit = softLight(scene, 280, 580, 68, 34, 0x69ed98, .30, 750);
   const dim = scene.add.rectangle(0, 0, 1586, 992, 0x081020, .54).setOrigin(0).setDepth(2300);
   const foot = toPlate(WAREHOUSE_CAMERA.position);
@@ -80,6 +84,13 @@ export function createWarehouseDevices(scene: Phaser.Scene, reducedMotion: boole
       dim.setVisible(lightLevel < 1).setAlpha(1 - lightLevel);
       for (let i = 0; i < fixtures.length; i++) {
         fixtures[i].setVisible(lightLevel > 0).setAlpha(fixtureAlphas[i] * lightLevel);
+      }
+      for (let i = 0; i < mist.length; i++) {
+        const { wisp, x, y } = mist[i];
+        const drift = reducedMotion ? 0 : Math.sin(seconds * .36 + i * 2);
+        const lift = reducedMotion ? 0 : Math.sin(seconds * .23 + i);
+        wisp.setPosition(x + drift * 13, y + lift * 4)
+          .setVisible(lightLevel > 0).setAlpha((.115 + .035 * drift) * lightLevel);
       }
       const sparking = tripAge < BREAKER_SPARK_MS;
       spark.setVisible(sparking);

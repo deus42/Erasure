@@ -1,4 +1,4 @@
-/* Street HUD, top centre: a slim smoked-glass plate with an amber dot, the goal over a one-line hint, and a muted step counter. */
+/* Street HUD, top centre: an editorial ribbon, no box. Amber dot, the goal over a one-line hint, a muted step counter, one bottom hairline. */
 .level0-hud-goal {
   position: absolute;
   top: var(--hud-gutter);
@@ -10,12 +10,14 @@
   min-height: 36px;
   /* Wide enough for the one-line hint at 1180–1280 px; the side columns still keep 300 px each. */
   max-width: min(calc(var(--hud-u) * 760), calc(100vw - 2 * (var(--hud-gutter) + 300px)));
-  padding: 7px 14px;
-  border: 1px solid var(--ui-line);
-  border-radius: var(--hud-radius);
-  background: color-mix(in srgb, var(--ink-void) 76%, transparent);
-  backdrop-filter: blur(8px);
+  padding: 5px 18px 7px;
+  border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ui-text) 16%, transparent);
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink-void) 58%, transparent) 12%, color-mix(in srgb, var(--ink-void) 58%, transparent) 88%, transparent);
+  backdrop-filter: blur(4px);
   color: var(--ui-text);
+  text-shadow: 0 1px 3px color-mix(in srgb, var(--ink-void) 88%, transparent);
   transform: translateX(-50%);
   pointer-events: none;
 }
@@ -47,7 +49,7 @@
 .level0-hud-goal__hint {
   min-width: 0;
   overflow: hidden;
-  color: var(--ui-muted);
+  color: color-mix(in srgb, var(--ui-text-soft) 84%, transparent);
   font: 400 max(11px, calc(var(--hud-u) * 12)) / 1.3 var(--ui-font);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -56,21 +58,20 @@
 .level0-hud-goal__step {
   flex: none;
   padding-left: 10px;
-  border-left: 1px solid var(--ui-line);
+  border-left: 1px solid color-mix(in srgb, var(--ui-text) 12%, transparent);
   color: var(--ui-muted);
   font: 400 max(10px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
   font-variant-numeric: tabular-nums;
 }
 
-/* Observation: a darker plate with cyan hairlines that says how to move and how to return. */
+/* Observation: a darker ribbon between two cyan hairlines that says how to move and how to return. */
 .level0-hud-goal--observation {
   gap: 14px;
   max-width: calc(100vw - 2 * (var(--hud-gutter) + 300px));
-  padding: 7px 16px;
-  border-color: transparent;
+  padding: 7px 18px;
   border-top: 1px solid var(--ui-george-line);
   border-bottom: 1px solid var(--ui-george-line);
-  background: color-mix(in srgb, var(--ink-void) 82%, transparent);
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink-void) 76%, transparent) 10%, color-mix(in srgb, var(--ink-void) 76%, transparent) 90%, transparent);
 }
 
 .level0-hud-goal--observation strong {

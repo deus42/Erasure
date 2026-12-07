@@ -74,7 +74,7 @@
   pointer-events: none;
 }
 
-/* Street HUD: smoked-glass plates carry their own contrast; light top and bottom ink scrims only settle the edges. */
+/* Street HUD: the top and bottom ink scrims carry the contrast, so the islands on them can stay light hairline strips. */
 .level0-runtime__hud {
   position: absolute;
   z-index: 22;
@@ -93,14 +93,14 @@
 
 .level0-runtime__hud::before {
   top: 0;
-  height: max(90px, calc(var(--hud-u) * 120));
-  background: linear-gradient(180deg, color-mix(in srgb, var(--ink-void) 38%, transparent), color-mix(in srgb, var(--ink-void) 8%, transparent) 55%, transparent);
+  height: max(96px, calc(var(--hud-u) * 124));
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ink-void) 62%, transparent), color-mix(in srgb, var(--ink-void) 22%, transparent) 52%, transparent);
 }
 
 .level0-runtime__hud::after {
   bottom: 0;
-  height: max(120px, calc(var(--hud-u) * 170));
-  background: linear-gradient(0deg, color-mix(in srgb, var(--ink-void) 50%, transparent), color-mix(in srgb, var(--ink-void) 12%, transparent) 50%, transparent);
+  height: max(108px, calc(var(--hud-u) * 138));
+  background: linear-gradient(0deg, color-mix(in srgb, var(--ink-void) 76%, transparent), color-mix(in srgb, var(--ink-void) 30%, transparent) 48%, transparent);
 }
 
 .level0-runtime__hud > * {

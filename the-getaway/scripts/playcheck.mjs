@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, readdir, readFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { chromium } from 'playwright';
@@ -7,6 +7,7 @@ import { chromium } from 'playwright';
 const { values } = parseArgs({
   options: {
     uk: { type: 'boolean' },
+    'hud-only': { type: 'boolean' },
     size: { type: 'string', default: '1920x1080' },
     dpr: { type: 'string', default: '1' },
     route: { type: 'string', default: 'both' },
@@ -58,7 +59,7 @@ const arrowDirections = [
 
 async function play(browser, route) {
   const videoDir = values['video-dir'];
-  if (videoDir) assert.ok(values.uk && route === 'public' && width === 1280 && height === 720);
+  if (videoDir) assert.ok(values.uk && route === 'public' && width === 1280 && height === 720 && !values['hud-only']);
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor,
     ...(videoDir && { recordVideo: { dir: videoDir, size: { width, height } } }) });
   const recordingStart = performance.now();
@@ -84,7 +85,35 @@ async function play(browser, route) {
     await mkdir(proofDir, { recursive: true });
     await page.screenshot({ path: join(proofDir, name + '-' + sizeTag + '.jpg'), quality: 93, ...options });
   }
+  async function checkZoom(label, target) {
+    const sample = await page.waitForFunction(expected => {
+      const scene = window.__level0Scene;
+      if (scene.observationZoom) return false;
+      const camera = scene.cameras.main;
+      const fit = Math.max(camera.width / scene.manifest.width, camera.height / scene.manifest.height);
+      const ratio = camera.zoom / fit;
+      return Math.abs(ratio - expected) <= .03 && { ratio };
+    }, target, { timeout: 3500 });
+    console.log(route, label, 'zoom / fit', (await sample.jsonValue()).ratio.toFixed(3));
+  }
+
   async function checkObservation() {
+    const indoors = await page.evaluate(() => window.__level0Scene.model.zone === 'warehouse');
+    const play = indoors ? 1.20 : 1.30;
+    const overview = indoors ? 1 : 1.06;
+    const zone = indoors ? 'warehouse' : 'street';
+    const easing = await page.evaluateHandle(({ play, overview }) => {
+      const scene = window.__level0Scene;
+      const edges = { entering: 0, exiting: 0 };
+      const sample = () => {
+        const ratio = scene.cameras.main.zoom / scene.fitZoom;
+        if (ratio > overview + .01 && ratio < play - .01) {
+          edges[scene.runtime.isObservationActive() ? 'entering' : 'exiting']++;
+        }
+      };
+      scene.game.events.on('postrender', sample);
+      return { edges, stop() { scene.game.events.off('postrender', sample); } };
+    }, { play, overview });
     await page.keyboard.press('o');
     await page.waitForFunction(() => {
       const scene = window.__level0Scene;
@@ -92,9 +121,15 @@ async function play(browser, route) {
         scene.wiring.ink.visible && scene.wiring.labels.some(label => label.visible) &&
         (scene.model.zone !== 'street' || scene.civicDisplays.some(display => display.visible));
     });
+    await checkZoom(zone + ' observation', overview);
+    if (captureSet && retinaUK && indoors) await capture('b1-warehouse-observation');
     await hold(1500);
     await page.keyboard.press('o');
     await page.waitForFunction(() => !window.__level0Scene.runtime.isObservationActive());
+    await checkZoom(zone + ' restored', play);
+    const intermediate = await easing.evaluate(w => { w.stop(); return w.edges; });
+    assert.ok(intermediate.entering > 0 && intermediate.exiting > 0, 'Missing eased frames: ' + JSON.stringify(intermediate));
+    console.log(route, zone, 'intermediate zoom frames', intermediate);
   }
   async function checkImage(locator, expectedWidth) {
     await locator.waitFor();
@@ -240,6 +275,61 @@ async function play(browser, route) {
       return !scene.aimingDistraction && !scene.runtime.isMovementPaused() && scene.model.tactical.distractionsLeft === 3;
     });
   }
+  async function checkSneakWalk() {
+    if (captureSet) await page.getByTestId('level0-stage-moment').waitFor({ state: 'detached' });
+    await pressSlot('Shift', 'sneak', true);
+    const watch = await page.evaluateHandle(() => {
+      const scene = window.__level0Scene;
+      const frames = new Set();
+      let previous = -1, changes = 0, lastX = scene.hero.x, lastY = scene.hero.y;
+      const sample = () => {
+        const frame = Number(scene.hero.frame.name);
+        if (previous !== frame) changes++;
+        previous = frame;
+        if (scene.model.tactical.stance === 'sneak' && (lastX !== scene.hero.x || lastY !== scene.hero.y)) {
+          frames.add(frame);
+        }
+        lastX = scene.hero.x;
+        lastY = scene.hero.y;
+      };
+      scene.game.events.on('postrender', sample);
+      return { frames, get frame() { return previous; }, get changes() { return changes; },
+        stop() { scene.game.events.off('postrender', sample); } };
+    });
+    // Take the still only if the rendered atlas frame stayed the same throughout
+    // capture. No clocks, poses or camera state are changed for the photograph.
+    async function photographStride() {
+      if (!captureSet) return;
+      const deadline = Date.now() + 5500;
+      while (Date.now() < deadline) {
+        const stride = await page.waitForFunction(w => w.frame >= 20 && w.frame <= 27 &&
+          { changes: w.changes, frame: w.frame }, watch, { timeout: 2500 });
+        const before = await stride.jsonValue();
+        const jpeg = await page.screenshot({ type: 'jpeg', quality: 93 });
+        if (await watch.evaluate(w => w.changes) === before.changes) {
+          await writeFile(join(proofDir, 'b1-street-sneak-' + sizeTag + '.jpg'), jpeg);
+          console.log(route, 'photographed street stride', before.frame);
+          return;
+        }
+      }
+      throw new Error('No stable crouch stride captured on the approach to the checkpoint');
+    }
+    try {
+      await Promise.all([walk(points.checkpoint), photographStride()]);
+      const frames = await watch.evaluate(w => [...w.frames].sort((a, b) => a - b));
+      assert.ok(frames.some(id => id >= 20 && id <= 23) && frames.some(id => id >= 24 && id <= 27),
+        'Moving sneak frames: ' + JSON.stringify(frames));
+      const idle = await page.waitForFunction(() => {
+        const { hero, destination } = window.__level0Scene;
+        const frame = Number(hero.frame.name);
+        return !destination && frame >= 12 && frame <= 15 && frame;
+      }, null, { timeout: 2000 });
+      console.log(route, 'street sneak moving / idle frames', frames, await idle.jsonValue());
+    } finally {
+      await watch.evaluate(w => w.stop());
+      await pressSlot('Shift', 'sneak', false);
+    }
+  }
   async function checkCameraShield() {
     at('compare the checkpoint camera and the guard under the umbrella');
     await waitTactical(() => !window.__level0Scene.runtime.isObservationActive() &&
@@ -298,7 +388,7 @@ async function play(browser, route) {
     }), 'Civic displays must be hidden in street cover outside Observation');
     if (captureSet) {
       await page.getByTestId('level0-stage-moment').waitFor({ state: 'detached' });
-      await capture('a3-street-gate');
+      await capture('b1-street-gate');
     }
     await pressSlot('Shift', 'sneak', false);
     await waitTactical(() => !window.__level0Scene.coverBadge.visible);
@@ -310,7 +400,7 @@ async function play(browser, route) {
     const fits = el => ({ text: el.textContent, width: el.clientWidth, content: el.scrollWidth });
     const hintWidth = await hint.evaluate(fits);
     assert.ok(hintWidth.content <= hintWidth.width + 1, 'Clipped active hint: ' + JSON.stringify(hintWidth));
-    if (retinaUK && !stage) {
+    if (values.uk && !stage) {
       // The goal shrink-wraps its contents. Lay out a hidden copy in the same HUD
       // so this longer step gets the actual flex/grid space available to it.
       const dimensions = await goal.evaluate(el => {
@@ -320,25 +410,38 @@ async function play(browser, route) {
         hint.textContent = 'Пересидь в укритті (Shift). Ліра чекає, поки охорона піде.';
         el.after(probe);
         try {
-          return { width: hint.clientWidth, content: hint.scrollWidth };
+          const bounds = probe.getBoundingClientRect();
+          return { width: hint.clientWidth, content: hint.scrollWidth,
+            left: bounds.left - document.querySelector('.level0-timebar').getBoundingClientRect().right,
+            right: document.querySelector('.level0-runtime__topright').getBoundingClientRect().left - bounds.right };
         } finally {
           probe.remove();
         }
       });
-      assert.ok(dimensions.width > 0 && dimensions.content <= dimensions.width + 1,
+      assert.ok(dimensions.width > 0 && dimensions.content <= dimensions.width + 1 &&
+        dimensions.left >= 0 && dimensions.right >= 0,
         'Clipped UK loseAttention hint: ' + JSON.stringify(dimensions));
+      console.log(route, 'UK loseAttention hint (CSS px)', dimensions);
     }
-    const gap = await goal.evaluate((el, withStage) => {
+    const { gap, heights, bottoms } = await goal.evaluate((el, withStage) => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();
       const bounds = el.getBoundingClientRect();
-      return {
+      const hero = box('.level0-hud-hero'), actions = box('.level0-hud-actions');
+      const tactical = box('[data-testid="level0-hud-tactical"]');
+      const gap = {
         left: bounds.left - box('.level0-timebar').right,
         right: box('.level0-runtime__topright').left - bounds.right,
-        tactical: box('[data-testid="level0-hud-tactical"]').left - box('.level0-hud-actions').right,
+        actions: actions.left - hero.right,
+        tactical: tactical.left - actions.right,
         ...(withStage && { banner: box('.level0-stage-moment').top - bounds.bottom }),
       };
+      const strips = [hero, actions, tactical];
+      return { gap, heights: strips.map(rect => rect.height), bottoms: strips.map(rect => rect.bottom) };
     }, stage);
-    assert.ok(Object.values(gap).every(value => value >= 0) && gap.tactical >= 8, JSON.stringify(gap));
+    assert.ok(heights.every(px => Math.abs(px - 42) <= 1) &&
+      Math.max(...bottoms) - Math.min(...bottoms) <= 1, JSON.stringify({ heights, bottoms }));
+    console.log(route, 'HUD heights / bottoms (CSS px)', heights, bottoms);
+    assert.ok(Object.values(gap).every(value => value >= 0) && gap.actions >= 8 && gap.tactical >= 8, JSON.stringify(gap));
     console.log(route, 'HUD gaps (CSS px)', gap);
   }
 
@@ -402,7 +505,7 @@ async function play(browser, route) {
     await checkProgress('0/2', false);
     await hold(900);
     if (cleanPublic) {
-      if (captureSet) await capture('a3-reconcile-empty');
+      if (captureSet) await capture('b1-reconcile-empty');
       const selected = field('receipt', 'lot');
       await selected.click();
       assert.equal(await selected.getAttribute('data-selected'), 'true');
@@ -413,7 +516,7 @@ async function play(browser, route) {
       await field('extract', 'custody').click();
       assert.match(await feedback.innerText(), values.uk ? /Ці двоє не сперечаються/u : /Those two don’t argue/u);
       await checkProgress('0/2', false);
-      if (captureSet) await capture('a3-reconcile-mismatch');
+      if (captureSet) await capture('b1-reconcile-mismatch');
       await hold(950);
     }
     if (service) {
@@ -452,17 +555,17 @@ async function play(browser, route) {
       return { distances, overflow: el.scrollHeight - el.clientHeight };
     });
     assert.equal(metrics.distances.length, service ? 6 : 4);
-    assert.ok(metrics.distances.every(px => px <= 1.5) && metrics.overflow === 0, 'Linked board: ' + JSON.stringify(metrics));
+    assert.ok(metrics.distances.every(px => px < .0005) && metrics.overflow === 0, 'Linked board: ' + JSON.stringify(metrics));
     console.log(route, 'board max pin error / scroll (CSS px)', Math.max(...metrics.distances).toFixed(3), metrics.overflow);
-    if (service && proofDir && desktopEN) await capture('a3-reconcile-coldiron', { animations: 'disabled' });
-    if (captureSet) await capture('a3-reconcile-linked', { animations: 'disabled' });
+    if (service && proofDir && desktopEN) await capture('b1-reconcile-coldiron', { animations: 'disabled' });
+    if (captureSet) await capture('b1-reconcile-linked', { animations: 'disabled' });
     await hold(1150);
     await expose.click();
     const stamp = panel.getByTestId('reconciliation-stamp');
     await stamp.waitFor({ timeout: 1000 });
     assert.equal(await panel.getAttribute('data-locking'), 'true');
     assert.equal(await stamp.textContent(), values.uk ? 'Розбіжність зафіксовано' : 'Discrepancy logged');
-    if (captureSet && !videoDir) await capture('a3-reconcile-stamp', { animations: 'disabled' });
+    if (captureSet && !videoDir) await capture('b1-reconcile-stamp', { animations: 'disabled' });
   }
   try {
     await page.goto('http://localhost:5174/');
@@ -523,14 +626,39 @@ async function play(browser, route) {
     assert.equal(await page.getByTestId('level0-sound-toggle').count(), 1);
     assert.ok(await canvas.evaluate(el => el.offsetWidth > 0 && el.offsetHeight > 0));
     const menuCanvas = await canvas.elementHandle();
-    await hold(1300);
+    const cameraWatch = await page.evaluateHandle(() => {
+      const scene = window.__level0Scene;
+      const canvas = scene.game.canvas;
+      const samples = { count: 0, maxOverrun: 0, detachedFrames: 0 };
+      scene.game.events.on('postrender', () => {
+        const cam = scene.cameras.main;
+        // Phaser scroll uses the unzoomed viewport origin. Convert it to the
+        // visible plate edges before comparing, especially on Retina canvases.
+        const left = cam.scrollX + (cam.width - cam.displayWidth) / 2;
+        const top = cam.scrollY + (cam.height - cam.displayHeight) / 2;
+        samples.count++;
+        if (!canvas.isConnected || canvas !== window.__level0Scene.game.canvas) samples.detachedFrames++;
+        samples.maxOverrun = Math.max(samples.maxOverrun, -left, -top,
+          left + cam.displayWidth - scene.manifest.width, top + cam.displayHeight - scene.manifest.height);
+      });
+      return samples;
+    });
+    const checkBounds = async () => {
+      const bounds = await cameraWatch.jsonValue();
+      assert.ok(bounds.count > 0 && bounds.maxOverrun <= .5, 'Plate-edge overrun: ' + JSON.stringify(bounds));
+      assert.equal(bounds.detachedFrames, 0, 'WebGL canvas detached or replaced');
+      console.log(route, 'camera rendered frames / max overrun (plate px)', bounds.count, bounds.maxOverrun.toFixed(3));
+    };
+    await checkZoom('menu', 1.22);
+    if (videoDir) at('Ukrainian main menu ready');
+    await hold(1800);
     await checkScreenCopy('the main menu');
     assert.deepEqual(await page.evaluate(() => [innerWidth, innerHeight, devicePixelRatio]), [width, height, deviceScaleFactor]);
     const newGame = page.getByTestId('level0-new-game');
     assert.match(await newGame.textContent(), values.uk ? /Нова гра/u : /New game/);
     if (captureSet) {
       await page.evaluate(() => document.fonts.ready);
-      await capture('a3-menu');
+      await capture('b1-menu');
     }
     const start = performance.now();
     // Watch the whole menu transition, including loaders removed before the ready check.
@@ -605,6 +733,13 @@ async function play(browser, route) {
     assert.match(await sound.textContent(), values.uk ? /Звук/u : /Sound/);
     assert.equal(await page.evaluate(() => localStorage.getItem('untagged-audio-muted')), '0');
     await checkHud();
+    await checkZoom('street', 1.30);
+    if (values['hud-only']) {
+      await checkBounds();
+      assert.deepEqual(errors, []);
+      console.log('HUD PASS', values.size, 'DPR', deviceScaleFactor, values.uk ? 'UK' : 'EN');
+      return;
+    }
     const cleanPublic = route === 'public';
     if (cleanPublic && !videoDir) await checkStreetControls();
     at('accept the job from Lira');
@@ -682,13 +817,15 @@ async function play(browser, route) {
     }
     if (service) await walk(points.lira);
     await walk(points.crossing);
-    await walk(points.checkpoint);
+    if (cleanPublic) await checkSneakWalk();
+    else await walk(points.checkpoint);
     await page.waitForFunction(watch => watch.firstTagToast, uiWatch, { timeout: 3500 });
     if (cleanPublic && !videoDir) await checkCameraShield();
     if (videoDir) {
       await pressSlot('1', 'umbrella', true);
       await hold(800);
       await pressSlot('1', 'umbrella', false);
+      await checkObservation();
     }
     assert.equal(await page.getByTestId('level0-identity').count(), 0);
     if (!service) {
@@ -716,10 +853,12 @@ async function play(browser, route) {
         'Identity must sit at the corner or directly below the observation pill: ' + JSON.stringify(corner));
     }
     if (cleanPublic || service) {
-      if (cleanPublic && !videoDir) {
+      if (cleanPublic) {
         await checkPatrolDistraction();
-        await walk(points.terminal);
-        await checkBoothCover();
+        if (!videoDir) {
+          await walk(points.terminal);
+          await checkBoothCover();
+        }
       }
       at('loop the logistics cameras directly');
       await walk(points.terminal, .15);
@@ -766,6 +905,9 @@ async function play(browser, route) {
     assert.equal(await page.evaluate(() => window.__level0Scene.model.tactical.umbrellaOpen), false);
     await checkHud();
     await checkScreenCopy('warehouse receiving');
+    await checkZoom('warehouse', 1.20);
+    if (captureSet) await capture('b1-warehouse-entry');
+    await hold(1100);
     if (cleanPublic) await checkObservation();
 
     const directActionsStart = await modalCount();
@@ -802,7 +944,7 @@ async function play(browser, route) {
             model.warehouse.breakerBlackoutUntil > model.elapsed;
         });
         await checkCrouchFrame();
-        if (captureSet) await capture('a3-warehouse-breaker');
+        if (captureSet) await capture('b1-warehouse-breaker');
         await hold(800);
         await pressSlot('Shift', 'sneak', false);
         await walk(room.aisleBetweenRacks);
@@ -855,7 +997,7 @@ async function play(browser, route) {
     assert.equal(await dialogue.count(), 0);
     if (captureSet) {
       await waitTactical(() => window.__level0Scene.model.progress.extractionSeconds >= 1);
-      await capture('a3-warehouse-cooler');
+      await capture('b1-warehouse-cooler');
     }
     await page.waitForFunction(() => window.__level0Scene.model.operation.medkits && window.__level0Scene.carriedCase.visible,
       null, { timeout: 9000 });
@@ -885,7 +1027,7 @@ async function play(browser, route) {
       at('leave via the emergency exit');
       await walk(room.exitWing);
       await walk(room.emergencyExit, .45, 'keys');
-      if (captureSet) await capture('a3-warehouse-carrying-exit');
+      if (captureSet) await capture('b1-warehouse-carrying-exit');
       await changeZone(null, 'street', points.cover, menuCanvas);
     } else {
       at('return through the receiving bay to the gate camera');
@@ -905,7 +1047,7 @@ async function play(browser, route) {
     }
     if (cleanPublic) {
       await walk([935, 354]);
-      if (captureSet) await capture('a3-street-carrying');
+      if (captureSet) await capture('b1-street-carrying');
     }
     if (!service && !cleanPublic) {
       await walk(points.apron);
@@ -1008,6 +1150,7 @@ async function play(browser, route) {
     assert.deepEqual(restored.player.position, baseline.player.position);
     assert.equal(restored.paranoia, baseline.paranoia);
     assert.ok(Math.abs(restored.worldClock.currentMinute - baseline.createdAtWorldMinute) < 1);
+    await checkBounds();
     assert.deepEqual(errors, []);
     assert.deepEqual(await uiWatch.evaluate(watch => [...watch.issues]), []);
     console.log(route, 'New Game to Restart (s)', ((performance.now() - start) / 1000).toFixed(2));
@@ -1046,7 +1189,7 @@ const browser = await chromium.launch({
   args: ['--disable-audio-output', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
 });
 try {
-  for (const route of values.route === 'both' ? ['public', 'service', 'public-wipe', 'public-trace'] : [values.route]) {
+  for (const route of values['hud-only'] ? ['public'] : values.route === 'both' ? ['public', 'service', 'public-wipe', 'public-trace'] : [values.route]) {
     try {
       await play(browser, route);
     } catch (error) {

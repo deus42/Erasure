@@ -1,8 +1,8 @@
-/* Street HUD, bottom left above the hero: George's whisper on a smoked gradient with a 2px cyan edge, so it reads over lit pavement. */
+/* Street HUD, bottom left above the hero strip: the Phone's line on a soft smoked gradient with a 2px cyan edge, so it reads over lit pavement. */
 .level0-hud-george {
   position: absolute;
   z-index: 23;
-  bottom: calc(var(--hud-gutter) + 48px + 12px);
+  bottom: calc(var(--hud-gutter) + 42px + 12px);
   left: var(--hud-gutter);
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -14,8 +14,9 @@
   padding: 8px 12px 8px 10px;
   border-left: 2px solid var(--ui-george);
   border-radius: 0 var(--hud-radius) var(--hud-radius) 0;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--ink-void) 82%, transparent), color-mix(in srgb, var(--ink-void) 56%, transparent) 85%, transparent);
-  backdrop-filter: blur(6px);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ink-void) 72%, transparent), color-mix(in srgb, var(--ink-void) 38%, transparent) 82%, transparent);
+  backdrop-filter: blur(5px);
+  text-shadow: 0 1px 3px color-mix(in srgb, var(--ink-void) 88%, transparent);
   color: var(--ui-text-soft);
   opacity: 1;
   transform: translateY(0);

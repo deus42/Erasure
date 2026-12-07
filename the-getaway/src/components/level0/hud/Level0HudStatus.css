@@ -1,4 +1,4 @@
-/* Street HUD, top right: smoked-glass plates. Observed (amber) or Pursuit (crimson) with a 2px right edge; the camera loop countdown in cyan. Absent when clear. */
+/* Street HUD, top right: borderless strips that fade in from the left onto a 2px right edge, like the identity line. Observed (amber) or Pursuit (crimson); the camera loop countdown in cyan. Absent when clear. */
 .level0-hud-status,
 .level0-hud-camera-loop {
   display: flex;
@@ -6,12 +6,13 @@
   box-sizing: border-box;
   min-height: 30px;
   padding: 6px 12px;
-  border: 1px solid var(--ui-line);
-  border-radius: var(--hud-radius);
-  background: color-mix(in srgb, var(--ink-void) 78%, transparent);
-  backdrop-filter: blur(8px);
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink-void) 66%, transparent) 24%);
+  backdrop-filter: blur(4px);
   font: 500 max(11px, calc(var(--hud-u) * 12)) / 1 var(--ui-mono);
   letter-spacing: 0.12em;
+  text-shadow: 0 1px 3px color-mix(in srgb, var(--ink-void) 88%, transparent);
   text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
@@ -39,11 +40,11 @@
   animation: level0-hud-status-pulse 900ms ease-in-out infinite;
 }
 
-/* Camera loop: label and tabular seconds over a cyan underline that drains with the loop. */
+/* Camera loop: label and tabular seconds over a cyan underline that drains with the loop; a dimmer cyan right edge. */
 .level0-hud-camera-loop {
   position: relative;
   gap: 10px;
-  border-color: var(--ui-george-line);
+  border-right: 2px solid var(--ui-george-line);
   color: var(--ui-george);
 }
 
@@ -59,9 +60,9 @@
 .level0-hud-camera-loop::after {
   content: '';
   position: absolute;
-  bottom: -1px;
-  left: -1px;
-  width: calc((100% + 2px) * var(--loop-share, 1));
+  bottom: 0;
+  left: 0;
+  width: calc(100% * var(--loop-share, 1));
   height: 2px;
   background: var(--ui-george);
   transition: width 250ms linear;
@@ -75,11 +76,12 @@
   color: var(--ui-text-soft);
   font: 500 max(11px, calc(var(--hud-u) * 12)) / 1 var(--ui-mono);
   letter-spacing: 0.12em;
+  text-shadow: 0 1px 3px color-mix(in srgb, var(--ink-void) 88%, transparent);
   white-space: nowrap;
   pointer-events: none;
 }
 
-/* Carried lot 041: frost-cyan border and a softly lit dot, the colour of the cooler it came from. */
+/* Carried lot 041: a frost-cyan right edge and a softly lit dot, the colour of the cooler it came from. */
 .level0-hud-carried {
   display: flex;
   align-items: center;
@@ -87,12 +89,13 @@
   box-sizing: border-box;
   min-height: 30px;
   padding: 6px 12px;
-  border: 1px solid var(--ui-george-line);
+  border: 0;
   border-right: 2px solid var(--ui-george);
-  border-radius: var(--hud-radius);
-  background: color-mix(in srgb, var(--ink-void) 78%, transparent);
-  backdrop-filter: blur(8px);
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink-void) 66%, transparent) 24%);
+  backdrop-filter: blur(4px);
   color: var(--ui-george);
+  text-shadow: 0 1px 3px color-mix(in srgb, var(--ink-void) 88%, transparent);
   font: 500 max(11px, calc(var(--hud-u) * 12)) / 1 var(--ui-mono);
   letter-spacing: 0.12em;
   white-space: nowrap;

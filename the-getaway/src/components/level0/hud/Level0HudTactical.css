@@ -1,19 +1,20 @@
-/* Street HUD, bottom right: a 44px smoked-glass bar of Sneak, Umbrella and Token, on the actions dock's baseline. */
+/* Street HUD, bottom right: a 42px horizon strip of Sneak, Umbrella and Token, on the hero strip's baseline. Tint and border appear only when a tool is on. */
 .level0-hud-tactical {
   position: absolute;
   z-index: 24;
   right: var(--hud-gutter);
-  bottom: calc(var(--hud-gutter) + 2px);
+  bottom: var(--hud-gutter);
   display: flex;
   align-items: center;
   gap: 2px;
   box-sizing: border-box;
-  height: 44px;
+  height: 42px;
   padding: 0 4px;
-  border: 1px solid var(--ui-line);
-  border-radius: var(--hud-radius);
-  background: color-mix(in srgb, var(--ink-void) 78%, transparent);
-  backdrop-filter: blur(8px);
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, var(--ui-text) 16%, transparent);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--ink-void) 48%, transparent);
+  backdrop-filter: blur(6px);
   white-space: nowrap;
 }
 
@@ -22,7 +23,7 @@
   align-items: center;
   gap: 6px;
   box-sizing: border-box;
-  height: 36px;
+  height: 32px;
   min-height: 0;
   padding: 0 10px;
   border: 1px solid transparent;
@@ -51,10 +52,10 @@
   min-width: 18px;
   height: 18px;
   padding: 0 4px;
-  border: 1px solid var(--ui-line);
+  border: 1px solid color-mix(in srgb, var(--ui-text) 14%, transparent);
   border-radius: 2px;
-  background: color-mix(in srgb, var(--ui-text) 5%, transparent);
-  color: var(--ui-text-soft);
+  background: color-mix(in srgb, var(--ui-text) 4%, transparent);
+  color: var(--ui-muted);
   font: 500 10px / 1 var(--ui-mono);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
@@ -67,7 +68,7 @@
 /* Sneak and the open umbrella: the quiet cyan wash of an active Observe. */
 .level0-runtime .level0-hud-tactical__button[aria-pressed='true'] {
   border-color: var(--ui-george-line);
-  background: color-mix(in srgb, var(--ui-george) 14%, transparent);
+  background: color-mix(in srgb, var(--ui-george) 18%, transparent);
   color: var(--ui-george);
 }
 
@@ -80,7 +81,7 @@
 .level0-runtime .level0-hud-tactical__button--sneak[data-in-cover='true'],
 .level0-runtime .level0-hud-tactical__button--distract[aria-pressed='true'] {
   border-color: var(--ui-amber-line);
-  background: color-mix(in srgb, var(--ui-amber) 14%, transparent);
+  background: color-mix(in srgb, var(--ui-amber) 18%, transparent);
   color: var(--ui-amber);
 }
 
@@ -121,15 +122,19 @@
     background: color-mix(in srgb, var(--ui-text) 8%, transparent);
   }
 
+  .level0-runtime .level0-hud-tactical__button:not([aria-pressed='true'], [data-in-cover='true']):hover:not(:disabled) .level0-hud-tactical__key {
+    color: var(--ui-text-soft);
+  }
+
   .level0-runtime .level0-hud-tactical__button[aria-pressed='true']:hover:not(:disabled) {
     border-color: var(--ui-george-line);
-    background: color-mix(in srgb, var(--ui-george) 20%, transparent);
+    background: color-mix(in srgb, var(--ui-george) 24%, transparent);
   }
 
   .level0-runtime .level0-hud-tactical__button--sneak[data-in-cover='true']:hover:not(:disabled),
   .level0-runtime .level0-hud-tactical__button--distract[aria-pressed='true']:hover:not(:disabled) {
     border-color: var(--ui-amber-line);
-    background: color-mix(in srgb, var(--ui-amber) 20%, transparent);
+    background: color-mix(in srgb, var(--ui-amber) 24%, transparent);
   }
 }
 
