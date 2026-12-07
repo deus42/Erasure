@@ -127,6 +127,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   // Labels, prompt and displays keep their CSS size at any zoom (dpr / camera.zoom).
   private dpr=1;
   private knownLabels=new Map<string,WorldLabel>();
+  private readonly warehouseLabelView = new Phaser.Geom.Rectangle();
   private civicDisplays:WorldLabel[]=[];
   private registryTags = new Map<RegistryActor, WorldLabel>();
   private wiring!: ObservationWiring;
@@ -1099,6 +1100,13 @@ export class HidzuEpisodeScene extends Phaser.Scene {
         showVision && live && (indoors || observing || alert || known || this.model.position.x > .2), mode, this.model.zone, camera.range, pulse);
     });
     this.knownLabels.forEach(label=>label.setVisible(false));
+    const camera = this.cameras.main;
+    const unit = this.dpr / camera.zoom;
+    if (indoors && !observing) {
+      // worldView still describes the previous render when followHero snaps to the receiving bay.
+      this.warehouseLabelView.setTo(camera.scrollX + (camera.width - camera.displayWidth) / 2,
+        camera.scrollY + (camera.height - camera.displayHeight) / 2, camera.displayWidth, camera.displayHeight);
+    }
     const targets: readonly string[] = currentStep(currentRun, uk).targets;
     if(!ending && currentRun.hidzuEpisode?.operation){
       const op=currentRun.hidzuEpisode.operation;
@@ -1158,13 +1166,22 @@ export class HidzuEpisodeScene extends Phaser.Scene {
         const height=groundMarker?16:this.manifest.humanHeightPx;
         const name = target && !nearby && !observing && marker.id === 'hidzu' ? 'HIDZU' : marker.label;
         label.setLabel(name, target).placeAt(point.x,point.y-height).setVisible(true);
+        if (indoors && !observing) {
+          const drop = this.goalRibbonDrop(label, target, unit);
+          if (drop > 0) {
+            if (!target || !this.warehouseLabelView.contains(point.x, point.y) || drop > 44) {
+              label.setVisible(false);
+              continue;
+            }
+            label.y += drop * unit;
+          }
+        }
         if((marker.id==='lira'||marker.id==='naila'||marker.id==='brant')&&this.prompt.visible){
           const name=label.boxBounds(),prompt=this.prompt.boxBounds();
           if(name.left<prompt.right&&name.right>prompt.left&&name.top<prompt.bottom&&name.bottom>prompt.top)this.prompt.setX(name.right+8*this.dpr/this.cameras.main.zoom+this.prompt.displayWidth/2);
         }
       }
     }
-    const unit = this.dpr / this.cameras.main.zoom;
     if (observing && currentRun) {
       this.wiring.draw({
         borrowedName: operation.borrowedNameState, looped: zoneCameraDisabled(this.model), indoors,
@@ -1232,6 +1249,12 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       if (observing) {
         for (const label of active) this.cullBehindHud(label, view, unit);
         this.wiring.finishLeaders(this.civicDisplays, AUGUST_DISPLAYS, unit);
+      } else if (indoors) {
+        // The overlap solver can lift a previously clear label back into the ribbon.
+        for (let i = 0; i < labelOrder.length; i++) {
+          const { label, rank } = labelOrder[i];
+          if (label.visible && this.goalRibbonDrop(label, rank === 1, unit) > 0) label.setVisible(false);
+        }
       }
     }
     const bar = this.actionProgressBar.clear().setVisible(this.prompt.visible &&
@@ -1253,6 +1276,14 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     this.lastFeedback = this.model.feedback;
     this.runtime.onEpisodeCheckpoint(this.model);
   }
+  private goalRibbonDrop(label: WorldLabel, target: boolean, worldPerCssPx: number): number {
+    const centerX = (label.x - this.warehouseLabelView.centerX) / worldPerCssPx;
+    if (Math.abs(centerX) >= 330 + label.labelWidth / 2) return 0;
+    // Plain targets draw a 12 px chevron with a 6 px gap above the text box.
+    const top = (label.y - this.warehouseLabelView.top) / worldPerCssPx - label.labelHeight / 2 - (target ? 18 : 0);
+    return top < 78 ? 82 - top : 0;
+  }
+
   private cullBehindHud(label: WorldLabel, view: Phaser.Geom.Rectangle, worldPerCssPx: number): boolean {
     const box = label.occupiedBox();
     const hidden = box.left < view.left + 310 * worldPerCssPx && box.bottom > view.bottom - 210 * worldPerCssPx;

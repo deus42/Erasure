@@ -176,6 +176,12 @@
   line-height: 1.45;
 }
 
+.level0-ending__tag {
+  color: var(--ui-george);
+  font: 500 0.82em / 1 var(--ui-mono);
+  letter-spacing: 0.06em;
+}
+
 /* The verdict: the line the evening closes on. */
 .level0-ending__line {
   padding-top: max(10px, calc(var(--hud-u) * 14));

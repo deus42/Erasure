@@ -3,17 +3,17 @@ import type { Level0CityCopy } from './routeNames';
 
 type AnnouncedTier = Exclude<Level0ParanoiaTier, 'calm' | 'breakdown'>;
 
-// George lines, one per playable threshold. George notices the body (breath,
-// hands, voice), never the game terms; he never navigates for the player and
-// never grants relief himself. Numberless per the tier-gauge rule.
+// Phone body-log lines, one per playable threshold. The pocket bot logs the
+// body (breath, hands, voice) as dry sensor readings, never game terms; it never
+// navigates for the player and never grants relief. Numberless per the tier-gauge rule.
 export const LEVEL0_GEORGE_THRESHOLD_LINES: Record<AnnouncedTier, Level0CityCopy> = {
   tense: {
-    en: "Your breathing’s gone shallow. Give your hands a moment to settle.",
-    uk: "Ти дихаєш поверхово. Дай рукам хвилину, хай заспокояться.",
+    en: "[BIO] Breathing: shallow. Hands: unsteady. Suggested: one minute of nothing.",
+    uk: "[БІО] Дихання: поверхове. Руки: тремтять. Рекомендовано: хвилина нічого.",
   },
   on_edge: {
-    en: "Your voice caught on that last word. Find somewhere quiet and let it come back.",
-    uk: "Голос у тебе затнувся на останньому слові. Знайди тихе місце й дай йому повернутися.",
+    en: "[BIO] Voice caught on the last word. Recommended: somewhere quiet until it comes back.",
+    uk: "[БІО] Голос затнувся на останньому слові. Рекомендовано: тихе місце, доки не повернеться.",
   },
 };
 
@@ -28,7 +28,7 @@ const isFirstAnnouncementOf = (
   return first?.eventId === event.eventId;
 };
 
-// Returns George's authored line(s) for the tiers this event announced for the
+// Returns the phone's authored line(s) for the tiers this event announced for the
 // first time this attempt, or null when the event announces nothing new.
 export const getGeorgeThresholdLine = (
   run: Level0RunState,

@@ -1,28 +1,36 @@
-/* Street HUD, bottom left above the hero strip: the Phone's line on a soft smoked gradient with a 2px cyan edge, so it reads over lit pavement. */
+/* Street HUD, bottom left above the hero strip: the phone's latest entry as a lock-screen notification slip.
+   Smoked glass, a top hairline and a 2px cyan edge that turns crimson in pursuit, like the B1 whisper perimeter. */
 .level0-hud-george {
+  --phone-radius: 10px;
+  --phone-accent: var(--ui-george);
   position: absolute;
   z-index: 23;
   bottom: calc(var(--hud-gutter) + 42px + 12px);
   left: var(--hud-gutter);
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  column-gap: 10px;
-  align-items: start;
+  gap: 6px;
   width: min(max(300px, calc(var(--hud-u) * 360)), calc(50vw - var(--hud-gutter) - 220px));
   box-sizing: border-box;
-  padding: 8px 12px 8px 10px;
-  border-left: 2px solid var(--ui-george);
-  border-radius: 0 var(--hud-radius) var(--hud-radius) 0;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--ink-void) 72%, transparent), color-mix(in srgb, var(--ink-void) 38%, transparent) 82%, transparent);
-  backdrop-filter: blur(5px);
+  padding: 8px 12px 10px 10px;
+  border-top: 1px solid var(--ui-line);
+  border-left: 2px solid var(--phone-accent);
+  border-radius: 0 var(--phone-radius) var(--phone-radius) 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ink-void) 82%, transparent),
+    color-mix(in srgb, var(--ink-void) 68%, transparent)
+  );
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--ui-black) 38%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   text-shadow: 0 1px 3px color-mix(in srgb, var(--ink-void) 88%, transparent);
   color: var(--ui-text-soft);
   opacity: 1;
   transform: translateY(0);
   transition:
     opacity 220ms cubic-bezier(0.23, 1, 0.32, 1),
-    transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+    transform 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    border-color 220ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .level0-hud-george[data-visible='false'] {
@@ -32,37 +40,93 @@
   pointer-events: none;
 }
 
-.level0-hud-george__avatar {
-  display: block;
-  grid-row: 1 / span 2;
-  width: 36px;
-  height: 36px;
-  box-sizing: border-box;
-  border: 1px solid var(--ui-george-line);
-  border-radius: var(--hud-radius);
-  background: var(--ink-void);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--ui-george) 22%, transparent);
-  object-fit: cover;
+.level0-hud-george.is-pursuit {
+  --phone-accent: var(--ui-danger);
+}
+
+/* The whole slip opens the phone log; the text and header sit above it and let clicks through. */
+.level0-runtime .level0-hud-george__open {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.level0-runtime .level0-hud-george__open:focus-visible {
+  outline: 1px solid var(--ui-george-line);
+  outline-offset: -1px;
+}
+
+.level0-hud-george__head,
+.level0-hud-george__message {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
 }
 
 .level0-hud-george__head {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 3px;
-  color: var(--ui-george);
+  min-width: 0;
+  color: var(--ui-muted);
   font: 500 max(10px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
-  letter-spacing: 0.16em;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.level0-hud-george__thumb {
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  box-sizing: border-box;
+  border: 1px solid var(--ui-george-line);
+  border-radius: 7px;
+  background: var(--ink-void);
+  object-fit: cover;
+}
+
+.level0-hud-george__app {
+  color: var(--ui-george);
+}
+
+.level0-hud-george__clock {
+  color: var(--ui-text-soft);
+  letter-spacing: 0.06em;
+}
+
+.level0-hud-george__status {
+  overflow: hidden;
+  padding: 2px 5px;
+  border: 1px solid var(--ui-line);
+  border-radius: var(--hud-radius);
+  color: var(--ui-muted);
+  font-size: max(9px, calc(var(--hud-u) * 10));
+  letter-spacing: 0.12em;
+  text-overflow: ellipsis;
+}
+
+.level0-hud-george.is-pursuit .level0-hud-george__status {
+  border-color: var(--ui-danger-line);
+  color: var(--ui-danger-text);
 }
 
 .level0-runtime .level0-hud-george__close {
   display: inline-grid;
+  flex: none;
   place-items: center;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   min-height: 0;
-  margin: -3px -4px -3px auto;
+  margin: -4px -6px -4px auto;
   padding: 0;
   border: 0;
   border-radius: var(--hud-radius);
@@ -71,34 +135,48 @@
   font: 400 15px / 1 var(--ui-font);
   letter-spacing: 0;
   text-transform: none;
+  pointer-events: auto;
 }
 
 .level0-hud-george__message {
   margin: 0;
+  padding-left: 2px;
+  color: var(--ui-text-soft);
   font: 400 max(13px, calc(var(--hud-u) * 14)) / 1.4 var(--ui-font);
 }
 
-.level0-hud-george.is-pursuit {
-  border-left-color: var(--ui-danger);
+.level0-hud-george__tag {
+  color: var(--phone-accent);
+  font: 500 0.82em / 1 var(--ui-mono);
+  letter-spacing: 0.06em;
 }
 
-.level0-hud-george.is-pursuit .level0-hud-george__avatar {
+.level0-hud-george.is-pursuit .level0-hud-george__thumb {
   animation: level0-george-avatar-pulse 1.6s ease-in-out infinite;
 }
 
 @keyframes level0-george-avatar-pulse {
-  0%, 100% { box-shadow: 0 0 10px color-mix(in srgb, var(--ui-george) 22%, transparent); }
-  50% { box-shadow: 0 0 18px var(--ui-george-line); }
+  0%, 100% { box-shadow: 0 0 6px color-mix(in srgb, var(--ui-danger) 18%, transparent); }
+  50% { box-shadow: 0 0 14px var(--ui-danger-line); }
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .level0-runtime .level0-hud-george__close {
+  .level0-runtime .level0-hud-george__close,
+  .level0-hud-george__message {
     transition: color 160ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
   .level0-runtime .level0-hud-george__close:hover:not(:disabled) {
     border: 0;
     background: none;
+    color: var(--ui-text);
+  }
+
+  .level0-runtime .level0-hud-george__open:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ui-george) 5%, transparent);
+  }
+
+  .level0-hud-george__open:hover ~ .level0-hud-george__message {
     color: var(--ui-text);
   }
 }
@@ -109,9 +187,9 @@
     transform: none;
   }
 
-  .level0-hud-george.is-pursuit .level0-hud-george__avatar {
+  .level0-hud-george.is-pursuit .level0-hud-george__thumb {
     animation: none;
-    box-shadow: 0 0 18px var(--ui-george-line);
+    box-shadow: 0 0 12px var(--ui-danger-line);
   }
 }
 

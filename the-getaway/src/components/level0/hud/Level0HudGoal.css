@@ -8,8 +8,8 @@
   gap: 10px;
   box-sizing: border-box;
   min-height: 36px;
-  /* Wide enough for the one-line hint at 1180–1280 px; the side columns still keep 300 px each. */
-  max-width: min(calc(var(--hud-u) * 760), calc(100vw - 2 * (var(--hud-gutter) + 300px)));
+  /* Wide enough for the longest one-line hint (UK leaveWarehouse) at 1280 px; the side columns still keep 268 px each. */
+  max-width: min(max(580px, calc(var(--hud-u) * 760)), calc(100vw - 2 * (var(--hud-gutter) + 268px)));
   padding: 5px 18px 7px;
   border: 0;
   border-bottom: 1px solid color-mix(in srgb, var(--ui-text) 16%, transparent);

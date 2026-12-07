@@ -43,7 +43,7 @@
   font-family: var(--ui-font);
 }
 
-/* Speaker-coded hairline: warm contacts, cold George and HIDZU machines, crimson security. */
+/* Speaker-coded hairline: warm contacts, the cold phone and HIDZU machines, crimson security. */
 .level0-dialogue[data-speaker='lira'],
 .level0-dialogue[data-speaker='brant'],
 .level0-dialogue[data-speaker='naila'],
@@ -91,13 +91,6 @@
   background: var(--ink-void);
   box-shadow: 0 12px 30px color-mix(in srgb, var(--ui-black) 55%, transparent);
   object-fit: cover;
-}
-
-.level0-dialogue[data-kind='george'] .level0-dialogue__portrait {
-  border-color: var(--ui-george-line);
-  box-shadow:
-    0 0 calc(var(--hud-u) * 22) color-mix(in srgb, var(--ui-george) 22%, transparent),
-    0 12px 30px color-mix(in srgb, var(--ui-black) 55%, transparent);
 }
 
 /* Street objects: the prop or its emblem in a recessed hairline card. */
@@ -473,4 +466,160 @@
   padding-top: 6px;
   padding-bottom: 6px;
   font-size: 14px;
+}
+
+/* G: the pocket phone. A narrow dark-OLED terminal card at lower centre with a status bar, timestamped
+   mono log entries on a cyan hairline and terminal reply rows. Human conversations keep the band above. */
+.level0-dialogue[data-kind='george'] {
+  --phone-radius: 14px;
+  right: auto;
+  bottom: max(var(--hud-gutter), calc(var(--hud-u) * 40));
+  left: 50%;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(max(400px, calc(var(--hud-u) * 460)), calc(100vw - 2 * var(--hud-gutter)));
+  max-height: calc(100vh - 2 * var(--hud-gutter) - 96px);
+  padding: 0;
+  border: 1px solid var(--ui-line);
+  border-top-color: var(--ui-line-strong);
+  border-radius: var(--phone-radius);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ui-george) 4%, var(--ink-void)), var(--ink-void) 40%);
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--ink-void) 72%, transparent),
+    0 0 0 6px var(--ui-line),
+    0 calc(var(--hud-u) * 24) calc(var(--hud-u) * 60) color-mix(in srgb, var(--ui-black) 60%, transparent);
+  transform: translateX(-50%);
+}
+
+/* The earpiece slot in the top bezel. */
+.level0-dialogue[data-kind='george']::before {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 34px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--ui-line-strong);
+  content: '';
+  transform: translateX(-50%);
+}
+
+.level0-dialogue__phonebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 13px 16px 9px;
+  border-bottom: 1px solid var(--ui-line);
+  color: var(--ui-muted);
+  font: 500 max(10px, calc(var(--hud-u) * 11)) / 1 var(--ui-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.level0-dialogue__phone-badge {
+  display: block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  border: 1px solid var(--ui-george-line);
+  border-radius: 6px;
+  background: var(--ink-void);
+  object-fit: cover;
+}
+
+.level0-dialogue__phonebar .level0-dialogue__name {
+  font-size: inherit;
+  letter-spacing: 0.16em;
+}
+
+.level0-dialogue__phone-status {
+  overflow: hidden;
+  margin-left: auto;
+  text-overflow: ellipsis;
+}
+
+.level0-dialogue__phonebar .level0-dialogue__history-hint {
+  flex: none;
+  padding-left: 8px;
+  border-left: 1px solid var(--ui-line);
+  text-transform: none;
+}
+
+.level0-dialogue[data-kind='george'] .level0-dialogue__main {
+  gap: max(10px, calc(var(--hud-u) * 12));
+  padding: 14px 16px 14px;
+}
+
+.level0-dialogue[data-kind='george'] .level0-dialogue__main > .level0-dialogue__lines {
+  gap: 9px;
+}
+
+.level0-dialogue__log {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 10px;
+  align-items: baseline;
+  padding-left: 10px;
+  border-left: 1px solid var(--ui-george-line);
+  color: var(--ui-text-soft);
+  font: 400 max(12px, calc(var(--hud-u) * 14)) / 1.5 var(--ui-mono);
+  letter-spacing: 0;
+}
+
+.level0-dialogue__log[data-first='true'] {
+  color: var(--ui-text);
+}
+
+.level0-dialogue__stamp {
+  color: var(--ui-muted);
+  font-size: 0.86em;
+  font-variant-numeric: tabular-nums;
+}
+
+.level0-dialogue__tag {
+  color: var(--ui-george);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.level0-dialogue[data-kind='george'] .level0-dialogue__hint {
+  padding-left: 11px;
+}
+
+.level0-dialogue[data-kind='george'] .level0-dialogue__answers {
+  padding-top: max(8px, calc(var(--hud-u) * 10));
+  border-top: 1px solid var(--ui-line);
+}
+
+.level0-dialogue[data-kind='george'] .level0-dialogue__answer {
+  border-left-color: var(--ui-george-line);
+  font-family: var(--ui-mono);
+}
+
+.level0-dialogue[data-kind='george'] .level0-dialogue__key {
+  color: var(--ui-george);
+}
+
+.level0-dialogue[data-kind='george'] .level0-dialogue__answer:focus-visible {
+  border-left-color: var(--ui-george);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .level0-dialogue[data-kind='george'] .level0-dialogue__answer:hover:not(:disabled) {
+    border-left-color: var(--ui-george);
+  }
+}
+
+.level0-runtime.is-compact .level0-dialogue[data-kind='george'] {
+  max-height: calc(100vh - 2 * var(--hud-gutter) - 96px);
+  padding: 0;
+}
+
+.level0-runtime.is-compact .level0-dialogue[data-kind='george'] .level0-dialogue__main {
+  gap: 9px;
+  padding: 12px 14px;
 }

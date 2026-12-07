@@ -47,9 +47,11 @@ const room = {
 };
 
 const hudDir = new URL('../src/components/level0/hud/', import.meta.url);
-for (const name of await readdir(hudDir)) {
-  if (name.endsWith('.css')) assert.doesNotMatch(await readFile(new URL(name, hudDir), 'utf8'),
-    /#[a-f\d]{3,8}\b/i, 'Hard-coded HUD colour in ' + name);
+const colourFiles = (await readdir(hudDir)).filter(name => name.endsWith('.css'));
+colourFiles.push('../dialogue/Level0DialogueWindow.css', '../endings/Level0EndingScene.css');
+for (const name of colourFiles) {
+  assert.doesNotMatch(await readFile(new URL(name, hudDir), 'utf8'),
+    /#[a-f\d]{3,8}\b/i, 'Hard-coded colour in ' + name);
 }
 
 const arrowDirections = [
@@ -122,7 +124,6 @@ async function play(browser, route) {
         (scene.model.zone !== 'street' || scene.civicDisplays.some(display => display.visible));
     });
     await checkZoom(zone + ' observation', overview);
-    if (captureSet && retinaUK && indoors) await capture('b1-warehouse-observation');
     await hold(1500);
     await page.keyboard.press('o');
     await page.waitForFunction(() => !window.__level0Scene.runtime.isObservationActive());
@@ -140,6 +141,54 @@ async function play(browser, route) {
     if (expectedWidth !== undefined) assert.equal(naturalWidth, expectedWidth);
     else assert.ok(naturalWidth > 0, 'Expected a loaded image in ' + locator);
   }
+  async function checkPhoneSlip() {
+    const slip = page.locator('[data-testid="level0-hud-george"][data-visible="true"]');
+    await slip.waitFor();
+    await checkImage(slip.locator('img[src$="phone.png"]'), 256);
+    const clock = await slip.locator('time').textContent();
+    assert.match(clock, /^\d{2}:[0-5]\d$/);
+    assert.equal(clock, await page.getByTestId('level0-clock').textContent());
+    const status = await slip.locator('.level0-hud-george__status').textContent();
+    assert.ok((values.uk ? ['Локально', 'Розклад', 'Тривога'] : ['Local', 'Schedule', 'Alert']).includes(status), status);
+    const line = await slip.getByTestId('level0-george-line').textContent();
+    assert.ok(line.trim());
+    assert.doesNotMatch(line, /[“”«»]/u);
+    return slip;
+  }
+
+  async function checkPocketTerminal() {
+    const slip = await checkPhoneSlip();
+    await hold(900);
+    await page.keyboard.press('g');
+    const card = page.locator('[data-testid="level0-dialogue"][data-kind="george"]');
+    await card.waitFor();
+    await card.getByTestId('level0-dialogue-answer-dossier').waitFor();
+    await checkImage(card.locator('.level0-dialogue__phonebar img[src$="phone.png"]'), 256);
+    const logs = card.locator('.level0-dialogue__log');
+    assert.ok(await logs.count() > 0);
+    for (const log of await logs.all()) assert.match(await log.locator('time').textContent(), /^\d{2}:[0-5]\d$/);
+    assert.match(await logs.first().textContent(), /\[[^\]]+\]/u);
+    assert.doesNotMatch(await card.innerText(), /[“”«»]/u);
+    const fits = await card.evaluate(el => {
+      const r = el.getBoundingClientRect();
+      return r.width < innerWidth / 2 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
+        el.scrollWidth === el.clientWidth && el.scrollHeight === el.clientHeight;
+    });
+    assert.ok(fits, 'Pocket terminal must fit on screen without scrolling');
+    if (captureSet) await capture('b2-phone-terminal');
+    await hold(1500);
+    await page.keyboard.press('Escape');
+    await card.waitFor({ state: 'detached', timeout: 3000 });
+    assert.ok(await page.getByTestId('level0-new-game').isHidden());
+    await waitTactical(() => !window.__level0Scene.runtime.isMovementPaused());
+    if (!videoDir) {
+      await slip.locator('.level0-hud-george__open').click();
+      await card.waitFor();
+      await page.keyboard.press('Escape');
+      await card.waitFor({ state: 'detached', timeout: 3000 });
+    }
+  }
+
   let step = 'New Game';
   const at = name => {
     step = name;
@@ -307,7 +356,8 @@ async function play(browser, route) {
         const before = await stride.jsonValue();
         const jpeg = await page.screenshot({ type: 'jpeg', quality: 93 });
         if (await watch.evaluate(w => w.changes) === before.changes) {
-          await writeFile(join(proofDir, 'b1-street-sneak-' + sizeTag + '.jpg'), jpeg);
+          await mkdir(proofDir, { recursive: true });
+          await writeFile(join(proofDir, 'b2-street-sneak-' + sizeTag + '.jpg'), jpeg);
           console.log(route, 'photographed street stride', before.frame);
           return;
         }
@@ -388,7 +438,8 @@ async function play(browser, route) {
     }), 'Civic displays must be hidden in street cover outside Observation');
     if (captureSet) {
       await page.getByTestId('level0-stage-moment').waitFor({ state: 'detached' });
-      await capture('b1-street-gate');
+      await checkPhoneSlip();
+      await capture('b2-street-gate');
     }
     await pressSlot('Shift', 'sneak', false);
     await waitTactical(() => !window.__level0Scene.coverBadge.visible);
@@ -502,23 +553,47 @@ async function play(browser, route) {
       await field('extract', id).click();
       await panel.getByTestId('reconcile-link-' + id).waitFor();
     };
+    const receiptRows = ['temp', 'lot', 'bay', 'custody', ...(service ? ['coldiron'] : [])];
+    const extractRows = ['custody', 'temp', ...(service ? ['coldiron'] : []), 'bay', 'lot'];
+    for (const [side, expected] of [['receipt', receiptRows], ['extract', extractRows]]) {
+      const prefix = 'reconcile-field-' + side + '-';
+      const order = await panel.locator('[data-testid^="' + prefix + '"]').evaluateAll((buttons, prefix) =>
+        buttons.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
+          .map(button => button.dataset.testid.slice(prefix.length)), prefix);
+      assert.deepEqual(order, expected);
+    }
     await checkProgress('0/2', false);
     await hold(900);
     if (cleanPublic) {
-      if (captureSet) await capture('b1-reconcile-empty');
       const selected = field('receipt', 'lot');
       await selected.click();
       assert.equal(await selected.getAttribute('data-selected'), 'true');
       await page.keyboard.press('Escape');
       assert.ok(await panel.isVisible(), 'Escape left the board while a field was selected');
       assert.notEqual(await selected.getAttribute('data-selected'), 'true');
-      await selected.click();
-      await field('extract', 'custody').click();
-      assert.match(await feedback.innerText(), values.uk ? /Ці двоє не сперечаються/u : /Those two don’t argue/u);
-      await checkProgress('0/2', false);
-      if (captureSet) await capture('b1-reconcile-mismatch');
-      await hold(950);
     }
+    const decoy = values.uk ? 'bay' : 'temp';
+    await field('receipt', decoy).click();
+    await field('extract', decoy).click();
+    const agreement = panel.getByTestId('reconcile-agree-' + decoy);
+    await agreement.waitFor();
+    assert.equal(await agreement.locator('text').textContent(), '=');
+    assert.equal(await feedback.getAttribute('data-feedback-kind'), 'consistent');
+    if (captureSet) await capture('b2-reconcile-consistent');
+    await hold(900);
+    await agreement.waitFor({ state: 'detached' });
+    for (const side of ['receipt', 'extract']) {
+      assert.ok(await field(side, decoy).isEnabled());
+      assert.equal(await field(side, decoy).getAttribute('data-linked'), null);
+    }
+    assert.equal(await panel.locator('[data-testid^="reconcile-link-"]').count(), 0);
+    await checkProgress('0/2', false);
+    await field('receipt', 'lot').click();
+    await field('extract', 'custody').click();
+    assert.equal(await feedback.getAttribute('data-feedback-kind'), 'unrelated');
+    assert.match(await feedback.textContent(), values.uk ? /Ці двоє не сперечаються/u : /Those two don[’']t argue/u);
+    await checkProgress('0/2', false);
+    await hold(950);
     if (service) {
       assert.equal(await page.evaluate(() => window.__level0Scene.model.operation.evidence), 'manifest_copied');
       assert.ok(await field('extract', 'coldiron').isVisible() && await field('receipt', 'coldiron').isVisible());
@@ -542,30 +617,47 @@ async function play(browser, route) {
     // same coordinate space as the pins on the rotated receipt and extract.
     const metrics = await panel.evaluate(el => {
       const distances = [];
+      const links = {};
+      const badges = [];
       for (const link of el.querySelectorAll('[data-testid^="reconcile-link-"]')) {
         const id = link.dataset.testid.slice('reconcile-link-'.length);
         const path = link.querySelector('path');
+        const ys = [];
         for (const side of ['receipt', 'extract']) {
           const button = el.querySelector('[data-testid="reconcile-field-' + side + '-' + id + '"]');
           const pin = button.querySelector('.level0-reconcile__pin').getBoundingClientRect();
           const point = path.getPointAtLength(side === 'receipt' ? 0 : path.getTotalLength()).matrixTransform(path.getScreenCTM());
+          ys.push(point.y);
           distances.push(Math.hypot(point.x - pin.left - pin.width / 2, point.y - pin.top - pin.height / 2));
         }
+        links[id] = { ys, cubic: /\bC\s/i.test(path.getAttribute('d')), mark: link.querySelector('text').textContent };
+        const badge = link.querySelector('circle').getBoundingClientRect();
+        badges.push({ x: badge.left + badge.width / 2, y: badge.top + badge.height / 2, radius: badge.width / 2 });
       }
-      return { distances, overflow: el.scrollHeight - el.clientHeight };
+      const spacings = badges.flatMap((a, i) => badges.slice(i + 1).map(b => ({
+        distance: Math.hypot(a.x - b.x, a.y - b.y), radii: a.radius + b.radius,
+      })));
+      return { distances, links, spacings, overflow: el.scrollHeight - el.clientHeight };
     });
     assert.equal(metrics.distances.length, service ? 6 : 4);
+    for (const [id, link] of Object.entries(metrics.links)) {
+      assert.ok(link.cubic && Math.abs(link.ys[0] - link.ys[1]) > 1, 'Expected diagonal cubic for ' + id);
+      assert.equal(link.mark, id === 'coldiron' ? '+' : '≠');
+    }
+    const { lot, custody } = metrics.links;
+    assert.ok(lot.ys[0] < custody.ys[0] && lot.ys[1] > custody.ys[1], 'The two contradiction curves must cross');
+    assert.ok(metrics.spacings.every(s => s.distance >= Math.max(18, s.radii)), 'Badge overlap: ' + JSON.stringify(metrics.spacings));
+    console.log(route, 'minimum badge centre spacing (CSS px)', Math.min(...metrics.spacings.map(s => s.distance)).toFixed(3));
     assert.ok(metrics.distances.every(px => px < .0005) && metrics.overflow === 0, 'Linked board: ' + JSON.stringify(metrics));
     console.log(route, 'board max pin error / scroll (CSS px)', Math.max(...metrics.distances).toFixed(3), metrics.overflow);
-    if (service && proofDir && desktopEN) await capture('b1-reconcile-coldiron', { animations: 'disabled' });
-    if (captureSet) await capture('b1-reconcile-linked', { animations: 'disabled' });
+    if (service && proofDir && desktopEN) await capture('b2-reconcile-coldiron', { animations: 'disabled' });
+    if (captureSet) await capture('b2-reconcile-linked', { animations: 'disabled' });
     await hold(1150);
     await expose.click();
     const stamp = panel.getByTestId('reconciliation-stamp');
     await stamp.waitFor({ timeout: 1000 });
     assert.equal(await panel.getAttribute('data-locking'), 'true');
     assert.equal(await stamp.textContent(), values.uk ? 'Розбіжність зафіксовано' : 'Discrepancy logged');
-    if (captureSet && !videoDir) await capture('b1-reconcile-stamp', { animations: 'disabled' });
   }
   try {
     await page.goto('http://localhost:5174/');
@@ -656,10 +748,7 @@ async function play(browser, route) {
     assert.deepEqual(await page.evaluate(() => [innerWidth, innerHeight, devicePixelRatio]), [width, height, deviceScaleFactor]);
     const newGame = page.getByTestId('level0-new-game');
     assert.match(await newGame.textContent(), values.uk ? /Нова гра/u : /New game/);
-    if (captureSet) {
-      await page.evaluate(() => document.fonts.ready);
-      await capture('b1-menu');
-    }
+    await page.evaluate(() => document.fonts.ready);
     const start = performance.now();
     // Watch the whole menu transition, including loaders removed before the ready check.
     const loadingFlash = await page.evaluateHandle(() => {
@@ -741,6 +830,7 @@ async function play(browser, route) {
       return;
     }
     const cleanPublic = route === 'public';
+    if (cleanPublic) await checkPocketTerminal();
     if (cleanPublic && !videoDir) await checkStreetControls();
     at('accept the job from Lira');
     const liraBody = await page.evaluate(() => {
@@ -906,7 +996,29 @@ async function play(browser, route) {
     await checkHud();
     await checkScreenCopy('warehouse receiving');
     await checkZoom('warehouse', 1.20);
-    if (captureSet) await capture('b1-warehouse-entry');
+    if (!service) {
+      const labels = await page.evaluate(() => {
+        const scene = window.__level0Scene;
+        const camera = scene.cameras.main;
+        const goal = document.querySelector('.level0-hud-goal').getBoundingClientRect();
+        const canvas = scene.game.canvas.getBoundingClientRect();
+        const xScale = camera.zoom * canvas.width / scene.scale.width;
+        const yScale = camera.zoom * canvas.height / scene.scale.height;
+        const viewX = camera.scrollX + (camera.width - camera.displayWidth) / 2;
+        const viewY = camera.scrollY + (camera.height - camera.displayHeight) / 2;
+        const overlaps = [];
+        for (const [id, label] of scene.knownLabels) {
+          if (!label.visible) continue;
+          const box = label.occupiedBox();
+          if (canvas.left + (box.left - viewX) * xScale < goal.right && canvas.left + (box.right - viewX) * xScale > goal.left &&
+              canvas.top + (box.top - viewY) * yScale < goal.bottom && canvas.top + (box.bottom - viewY) * yScale > goal.top) overlaps.push(id);
+        }
+        return { overlaps, hasCooler: scene.knownLabels.has('cache'), observing: scene.runtime.isObservationActive() };
+      });
+      assert.deepEqual(labels, { overlaps: [], hasCooler: true, observing: false });
+      console.log(route, 'receiving-bay HUD / world-label intersections', labels.overlaps.length);
+    }
+    if (captureSet) await capture('b2-warehouse-entry');
     await hold(1100);
     if (cleanPublic) await checkObservation();
 
@@ -944,7 +1056,6 @@ async function play(browser, route) {
             model.warehouse.breakerBlackoutUntil > model.elapsed;
         });
         await checkCrouchFrame();
-        if (captureSet) await capture('b1-warehouse-breaker');
         await hold(800);
         await pressSlot('Shift', 'sneak', false);
         await walk(room.aisleBetweenRacks);
@@ -997,7 +1108,7 @@ async function play(browser, route) {
     assert.equal(await dialogue.count(), 0);
     if (captureSet) {
       await waitTactical(() => window.__level0Scene.model.progress.extractionSeconds >= 1);
-      await capture('b1-warehouse-cooler');
+      await capture('b2-warehouse-cooler');
     }
     await page.waitForFunction(() => window.__level0Scene.model.operation.medkits && window.__level0Scene.carriedCase.visible,
       null, { timeout: 9000 });
@@ -1027,7 +1138,17 @@ async function play(browser, route) {
       at('leave via the emergency exit');
       await walk(room.exitWing);
       await walk(room.emergencyExit, .45, 'keys');
-      if (captureSet) await capture('b1-warehouse-carrying-exit');
+      if (values.uk) {
+        const goal = page.getByTestId('level0-goal');
+        assert.equal(await goal.getAttribute('data-step'), '4');
+        const hint = goal.getByTestId('level0-step-hint');
+        assert.equal(await hint.textContent(), 'Двері EXIT ліворуч ведуть у провулок. Двері приймання ведуть назад до брами.');
+        const widths = await hint.evaluate(el => [el.clientWidth, el.scrollWidth]);
+        assert.ok(widths[0] > 0 && widths[1] <= widths[0] + 1, 'Clipped leaveWarehouse hint: ' + widths);
+        console.log(route, 'leaveWarehouse hint client / scroll (CSS px)', ...widths);
+        await checkHud();
+      }
+      if (captureSet) await capture('b2-warehouse-carrying-exit');
       await changeZone(null, 'street', points.cover, menuCanvas);
     } else {
       at('return through the receiving bay to the gate camera');
@@ -1047,7 +1168,7 @@ async function play(browser, route) {
     }
     if (cleanPublic) {
       await walk([935, 354]);
-      if (captureSet) await capture('b1-street-carrying');
+      if (captureSet) await capture('b2-street-carrying');
     }
     if (!service && !cleanPublic) {
       await walk(points.apron);
@@ -1133,6 +1254,10 @@ async function play(browser, route) {
         ? ["HIDZU gave Ban's next delivery to someone else. The footage is filed under his name.", "HIDZU віддала наступну доставку Бана комусь іншому. Відео підшито під його іменем."]
         : ["Ban's name is in the gate log. His next delivery is still on the board.", "У журналі брами є рядок з іменем Бана. Його наступна доставка досі висить на дошці."];
     assert.equal(await page.getByTestId('level0-ending-ban').textContent(), banLine[values.uk ? 1 : 0]);
+    const endingLog = await page.getByTestId('level0-ending-george').innerText();
+    assert.match(endingLog, values.uk ? /\[(ЗВІРКА|ЛОГ)\]/u : /\[(CHECK|LOG)\]/u);
+    assert.doesNotMatch(endingLog, /[“”«»]/u);
+    if (captureSet && retinaUK) await capture('b2-ending-success');
     await hold(3000);
     if (videoDir) console.log('ending hold complete at recording wall second', (performance.now() - recordingStart) / 1000);
     await checkScreenCopy('the ending');
@@ -1175,7 +1300,7 @@ async function play(browser, route) {
     }).catch(() => null);
     if (proofDir) {
       await mkdir(proofDir, { recursive: true });
-      await page.screenshot({ path: join(proofDir, 'failure-' + route + '-' + values.size + '-' + (values.uk ? 'uk' : 'en') + '.jpg') });
+      await page.screenshot({ path: join(proofDir, 'b2-failure-' + route + '-' + values.size + '-' + (values.uk ? 'uk' : 'en') + '.jpg') });
     }
     throw new Error(route + ' / ' + step + ': ' + error.stack + '\n' + JSON.stringify({ state, errors }));
   } finally {

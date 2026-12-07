@@ -26,6 +26,28 @@ interface HistoryEntry {
 }
 
 const HISTORY_LIMIT = 6;
+// A leading micro-tag such as [LOG] or [КАМ] is set apart from the phone log entry.
+const LOG_TAG = /^(\[[^\]\s]{1,12}\])\s*/u;
+
+const phoneTime = (minute: number): string => {
+  const whole = Math.max(0, Math.floor(minute));
+  return `${String(Math.floor(whole / 60)).padStart(2, '0')}:${String(whole % 60).padStart(2, '0')}`;
+};
+
+/** One timestamped entry in the phone log: the time, the micro-tag, then the line. */
+const PhoneLogEntry = ({ text, stamp, first }: { text: string; stamp: string; first: boolean }) => {
+  const tag = LOG_TAG.exec(text);
+  return (
+    <p className="level0-dialogue__log" data-first={first ? 'true' : undefined}>
+      <time className="level0-dialogue__stamp">{stamp}</time>
+      <span className="level0-dialogue__entry">
+        {tag ? <b className="level0-dialogue__tag">{tag[1]}</b> : null}
+        {tag ? ' ' : null}
+        {tag ? text.slice(tag[0].length) : text}
+      </span>
+    </p>
+  );
+};
 
 /** Data-heavy object windows keep the full width for their text, map and timetable. */
 const WIDE_OBJECTS: ReadonlySet<string> = new Set(['dossier', 'feed']);
@@ -144,6 +166,9 @@ const Level0DialogueWindow = ({ view, ukrainian, minute, onAnswer, aside }: Leve
   }, []);
 
   const objectCard = view.kind === 'object' && !WIDE_OBJECTS.has(view.speakerId);
+  // G opens the pocket phone: a narrow local log, not a conversation band.
+  const phone = view.kind === 'george';
+  const stamp = phoneTime(minute);
   const historyHint = (
     <span className="level0-dialogue__history-hint" aria-hidden="true">H · {ukrainian ? 'Історія' : 'History'}</span>
   );
@@ -167,14 +192,18 @@ const Level0DialogueWindow = ({ view, ukrainian, minute, onAnswer, aside }: Leve
             {view.portrait ? <img className="level0-dialogue__portrait" src={view.portrait} alt="" /> : null}
             <span id="level0-dialogue-name" className="level0-dialogue__name">{view.name}</span>
           </div>
-        ) : view.kind === 'george' ? (
-          <div className="level0-dialogue__who">
+        ) : phone ? (
+          <div className="level0-dialogue__phonebar">
             <img
-              className="level0-dialogue__portrait level0-dialogue__portrait--george"
+              className="level0-dialogue__phone-badge"
               src={view.portrait ?? LEVEL0_DIALOGUE_PORTRAITS.george}
               alt=""
             />
             <span id="level0-dialogue-name" className="level0-dialogue__name">{view.name}</span>
+            <span className="level0-dialogue__phone-status">
+              <time>{stamp}</time> · {ukrainian ? 'Локально · офлайн' : 'Local · offline'}
+            </span>
+            {history.length > 0 ? historyHint : null}
           </div>
         ) : objectCard ? (
           <div className="level0-dialogue__who level0-dialogue__who--object" aria-hidden="true">
@@ -199,14 +228,16 @@ const Level0DialogueWindow = ({ view, ukrainian, minute, onAnswer, aside }: Leve
           {view.outcome ? <p className="level0-dialogue__outcome" data-testid="level0-dialogue-outcome">{view.outcome}</p> : null}
           {view.gesture ? <p className="level0-dialogue__gesture" data-testid="level0-dialogue-gesture">{view.gesture}</p> : null}
           <div className="level0-dialogue__lines" data-testid="level0-dialogue-lines">
-            {view.lines.map((text, index) => (
+            {view.lines.map((text, index) => (phone ? (
+              <PhoneLogEntry key={index} text={text} stamp={stamp} first={index === 0} />
+            ) : (
               <p key={index} className={index === 0 ? 'level0-dialogue__say' : 'level0-dialogue__more'}>{text}</p>
-            ))}
+            )))}
             {view.hint ? <p className="level0-dialogue__hint">{view.hint}</p> : null}
           </div>
           {aside ? <div className="level0-dialogue__aside">{aside}</div> : null}
 
-          {view.kind !== 'object' ? (
+          {view.kind !== 'object' && !phone ? (
             <div className="level0-dialogue__reply-who" aria-hidden="true">
               <img className="level0-dialogue__reply-avatar" src={HIDZU_EPISODE_ACTOR_MANIFEST.portrait} alt="" />
               <span>{you}</span>

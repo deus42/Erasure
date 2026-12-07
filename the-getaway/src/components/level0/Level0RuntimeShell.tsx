@@ -276,36 +276,36 @@ const FEEDBACK_COPY: Record<string, Level0LocalizedCopy> = {
 // Operation feedback lines whose wording predates Untagged; the shell shows these instead.
 const UNTAGGED_FEEDBACK_COPY: Record<string, Level0LocalizedCopy> = {
   'operation.intro': {
-    en: "Lira's by the crossing. Hear her out before you go near HIDZU.",
-    uk: "Ліра біля переходу. Вислухай її, перш ніж потикатися до HIDZU.",
+    en: "[LOG] Lira: by the crossing. Hear her out before going near HIDZU.",
+    uk: "[ЛОГ] Ліра: біля переходу. Вислухай її, перш ніж потикатися до HIDZU.",
   },
   'operation.transit': {
-    en: "Lira's receipt says Lot 041. Match it to the warehouse ledger at the safehouse before midnight.",
-    uk: "У Ліриній квитанції значиться партія 041. До півночі звір її у сховку зі складською відомістю.",
+    en: "[LOG] Receipt: Lot 041. Match it to the warehouse ledger at the safehouse before 24:00.",
+    uk: "[ЛОГ] Квитанція: партія 041. До 24:00 звір її у сховку зі складською відомістю.",
   },
   'operation.complete': {
-    en: "Lot 041 reached Lira's clinic. The warehouse lists it as destroyed. Both facts are on record now.",
-    uk: "Партія 041 дійшла до Ліриної клініки. За складською відомістю її знищено. Обидва факти тепер записано.",
+    en: "[LOG] Lot 041: delivered to Lira's clinic. Warehouse status: destroyed. Both facts now on record.",
+    uk: "[ЛОГ] Партія 041: доставлена в клініку Ліри. Статус на складі: знищено. Обидва факти тепер записано.",
   },
   'operation.public': {
     en: "Security: Signed in as Ban. Please leave seized goods on the premises. Thank you for being verifiable.",
     uk: "Охорона: Вас записано як Бана. Вилучене просимо залишати на території. Дякуємо, що піддаєтеся верифікації.",
   },
   'operation.prepare': {
-    en: "Naila's at the bus shelter. Ban's working the frontage. Talk to either, or go straight to the checkpoint.",
-    uk: "Найла на зупинці. Бан працює перед входом. Поговори з кимось із них або йди одразу на пост.",
+    en: "[LOG] Naila: bus shelter. Ban: working the frontage. Talk to either, or go straight to the checkpoint.",
+    uk: "[ЛОГ] Найла: на зупинці. Бан: працює перед входом. Поговори з кимось із них або йди одразу на пост.",
   },
   'operation.cache_approach': {
-    en: "The camera sweeps this aisle. When it turns away, step up to the cooler and press E.",
-    uk: "Камера прочісує цей прохід. Коли вона відвернеться, підійди до холодильника й натисни E.",
+    en: "[CAM] Camera sweeps this aisle. When it turns away, step up to the cooler and press E.",
+    uk: "[КАМ] Камера прочісує цей прохід. Коли вона відвернеться, підійди до холодильника й натисни E.",
   },
   'operation.return': {
     en: "Once you're out of sight, take the box to Lira at the crossing.",
     uk: "Щойно зникнеш з очей, неси коробку Лірі до переходу.",
   },
   'episode.cache': {
-    en: "You've got Lot 041. Keep out of sight on the way back to Lira at the crossing.",
-    uk: "Партія 041 у тебе. Вертайся до Ліри на перехід і не потрапляй нікому на очі.",
+    en: "[LOG] Lot 041: in your hands. Keep out of sight on the way back to Lira at the crossing.",
+    uk: "[ЛОГ] Партія 041: у тебе. Вертайся до Ліри на перехід і не потрапляй нікому на очі.",
   },
   'episode.extracting': {
     en: "Opening the cooler. Move or press E to stop and leave the box where it is.",
@@ -1059,6 +1059,7 @@ const Level0RuntimeShell = () => {
                 stageLine={georgeLineArrival.line}
                 stageLineArrivedAt={georgeLineArrival.at}
                 fallbackLine={feedbackCopy}
+                onOpen={activeRun.hidzuEpisode?.operation && !backgroundControlsLocked ? openGeorge : undefined}
               />
             )}
             <Level0HudHero

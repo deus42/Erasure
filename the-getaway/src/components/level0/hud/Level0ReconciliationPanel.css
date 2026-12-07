@@ -1,5 +1,5 @@
 /* Slice step 7: the reconciliation board over the safehouse room — Lira's paper receipt against the warehouse's cold extract,
-   each lie pinned to the line that denies it. */
+   each lie pinned to the line that denies it. The extract keeps its own row order, so links cross the gutter diagonally. */
 .level0-reconcile__scrim {
   position: absolute;
   z-index: 46;
@@ -76,17 +76,44 @@
   color: var(--ui-amber);
 }
 
-/* George's dry running commentary: one line, a cyan rule, no box. */
+/* The phone's dry check log: one mono line, a 2px rule whose colour says what just happened, no box. */
 .level0-reconcile__feedback {
+  --feedback-rule: var(--ui-george);
   display: flex;
   align-items: baseline;
   gap: max(10px, calc(var(--hud-u) * 14));
-  min-height: 1.35em;
+  min-height: 1.4em;
   margin: 0;
   padding-left: max(10px, calc(var(--hud-u) * 14));
-  border-left: 2px solid var(--ui-george);
+  border-left: 2px solid var(--feedback-rule);
   color: var(--ui-text-soft);
-  font: italic 400 max(13px, calc(var(--hud-u) * 16)) / 1.35 var(--ui-serif);
+  font: 400 max(12px, calc(var(--hud-u) * 14)) / 1.4 var(--ui-mono);
+  transition: border-color 160ms var(--reconcile-ease), color 160ms var(--reconcile-ease);
+}
+
+.level0-reconcile__feedback[data-feedback-kind='consistent'] {
+  --feedback-rule: var(--ui-muted);
+  color: var(--ui-text-soft);
+}
+
+.level0-reconcile__feedback[data-feedback-kind='unrelated'] {
+  --feedback-rule: var(--ui-danger);
+  color: var(--ui-text);
+}
+
+.level0-reconcile__feedback[data-feedback-kind='ready'] {
+  --feedback-rule: var(--ui-amber);
+  color: var(--ui-text);
+}
+
+.level0-reconcile__entry {
+  min-width: 0;
+}
+
+.level0-reconcile__tag {
+  color: var(--feedback-rule);
+  font-weight: 500;
+  letter-spacing: 0.04em;
 }
 
 .level0-reconcile__speaker {
@@ -98,17 +125,17 @@
   text-transform: uppercase;
 }
 
-/* The board: two documents and an open gutter; rows line up across both papers. */
+/* The board: two documents and an open gutter wide enough for crossed links; rows line up across both papers. */
 .level0-reconcile__board {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(56px, 6vw, 96px) minmax(0, 1fr);
-  grid-template-rows: auto auto auto;
+  grid-template-columns: minmax(0, 1fr) clamp(72px, 7.5vw, 128px) minmax(0, 1fr);
+  grid-template-rows: repeat(5, auto);
   row-gap: 0;
 }
 
 .level0-reconcile__board[data-coldiron='true'] {
-  grid-template-rows: auto auto auto auto;
+  grid-template-rows: repeat(6, auto);
 }
 
 .level0-reconcile__card {
@@ -236,6 +263,16 @@
   animation: level0-reconcile-shake 360ms var(--reconcile-ease);
 }
 
+/* Two lines that agree: a calm slate check, no shake, nothing locked. */
+.level0-reconcile__field[data-consistent='true'] {
+  --field-rule: var(--ui-muted);
+  --field-tint: color-mix(in srgb, var(--ui-muted) 12%, transparent);
+}
+
+.level0-reconcile__field[data-consistent='true'] .level0-reconcile__pin {
+  border-color: var(--ui-muted);
+}
+
 /* The anchor pin on each card's inner edge, where a link line lands. */
 .level0-reconcile__pin {
   position: absolute;
@@ -356,6 +393,20 @@
 .level0-reconcile__badge-mark {
   fill: var(--link-color);
   font: 500 13px / 1 var(--ui-mono);
+}
+
+/* The brief "=" between two agreeing lines: dashed slate, gone in under half a second. */
+.level0-reconcile__agree {
+  --link-color: var(--ui-muted);
+  animation: level0-reconcile-agree 420ms var(--reconcile-ease) forwards;
+}
+
+.level0-reconcile__agree-line {
+  fill: none;
+  stroke: var(--link-color);
+  stroke-width: 1.25;
+  stroke-dasharray: 3 4;
+  stroke-linecap: round;
 }
 
 /* The ink stamp: double-ruled, slightly skewed, slammed onto the sheet. */
@@ -508,6 +559,12 @@
   to { stroke-dashoffset: 0; }
 }
 
+@keyframes level0-reconcile-agree {
+  0% { opacity: 0; }
+  25%, 70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 @keyframes level0-reconcile-stamp {
   from { opacity: 0; transform: scale(1.5); }
   to { opacity: 1; transform: scale(1); }
@@ -515,6 +572,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .level0-reconcile__pin,
+  .level0-reconcile__feedback,
   .level0-runtime .level0-reconcile__field,
   .level0-runtime .level0-reconcile__expose,
   .level0-runtime .level0-reconcile__quiet button {
@@ -524,6 +582,7 @@
   /* A wrong pair is a colour flash only; lines and the stamp appear without motion. */
   .level0-reconcile__field[data-mismatch='true'],
   .level0-reconcile__line,
+  .level0-reconcile__agree,
   .level0-reconcile__stamp span {
     animation: none;
   }

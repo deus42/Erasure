@@ -250,21 +250,21 @@ export interface Level0GeorgeStageLine {
 }
 
 export const LEVEL0_GEORGE_STAGE_LINES: ReadonlyArray<Level0GeorgeStageLine> = [
-  { minute: 20 * 60 + 50, when: 'always', text: { en: "The delivery gate opens at 21:00. The forms will be dry on their side of the glass.", uk: "Брама доставки відчиняється о 21:00. По їхній бік скла бланки будуть сухі." } },
-  { minute: EVENING.gatesOpen, when: 'courier-not-passed', text: { en: "The gate takes deliveries until 22:00. It won’t take us without {courier}'s delivery protocol.", uk: "Брама бере доставки до 22:00. Нас без протоколу {courierGen} не візьме." } },
-  { minute: EVENING.banLeaves, when: 'courier-not-passed', text: { en: "{courier} just left with his last delivery. His side of the awning is empty.", uk: "{courier} щойно пішов з останньою доставкою. З його боку під навісом порожньо." } },
-  { minute: EVENING.gatesOpen + 50, when: 'no-contact-passed', text: { en: "We have ten minutes of street left. Without {courier} or Naila, I don’t know a way in tonight.", uk: "Вулиці нам лишилося на десять хвилин. Без {courierGen} чи Найли я не знаю, як сьогодні потрапити всередину." } },
-  { minute: EVENING.gatesOpen + 50, when: 'some-contact-passed', text: { en: "Curfew in ten. Needle goes up at 22:00. I’ve never seen it run late.", uk: "До комендантської десять хвилин. Needle злітає о 22:00. Я ще не бачив, щоб він спізнився." } },
-  { minute: EVENING.curfew, when: 'outside-safehouse', text: { en: "Needle’s up. We’re still in the street. Let’s get under something solid.", uk: "Needle у повітрі. А ми досі на вулиці. Ходімо під щось міцне." } },
-  { minute: 23 * 60, when: 'always', text: { en: "Half an hour to the last train from Transit Road. Nobody’s waiting for it that I can see.", uk: "До останнього потяга з Транзитної дороги пів години. Наскільки мені видно, його ніхто не чекає." } },
-  { minute: 23 * 60 + 20, when: 'always', text: { en: "Ten minutes to the last train. After that the stop is a bench with cameras.", uk: "До останнього потяга десять хвилин. Потім зупинка стане лавкою з камерами." } },
-  { minute: 23 * 60 + 50, when: 'always', text: { en: "The warehouse has ten minutes left in its day. The ledger shuts at midnight.", uk: "У складу лишилося десять хвилин до кінця дня. Відомість закривають опівночі." } },
+  { minute: 20 * 60 + 50, when: 'always', text: { en: "[CLOCK] Delivery gate opens at 21:00. The forms will be dry on their side of the glass.", uk: "[ЧАС] Брама доставки відчиняється о 21:00. По їхній бік скла бланки будуть сухі." } },
+  { minute: EVENING.gatesOpen, when: 'courier-not-passed', text: { en: "[CLOCK] Gate takes deliveries until 22:00. Entry without {courier}'s delivery protocol: denied.", uk: "[ЧАС] Брама приймає доставки до 22:00. Вхід без протоколу {courierGen}: відмовлено." } },
+  { minute: EVENING.banLeaves, when: 'courier-not-passed', text: { en: "[LOG] {courier} left with his last delivery. His side of the awning: empty.", uk: "[ЛОГ] {courier} пішов з останньою доставкою. Його бік під навісом: порожньо." } },
+  { minute: EVENING.gatesOpen + 50, when: 'no-contact-passed', text: { en: "[CLOCK] Street time left: 10 min. Known ways in without {courier} or Naila: 0.", uk: "[ЧАС] Часу на вулиці: 10 хв. Відомих шляхів усередину без {courierGen} чи Найли: 0." } },
+  { minute: EVENING.gatesOpen + 50, when: 'some-contact-passed', text: { en: "[CLOCK] Curfew in 10 min. Needle launches at 22:00. Recorded delays: none.", uk: "[ЧАС] До комендантської 10 хв. Needle злітає о 22:00. Зафіксованих запізнень: жодного." } },
+  { minute: EVENING.curfew, when: 'outside-safehouse', text: { en: "[SYS] Needle airborne. Your location: still the street. Recommended: something solid overhead.", uk: "[СИСТ] Needle у повітрі. Твоє місце: досі вулиця. Рекомендовано: щось міцне над головою." } },
+  { minute: 23 * 60, when: 'always', text: { en: "[CLOCK] Last train from Transit Road in 30 min. Passengers in view: 0.", uk: "[ЧАС] До останнього потяга з Транзитної дороги 30 хв. Пасажирів у полі зору: 0." } },
+  { minute: 23 * 60 + 20, when: 'always', text: { en: "[CLOCK] Last train in 10 min. After that, the stop is a bench with cameras.", uk: "[ЧАС] До останнього потяга 10 хв. Потім зупинка стане лавкою з камерами." } },
+  { minute: 23 * 60 + 50, when: 'always', text: { en: "[CLOCK] Warehouse day ends in 10 min. Ledger closes at 24:00.", uk: "[ЧАС] До кінця складського дня 10 хв. Відомість закривається о 24:00." } },
 ];
 
 // Replaces the 22:00 line when curfew began inside an action (F0 §5).
 export const LEVEL0_GEORGE_CURFEW_WHILE_BUSY: Level0StageCopy = {
-  en: "22:00 went past while we were busy. I should have said. Curfew’s in force.",
-  uk: "22:00 минула, поки ми були зайняті. Я мав би сказати. Комендантська вже діє.",
+  en: "[CLOCK] 22:00 passed during an action. Alert delayed. Curfew in force.",
+  uk: "[ЧАС] 22:00 минула під час дії. Сповіщення запізнилося. Комендантська діє.",
 };
 
 // The boundaries that end a stage: 21:00, 22:00, 23:30 and 24:00.

@@ -107,6 +107,8 @@ const Level0EndingScene = ({
           ? `ending.${ending.id}.george.${level0GeorgeEndingVariant(run)}`
           : `ending.${ending.id}.george`,
   );
+  // The phone's closing entry opens with a micro-tag ([LOG], [КАМ]); it is set in mono apart from the line.
+  const georgeTag = /^(\[[^\]\s]{1,12}\])\s*/u.exec(george);
   const witness = ending.id === 'success' || ending.id === 'bittersweet'
     ? say(`ending.witness.${level0WitnessBridgeKey(run)}`)
     : null;
@@ -138,7 +140,11 @@ const Level0EndingScene = ({
           <img className="level0-ending__orb" src={LEVEL0_DIALOGUE_PORTRAITS.george} alt="" />
           <div>
             <span className="level0-ending__george-name">{say('name.george')}</span>
-            <p>{george}</p>
+            <p>
+              {georgeTag ? <b className="level0-ending__tag">{georgeTag[1]}</b> : null}
+              {georgeTag ? ' ' : null}
+              {georgeTag ? george.slice(georgeTag[0].length) : george}
+            </p>
           </div>
         </div>
 
