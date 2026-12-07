@@ -1192,9 +1192,10 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       this.wiring.hide();
     }
 
-    this.civicDisplays.forEach((display,index)=>display.setVisible(!indoors && Boolean(operation)&&(ending
-      ?index===0&&(ending.id==='midnight'||ending.id==='success')
-      :observing)));
+    const showCivicDisplays = observing && !indoors && Boolean(operation);
+    for (let i = 0; i < this.civicDisplays.length; i++) {
+      this.civicDisplays[i].setVisible(showCivicDisplays);
+    }
     if(operation){
       const run = currentRun;
       // The transit board replaces its localized status when the evening closes.

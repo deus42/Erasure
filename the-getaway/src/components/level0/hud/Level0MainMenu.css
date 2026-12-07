@@ -64,7 +64,9 @@
   margin: 0;
   color: var(--ui-text);
   font: 400 max(40px, calc(var(--hud-u) * 64)) / 1 var(--ui-serif);
-  letter-spacing: 0.16em;
+  /* Eight capitals (REDACTED) read tighter than four did; 0.14em keeps the word one solid line in the veil. */
+  letter-spacing: 0.14em;
+  white-space: nowrap;
 }
 
 .level0-menu__premise {

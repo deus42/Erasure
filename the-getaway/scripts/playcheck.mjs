@@ -13,6 +13,7 @@ const { values } = parseArgs({
     route: { type: 'string', default: 'both' },
     'video-dir': { type: 'string' },
     'proof-dir': { type: 'string' },
+    'b3-proof-dir': { type: 'string' },
   },
 });
 assert.match(values.size, /^[1-9]\d*x[1-9]\d*$/, 'Expected --size WIDTHxHEIGHT');
@@ -77,15 +78,20 @@ async function play(browser, route) {
     await hold(790);
     await click('level0-dialogue-answer-' + id);
   };
-  const proofDir = values['proof-dir'];
+  const finalProof = values['b3-proof-dir'];
+  assert.ok(!(finalProof && values['proof-dir']), 'Choose one proof directory');
+  const proofDir = finalProof || values['proof-dir'];
   const desktopEN = width === 1920 && height === 1080 && !values.uk;
   const retinaUK = width === 1280 && height === 720 && deviceScaleFactor === 2 && values.uk;
   const desktopUK = width === 1920 && height === 1080 && deviceScaleFactor === 1 && values.uk;
   const sizeTag = desktopEN ? '1920-en' : desktopUK ? '1920-uk' : retinaUK ? '1280-uk' : null;
   const captureSet = Boolean(proofDir && sizeTag && route === 'public');
+  const finalShowcase = new Set(['phone-terminal', 'street-gate', 'warehouse-cooler', 'reconcile-linked', 'ending-success']);
   async function capture(name, options = {}) {
+    if (finalProof && !(name === 'menu' || name === 'reconcile-coldiron' || (retinaUK && finalShowcase.has(name)))) return;
+    const prefix = finalProof ? 'b3-' : 'b2-';
     await mkdir(proofDir, { recursive: true });
-    await page.screenshot({ path: join(proofDir, name + '-' + sizeTag + '.jpg'), quality: 93, ...options });
+    await page.screenshot({ path: join(proofDir, prefix + name + '-' + sizeTag + '.jpg'), quality: 93, ...options });
   }
   async function checkZoom(label, target) {
     const sample = await page.waitForFunction(expected => {
@@ -175,7 +181,7 @@ async function play(browser, route) {
         el.scrollWidth === el.clientWidth && el.scrollHeight === el.clientHeight;
     });
     assert.ok(fits, 'Pocket terminal must fit on screen without scrolling');
-    if (captureSet) await capture('b2-phone-terminal');
+    if (captureSet) await capture('phone-terminal');
     await hold(1500);
     await page.keyboard.press('Escape');
     await card.waitFor({ state: 'detached', timeout: 3000 });
@@ -271,6 +277,7 @@ async function play(browser, route) {
     const text = await page.locator('body').innerText();
     assert.equal(await page.locator('body [title]').count(), 0, 'Native title on ' + where);
     assert.doesNotMatch(text, /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u, 'Japanese text on ' + where);
+    assert.doesNotMatch(text, /\bERAS\b/u, 'Former game title on ' + where);
     assert.doesNotMatch(text, /\bGeorge\b|Джордж/iu, 'Old phone name on ' + where);
   }
   async function interact(point, radius = .35) {
@@ -348,7 +355,7 @@ async function play(browser, route) {
     // Take the still only if the rendered atlas frame stayed the same throughout
     // capture. No clocks, poses or camera state are changed for the photograph.
     async function photographStride() {
-      if (!captureSet) return;
+      if (!captureSet || finalProof) return;
       const deadline = Date.now() + 5500;
       while (Date.now() < deadline) {
         const stride = await page.waitForFunction(w => w.frame >= 20 && w.frame <= 27 &&
@@ -439,7 +446,7 @@ async function play(browser, route) {
     if (captureSet) {
       await page.getByTestId('level0-stage-moment').waitFor({ state: 'detached' });
       await checkPhoneSlip();
-      await capture('b2-street-gate');
+      await capture('street-gate');
     }
     await pressSlot('Shift', 'sneak', false);
     await waitTactical(() => !window.__level0Scene.coverBadge.visible);
@@ -493,6 +500,9 @@ async function play(browser, route) {
       Math.max(...bottoms) - Math.min(...bottoms) <= 1, JSON.stringify({ heights, bottoms }));
     console.log(route, 'HUD heights / bottoms (CSS px)', heights, bottoms);
     assert.ok(Object.values(gap).every(value => value >= 0) && gap.actions >= 8 && gap.tactical >= 8, JSON.stringify(gap));
+    if (values.uk && width === 1180 && height === 760) {
+      assert.ok(gap.left >= 24, 'Clock to goal gap below 24 CSS px: ' + gap.left);
+    }
     console.log(route, 'HUD gaps (CSS px)', gap);
   }
 
@@ -579,7 +589,7 @@ async function play(browser, route) {
     await agreement.waitFor();
     assert.equal(await agreement.locator('text').textContent(), '=');
     assert.equal(await feedback.getAttribute('data-feedback-kind'), 'consistent');
-    if (captureSet) await capture('b2-reconcile-consistent');
+    if (captureSet) await capture('reconcile-consistent');
     await hold(900);
     await agreement.waitFor({ state: 'detached' });
     for (const side of ['receipt', 'extract']) {
@@ -650,8 +660,8 @@ async function play(browser, route) {
     console.log(route, 'minimum badge centre spacing (CSS px)', Math.min(...metrics.spacings.map(s => s.distance)).toFixed(3));
     assert.ok(metrics.distances.every(px => px < .0005) && metrics.overflow === 0, 'Linked board: ' + JSON.stringify(metrics));
     console.log(route, 'board max pin error / scroll (CSS px)', Math.max(...metrics.distances).toFixed(3), metrics.overflow);
-    if (service && proofDir && desktopEN) await capture('b2-reconcile-coldiron', { animations: 'disabled' });
-    if (captureSet) await capture('b2-reconcile-linked', { animations: 'disabled' });
+    if (service && proofDir && desktopEN) await capture('reconcile-coldiron', { animations: 'disabled' });
+    if (captureSet) await capture('reconcile-linked', { animations: 'disabled' });
     await hold(1150);
     await expose.click();
     const stamp = panel.getByTestId('reconciliation-stamp');
@@ -675,6 +685,7 @@ async function play(browser, route) {
       const inspect = node => {
         if (node.nodeType === Node.TEXT_NODE) {
           if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(node.textContent)) issues.add(node.textContent);
+          if (/\bERAS\b/u.test(node.textContent)) issues.add('Former game title: ' + node.textContent);
           if (/\bGeorge\b|Джордж/iu.test(node.textContent)) issues.add('Old phone name: ' + node.textContent);
           return;
         }
@@ -705,8 +716,9 @@ async function play(browser, route) {
     const modalCount = () => uiWatch.evaluate(watch => watch.dialogues);
     if (values.uk) await click('level0-locale-toggle');
     assert.equal(await page.getByTestId('level0-continue').count(), 0);
-    assert.equal(await page.title(), 'ERAS');
-    assert.equal(await page.locator('.level0-menu__title').textContent(), 'ERAS');
+    assert.equal(await page.title(), 'REDACTED');
+    const menuTitle = page.locator('.level0-menu__title');
+    assert.equal(await menuTitle.innerText(), 'REDACTED');
     const canvas = page.locator('canvas');
     await canvas.waitFor();
     await page.waitForFunction(() => window.__level0Scene?.sys.isActive());
@@ -721,7 +733,7 @@ async function play(browser, route) {
     const cameraWatch = await page.evaluateHandle(() => {
       const scene = window.__level0Scene;
       const canvas = scene.game.canvas;
-      const samples = { count: 0, maxOverrun: 0, detachedFrames: 0 };
+      const samples = { count: 0, maxOverrun: 0, detachedFrames: 0, endingFrames: 0, visibleDisplayFrames: 0 };
       scene.game.events.on('postrender', () => {
         const cam = scene.cameras.main;
         // Phaser scroll uses the unzoomed viewport origin. Convert it to the
@@ -729,6 +741,10 @@ async function play(browser, route) {
         const left = cam.scrollX + (cam.width - cam.displayWidth) / 2;
         const top = cam.scrollY + (cam.height - cam.displayHeight) / 2;
         samples.count++;
+        if (scene.endingId) {
+          samples.endingFrames++;
+          if (scene.civicDisplays.some(display => display.visible)) samples.visibleDisplayFrames++;
+        }
         if (!canvas.isConnected || canvas !== window.__level0Scene.game.canvas) samples.detachedFrames++;
         samples.maxOverrun = Math.max(samples.maxOverrun, -left, -top,
           left + cam.displayWidth - scene.manifest.width, top + cam.displayHeight - scene.manifest.height);
@@ -738,6 +754,7 @@ async function play(browser, route) {
     const checkBounds = async () => {
       const bounds = await cameraWatch.jsonValue();
       assert.ok(bounds.count > 0 && bounds.maxOverrun <= .5, 'Plate-edge overrun: ' + JSON.stringify(bounds));
+      assert.equal(bounds.visibleDisplayFrames, 0, 'Civic display appeared before leaving the ending');
       assert.equal(bounds.detachedFrames, 0, 'WebGL canvas detached or replaced');
       console.log(route, 'camera rendered frames / max overrun (plate px)', bounds.count, bounds.maxOverrun.toFixed(3));
     };
@@ -749,6 +766,16 @@ async function play(browser, route) {
     const newGame = page.getByTestId('level0-new-game');
     assert.match(await newGame.textContent(), values.uk ? /Нова гра/u : /New game/);
     await page.evaluate(() => document.fonts.ready);
+    const titleFits = await menuTitle.evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const lines = range.getClientRects();
+      const body = el.closest('.level0-menu__body').getBoundingClientRect();
+      return lines.length === 1 && getComputedStyle(el).whiteSpace === 'nowrap' &&
+        lines[0].left >= body.left && lines[0].right <= body.right;
+    });
+    assert.ok(titleFits, 'REDACTED must fit on one visible line');
+    if (finalProof && captureSet && (desktopEN || retinaUK)) await capture('menu');
     const start = performance.now();
     // Watch the whole menu transition, including loaders removed before the ready check.
     const loadingFlash = await page.evaluateHandle(() => {
@@ -1018,7 +1045,7 @@ async function play(browser, route) {
       assert.deepEqual(labels, { overlaps: [], hasCooler: true, observing: false });
       console.log(route, 'receiving-bay HUD / world-label intersections', labels.overlaps.length);
     }
-    if (captureSet) await capture('b2-warehouse-entry');
+    if (captureSet) await capture('warehouse-entry');
     await hold(1100);
     if (cleanPublic) await checkObservation();
 
@@ -1108,7 +1135,7 @@ async function play(browser, route) {
     assert.equal(await dialogue.count(), 0);
     if (captureSet) {
       await waitTactical(() => window.__level0Scene.model.progress.extractionSeconds >= 1);
-      await capture('b2-warehouse-cooler');
+      await capture('warehouse-cooler');
     }
     await page.waitForFunction(() => window.__level0Scene.model.operation.medkits && window.__level0Scene.carriedCase.visible,
       null, { timeout: 9000 });
@@ -1148,7 +1175,7 @@ async function play(browser, route) {
         console.log(route, 'leaveWarehouse hint client / scroll (CSS px)', ...widths);
         await checkHud();
       }
-      if (captureSet) await capture('b2-warehouse-carrying-exit');
+      if (captureSet) await capture('warehouse-carrying-exit');
       await changeZone(null, 'street', points.cover, menuCanvas);
     } else {
       at('return through the receiving bay to the gate camera');
@@ -1168,7 +1195,7 @@ async function play(browser, route) {
     }
     if (cleanPublic) {
       await walk([935, 354]);
-      if (captureSet) await capture('b2-street-carrying');
+      if (captureSet) await capture('street-carrying');
     }
     if (!service && !cleanPublic) {
       await walk(points.apron);
@@ -1257,9 +1284,14 @@ async function play(browser, route) {
     const endingLog = await page.getByTestId('level0-ending-george').innerText();
     assert.match(endingLog, values.uk ? /\[(ЗВІРКА|ЛОГ)\]/u : /\[(CHECK|LOG)\]/u);
     assert.doesNotMatch(endingLog, /[“”«»]/u);
-    if (captureSet && retinaUK) await capture('b2-ending-success');
+    if (captureSet && retinaUK) await capture('ending-success');
     await hold(3000);
     if (videoDir) console.log('ending hold complete at recording wall second', (performance.now() - recordingStart) / 1000);
+    await page.waitForFunction(samples => samples.endingFrames > 0, cameraWatch);
+    const endingSamples = await cameraWatch.jsonValue();
+    assert.equal(endingSamples.visibleDisplayFrames, 0, 'Visible civic display behind the ending');
+    assert.ok(await page.evaluate(() => !window.__level0Scene.civicDisplays.some(d => d.visible)));
+    console.log(route, 'ending frames / frames with civic displays', endingSamples.endingFrames, endingSamples.visibleDisplayFrames);
     await checkScreenCopy('the ending');
     at('restart at the first consultation');
     await click('level0-ending-end');
@@ -1298,7 +1330,7 @@ async function play(browser, route) {
         buttons: Array.from(document.querySelectorAll('button')).filter(b => b.offsetWidth).map(b => b.dataset.testid),
       };
     }).catch(() => null);
-    if (proofDir) {
+    if (values['proof-dir']) {
       await mkdir(proofDir, { recursive: true });
       await page.screenshot({ path: join(proofDir, 'b2-failure-' + route + '-' + values.size + '-' + (values.uk ? 'uk' : 'en') + '.jpg') });
     }

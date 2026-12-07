@@ -1,6 +1,6 @@
 # Slice B — Standout Demo Elevation (`B1 → B2 → B3`)
 
-Status: Active (approved by Deus 2026-12-06)
+Status: Done (accepted by Deus 2026-12-07, tagged `demo-0.3` locally, no push)
 Baseline: `4559c17e` (`Slice A3` + Vonnegut rewrite + burner phone/declutter)
 Spec: [docs/superpowers/specs/2026-12-06-slice-b-elevation-design.md](../superpowers/specs/2026-12-06-slice-b-elevation-design.md)
 
@@ -10,6 +10,7 @@ Spec: [docs/superpowers/specs/2026-12-06-slice-b-elevation-design.md](../superpo
 | --- | --- | --- |
 | 2026-12-06 | Elevated all 6 quality pillars («мені здається можна краще») into a 3-wave milestone **Slice B (`B1 → B2 → B3`)** after committing verified `A3` locally as `4559c17e` (no push). | Deus (multi-select all 6 + recommended start) |
 | 2026-12-06 | Locked **Phone** world identity for `B2`: an **unnamed automated local bot/agent inside the pocket phone** — dry, short, clinical system lines and logs (zero floating hologram, zero named human companion). | Deus («Автоматичний бот/агент у телефоні без імені (сухі короткі системні репліки й логи)») |
+| 2026-12-07 | Locked playable demo title **`REDACTED`** (replacing `ERAS` preview while keeping municipal `UNTAGGED` / `НЕЗАРЕЄСТРОВАНИЙ` status distinct), accepted Wave `B3`, and authorized local commit + `demo-0.3` release tag (no push). | Deus («redacted давай поки»; «далі» on B3 gate) |
 
 ## Checklist
 
@@ -26,21 +27,33 @@ Spec: [docs/superpowers/specs/2026-12-06-slice-b-elevation-design.md](../superpo
   - [x] Upgrade `Level0ReconciliationPanel.{tsx,css}` with shuffled extract row order (`custody, temp, [coldiron], bay, lot` vs receipt `temp, lot, bay, custody, [coldiron]`), 2 plausible true/consistent decoy rows per document (`2–8 °C` cold chain + `Bay 04` dispatch window), diagonal/crossed cubic Bezier SVG links (`0.000 px` pin error), staggered non-overlapping badges (`≠` amber, `+` cyan, min spacing `45.90 px` at `1180`, `47.28 px` at `1280`, `63.24 px` at `1920`, `83.52 px` w/ Cold Iron), distinct `consistent` (dashed `=` flash, unblocked) vs `unrelated` (`data-feedback-kind`) feedback, and `0 px` scroll across 4 & 5 rows at `1920`, `1280 DPR 2 UK`, `1180 UK`.
   - [x] Swept both B1 cosmetic P2 findings: widened `.level0-hud-goal` `max-width` (`434/434 px` unclipped UK `leaveWarehouse` hint at `1280×720` & `1180×760`, left gap `+17.54 px` at `1180`) + zero-allocation screen-space safe-zone in `HidzuEpisodeScene.ts` (`0` top-HUD label overlaps across `12,794` warehouse frames).
   - [x] Live B2 gate + fresh video: `yarn lint`, `yarn build`, `6/6` `playcheck.mjs` runs (`4× 1920×1080 EN` + `1280×720 DPR 2 UK` + `1180×760 UK`, `49,987` frames w/ `0.000 px` camera overrun, `0` errors), `deus-ui-taste-review` **`9.6 / 10` SHIP**, `grill-me-review` PASS, silent H.264 `playthrough-uk.mp4` (`96.72 s`, `16.94 MB`, `1280×720`, `25 fps`, `yuv420p`, `0` audio streams), published live to `https://untagged.exmachina/review/2026-12-07-slice-b2/`.
-- [ ] **B3 — Final Title Lock & Release Polish**
-  - [ ] Naming pass stronger than `ERAS` with rendered title-screen comparisons over the live rainy street.
-  - [ ] Lock chosen title in `src/content/brand.ts` & `index.html`, final 5-route check, video, live gate, local commit & tag.
+- [x] **B3 — Final Title Lock & Release Polish** *(accepted by Deus 2026-12-07, committed locally on `main` and tagged `demo-0.3`, no push; base commit `91979578`)*
+  - [x] Interactive naming round rendered over the live rainy street (`OMIT`, `BLANK`, `FOLIO`, `REDACT`, `NULL`, `UNFILED`, `ERAS`); Deus picked **`REDACTED`** («redacted давай поки», 2026-12-07).
+  - [x] Locked **`REDACTED`** in `src/content/brand.ts` & `index.html` (`0` stray `ERAS` in `src/`/`index.html`; `UNTAGGED` municipal status preserved distinct); tightened `.level0-menu__title` tracking (`0.14em`, `nowrap`) for clean single-line framing at `1920`, `1280 DPR 2 UK`, `1180 UK`.
+  - [x] Final visual polish: widened `1180×760 UK` top clock-to-goal gap (`17.54 → 26.54 px`, unclipped `434/434 px` hint) in `Level0HudGoal.css`; hid `civicDisplays` behind ending cards in `HidzuEpisodeScene.ts` (`0` visible across all 5 endings; all 3 displays intact in Observation `O`).
+  - [x] Full release verification: `yarn lint`, `yarn build`, `git diff --check`, `0` hex across 16 CSS files; `6/6` full `playcheck.mjs` routes (`4× 1920 EN`, `1280 DPR 2 UK`, `1180 UK`, `50,015` frames, `0.000 px` camera overrun, `0` errors) + all **5 endings verified live** (`success`, `bittersweet`, `midnight`, `capture`, `breakdown`, working `Restart`/`Menu`); `deus-ui-taste-review` **`9.7 / 10` SHIP**, `grill-me-review` PASS; fresh silent H.264 `playthrough-uk.mp4` (`96.88 s`, `17.16 MB`, `1280×720`, `25 fps`, `yuv420p`, `0` audio streams); published live at `https://untagged.exmachina/review/2026-12-07-slice-b3/`.
+  - [x] Deus final B3 gate sign-off («далі», 2026-12-07) → local commit on `main` + local `demo-0.3` release tag (no push).
 
-## Known Issues (B1 Gate)
+## Known Issues & Release Readiness (`demo-0.3`)
 
-- **Long UK `leaveWarehouse` hint ellipsis at `1280×720` (`P2` cosmetic, pre-existing from A3):** `"Двері EXIT ліворуч ведуть у провулок. Двері приймання ведуть назад до б..."` clips 4 trailing letters because `Level0HudGoal.css` caps `max-width` with `calc(var(--hud-u) * 760)` (`~507 px` at `1280`). Queue 1-line CSS widening (`max(560px, ...)`) in B2.
-- **Receiving-bay entry cooler world-label overlap (`P2` cosmetic):** Standing deep inside the lower-right receiving vestibule at `1.20×` warehouse zoom places the distant `Холодильник партії 041` marker briefly behind the top-center goal ribbon (`"ртії 041"` visible) until stepping through the archway into the hall.
-- **Earlier transient `service` run menu return:** Observed once during intermediate `playcheck.mjs` edits (root cause not established); final full 4-route EN + UK DPR 2 + `1180×760` rerun passed cleanly (`service` in `57.97 s`, `0` errors).
-- **Intentionally deferred to `B2`/`B3`:** Automated pocket-phone bot UI/voice rewrite + shuffled reconciliation board with 2 decoy rows (`B2`); final game title stronger than working preview `ERAS` (`B3`).
+- **Release readiness:** Every `AGENTS.md` §9 exit criterion is met — all 5 endings (`success`, `bittersweet`, `midnight`, `capture`, `breakdown`) verified live with working `Restart`/`Menu`, `6/6` full `playcheck.mjs` routes green at `1920×1080`, `1280×720 DPR 2`, and `1180×760` (`0` console/page errors, `50,015` camera frames with `0.000 px` plate overrun), `yarn lint` and `yarn build` green, Deus accepted `B1`, `B2`, and `B3`.
+- **Resolved during B2/B3 (closed):** long UK `leaveWarehouse` hint ellipsis at `1280×720` (fixed in B2, `434/434 px`), receiving-bay cooler label overlapping top goal ribbon (fixed in B2, `0` overlaps across `12,794` frames), narrow `17.54 px` `1180×760` clock-to-goal gap (widened in B3 to `26.54 px`), and clipped world-space `ТРАНЗИТ` display grazing the ending card (hidden in B3, `0` visible across all 5 endings).
+- **Remaining non-blocking limits (deferred beyond `demo-0.3`):**
+  - **Commercial art provenance & title trademark clearance:** 2D hybrid/paint-over plates and sprites are explicitly permitted for the local vertical-slice demo (`AGENTS.md` §15); commercial provenance and final trademark check for `REDACTED` remain pre-public-release work.
+  - **Parked Block 1 scope (`AGENTS.md` §1):** W3 café & street staging, Y2 expanded street life, C1/C2 3D cast, and full A1 audio suite remain intentionally parked; `demo-0.3` ships a complete single-night HIDZU district vertical slice.
+  - **Earlier transient `service` run menu return (B1 dev):** occurred once mid-edit during B1 `playcheck.mjs` updates (root cause not established); did not recur across all subsequent full `6/6` verification suites in B1, B2, and B3.
 
 ## Progress Log
 
 ### 2026-12-07
 
+- Accepted **Wave B2** and committed locally on `main` as **`91979578`** (`feat(GET-217): add Slice B2 phone bot UI and deductive board`, 19 files, human-only identity, no push).
+- Accepted **Wave B3 (`REDACTED` final title & release polish)** («далі», 2026-12-07), committed locally on `main` and tagged `demo-0.3` (human-only identity, no push), closing **Slice B**:
+  - **Naming decision (Deus 2026-12-07):** chose **`REDACTED`** («redacted давай поки») after interactive live-street mockup gallery.
+  - **Track B3-1 (Claude Opus 5.5 `high`, receipt `output/handoff/2026-12-07-antigravity-to-opus-b3-title-polish.md`):** locked `GAME_TITLE = 'REDACTED'` in `brand.ts` & `index.html`, tuned `.level0-menu__title` tracking (`0.14em`, `nowrap`), widened `1180×760 UK` top clock-to-goal gap to `26.54 px`.
+  - **Track B3-2 (Codex `gpt-6.2-astra xhigh`, receipt `output/handoff/2026-12-07-antigravity-to-codex-b3-ending-backdrop.md`):** hid `civicDisplays` during endings in `HidzuEpisodeScene.ts` (`0` clipped displays behind ending card; all 3 displays intact in Observation `O`).
+  - **Track B3-3 (Codex `gpt-6.2-astra xhigh`, receipt `output/handoff/2026-12-07-antigravity-to-codex-b3-final-gate-video.md`):** `6/6` full routes (`50,015` frames, `0.000 px` overrun) + all **5 endings live** (`success`, `bittersweet`, `midnight`, `capture`, `breakdown`, `0` errors, clean `Restart`/`Menu`), `3` matched B2→B3 pairs + `5` showcase stills, silent H.264 `playthrough-uk.mp4` (`96.88 s`, `17,159,283 B`), review HTML (`25` valid local refs, `0` bare ticket keys, `0` overflow at `1440`/`390`).
+  - **Gates & publish (Antigravity):** `deus-ui-taste-review` **`9.7 / 10` SHIP**, `grill-me-review` PASS, live publish to `https://untagged.exmachina/review/2026-12-07-slice-b3/`.
 - Accepted **Wave B1** and committed locally on `main` as **`49d5ce59`** (`feat(GET-217): add Slice B1 camera, warehouse, HUD and stealth`, 24 files, human-only identity, no push; parallel Pass-2 voice-polish files were already committed cleanly at `553d762f`).
 - Completed **Wave B2** locally above `49d5ce59` (uncommitted, awaiting Deus acceptance):
   - **Track B2-1 (Claude Opus 5.5 `xhigh`, receipt `output/handoff/2026-12-07-antigravity-to-opus-b2-phone-reconciliation.md`):** automated pocket-phone bot voice rewrite (EN/UK, zero first-person companion lines or speech quotes, human NPC lines untouched), lock-screen notification slip (`Level0HudGeorge`, live `HH:MM`, `Local`/`Локально` · `Schedule`/`Розклад` · `Alert`/`Тривога`, click-to-open `G`), narrow dark-OLED `G` pocket-terminal card (`Level0DialogueWindow`), shuffled deductive reconciliation board (`temp` + `bay` consistent decoys, diagonal crossed Bezier links, staggered non-overlapping badges, `consistent` vs `unrelated` `data-feedback-kind`, `0 px` scroll), and `.level0-hud-goal` width fix.

@@ -64,6 +64,16 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Compact HUD (below 0.8 scale, e.g. 1180×760): slimmer side padding and gaps give the top-left clock clear air without shortening the hint. */
+.level0-runtime.is-compact .level0-hud-goal:not(.level0-hud-goal--observation) {
+  gap: 8px;
+  padding: 5px 12px 7px;
+}
+
+.level0-runtime.is-compact .level0-hud-goal__step {
+  padding-left: 8px;
+}
+
 /* Observation: a darker ribbon between two cyan hairlines that says how to move and how to return. */
 .level0-hud-goal--observation {
   gap: 14px;
