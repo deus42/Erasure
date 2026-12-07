@@ -1,6 +1,6 @@
-# Private Untagged review host
+# Private REDACTED review host
 
-[Play the published build](https://untagged.exmachina/) · [Review pages](https://untagged.exmachina/review/) · [Build identity](https://untagged.exmachina/version.json)
+[Play the published build](https://redacted.exmachina/) · [Review pages](https://redacted.exmachina/review/) · [Build identity](https://redacted.exmachina/version.json)
 
 ## Publish
 
@@ -18,7 +18,7 @@ The publisher serializes runs and atomically switches `current` after assembly. 
 
 - Files live in `~/Library/Application Support/UntaggedReview/`. The `current` symlink points into `releases/`. The server sends `Cache-Control: no-store` so a reload picks up publication or rollback, including assets with stable names.
 - The user LaunchAgent `~/Library/LaunchAgents/ai.deus.untagged-review.plist` runs `/usr/bin/python3 -IB` with `UntaggedReview/serve.py`. It serves only the release at `current` on `127.0.0.1:43857`. Launchd starts it at login and keeps it running. Errors go to `UntaggedReview/server.log`.
-- The existing gateway in `~/Library/Application Support/ExmachinaDomains/` accepts loopback HTTP upstreams. A separate file server lets the existing TLS, Tailscale owner check and DNS rules handle the new hostname. The sole added route is `untagged.exmachina` in `source/proxy.go` and `config.json`, with target and origin `http://127.0.0.1:43857`. The gateway reissues its leaf certificate with the new name on startup using the existing CA.
+- The existing gateway in `~/Library/Application Support/ExmachinaDomains/` accepts loopback HTTP upstreams. A separate file server lets the existing TLS, Tailscale owner check and DNS rules handle the new hostname. The route is `redacted.exmachina` in `source/proxy.go` and `config.json` (originally added 2026-11-22 as `untagged.exmachina`, renamed 2026-12-07), with target and origin `http://127.0.0.1:43857`. The gateway reissues its leaf certificate with the new name on startup using the existing CA.
 - On the reviewing device, use the owner's Tailscale connection, private DNS and trusted Exmachina root. The gateway README documents device setup. Routine publication only changes the release symlink.
 
 ## Check
@@ -27,8 +27,8 @@ The publisher serializes runs and atomically switches `current` after assembly. 
 launchctl print "gui/$(id -u)/ai.deus.untagged-review" | grep 'state ='
 lsof -nP -iTCP:43857 -sTCP:LISTEN
 curl --noproxy '*' -fsS http://127.0.0.1:43857/version.json
-curl --noproxy '*' -fsS https://untagged.exmachina/version.json
-curl --noproxy '*' -fsS https://untagged.exmachina/.exmachina/health
+curl --noproxy '*' -fsS https://redacted.exmachina/version.json
+curl --noproxy '*' -fsS https://redacted.exmachina/.exmachina/health
 ```
 
 The listener should show `127.0.0.1:43857`. Both version responses should match `current/version.json`. Open the dated gate through `/review/`, open a full-size frame, and use “Відкрити гру” → New Game → confirm cover. Check that the street and HUD appear and the browser console stays clear.
@@ -56,12 +56,12 @@ with open(".publish.lock", "a") as lock:
         link.symlink_to(target)
         os.replace(link, "current")
 PY
-curl --noproxy '*' -fsS https://untagged.exmachina/version.json
+curl --noproxy '*' -fsS https://redacted.exmachina/version.json
 ```
 
 ## Roll back the gateway addition
 
-The private backup for this installation is `ExmachinaDomains/backups/before-untagged-20261122T140750Z/`. It contains the original config, proxy source, binary, leaf certificate/key pair and README in their original relative paths. Keep it inside the gateway's private folder.
+The private backup before the 2026-12-07 rename (`untagged.exmachina` → `redacted.exmachina`) is `ExmachinaDomains/backups/before-redacted-20261207T165607Z/`. The original pre-installation backup (2026-11-22) is `ExmachinaDomains/backups/before-untagged-20261122T140750Z/`. Each contains the config, proxy source, binary, leaf certificate/key pair and README in their original relative paths. Keep them inside the gateway's private folder.
 
 For immediate rollback, restore that set and restart only the gateway. If the gateway has changed since installation, preserve the later changes by removing only the Untagged route and hostname from the current config and source. Follow the test and rebuild procedure in the gateway README in that case.
 
