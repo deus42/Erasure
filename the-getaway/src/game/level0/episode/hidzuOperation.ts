@@ -480,12 +480,12 @@ export function syncOperation(run:Level0RunState,episode:HidzuEpisodeState):Leve
 export const operationBeat = (run:Level0RunState,uk:boolean):string => {
   const op=run.hidzuEpisode?.operation;
   if(!op)return '';
-  const pair=!op.accepted?['Meet Lira at the crossing','Зустріньте Ліру біля переходу']:
-    !op.departed?['Consult Ban or Naila','Поговоріть із Баном або Найлою']:
-    !op.medkits?['Recover the medkits from HIDZU','Заберіть аптечки в HIDZU']:
-    !run.completion.medkitsReturned?['Return the medkits to Lira','Передайте аптечки Лірі']:
-    !run.completion.transitValidated?['Validate passage at the safehouse before midnight','Підтвердьте транзит у сховку до півночі']:
-    ['Passage secured · Tokyo operation complete','Транзит підтверджено · операцію завершено'];
+  const pair=!op.accepted?["Find Lira at the crossing","Знайди Ліру біля переходу"]:
+    !op.departed?["Talk to Ban or Naila","Поговори з Баном або Найлою"]:
+    !op.medkits?["Get the insulin out of HIDZU","Винеси інсулін із HIDZU"]:
+    !run.completion.medkitsReturned?["Take the insulin back to Lira","Віднеси інсулін Лірі"]:
+    !run.completion.transitValidated?["Match the receipt at the safehouse before midnight","Звір квитанцію у сховку до півночі"]:
+    ["Receipt matched. Tokyo job done.","Квитанцію звірено. Роботу в Токіо зроблено."];
   return pair[uk?1:0];
 };
 export const operationTier = (run: Level0RunState): Level0ParanoiaTier => deriveLevel0ParanoiaTier(run.paranoia);

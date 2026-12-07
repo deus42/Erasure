@@ -82,7 +82,7 @@ const ROWS = {
   },
   approach: {
     number: 3,
-    title: { en: "Go to the delivery checkpoint", uk: "Іди до пропускного пункту доставки" },
+    title: { en: "Go to the delivery checkpoint", uk: "Іди до поста доставки" },
     hint: { en: "Both entrances open at 21:00.", uk: "Обидва входи відкриваються о 21:00." },
     targets: ['gate'],
   },

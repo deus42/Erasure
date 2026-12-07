@@ -197,8 +197,8 @@ function georgeNextAction(c: Context): string {
     return operationNextAction(c.run, c.uk);
   }
   if (isHidzuRestrictedPoint(episode.position)) {
-    return c.uk ? 'Дочекайтеся, поки патруль відвернеться. Біля засувки натисніть E і стійте на місці.'
-      : 'Wait for the patrol to turn away. At the latch, press E and hold still.';
+    return c.uk ? "Хай патруль відвернеться. Натисни E біля засувки й завмри."
+      : "Let the patrol turn away. Press E at the latch and stay still.";
   }
   return currentStep(c.run, c.uk).hint;
 }
@@ -248,7 +248,7 @@ export const LEVEL0_DIALOGUES: readonly Level0Dialogue[] = [
     gesture: c.say('interception.gesture'), lines: [c.say(c.op.medkits ? 'interception.say.case' : 'interception.say.plain')] }),
     options: [
       option('talk', (c) => ({ text: c.say('interception.answer.talk'), check: abilityCheck(c.run, 'ability.steady_voice', c.uk), cost: { minutes: 5 },
-        locked: firstLocked(playableParanoiaState(c.run.paranoia) !== 'calm' && (c.uk ? 'Для цієї відповіді потрібен спокій' : 'You must be calm to bluff'),
+        locked: firstLocked(playableParanoiaState(c.run.paranoia) !== 'calm' && (c.uk ? "Вгамуй руки, перш ніж блефувати" : "Steady your hands before you bluff"),
           c.op.events.some((e) => e.id === 'interception.social') && c.say('locked.once'), !hasLitAbility(c.run, 'ability.steady_voice') && c.say('locked.ability')),
         reply: { lines: [c.say('interception.talk.say')], continueText: c.say('gate.answer.moveon') } })),
       option('evade', (c) => ({ text: c.say('interception.answer.evade'), check: abilityCheck(c.run, 'ability.slip_away', c.uk), cost: { minutes: 5 } }),
@@ -278,14 +278,14 @@ export const LEVEL0_DIALOGUES: readonly Level0Dialogue[] = [
   }] },
   { id: 'camera', nodes: [{ id: 'camera.terminal', body: (c) => ({ ...object(c, 'terminal', 'plate.camera'),
     lines: [level0Available('terminal.camera_loop', c.run.worldClock.currentMinute) ? c.say('camera.say')
-      : (c.uk ? 'Термінал доступний з 21:00.' : 'Terminal opens at 21:00.')] }),
+      : (c.uk ? "Термінал відкриється о 21:00." : "The terminal opens at 21:00.")] }),
     options: [option('loop', (c) => {
       const withClue = knowsCameraTerminal(c.run);
       return {
         text: c.say('camera.answer.loop'),
         cost: { seconds: terminalAccessSeconds('loop', withClue), ...(withClue ? {} : { paranoia: PARANOIA_CHANGE.unaidedLoop }) },
         locked: firstLocked(!level0Available('terminal.camera_loop', c.run.worldClock.currentMinute) &&
-          (c.uk ? 'Доступ з 21:00' : 'Available from 21:00'), c.op.cameraHistory !== 'unused' && c.say('locked.once'),
+          (c.uk ? "Відкриється о 21:00" : "Opens at 21:00"), c.op.cameraHistory !== 'unused' && c.say('locked.once'),
           !c.op.departed && c.say('locked.departfirst'), watched(c)),
       };
     }), option('wipe', (c) => {
@@ -293,7 +293,7 @@ export const LEVEL0_DIALOGUES: readonly Level0Dialogue[] = [
       return {
         text: c.say('camera.answer.wipe'),
         cost: { seconds: terminalAccessSeconds('wipe', withClue), ...(withClue ? {} : { paranoia: PARANOIA_CHANGE.unaidedWipe, minutes: UNAIDED_WIPE_MINUTES }) },
-        locked: firstLocked(!level0Available('terminal.camera_loop', c.run.worldClock.currentMinute) && (c.uk ? 'Доступ з 21:00' : 'Available from 21:00'),
+        locked: firstLocked(!level0Available('terminal.camera_loop', c.run.worldClock.currentMinute) && (c.uk ? "Відкриється о 21:00" : "Opens at 21:00"),
           c.run.surveillance.level === 'pursuit' && c.say('locked.pursuit'), c.run.surveillance.level === 'suspicious' && c.say('locked.suspicion'),
           guardWatchesTerminal(c.run.hidzuEpisode!) && c.say('locked.watched')),
       };

@@ -88,7 +88,7 @@ const Level0DialogueWindow = ({ view, ukrainian, minute, onAnswer, aside }: Leve
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [historyOpen, setHistoryOpen] = useState(false);
   const openAnswers = view.answers.filter((answer) => !answer.locked);
-  const you = ukrainian ? 'Ви' : 'You';
+  const you = ukrainian ? "Ти" : "You";
 
   const choose = useCallback((answer: Level0DialogueAnswer) => {
     if (answer.locked) return;

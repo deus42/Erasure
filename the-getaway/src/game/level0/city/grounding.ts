@@ -28,18 +28,18 @@ export const LEVEL0_GROUNDING_ACTIONS: Record<GroundingActionId, GroundingAction
     worldMinuteCost: 10,
     paranoiaDelta: -10,
     usesPerAttempt: 1,
-    title: { en: 'Vending-machine coffee', uk: 'Кава з автомата' },
+    title: { en: "Vending-machine coffee", uk: "Кава з автомата" },
     confirmPreview: {
-      en: 'Ten minutes: hot coffee at the machine. It settles you. (+10 minutes)',
-      uk: 'Десять хвилин: гаряча кава з автомата. Це заспокоює. (+10 хвилин)',
+      en: "Hold a hot can of coffee until your hands settle. (+10 minutes)",
+      uk: "Потримай гарячу бляшанку кави, доки руки не вгамуються. (+10 хвилин)",
     },
     beatText: {
-      en: 'The can is too hot to hold at first. You drink it slowly, watching Transit Road empty out.',
-      uk: 'Бляшанка спершу обпікає пальці. Ви п’єте повільно, дивлячись, як порожніє Транзитна дорога.',
+      en: "The can is too hot, so you pass it hand to hand like something borrowed. By the time Transit Road empties, the last mouthful is cold and sweet and nobody’s business.",
+      uk: "Бляшанка надто гаряча, тож ти перекладаєш її з руки в руку, наче щось позичене. Коли Транзитна дорога порожніє, останній ковток уже холодний, і солодкий, і нікого не обходить.",
     },
     usedReason: {
-      en: 'The coffee is gone. One cup was all tonight had.',
-      uk: 'Кави більше немає. Сьогодні була лише одна чашка.',
+      en: "The machine remembers your face. It suggests water this time.",
+      uk: "Автомат пам’ятає твоє обличчя. Цього разу він радить воду.",
     },
     cueId: 'cue.grounding.vending_coffee',
   },
@@ -49,18 +49,18 @@ export const LEVEL0_GROUNDING_ACTIONS: Record<GroundingActionId, GroundingAction
     worldMinuteCost: 10,
     paranoiaDelta: -10,
     usesPerAttempt: 1,
-    title: { en: 'Street shrine', uk: 'Вуличне святилище' },
+    title: { en: "Street shrine", uk: "Вуличне святилище" },
     confirmPreview: {
-      en: 'Ten minutes at the shrine. Breathe. Let the street noise fade. (+10 minutes)',
-      uk: 'Десять хвилин біля святилища. Дихайте. Нехай шум вулиці стихне. (+10 хвилин)',
+      en: "Stop at the shrine and let the traffic go quiet. (+10 minutes)",
+      uk: "Зупинися біля святилища й дай вулиці стихнути. (+10 хвилин)",
     },
     beatText: {
-      en: 'You bow the way you saw an old man bow this morning. Where Market Ring meets Outer Space, the city is quiet.',
-      uk: 'Ви вклоняєтеся так, як вклонявся старий чоловік уранці. Там, де Ринкове кільце зустрічає Відкритий космос, місто тихе.',
+      en: "Where Market Ring meets Outer Space, a ten-yen coin holds down a badge with the name scratched off. You bow like the old man did this morning, a little too low, in case it counts.",
+      uk: "На розі Ринкового кільця й Відкритого космосу монета в десять єн притискає бейдж із зішкрябаним іменем. Ти вклоняєшся, як той старий уранці, трохи занизько: ану ж зарахується.",
     },
     usedReason: {
-      en: 'You have already made your peace here tonight.',
-      uk: 'Ви вже знайшли тут спокій цього вечора.',
+      en: "You’ve already bowed here tonight. The coin hasn’t moved.",
+      uk: "Цього вечора ти тут уже кланявся. Монета лежить, де лежала.",
     },
     cueId: 'cue.grounding.shrine',
   },
@@ -104,8 +104,8 @@ export const resolveGroundingVerdict = (
       allowed: false,
       reasonId: 'grounding.blocked.deadline',
       reason: {
-        en: 'There is no time left to stop. Midnight is too close.',
-        uk: 'Зупинятися вже немає часу. Північ надто близько.',
+        en: "Too close to midnight for a ten-minute stop.",
+        uk: "Північ надто близько, щоб спинятися на десять хвилин.",
       },
     };
   }

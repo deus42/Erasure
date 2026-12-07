@@ -168,189 +168,188 @@ const isCompactHud = (): boolean =>
 
 const FEEDBACK_COPY: Record<string, Level0LocalizedCopy> = {
   'movement.target.accepted': {
-    en: 'Direct movement target accepted.',
-    uk: 'Ціль прямого руху прийнята.',
+    en: "Heading there.",
+    uk: "Ідеш туди.",
   },
   'movement.blocked': {
-    en: 'Movement blocked by authored geometry.',
-    uk: 'Рух блокує геометрія світу.',
+    en: "That way's blocked.",
+    uk: "Туди не пройти.",
   },
   'movement.invalid.outside-district': {
-    en: 'Destination is outside the district.',
-    uk: 'Ціль розташована поза межами району.',
+    en: "That's outside the district.",
+    uk: "Це вже за межами району.",
   },
   'movement.invalid.occupied': {
-    en: 'Destination is occupied. No route was substituted.',
-    uk: 'Ціль зайнята. Інший маршрут не обирався.',
+    en: "That spot's taken. Pick another.",
+    uk: "Це місце зайняте. Обери інше.",
   },
   'movement.invalid.blocked-surface': {
-    en: 'Destination is not walkable.',
-    uk: 'До цієї цілі не можна пройти.',
+    en: "You can't walk on that.",
+    uk: "По такому не походиш.",
   },
   'interaction.none': {
-    en: 'No usable interaction is in range.',
-    uk: 'У межах досяжності немає доступної взаємодії.',
+    en: "Nothing within reach.",
+    uk: "Під рукою нічого немає.",
   },
   'interaction.too_far': {
-    en: 'Move closer to use that target.',
-    uk: 'Підійдіть ближче, щоб скористатися ціллю.',
+    en: "Get a little closer.",
+    uk: "Підійди трохи ближче.",
   },
   'interaction.occluded': {
-    en: 'The target is blocked from this position.',
-    uk: 'З цієї позиції ціль перекрита.',
+    en: "Something's in the way. Try from another side.",
+    uk: "Щось заважає. Спробуй з іншого боку.",
   },
   'interaction.unavailable': {
-    en: 'That interaction is currently unavailable.',
-    uk: 'Ця взаємодія зараз недоступна.',
+    en: "You can't use that right now.",
+    uk: "Зараз цим не скористаєшся.",
   },
   'interaction.undiscovered': {
-    en: 'That target has not been discovered.',
-    uk: 'Цю ціль ще не виявлено.',
+    en: "You haven't found that yet.",
+    uk: "Ти цього ще не знайшов.",
   },
   'interaction.preview.terminal.outbound_transit': {
-    en: 'The safehouse terminal responds. The warehouse ledger stays open until midnight.',
-    uk: 'Термінал у сховку відповідає. Складська відомість відкрита до півночі.',
+    en: "The safehouse terminal is on. The warehouse ledger closes at midnight.",
+    uk: "Термінал у сховку ввімкнений. Складська відомість закривається опівночі.",
   },
   'interaction.wrong_owner': {
-    en: 'That target is not controlled by the world interaction layer.',
-    uk: 'Ця ціль не належить шару взаємодій світу.',
+    en: "That has its own controls.",
+    uk: "Тут своє керування.",
   },
   'safehouse.action.wait.applied': {
-    en: 'Waited safely for thirty minutes.',
-    uk: 'Безпечно минуло тридцять хвилин.',
+    en: "Half an hour goes by. Nobody knocks.",
+    uk: "Минає пів години. Ніхто не стукає.",
   },
   'safehouse.blocked.already_calm': {
-    en: 'Already calm.',
-    uk: 'Уже спокійний.',
+    en: "Your hands are already steady.",
+    uk: "Руки в тебе й так спокійні.",
   },
   'safehouse.action.rest.applied': {
-    en: 'Rest completed. Paranoia eased.',
-    uk: 'Відпочинок завершено. Параноя послабилася.',
+    en: "The rest helped. Your shoulders have come down from around your ears.",
+    uk: "Відпочинок допоміг. Плечі вже не підпирають вуха.",
   },
   'safehouse.departure.complete': {
-    en: 'Operation attempt baseline created.',
-    uk: 'Створено базовий стан спроби операції.',
+    en: "Departure saved. You can start again from here.",
+    uk: "Вихід збережено. Звідси зможеш почати наново.",
   },
   'restart_attempt.restored': {
-    en: 'The operation attempt was restored to departure.',
-    uk: 'Спробу операції відновлено до моменту виходу.',
+    en: "You're back at the moment you left the safehouse.",
+    uk: "Ти знову в тій миті, коли виходив зі сховку.",
   },
   'restart_attempt.unavailable': {
-    en: 'No compatible operation attempt baseline is available.',
-    uk: 'Немає сумісного базового стану спроби операції.',
+    en: "There's no saved departure to return to.",
+    uk: "Повертатися нема куди: вихід не збережено.",
   },
   'research.applied': {
-    en: 'Research completed. A new ability is now held.',
-    uk: 'Дослідження завершено. Отримано нову здатність.',
+    en: "Research complete. You've learned a new ability.",
+    uk: "Дослідження завершено. Тепер у тебе нова здібність.",
   },
   'research.blocked.fact_missing': {
-    en: 'Research requires a verified contact fact.',
-    uk: 'Для дослідження потрібен підтверджений факт від контакту.',
+    en: "First, confirm a fact with one of your contacts.",
+    uk: "Спершу підтвердь факт у когось зі своїх контактів.",
   },
   'research.blocked.consumed': {
-    en: 'That research has already been completed.',
-    uk: 'Це дослідження вже завершено.',
+    en: "You've already finished that research.",
+    uk: "Це дослідження вже позаду.",
   },
   'observation.opened': {
-    en: 'Observation opened. Simulation paused.',
-    uk: 'Режим спостереження відкрито. Симуляцію призупинено.',
+    en: "Observation open. Time is paused.",
+    uk: "Спостереження відкрито. Час стоїть.",
   },
   'observation.closed': {
-    en: 'Observation closed. Exploration resumed.',
-    uk: 'Режим спостереження закрито. Дослідження продовжено.',
+    en: "Observation closed. Time is moving again.",
+    uk: "Спостереження закрито. Час знову йде.",
   },
   'grounding.applied': {
-    en: 'Ten quiet minutes pass. The street feels a little further away.',
-    uk: 'Минає десять тихих хвилин. Вулиця відступає трохи далі.',
+    en: "Ten quiet minutes pass. Your hands come out of your pockets a little steadier.",
+    uk: "Минає десять тихих хвилин. Руки повертаються з кишень трохи спокійнішими.",
   },
   'grounding.blocked.used': {
-    en: 'That moment has already been spent tonight.',
-    uk: 'Цю мить сьогодні вже витрачено.',
+    en: "You've already stopped here tonight.",
+    uk: "Цього вечора ти тут уже спинявся.",
   },
   'grounding.blocked.deadline': {
-    en: 'There is no time left to stop. Midnight is too close.',
-    uk: 'Зупинятися вже немає часу. Північ надто близько.',
+    en: "Too close to midnight for a ten-minute stop.",
+    uk: "Північ надто близько, щоб спинятися на десять хвилин.",
   },
 };
 
 // Operation feedback lines whose wording predates Untagged; the shell shows these instead.
 const UNTAGGED_FEEDBACK_COPY: Record<string, Level0LocalizedCopy> = {
   'operation.intro': {
-    en: 'Lira is beside the crossing. Hear her out before you go near HIDZU.',
-    uk: 'Ліра біля переходу. Вислухай її, перш ніж іти до HIDZU.',
+    en: "Lira's by the crossing. Hear her out before you go near HIDZU.",
+    uk: "Ліра біля переходу. Вислухай її, перш ніж потикатися до HIDZU.",
   },
   'operation.transit': {
-    en: 'Lira gave you her receipt for lot 041. Match it against the warehouse extract at the safehouse before midnight.',
-    uk: 'Ліра віддала квитанцію на партію 041. Звір її з витягом складу в сховку до півночі.',
+    en: "Lira's receipt says Lot 041. Match it to the warehouse ledger at the safehouse before midnight.",
+    uk: "У Ліриній квитанції значиться партія 041. До півночі звір її у сховку зі складською відомістю.",
   },
   'operation.complete': {
-    en: 'Lot 041 is in Lira’s clinic and destroyed in the warehouse ledger. The discrepancy is logged.',
-    uk: 'Партія 041 у клініці Ліри й знищена у складській відомості. Розбіжність зафіксовано.',
+    en: "Lot 041 reached Lira's clinic. The warehouse lists it as destroyed. Both facts are on record now.",
+    uk: "Партія 041 дійшла до Ліриної клініки. За складською відомістю її знищено. Обидва факти тепер записано.",
   },
   'operation.public': {
-    en: 'Security: Signed in as Ban. Entry does not authorize removal of seized goods.',
-    uk: 'Охорона: Записано як Бан. Вхід не дозволяє забирати конфісковане.',
+    en: "Security: Signed in as Ban. Please leave seized goods on the premises. Thank you for being verifiable.",
+    uk: "Охорона: Вас записано як Бана. Вилучене просимо залишати на території. Дякуємо, що піддаєтеся верифікації.",
   },
   'operation.prepare': {
-    en: 'Naila waits by the transit shelter; Ban is on the frontage. Speak to either contact or head to the checkpoint.',
-    uk: 'Найла біля зупинки, Бан біля фасаду. Поговори з кимось із них або йди до поста.',
+    en: "Naila's at the bus shelter. Ban's working the frontage. Talk to either, or go straight to the checkpoint.",
+    uk: "Найла на зупинці. Бан працює перед входом. Поговори з кимось із них або йди одразу на пост.",
   },
-  // Lot 041 now sits in the warehouse cooler, not an outdoor locker.
   'operation.cache_approach': {
-    en: 'Get close to the cooler and press E. The camera still sweeps the aisle.',
-    uk: 'Підійди до холодильника й натисни E. Камера досі оглядає прохід.',
+    en: "The camera sweeps this aisle. When it turns away, step up to the cooler and press E.",
+    uk: "Камера прочісує цей прохід. Коли вона відвернеться, підійди до холодильника й натисни E.",
   },
   'operation.return': {
-    en: 'The box is with you. Lose any attention, then hand it to Lira at the crossing.',
-    uk: 'Коробка в тебе. Відірвися від охорони й віднеси її Лірі на перехід.',
+    en: "Once you're out of sight, take the box to Lira at the crossing.",
+    uk: "Щойно зникнеш з очей, неси коробку Лірі до переходу.",
   },
   'episode.cache': {
-    en: 'Lot 041 is in your hands. Get back to Lira at the crossing and stay out of sight.',
-    uk: 'Коробка в тебе. Повернися до Ліри на переході. Оминай патруль.',
+    en: "You've got Lot 041. Keep out of sight on the way back to Lira at the crossing.",
+    uk: "Партія 041 у тебе. Вертайся до Ліри на перехід і не потрапляй нікому на очі.",
   },
   'episode.extracting': {
-    en: 'Opening the cooler. Movement or E cancels; the box stays inside.',
-    uk: 'Відчиняєш холодильник. Рух або E перерве дію, коробка лишиться всередині.',
+    en: "Opening the cooler. Move or press E to stop and leave the box where it is.",
+    uk: "Відчиняєш холодильник. Зійди з місця або натисни E, щоб спинитися й лишити коробку, де лежить.",
   },
   'episode.interrupted': {
-    en: 'You let go of the cooler. Lot 041 is still inside. Pick a safer moment and try again.',
-    uk: 'Дію перервано. Партія 041 досі в холодильнику. Дочекайся слушної миті й спробуй знову.',
+    en: "You let go. Lot 041 is still in the cooler. Try again when the aisle is quiet.",
+    uk: "Ти розтискаєш пальці. Партія 041 досі в холодильнику. Спробуй ще раз, коли в проході стихне.",
   },
 };
 
 // Inside the warehouse the street lines about the service screen and the yard point the wrong way.
 const WAREHOUSE_FEEDBACK_COPY: Record<string, Level0LocalizedCopy> = {
   'episode.seen': {
-    en: 'The guard has seen you. Get behind a rack or leave by the nearest door.',
-    uk: 'Охоронець тебе помітив. Сховайся за стелажем або вийди найближчими дверима.',
+    en: "The guard saw you. Get behind a rack or out through the nearest door.",
+    uk: "Охоронець тебе помітив. Сховайся за стелаж або виходь у найближчі двері.",
   },
   'episode.searching': {
-    en: 'He is checking where he last saw you. Crouch behind a rack and stay low.',
-    uk: 'Він перевіряє місце, де бачив тебе востаннє. Пригнися за стелажем.',
+    en: "He's checking the last place he saw you. Crouch behind a rack.",
+    uk: "Він перевіряє місце, де бачив тебе востаннє. Присядь за стелажем.",
   },
   'episode.recovering': {
-    en: 'The racks hide you. Hold still while the attention settles.',
-    uk: 'За стелажами тебе не видно. Зачекай, поки він заспокоїться.',
+    en: "The rack hides you. Stay still while he loses interest.",
+    uk: "Стелаж тебе ховає. Не ворушися, доки йому не набридне.",
   },
   'episode.cover_needed': {
-    en: 'He has stopped searching there, but still remembers you. Crouch behind a rack (Shift).',
-    uk: 'Він уже не шукає там, але пам’ятає тебе. Пригнися за стелажем (Shift).',
+    en: "He's stopped looking there. He hasn't forgotten you. Crouch behind a rack (Shift).",
+    uk: "Там він шукати перестав, але про тебе не забув. Присядь за стелажем (Shift).",
   },
   'episode.movement_blocked': {
-    en: 'The way is blocked. Pick a clear spot on the floor or go around it with WASD.',
-    uk: 'Далі не пройти. Натисни на вільне місце або обійди перешкоду клавішами WASD.',
+    en: "The way is blocked. Click a clear patch of floor or use WASD to go around.",
+    uk: "Дорогу перекрито. Клацни на вільний клаптик підлоги або обійди клавішами WASD.",
   },
 };
 
 // The job-accepted line goes stale as the evening moves: contacts leave and the curfew closes the gate.
 const PREPARE_AFTER_BAN_COPY: Level0LocalizedCopy = {
-  en: 'Ban has left his post. Naila is still by the bus shelter until 22:00.',
-  uk: 'Бан уже пішов. Найла ще біля зупинки до 22:00.',
+  en: "Ban's left the frontage. You can still catch Naila at the bus shelter until 22:00.",
+  uk: "Бана перед входом уже нема. Найлу ще застанеш на зупинці до 22:00.",
 };
 
 const PREPARE_AFTER_CURFEW_COPY: Level0LocalizedCopy = {
-  en: 'Curfew closed the gate and contacts. Only the service gap behind the booth is open.',
-  uk: 'Комендантська зачинила пост і контакти. Лишився службовий прохід за будкою.',
+  en: "The gate's shut for curfew. Ban and Naila have gone. The service gap behind the booth is the only way in.",
+  uk: "Браму зачинили на комендантську. Бан і Найла пішли. Усередину тепер тільки службовим проходом за будкою.",
 };
 
 const timedFeedbackCopy = (feedbackId: string, run: Level0RunState): Level0LocalizedCopy | null => {
@@ -361,13 +360,13 @@ const timedFeedbackCopy = (feedbackId: string, run: Level0RunState): Level0Local
 };
 
 const IDLE_FEEDBACK_COPY: Level0LocalizedCopy = {
-  en: 'Click a destination or use WASD. E interacts. O pauses for observation.',
-  uk: 'Клацніть ціль або використовуйте WASD. E — взаємодія. O — пауза для спостереження.',
+  en: "Click where you want to go or use WASD. Press E to interact or O to pause and observe.",
+  uk: "Клацни, куди хочеш піти, або ходи на WASD. Натисни E для взаємодії або O, щоб спинити час і поспостерігати.",
 };
 
 const GENERIC_FEEDBACK_COPY: Level0LocalizedCopy = {
-  en: 'The situation changed. Review the current objective and available actions.',
-  uk: 'Ситуація змінилася. Перевірте поточну ціль і доступні дії.',
+  en: "Things have changed. Check your objective and see what you can do now.",
+  uk: "Дещо змінилося. Перевір ціль і глянь, що тепер можеш зробити.",
 };
 
 const REST_MINUTES = EVENING_COST.preparation;
