@@ -6,14 +6,14 @@ A lasting instruction from Deus in chat becomes one dated line in §1, in his wo
 
 Deus owns this block; the lead keeps it current.
 
-- **Next milestone (awaiting Deus direction):** `demo-0.3` (`REDACTED`) is live on `https://redacted.exmachina`; next-stage planning thread launched after `demo-0.3` governance closeout.
-- **Baselines:** `demo-0.1` `6778466f` (old story, H3 look) · `demo-0.2` `e82ac696` · Slice A `4559c17e` · `demo-0.3` Slice B (local tag, no push).
-- **Title and premise:** playable title **`REDACTED`** (Deus 2026-12-07: «redacted давай поки»); the registry status **`UNTAGGED` / `НЕЗАРЕЄСТРОВАНИЙ`** stays distinct. «Людина якої не існує. Проти системи. Пройти квест, зламати режим … я не хочу бігти кудись або збігати. Треба міняти.» The hero's record was erased. Concept: `docs/concept/untagged.md`.
-- **Standing playtest rules** (Deus 2026-11-28 → 2026-12-06): the **Phone / Телефон** is an unnamed automated pocket bot with dry, short system lines and logs (no human buddy, no hologram); no kanji in UI; direct click-to-move without pathfinding; no world-text pileups outside Observation; non-blocking toasts; a clear midnight deadline clock.
-- **World look:** the lived-in August street (reference frames listed in `docs/milestones/untagged-slice.md`), NOT cold glossy H3.
-- **Parked** until this block changes: W3 café and street staging (`f01360de`; decisions in `docs/specs/block-1/W3-placement.md` before Clean slate, copy in `~/Archive/the-getaway/2026-11-22/uncommitted-docs/`); Y2 street life; C1/C2 3D characters; full A1 audio (one small free sound pack only); H3/Blender Cycles tuning.
+- **Active milestone (Deus 2026-12-08: «запускай звісно в новому чаті»):** **Slice C — Living District** (`C1 → C2 → C3` → `demo-0.4`: 2D two-state café, walking locals, procedural soundscape, systemic reactions; Wave C1 in flight). Spec: `docs/superpowers/specs/2026-12-08-slice-c-living-district-design.md`; checklist: `docs/milestones/slice-c-living-district.md`.
+- **Baselines:** `demo-0.1` `6778466f` (old story, H3 look) · `demo-0.2` `e82ac696` · Slice A `4559c17e` · `demo-0.3` Slice B `ebaf62bd` / `29d1af7a` (local tag, no push).
+- **Title and vision (Deus 2026-12-07: «redacted давай поки»; 2026-12-08: «зібрати попередні всі мої ідеї … в єдиний простий vision.md»):** playable title **`REDACTED`**; on-screen registry tag **`UNTAGGED`** (Ukrainian gloss: «без запису»). Full premise, pillars, references, tone/look rules, anti-vision, and design gate live in `docs/vision.md` (mandatory read for every agent).
+- **Standing playtest rules** (Deus 2026-11-28 → 2026-12-06: «просто як телефон … автоматичний бот/агент у телефоні без імені … що це за іїрогліфи … клік-маркер без pathfinding'a»): unnamed automated pocket-phone bot (no human buddy, no hologram); no kanji in UI; direct click-to-move without pathfinding; no world-text pileups outside Observation; non-blocking toasts; a clear midnight deadline clock.
+- **World look (Deus 2026-11-22: «Шлях А»):** lived-in August street (reference frames in `docs/milestones/untagged-slice.md`), not glossy H3.
+- **Parked (2026-12-08):** legacy 3D character pipeline and Blender W3/H3/Cycles tuning (`f01360de`).
 - **Review host: `https://redacted.exmachina`** (Deus 2026-11-22: «завжди публікуй туди мені для перевірки»; renamed from `untagged.exmachina` 2026-12-07). Every build or review page goes there first and the link goes to Deus. Publish with `scripts/publish-review.py [YYYY-MM-DD]` from the repo root; runbook `docs/ops/review-host.md`; `/version.json` shows the live commit.
-- **Permissions:** commit only when Deus says so each time; push never without Deus; Linear `Done` only after Deus verifies the committed build.
+- **Permissions (Deus 2026-11-22 / 2026-12-03: «Так, коміть» / «без пушу»):** commit only when Deus approves each time; push never without Deus; Linear `Done` only after Deus verifies the committed build.
 
 ## 2. Roles
 
@@ -22,7 +22,7 @@ Deus 2026-11-22: every agent/chat «підхоплює саме тільки с�
 | Owner | Owns | Delegates |
 | --- | --- | --- |
 | **Deus** | Direction, scope, frozen list, taste, playtests, commits/pushes, purchases | Never relays between agents |
-| **Claude (Opus)**, lead | Milestone plan, briefs, receipts, review gates, publishing, EN/UK voice, fine UI/CSS, approved commits | Bulk work → Codex; look or design pivots → Antigravity + Deus |
+| **Claude (Opus)**, lead | Milestone plan, briefs, receipts, review gates, review-host publishing, EN/UK voice, fine UI/CSS, approved commits | Bulk work → Codex; look or design pivots → Antigravity + Deus |
 | **Antigravity (Gemini 4 Neon)**, creative and technical director | Game design, core loop, art direction, reference audits, architecture cuts, unsticking milestones, prototypes Deus assigns | Orchestration and dialogue → Claude; bulk runs → Codex |
 | **Codex**, bounded executor | Written briefs in named paths: cleanup, migrations, asset/Blender scripts, play-checks, measurements | Design, fairness and taste calls; commits, pushes, server start/stop |
 
@@ -32,7 +32,7 @@ Deus 2026-11-22: every agent/chat «підхоплює саме тільки с�
 
 ## 3. The working loop
 
-1. Run the Vault preflight (§11). Read §§1–2 and the active milestone. Take the assigned brief or the first unchecked item in your lane.
+1. Run the Vault preflight (§11). Read §§1–2, `docs/vision.md` (spirit & references), and the active milestone. Take the assigned brief or the first unchecked item in your lane.
 2. Before locking the visual base, a HUD overhaul, a major mechanic or the final gate, the lead requests a short read-only Antigravity check.
 3. Make the smallest playable change. Keep New Game through an ending playable on `main`. Preserve other people's work.
 4. Play from New Game with ordinary input at 1920×1080 and 1280×720 (DPR 2 for visual changes), before/after of the same spot. Human play decides fun and fairness.
@@ -42,11 +42,11 @@ Deus 2026-11-22: every agent/chat «підхоплює саме тільки с�
 
 - **S** (bug, copy, value, small placement): the lead decides, plays it, writes one line in the milestone note.
 - **M** (a new piece inside the milestone): 3–5 lines in the note (goal, done when), build, play, show at the next gate; update `docs/game.md` when it lands.
-- **L** (anything frozen in §1, a new system, geometry, camera, HUD layout, cast identity, licensed sources, save format): stop, write a one-page proposal with before/after frames; Deus decides.
+- **L** (anything frozen in §1, edits to `docs/vision.md` §§2, 6, 7, a new system, geometry, camera, HUD layout, cast identity, licensed sources, save format): stop, write a one-page proposal with before/after frames; Deus decides.
 
 ## 5. What needs Deus
 
-Scope and order, the frozen list, any L change, visual acceptance, commits and pushes (unless §1 grants them), Linear `Done`, publishing, buying assets. The lead decides everything else and writes it down.
+Scope and order, the frozen list, any L change, visual acceptance, commits and pushes (unless §1 grants them), Linear `Done`, public release, buying assets. The lead decides everything else and writes it down.
 
 ## 6. Review gates
 
@@ -55,7 +55,7 @@ Scope and order, the frozen list, any L change, visual acceptance, commits and p
 
 ## 7. One source of truth
 
-Focus and permissions: §1. Checklists, decisions, evidence, render receipts: `docs/milestones/<milestone>.md`. Current game, cast and rules: `docs/game.md`; premise: `docs/concept/untagged.md`. Outside status: one Linear issue per milestone, updated at gates. `progress/` is scratch. Write each fact once and link to it.
+Focus and permissions: §1. Game spirit, design pillars, references and anti-vision: `docs/vision.md`. Checklists, decisions, evidence, render receipts: `docs/milestones/<milestone>.md`. Current Evening 1 rules and timings: `docs/game.md`; Case 01 premise: `docs/concept/untagged.md`. Outside status: one Linear issue per milestone, updated at gates. `progress/` is scratch. Write each fact once and link to it.
 
 ## 8. Several agents and delegation
 
@@ -85,7 +85,7 @@ Talk to Deus in plain, short **Ukrainian**, result first. Never a bare key (GET-
 
 ## 13. Commits
 
- `type(GET-XXX): imperative summary` (`feat`, `fix`, `improvement`, `docs`, `refactor`, `test`, `perf`; summary ≤ 72 chars). Human-only history: no AI, agent or tool attribution anywhere; preserve the configured identity; inspect `git log '@{upstream}..HEAD' --format='%an%n%ae%n%cn%n%ce%n%B'` before pushing. Commit only intended files; never secrets or uncurated playtest reports.
+`type(GET-XXX): imperative summary` (`feat`, `fix`, `improvement`, `docs`, `refactor`, `test`, `perf`; summary ≤ 72 chars). Human-only history: no AI, agent or tool attribution anywhere; preserve the configured identity; inspect `git log '@{upstream}..HEAD' --format='%an%n%ae%n%cn%n%ce%n%B'` before pushing. Commit only intended files; never secrets or uncurated playtest reports.
 
 ## 14. Testing
 
@@ -95,7 +95,7 @@ Talk to Deus in plain, short **Ukrainian**, result first. Never a bare key (GET-
 
 - **Placement is measured geometry:** keep collision footprint, visual base, door anchor and reachability aligned; change one variable class per pass (footprint, render offset, anchor, depth/opacity); if a pass moves the wrong edge, restore the baseline first.
 - **Provenance:** 2D plates, paint-over and hybrid art are allowed for the slice; settle commercial provenance before any public release. Raw 3D masters keep KitBash3D Neo Tokyo 2 / Poly Haven (CC0) provenance; no new Cycles tuning.
-- City detail serves gameplay, human scale or readability. Level 0 actors run in `HidzuEpisodeScene` via `the-getaway/src/content/characters/spriteManifest.ts` and `the-getaway/public/characters/`; the only missing-asset fallback is a neutral diagnostic human.
+- City detail serves gameplay, human scale or readability. Evening 1 actors run in `HidzuEpisodeScene` via `the-getaway/src/content/characters/spriteManifest.ts` and `the-getaway/public/characters/`; the only missing-asset fallback is a neutral diagnostic human.
 - Each HUD component owns its CSS with semantic theme tokens: no style blob, no hard-coded colours. Never delete or overwrite source masters, recovery archives or another agent's uncommitted work. Deus sees only strong candidates, in the live game, with before/after.
 
 ## 16. Canon
