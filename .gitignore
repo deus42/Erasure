@@ -176,3 +176,7 @@ memory-bank/copilot/
 /get205-*.png
 # Old derived episode plates remain local; the source manifest is preserved.
 /the-getaway/public/environment/hidzu-episode/*.png
+
+# Machine-local agent files (portable contract: .agents/project.yaml)
+.agents/project.override.yaml
+**/.hermes-skill-sync.json
