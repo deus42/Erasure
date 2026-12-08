@@ -8,13 +8,16 @@ const ax = axisX.x - origin.x, ay = axisX.y - origin.y;
 const bx = axisY.x - origin.x, by = axisY.y - origin.y;
 const determinant = ax * by - ay * bx;
 
+const plateX = (point: WorldPoint): number => origin.x + ax * point.x + bx * point.y;
+const plateY = (point: WorldPoint): number => origin.y + ay * point.x + by * point.y;
+
 export function toPlate(point: WorldPoint): WorldPoint {
   return toPlateInto(point, { x: 0, y: 0 });
 }
 
 export function toPlateInto(point: WorldPoint, out: WorldPoint): WorldPoint {
-  out.x = origin.x + ax * point.x + bx * point.y;
-  out.y = origin.y + ay * point.x + by * point.y;
+  out.x = plateX(point);
+  out.y = plateY(point);
   return out;
 }
 
@@ -63,6 +66,7 @@ export const SAFEHOUSE_DOOR_LABEL = { x: 372, y: 334 } as const;
 export const SAFEHOUSE_INTERCOM_PIN = { x: 353, y: 382 } as const;
 export const SAFEHOUSE_THRESHOLD = { x: 362, y: 462 } as const;
 
+export const CAFE_AMBIENCE_ANCHOR = fromPlate(648, 474);
 export const CAFE_SHUTTER_ORIGIN = { x: 490, y: 250 } as const;
 export const CAFE_GUEST_SEAT = { x: 592, y: 525 } as const;
 export const CAFE_STEAM_PINS = [{ x: 608, y: 486 }, { x: 702, y: 448 }] as const;
@@ -80,6 +84,20 @@ export const AUGUST_HIDES = {
   'hide.service_recess': fromPlate(858,326),
   'hide.maintenance_bay': fromPlate(969,292),
 };
+
+export function isUnderStreetShelter(point: WorldPoint): boolean {
+  const x = plateX(point), y = plateY(point);
+  // Inverse projection can put an authored edge a few ULPs outside its rectangle.
+  const epsilon = 1e-9;
+  const cafeAwning = x >= 518 - epsilon && x <= 838 + epsilon && y >= 392 - epsilon && y <= 546 + epsilon;
+  const transitRoof = x >= 145 - epsilon && x <= 450 + epsilon && y >= 740 - epsilon && y <= 896 + epsilon;
+  const { blend, safehouse } = AUGUST_ANCHORS;
+  const recess = AUGUST_HIDES['hide.service_recess'];
+  return cafeAwning || transitRoof
+    || Math.hypot(point.x - blend.x, point.y - blend.y) <= 1.45
+    || Math.hypot(point.x - safehouse.x, point.y - safehouse.y) <= 1.15
+    || Math.hypot(point.x - recess.x, point.y - recess.y) <= 1.35;
+}
 
 export const AUGUST_POST = {
   spawn: fromPlate(604,572),

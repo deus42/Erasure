@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import { useId, type CSSProperties, type Ref } from 'react';
 import { GAME_TITLE } from '../../../content/brand';
 import { dialogueLine } from '../../../content/levels/level0/dialogueCopy';
 import './Level0MainMenu.css';
@@ -6,6 +6,17 @@ import './Level0MainMenu.css';
 export interface Level0MainMenuSave {
   /** World clock of the save, HH:MM. */
   time: string;
+}
+
+export type Level0AudioBus = 'master' | 'music' | 'worldFx';
+
+export interface Level0AudioMix {
+  /** 0..1 */
+  master: number;
+  /** 0..1 */
+  music: number;
+  /** 0..1 */
+  worldFx: number;
 }
 
 export interface Level0MainMenuProps {
@@ -23,7 +34,51 @@ export interface Level0MainMenuProps {
   onRestart: () => void;
   onToggleLanguage: () => void;
   onToggleMute: () => void;
+  /** Present ONLY when opened as the in-game pause menu (Esc); undefined on the opening REDACTED title screen. */
+  audioMix?: Level0AudioMix;
+  onAudioVolumeChange?: (bus: Level0AudioBus, value: number) => void;
 }
+
+const AUDIO_LEVELS: ReadonlyArray<{ bus: Level0AudioBus; en: string; uk: string }> = [
+  { bus: 'master', en: 'Master', uk: 'Загальний' },
+  { bus: 'music', en: 'Music', uk: 'Музика' },
+  { bus: 'worldFx', en: 'World & FX', uk: 'Світ і звуки' },
+];
+
+type SliderStyle = CSSProperties & { '--level0-slider-pct': string };
+
+interface AudioLevelProps {
+  bus: Level0AudioBus;
+  label: string;
+  value: number;
+  onChange: (bus: Level0AudioBus, value: number) => void;
+}
+
+const AudioLevel = ({ bus, label, value, onChange }: AudioLevelProps) => {
+  const labelId = useId();
+  const pct = Math.round(Math.min(1, Math.max(0, value)) * 100);
+  const sliderStyle: SliderStyle = { '--level0-slider-pct': `${pct}%` };
+
+  return (
+    <div className="level0-menu__level">
+      <span id={labelId} className="level0-menu__level-name">{label}</span>
+      <input
+        type="range"
+        className="level0-menu__slider"
+        data-testid={`level0-volume-${bus}`}
+        min={0}
+        max={100}
+        step={1}
+        value={pct}
+        aria-labelledby={labelId}
+        aria-valuetext={`${pct}%`}
+        style={sliderStyle}
+        onChange={(event) => onChange(bus, Number(event.currentTarget.value) / 100)}
+      />
+      <span className="level0-menu__level-value" aria-hidden="true">{pct}%</span>
+    </div>
+  );
+};
 
 // The title screen sits over the live, raining street: an ink veil on the left, the city breathing on the right.
 const Level0MainMenu = ({
@@ -38,6 +93,8 @@ const Level0MainMenu = ({
   onRestart,
   onToggleLanguage,
   onToggleMute,
+  audioMix,
+  onAudioVolumeChange,
 }: Level0MainMenuProps) => (
   <section
     className="level0-entry level0-menu"
@@ -102,6 +159,26 @@ const Level0MainMenu = ({
           </span>
         </button>
       </nav>
+
+      {audioMix && onAudioVolumeChange ? (
+        <div
+          className={muted ? 'level0-menu__audio is-muted' : 'level0-menu__audio'}
+          data-testid="level0-pause-audio"
+          role="group"
+          aria-label={ukrainian ? 'Гучність' : 'Audio levels'}
+        >
+          <span className="level0-menu__audio-kicker" aria-hidden="true">{ukrainian ? 'Звук' : 'Audio'}</span>
+          {AUDIO_LEVELS.map(({ bus, en, uk }) => (
+            <AudioLevel
+              key={bus}
+              bus={bus}
+              label={ukrainian ? uk : en}
+              value={audioMix[bus]}
+              onChange={onAudioVolumeChange}
+            />
+          ))}
+        </div>
+      ) : null}
     </div>
 
     <footer className="level0-menu__foot">

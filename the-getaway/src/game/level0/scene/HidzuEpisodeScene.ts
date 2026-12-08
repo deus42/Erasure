@@ -1,7 +1,7 @@
 import { WAREHOUSE_OCCLUDERS } from '../episode/warehouseGeometry';
 import type { EpisodeZoneId } from '../episode/zoneRegistry';
 import { WAREHOUSE_CONTROLS, WAREHOUSE_FIXTURES, createWarehouseDevices, warehouseLightTint } from './warehouseScenery';
-import { AUGUST_DISPLAYS, AUGUST_PLATE, AUGUST_POST, CAFE_SHUTTER_ORIGIN, SAFEHOUSE_DOOR_ORIGIN, SAFEHOUSE_DOOR_PIN, SAFEHOUSE_DOOR_LABEL, fromPlate, toPlate, toPlateInto } from '../episode/augustGeometry';
+import { AUGUST_DISPLAYS, AUGUST_PLATE, AUGUST_POST, CAFE_AMBIENCE_ANCHOR, CAFE_SHUTTER_ORIGIN, SAFEHOUSE_DOOR_ORIGIN, SAFEHOUSE_DOOR_PIN, SAFEHOUSE_DOOR_LABEL, fromPlate, isUnderStreetShelter, toPlate, toPlateInto } from '../episode/augustGeometry';
 import { contactShadow, createAugustDevices, createAugustOccluders, PROP_SCALE, preloadAugustProps, terminalScreen } from './augustScenery';
 import { actorLightTint, createAugustAtmosphere } from './augustAtmosphere';
 import { cafeStateAt, resetStreetLife, stepStreetLife, type StreetDeparture } from '../city/streetLife';
@@ -17,9 +17,9 @@ import { STREET_CURSOR_DEFAULT, type StreetCursorMode } from './streetCursors';
 import { ObservationWiring } from './observationWiring';
 import { dialogueLine, type Level0DialogueLineId } from '../../../content/levels/level0/dialogueCopy';
 import { LOGISTICS_CAMERAS, zoneCameraPoses } from '../episode/hidzuNetwork';
-import { Level0ThresholdAmbience } from '../audio/thresholdAmbience';
-import { streetStageAt } from '../city/streetMoments';
-import { playLevel0Sample, primeLevel0AudioCues } from '../../feedback/audioCues';
+import { Level0ThresholdAmbience, type AmbienceFrameInput } from '../audio/thresholdAmbience';
+import { LEVEL0_SILENT_CLOCK_JUMP_EVENT, streetStageAt } from '../city/streetMoments';
+import { playLevel0Sample, primeLevel0AudioCues, stopLevel0WorldShots } from '../../feedback/audioCues';
 import { createHidzuOperation, isWarehouseDoor, nearestOperationAnchor, operationAnchorPresent, operationClear, operationTier,
   OPERATION_CHOICE, OPERATION_ANCHORS, operationNear, operationInteractionRadius, type OperationAnchor } from '../episode/hidzuOperation';
 import Phaser from 'phaser';
@@ -78,7 +78,9 @@ const REGISTRY_COPY = {
 type RegistryActor = keyof typeof REGISTRY_COPY;
 export interface HidzuSceneRuntime {
   getRun(): Level0RunState | null;
+  getSceneRevision?(): number;
   isMenuPreview(): boolean;
+  isTitleMenu?(): boolean;
   getLocale(): 'en' | 'uk';
   onSceneReady(ready: boolean): void;
   onActiveRunSynced(active: boolean): void;
@@ -97,6 +99,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   private model = createHidzuOperation();
   private menuPreview = true;
+  private titleMenu = true;
   private readonly manifest = AUGUST_PLATE;
   private lookAngles = new Map<IdleNpc, number>();
   private hero!:Phaser.GameObjects.Sprite;
@@ -162,6 +165,17 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   private devices!: ReturnType<typeof createAugustDevices>;
   private atmosphere!: ReturnType<typeof createAugustAtmosphere>;
   private ambience!: Level0ThresholdAmbience;
+  private silentClockTarget: number | null = null;
+  private audioSessionId: string | null = null;
+  private audioSceneRevision = -1;
+  private readonly audioFrame: AmbienceFrameInput = {
+    playerX: 0, playerY: 0, stage: 'evening', paused: true, needle: null,
+    emitters: [
+      { id: 'ambience.restaurant', ...CAFE_AMBIENCE_ANCHOR, radius: 6.2 },
+      { id: 'ambience.workshop', ...OPERATION_ANCHORS.camera, radius: 4 },
+      { id: 'ambience.apartment', ...OPERATION_ANCHORS.safehouse, radius: 3 },
+    ],
+  };
   private shadows: Phaser.GameObjects.Image[] = [];
   private architecture: ReturnType<typeof createAugustOccluders> = [];
   private controls!:Record<string,Phaser.Input.Keyboard.Key>;
@@ -252,7 +266,11 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     this.dpr=1/this.scale.zoom;
     this.cones = [false, false, ...LOGISTICS_CAMERAS.map(() => true)].map(camera => new SightCone(this, camera));
     primeLevel0AudioCues();
-    this.ambience = new Level0ThresholdAmbience();
+    const onSilentJump = (event: Event) => {
+      const minute = (event as CustomEvent<{ minute: number }>).detail?.minute;
+      if (Number.isFinite(minute)) this.silentClockTarget = minute;
+    };
+    window.addEventListener(LEVEL0_SILENT_CLOCK_JUMP_EVENT, onSilentJump);
     this.streetPointer = new StreetPointer(this, this.reducedMotion);
     this.wiring = new ObservationWiring(this, this.dpr);
     for (const id of Object.keys(REGISTRY_COPY) as RegistryActor[]) {
@@ -398,6 +416,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     const release = () => {
       this.stopObservationZoom();
       window.removeEventListener(TACTICAL_COMMAND_EVENT, onCommand);
+      window.removeEventListener(LEVEL0_SILENT_CLOCK_JUMP_EVENT, onSilentJump);
       this.setDistractionAim(false);
       this.events.off('shutdown', release);
       this.events.off('destroy', release);
@@ -409,13 +428,18 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       for (const layer of [...this.architecture, ...this.warehouseArchitecture]) layer.dispose();
       this.crowd.length = this.crowdTags.length = this.fixtures.length = 0;
       this.streetPointer.destroy();
-      this.ambience.dispose();
+      this.ambience?.dispose();
     };
     // Returning to the React menu destroys the game directly, without a Phaser shutdown.
     this.events.once('shutdown', release);
     this.events.once('destroy', release);
     this.runtime.onSceneReady(true);
-    this.syncRun(this.runtime.getRun(), this.runtime.isMenuPreview());
+    this.syncRun(
+      this.runtime.getRun(),
+      this.runtime.isMenuPreview(),
+      this.runtime.getSceneRevision?.() ?? 0,
+      this.runtime.isTitleMenu?.() ?? !this.runtime.getRun(),
+    );
   }
 
   private setDistractionAim(active: boolean): void {
@@ -450,12 +474,18 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     }
   }
 
-  syncRun(run: Level0RunState | null, menuPreview: boolean): void {
+  syncRun(run: Level0RunState | null, menuPreview: boolean, sceneRevision = 0, titleMenu = !run): void {
     // Props may change while fonts and textures are loading. create() replays the latest pair.
     if (!this.controls) return;
     this.setDistractionAim(false);
+    const sameAttemptMenuSwitch = Boolean(
+      !titleMenu && !this.titleMenu && run && run.sessionId === this.audioSessionId &&
+      sceneRevision === this.audioSceneRevision && menuPreview !== this.menuPreview &&
+      run.worldClock.currentMinute >= (this.audioFrame.worldMinute ?? -Infinity)
+    );
     const episode = menuPreview ? null : run?.hidzuEpisode;
     this.menuPreview = !episode;
+    this.titleMenu = titleMenu;
     this.model = episode ?? createHidzuOperation();
     const minute = episode && run ? run.worldClock.currentMinute : EVENING.start;
     // First consultation creates a restart checkpoint mid-conversation and triggers syncRun.
@@ -463,6 +493,13 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     const checkpoint = Boolean(episode && run?.safehouse.operationAttemptBaselineCreated &&
       run.sessionId === this.preDepartureSession);
     this.preDepartureSession = episode && run && !run.safehouse.operationAttemptBaselineCreated ? run.sessionId : null;
+    if (!this.ambience || (!checkpoint && !sameAttemptMenuSwitch)) {
+      this.ambience?.dispose();
+      this.ambience = new Level0ThresholdAmbience();
+      this.silentClockTarget = null;
+      this.audioSessionId = titleMenu ? null : (run?.sessionId ?? null);
+      this.audioSceneRevision = titleMenu ? -1 : sceneRevision;
+    }
     if (!checkpoint) {
       this.population = resetStreetLife(minute);
       this.wasInsideSafehouse = false;
@@ -797,9 +834,36 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       Object.values(this.controls).forEach(key => key.reset());
     }
   }
+  private updateAmbience(run: Level0RunState | null, paused: boolean): void {
+    // Esc pause keeps the listener in the paused run; returning to the title screen plays clean title preview acoustics.
+    const activeRun = this.titleMenu ? null : run;
+    const model = this.menuPreview && activeRun?.hidzuEpisode ? activeRun.hidzuEpisode : this.model;
+    const frame = this.audioFrame;
+    const minute = activeRun?.worldClock.currentMinute ?? EVENING.start;
+    const onStreet = model.zone === 'street';
+    frame.playerX = model.position.x;
+    frame.playerY = model.position.y;
+    frame.worldMinute = activeRun?.worldClock.currentMinute;
+    frame.stage = streetStageAt(minute);
+    frame.paused = paused;
+    frame.inWarehouse = model.zone === 'warehouse';
+    frame.warehouseBlackout = model.warehouse.breakerBlackoutUntil > model.elapsed;
+    frame.inSafehouse = model.operation.node === 'safehouse' || model.operation.node === 'departure';
+    frame.needle = level0Available('needle.active', minute) ? model.operation.network.needlePosition : null;
+    frame.cafeLevel = this.atmosphere.getCafeLevel();
+    frame.paranoia = activeRun?.paranoia ?? 0;
+    frame.latchActive = model.progress.extractionSeconds !== null;
+    frame.umbrellaOpen = onStreet && model.tactical.umbrellaOpen;
+    frame.underShelter = onStreet && isUnderStreetShelter(model.position);
+    frame.silentJump = this.silentClockTarget !== null && minute >= this.silentClockTarget - 1e-6;
+    if (frame.silentJump) this.silentClockTarget = null;
+    this.ambience.updateFrame(frame);
+  }
+
   update(time:number,delta:number):void{
     if(!this.controls)return;
-    const run = this.menuPreview ? null : this.runtime.getRun();
+    const currentRun = this.runtime.getRun();
+    const run = this.menuPreview ? null : currentRun;
     if (run) this.syncOperationModel(run.hidzuEpisode);
     // Use the same save transaction and menu notification as a manual departure.
     const streetDeparture = Boolean(run && reachedStreetDeparture(run));
@@ -824,20 +888,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     if (ending || !run || this.model.progress.conversation || this.runtime.isMovementPaused() || this.runtime.isObservationActive()) {
       this.setDistractionAim(false);
     }
-    this.ambience.updateFrame({
-      playerX: this.model.position.x, playerY: this.model.position.y,
-      stage: run ? streetStageAt(run.worldClock.currentMinute) : 'evening',
-      paused: !run || this.runtime.isMovementPaused(),
-      inWarehouse: this.model.zone === 'warehouse',
-      warehouseBlackout: this.model.warehouse.breakerBlackoutUntil > this.model.elapsed,
-      inSafehouse: Boolean(!this.menuPreview && !ending && this.model.operation.node === 'safehouse'),
-      needle: conditions.needleActive ? this.model.operation.network.needlePosition : null,
-      emitters: [
-        { id: 'ambience.restaurant', ...OPERATION_ANCHORS.coffee, radius: 4 },
-        { id: 'ambience.workshop', ...OPERATION_ANCHORS.camera, radius: 4 },
-        { id: 'ambience.apartment', ...OPERATION_ANCHORS.safehouse, radius: 3 },
-      ],
-    });
+    this.updateAmbience(currentRun, !run || paused);
     const x=Number(this.controls.D.isDown||this.controls.RIGHT.isDown)-Number(this.controls.A.isDown||this.controls.LEFT.isDown);
     const y=Number(this.controls.S.isDown||this.controls.DOWN.isDown)-Number(this.controls.W.isDown||this.controls.UP.isDown);
     if (x || y || ending || this.model.progress.conversation ||
@@ -1450,6 +1501,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     }
     if (after.zone !== before.zone) {
       this.resetDeviceFeedback();
+      stopLevel0WorldShots();
       playLevel0Sample('door-transition', .34);
     }
     if (after.warehouse.breakerUses > before.warehouse.breakerUses) {

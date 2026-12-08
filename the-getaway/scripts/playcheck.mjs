@@ -15,6 +15,7 @@ const { values } = parseArgs({
     'proof-dir': { type: 'string' },
     'b3-proof-dir': { type: 'string' },
     'c1-proof-dir': { type: 'string' },
+    'c2-proof-dir': { type: 'string' },
     'c1-boundaries': { type: 'boolean' },
   },
 });
@@ -22,6 +23,11 @@ assert.match(values.size, /^[1-9]\d*x[1-9]\d*$/, 'Expected --size WIDTHxHEIGHT')
 const [width, height] = values.size.split('x').map(Number);
 const deviceScaleFactor = Number(values.dpr);
 const c1Dir = values['c1-proof-dir'];
+const c2Dir = values['c2-proof-dir'];
+const districtCues = [
+  'cafe-ambience', 'cafe-shutter', 'warehouse-chiller', 'warehouse-power-up',
+  'rain-umbrella', 'train-distant', 'paranoia-pulse',
+];
 if (c1Dir) assert.ok(values.uk && values.route === 'public' && width === 1280 && height === 720 &&
   deviceScaleFactor === 2 && !values['hud-only'] && !values['proof-dir'] && !values['b3-proof-dir'],
   'C1 proofs require the public UK route at 1280x720, DPR 2');
@@ -56,11 +62,10 @@ const room = {
   serviceExit: [178, 436], publicExit: [1268, 854],
 };
 
-const hudDir = new URL('../src/components/level0/hud/', import.meta.url);
-const colourFiles = (await readdir(hudDir)).filter(name => name.endsWith('.css'));
-colourFiles.push('../dialogue/Level0DialogueWindow.css', '../endings/Level0EndingScene.css');
+const level0Dir = new URL('../src/components/level0/', import.meta.url);
+const colourFiles = (await readdir(level0Dir, { recursive: true })).filter(name => name.endsWith('.css'));
 for (const name of colourFiles) {
-  assert.doesNotMatch(await readFile(new URL(name, hudDir), 'utf8'),
+  assert.doesNotMatch(await readFile(new URL(name, level0Dir), 'utf8'),
     /#[a-f\d]{3,8}\b/i, 'Hard-coded colour in ' + name);
 }
 
@@ -78,6 +83,13 @@ async function play(browser, route) {
   const page = await context.newPage();
   page.setDefaultTimeout(60000);
   const errors = [];
+  const sampleResponses = new Map();
+  let audioModuleUrl;
+  page.on('response', response => {
+    const path = new URL(response.url()).pathname;
+    if (path === '/src/game/feedback/audioCues.ts') audioModuleUrl = response.url();
+    if (path.startsWith('/audio/level0/')) sampleResponses.set(path, response.status());
+  });
 
   page.on('pageerror', e => errors.push({ type: 'pageerror', message: e.stack ?? e.message }));
   page.on('console', m => { if (m.type() === 'error') errors.push({ type: 'console', message: m.text() }); });
@@ -106,6 +118,95 @@ async function play(browser, route) {
     if (!c1Dir) return;
     await mkdir(c1Dir, { recursive: true });
     await page.screenshot({ path: join(c1Dir, 'c1-' + name + '-1280-uk.jpg'), quality: 93, scale: 'css' });
+  }
+  const compactUK = width === 1180 && height === 760 && deviceScaleFactor === 1 && values.uk;
+  const mixerProof = c2Dir && ((route === 'public' && (retinaUK || desktopEN)) || (route === 'service' && compactUK));
+  async function captureC2(name) {
+    await mkdir(c2Dir, { recursive: true });
+    const suffix = width + '-' + (values.uk ? 'uk' : 'en');
+    await page.screenshot({ path: join(c2Dir, 'c2-' + name + '-' + suffix + '.jpg'), quality: 94 });
+  }
+  async function checkDistrictSamples() {
+    for (const id of districtCues) {
+      assert.equal(sampleResponses.get('/audio/level0/' + id + '.mp3'), 200, id + ' HTTP status');
+    }
+    // Read the same Vite module instance that the game loaded, including its HMR query.
+    assert.ok(audioModuleUrl, 'Audio module was never loaded');
+    const samples = await page.evaluate(async ({ ids, url }) => {
+      const { getLevel0Sample } = await import(url);
+      return Object.fromEntries(ids.map(id => [id, getLevel0Sample(id)?.length ?? 0]));
+    }, { ids: districtCues, url: audioModuleUrl });
+    for (const [id, frames] of Object.entries(samples)) assert.ok(frames > 0, id + ' was not decoded');
+    console.log(route, 'district audio decoded frames', JSON.stringify(samples));
+  }
+  async function checkPauseAudio() {
+    at('verify the pause mixer');
+    await page.keyboard.press('Escape');
+    const audio = page.getByTestId('level0-pause-audio');
+    const sound = page.getByTestId('level0-sound-toggle');
+    await audio.waitFor();
+    assert.equal(await page.locator('.level0-menu__links button:visible').count(), 4);
+    assert.equal(await audio.locator('input[type="range"]').count(), 3);
+    const slider = bus => audio.getByTestId('level0-volume-' + bus);
+    for (const bus of ['master', 'music', 'worldFx']) {
+      assert.ok(await slider(bus).isVisible());
+      assert.equal(await slider(bus).inputValue(), '100');
+    }
+    const geometry = await audio.evaluate(el => {
+      const rect = node => {
+        const { left, top, right, bottom } = node.getBoundingClientRect();
+        return { left, top, right, bottom };
+      };
+      const foot = el.closest('section').querySelector('.level0-menu__foot');
+      const clipped = [...el.querySelectorAll('input, span')].filter(node => {
+        const r = rect(node), group = rect(el);
+        return r.left < group.left || r.right > group.right || r.top < group.top || r.bottom > group.bottom ||
+          node.scrollWidth > node.clientWidth;
+      }).map(node => node.outerHTML);
+      return { audio: rect(el), footer: rect(foot), clipped };
+    });
+    for (const box of [geometry.audio, geometry.footer]) {
+      assert.ok(box.left >= 0 && box.top >= 0 && box.right <= width && box.bottom <= height, JSON.stringify(geometry));
+    }
+    assert.ok(geometry.audio.bottom <= geometry.footer.top, 'Overlapping pause controls: ' + JSON.stringify(geometry));
+    assert.deepEqual(geometry.clipped, []);
+    console.log(route, 'pause bounds (CSS px)', JSON.stringify(geometry));
+
+    const music = slider('music'), world = slider('worldFx');
+    const mix = () => page.evaluate(() => JSON.parse(localStorage.getItem('untagged-audio-mix')));
+    // Chromium range inputs advance one tenth of the track per PageUp, one step per arrow.
+    await music.press('Home');
+    for (let i = 0; i < 4; i++) await music.press('PageUp');
+    await world.press('End');
+    for (let i = 0; i < 2; i++) await world.press('PageDown');
+    for (let i = 0; i < 5; i++) await world.press('ArrowLeft');
+    assert.deepEqual(await mix(), { master: 1, music: .4, worldFx: .75 });
+    if (mixerProof) await captureC2('pause-sliders');
+    assert.ok(await world.evaluate(el => document.activeElement === el));
+    await page.keyboard.press('m');
+    const checkMute = async expected => {
+      assert.equal(await sound.getAttribute('aria-pressed'), String(expected));
+      assert.equal(await audio.evaluate(el => el.classList.contains('is-muted')), expected);
+    };
+    await checkMute(true);
+    if (mixerProof && retinaUK) await captureC2('pause-sliders-muted');
+    // Native thumb travel excludes its 10 CSS pixel diameter.
+    const track = await world.boundingBox();
+    const thumbX = percent => track.x + 5 + (track.width - 10) * percent / 100;
+    const y = track.y + track.height / 2;
+    await page.mouse.move(thumbX(75), y);
+    await page.mouse.down();
+    await page.mouse.move(thumbX(80), y, { steps: 4 });
+    await page.mouse.up();
+    assert.equal(await world.inputValue(), '80');
+    assert.deepEqual(await mix(), { master: 1, music: .4, worldFx: .8 });
+    await checkMute(false);
+    await music.press('End');
+    await world.press('End');
+    assert.deepEqual(await mix(), { master: 1, music: 1, worldFx: 1 });
+    await checkMute(false);
+    await page.keyboard.press('Escape');
+    await audio.waitFor({ state: 'detached' });
   }
   async function checkZoom(label, target) {
     const sample = await page.waitForFunction(expected => {
@@ -656,6 +757,13 @@ async function play(browser, route) {
     await waitTactical(() => window.__level0Scene.model.tactical.stance === 'walk');
     await pressSlot('1', 'umbrella', true);
     await waitTactical(() => window.__level0Scene.umbrella.visible);
+    if (c2Dir && retinaUK) {
+      await waitTactical(() => {
+        const s = window.__level0Scene;
+        return !s.audioFrame.underShelter && s.ambience.loops.get('rain-umbrella')?.level > 0;
+      });
+      await captureC2('umbrella-rain');
+    }
 
     await pressSlot('1', 'umbrella', false);
     await waitTactical(() => !window.__level0Scene.umbrella.visible);
@@ -1128,9 +1236,11 @@ async function play(browser, route) {
         lines[0].left >= body.left && lines[0].right <= body.right;
     });
     assert.ok(titleFits, 'REDACTED must fit on one visible line');
+    assert.equal(await page.getByTestId('level0-pause-audio').count(), 0, 'Mixer on opening title');
+    assert.equal(await page.locator('input[type="range"], [role="slider"]').count(), 0);
+    if (mixerProof && retinaUK) await captureC2('title-clean');
     if (finalProof && captureSet && (desktopEN || retinaUK)) await capture('menu');
     if (c1Dir || values['c1-boundaries']) {
-      assert.equal(await page.locator('input[type="range"], [role="slider"]').count(), 0);
       await checkOpenCafe();
       await captureC1('menu');
     }
@@ -1458,6 +1568,14 @@ async function play(browser, route) {
             model.warehouse.breakerBlackoutUntil > model.elapsed;
         });
         await checkCrouchFrame();
+        if (c2Dir && retinaUK) {
+          assert.ok(await page.evaluate(() => {
+            const s = window.__level0Scene;
+            return s.audioFrame.warehouseBlackout && s.ambience.loops.get('warehouse-chiller')?.level === 0;
+          }), 'Blackout must cut the running warehouse chiller');
+          await captureC2('warehouse-blackout');
+          assert.ok(await page.evaluate(() => window.__level0Scene.audioFrame.warehouseBlackout));
+        }
         await hold(800);
         await pressSlot('Shift', 'sneak', false);
         await walk(room.aisleBetweenRacks);
@@ -1673,6 +1791,8 @@ async function play(browser, route) {
     await checkScreenCopy('the ending');
     at('restart at the first consultation');
     await click('level0-ending-end');
+    await page.getByTestId('level0-start-menu').waitFor();
+    assert.equal(await page.getByTestId('level0-pause-audio').count(), 0, 'Mixer must stay hidden after End demo');
     await click('level0-restart-attempt-menu');
     await page.waitForFunction(() => window.__level0Scene?.model.operation.route === 'unentered' &&
       !window.__level0Scene.runtime.isMovementPaused());
@@ -1685,10 +1805,13 @@ async function play(browser, route) {
     assert.deepEqual(restored.player.position, baseline.player.position);
     assert.equal(restored.paranoia, baseline.paranoia);
     assert.ok(Math.abs(restored.worldClock.currentMinute - baseline.createdAtWorldMinute) < 1);
+    const routeSeconds = ((performance.now() - start) / 1000).toFixed(2);
+    await checkDistrictSamples();
+    await checkPauseAudio();
     await checkBounds();
     assert.deepEqual(errors, []);
     assert.deepEqual(await uiWatch.evaluate(watch => [...watch.issues]), []);
-    console.log(route, 'New Game to Restart (s)', ((performance.now() - start) / 1000).toFixed(2));
+    console.log(route, 'New Game to Restart (s)', routeSeconds);
     console.log(route, 'PASS', values.size, 'DPR', deviceScaleFactor, values.uk ? 'UK' : 'EN', '(0 console/page errors, old phone names, Japanese UI text or native titles)');
   } catch (error) {
     const state = await page.evaluate(() => {

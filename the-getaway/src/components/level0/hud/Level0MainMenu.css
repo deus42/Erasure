@@ -133,6 +133,130 @@
   color: var(--ui-text);
 }
 
+/* Pause-only mixer (Esc): three bare rows under the links, one hairline rule on the left. No card, no pills.
+   Hidden entirely on the opening title screen; the TSX renders nothing without an audio mix. */
+.level0-menu__audio {
+  --level0-slider-fill: var(--ui-amber);
+  --level0-slider-thumb: var(--ui-text);
+
+  display: grid;
+  gap: max(2px, calc(var(--hud-u) * 3));
+  width: min(100%, max(300px, calc(var(--hud-u) * 380)));
+  box-sizing: border-box;
+  margin-top: max(2px, calc(var(--hud-u) * 4));
+  padding-left: max(14px, calc(var(--hud-u) * 16));
+  border-left: 1px solid var(--ui-line);
+}
+
+.level0-menu__audio.is-muted {
+  --level0-slider-fill: var(--ui-muted);
+  --level0-slider-thumb: var(--ui-muted);
+}
+
+.level0-menu__audio-kicker {
+  margin-bottom: max(2px, calc(var(--hud-u) * 2));
+  color: var(--ui-muted);
+  font: 500 max(10px, calc(var(--hud-u) * 10)) / 1 var(--ui-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.level0-menu__level {
+  display: grid;
+  grid-template-columns: max(92px, calc(var(--hud-u) * 112)) minmax(0, 1fr) 4.5ch;
+  align-items: center;
+  column-gap: max(12px, calc(var(--hud-u) * 14));
+}
+
+.level0-menu__level-name {
+  overflow: hidden;
+  color: var(--ui-text-soft);
+  font: 400 max(12px, calc(var(--hud-u) * 13)) / 1.2 var(--ui-font);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.level0-menu__level-value {
+  color: var(--ui-text-soft);
+  font: 400 max(11px, calc(var(--hud-u) * 12)) / 1 var(--ui-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.level0-menu__audio.is-muted .level0-menu__level-name,
+.level0-menu__audio.is-muted .level0-menu__level-value {
+  color: var(--ui-muted);
+}
+
+/* Native range, restyled: 24px hit row, 2px hairline track, amber fill up to a 10px thumb. */
+.level0-menu__slider {
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  appearance: none;
+}
+
+.level0-menu__slider:focus {
+  outline: none;
+}
+
+.level0-menu__slider::-webkit-slider-runnable-track {
+  height: 2px;
+  border: 0;
+  background: linear-gradient(
+    90deg,
+    var(--level0-slider-fill) var(--level0-slider-pct, 0%),
+    var(--ui-line) var(--level0-slider-pct, 0%)
+  );
+}
+
+.level0-menu__slider::-moz-range-track {
+  height: 2px;
+  border: 0;
+  background: linear-gradient(
+    90deg,
+    var(--level0-slider-fill) var(--level0-slider-pct, 0%),
+    var(--ui-line) var(--level0-slider-pct, 0%)
+  );
+}
+
+.level0-menu__slider::-webkit-slider-thumb {
+  width: 10px;
+  height: 10px;
+  margin-top: -4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--level0-slider-thumb);
+  appearance: none;
+}
+
+.level0-menu__slider::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--level0-slider-thumb);
+}
+
+.level0-menu__slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-amber) 38%, transparent);
+}
+
+.level0-menu__slider:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ui-amber) 38%, transparent);
+}
+
+.level0-menu__level:focus-within .level0-menu__level-name {
+  color: var(--ui-text);
+}
+
+.level0-menu__audio.is-muted .level0-menu__level:focus-within .level0-menu__level-name {
+  color: var(--ui-text-soft);
+}
+
 .level0-menu__foot {
   display: flex;
   align-items: center;
@@ -204,6 +328,26 @@
       border-color 160ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
+  .level0-menu__slider::-webkit-slider-thumb {
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .level0-menu__slider::-moz-range-thumb {
+    transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .level0-menu__slider:hover::-webkit-slider-thumb {
+    transform: scale(1.2);
+  }
+
+  .level0-menu__slider:hover::-moz-range-thumb {
+    transform: scale(1.2);
+  }
+
+  .level0-menu__level:hover .level0-menu__level-name {
+    color: var(--ui-text);
+  }
+
   .level0-menu .level0-menu__sound:hover {
     border-color: var(--ui-line-strong);
     background: color-mix(in srgb, var(--ink-void) 56%, transparent);
@@ -215,6 +359,18 @@
   .level0-menu .level0-menu__link,
   .level0-menu .level0-menu__link:hover:not(:disabled),
   .level0-menu .level0-menu__link:active:not(:disabled) {
+    transform: none;
+  }
+
+  .level0-menu__slider::-webkit-slider-thumb,
+  .level0-menu__slider:hover::-webkit-slider-thumb {
+    transition: none;
+    transform: none;
+  }
+
+  .level0-menu__slider::-moz-range-thumb,
+  .level0-menu__slider:hover::-moz-range-thumb {
+    transition: none;
     transform: none;
   }
 }

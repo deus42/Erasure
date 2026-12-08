@@ -283,10 +283,191 @@ def encode(folder, name, channels, peak, loop=False):
     target.replace(OUTPUT / target.name)
 
 
+def stereo_strike(channels, at, pan, level, modes, attack=0.001):
+    """Excite damped resonances at a point between the two microphones."""
+    start = round(at * RATE)
+    gains = (level * sqrt(1 - pan), level * sqrt(pan))
+    count = min(len(channels[0]) - start, round(7 * max(decay for _, _, decay in modes) * RATE))
+    for i in range(count):
+        t = i / RATE
+        ring = sum(weight * sin(tau * hz * t) * exp(-t / decay) for hz, weight, decay in modes)
+        value = (1 - exp(-t / attack)) * ring
+        channels[0][start + i] += value * gains[0]
+        channels[1][start + i] += value * gains[1]
+
+
+def cafe_ambience():
+    rng = Random(1320)
+    left, right = silence(12.8), silence(12.8)
+    room, steam = NoiseBand(80, 600), NoiseBand(900, 2600)
+    for i in range(len(left)):
+        t = i / RATE
+        air = room.sample(rng.uniform(-1, 1)) * 0.42
+        hiss = steam.sample(rng.uniform(-1, 1)) * envelope(t - 7.3, 0.22, 0.65)
+        left[i] = air + 0.12 * hiss
+        right[i] = air * 0.83 + 0.24 * hiss
+
+    # Short overlapping vowel-shaped harmonic clusters, with no words or recorded voices.
+    for side, pitch, formant in ((0.24, 108, 510), (0.72, 153, 680), (0.50, 124, 420)):
+        at = rng.uniform(0, 0.5)
+        while at < 12.8:
+            hz = pitch * rng.uniform(0.90, 1.10)
+            weights = [0.09 / n + 0.32 * exp(-((n * hz - formant) / 160) ** 2)
+                       + 0.08 * exp(-((n * hz - 1120) / 220) ** 2) for n in range(1, 10)]
+            length = rng.uniform(0.17, 0.46)
+            start = round(at * RATE)
+            for i in range(min(round(length * RATE), len(left) - start)):
+                t = i / RATE
+                phase = tau * hz * t + 0.9 * sin(tau * 2.2 * t)
+                voice = sum(w * sin(n * phase) for n, w in enumerate(weights, 1))
+                value = 0.17 * sin(pi * t / length) ** 2 * voice
+                left[start + i] += value * sqrt(1 - side)
+                right[start + i] += value * sqrt(side)
+            at += length + rng.uniform(0.10, 0.76)
+    for at, level in ((2.18, 0.12), (2.31, 0.05), (5.92, 0.08), (10.4, 0.10)):
+        stereo_strike((left, right), at, rng.uniform(0.2, 0.8), level,
+                      ((1350, 1, 0.036), (2217, 0.28, 0.019)), 0.002)
+    return periodic_bed([left, right], 12)
+
+
+def cafe_shutter():
+    rng = Random(2211)
+    left, right = silence(2.3), silence(2.3)
+    friction = NoiseBand(240, 1600)
+    for i in range(round(1.74 * RATE)):
+        t = i / RATE
+        scrape = friction.sample(rng.uniform(-1, 1)) * sin(pi * t / 1.74) * 0.6
+        left[i], right[i] = scrape * 0.8, scrape
+    at = 0.012
+    while at < 1.72:
+        speed = sin(pi * at / 1.74)
+        hz = rng.uniform(190, 245)
+        stereo_strike((left, right), at, rng.uniform(0.3, 0.7), rng.uniform(0.15, 0.33),
+                      ((hz, 0.82, 0.026), (hz * 2.7, 0.62, 0.012), (1460, 0.20, 0.009)))
+        at += 1 / (9 + 19 * speed)
+    for at, pan, level in ((1.76, 0.47, 1.0), (1.824, 0.77, 0.16), (1.88, 0.25, 0.06)):
+        stereo_strike((left, right), at, pan, level,
+                      ((66, 1, 0.082), (142, 0.56, 0.050), (384, 0.33, 0.030)))
+    return [left, right]
+
+
+def warehouse_chiller():
+    rng = Random(50150)
+    left, right = silence(8.5), silence(8.5)
+    vents = NoiseBand(110, 710), NoiseBand(95, 690)
+    for i in range(len(left)):
+        t = i / RATE
+        phase = tau * 50 * t + 0.055 * sin(tau * t / 2)
+        motor = 0.43 * sin(phase) + 0.21 * sin(2 * phase) + 0.10 * sin(3 * phase)
+        ballast = 0.044 * sin(tau * 100 * t + 0.62)
+        fan = 0.75 + 0.13 * cos(tau * t / 4)
+        left[i] = motor + ballast + fan * vents[0].sample(rng.uniform(-1, 1))
+        right[i] = 0.90 * motor + 1.1 * ballast + fan * vents[1].sample(rng.uniform(-1, 1))
+    return periodic_bed([left, right], 8)
+
+
+def warehouse_power_up():
+    rng = Random(2850)
+    left, right = silence(1.9), silence(1.9)
+    vent = NoiseBand(120, 830)
+    for i in range(len(left)):
+        t = i / RATE
+        age = max(0, t - 0.18)
+        # Integrate the motor's exponential approach from 28 to 50 Hz.
+        phase = tau * (50 * age - 22 * 0.28 * (1 - exp(-age / 0.28)))
+        motor = (sin(phase) + 0.34 * sin(2 * phase)) * envelope(age, 0.30, 2.1)
+        fan = vent.sample(rng.uniform(-1, 1)) * envelope(age, 0.35, 1.8)
+        tail = min(1, (1.9 - t) / 0.45)
+        left[i], right[i] = (motor * 0.52 + fan) * tail, (motor * 0.58 + fan * 0.81) * tail
+    for at, level in ((0.005, 0.90), (0.029, 0.42), (0.12, 0.21), (0.21, 0.13), (0.37, 0.09)):
+        stereo_strike((left, right), at, 0.39, level, ((510, 1, 0.012), (1780, 0.48, 0.006)))
+    return [left, right]
+
+
+def rain_umbrella():
+    rng = Random(10405)
+    channels = [silence(10.6), silence(10.6)]
+    for density, level in ((39, 0.16), (7, 0.38)):
+        at = 0
+        while at < 10.6:
+            hz = rng.uniform(245, 565)
+            size = rng.uniform(0.42, 1)
+            stereo_strike(channels, at, rng.uniform(0.01, 0.99), level * size,
+                          ((hz, 1, 0.009 * size), (hz * 1.59, 0.60, 0.006),
+                           (hz * 3.64, 0.42, 0.003)), 0.00055)
+            at += rng.expovariate(density)
+    return periodic_bed(channels, 10, diffuse=True)
+
+
+def train_distant():
+    rng = Random(2330)
+    left, right = silence(7.5), silence(7.5)
+    wash = NoiseBand(90, 880)
+    for i in range(len(left)):
+        t = i / RATE
+        travel = t / 7.5
+        distance = sin(pi * travel) ** 2
+        pan = 0.12 + 0.76 * travel
+        # The traction pitch falls as the train passes the listener.
+        phase = tau * (120 * t - 1.8 * t * t)
+        rail = 0.20 * sin(phase) + 0.08 * sin(2 * phase) + 0.035 * sin(3 * phase)
+        bed = distance * (rail + 1.3 * wash.sample(rng.uniform(-1, 1)))
+        left[i], right[i] = bed * sqrt(1 - pan), bed * sqrt(pan)
+    at = 0.2
+    while at < 7.35:
+        for offset, strength in ((0, 0.50), (0.097, 0.36)):
+            t = at + offset
+            stereo_strike((left, right), t, 0.12 + 0.76 * t / 7.5,
+                          strength * sin(pi * t / 7.5) ** 2,
+                          ((79, 1, 0.047), (207, 0.65, 0.022), (417, 0.19, 0.012)))
+        at += 0.43 + 0.055 * at / 7.5
+    return [left, right]
+
+
+def paranoia_pulse():
+    track = silence(3.6 + 0.45)
+    for i in range(len(track)):
+        beat = (i / RATE) % 0.9
+        pressure = 0.1 * sin(tau * 40 * beat) * sin(pi * beat / 0.9) ** 2
+        value = pressure
+        for offset, amp in ((0.04, 1), (0.235, 0.58)):
+            t = max(0, beat - offset)
+            phase = tau * (48 * t + 14 * 0.045 * (1 - exp(-t / 0.045)))
+            value += amp * envelope(t, 0.008, 0.062) * (sin(phase) + 0.22 * sin(2 * phase))
+        track[i] = value
+    return periodic_bed([track], 3.6)
+
+
+def encode_c2(folder):
+    for name, synth, peak, loop in (
+        ("cafe-ambience", cafe_ambience, 0.28, True),
+        ("cafe-shutter", cafe_shutter, 0.44, False),
+        ("warehouse-chiller", warehouse_chiller, 0.26, True),
+        ("warehouse-power-up", warehouse_power_up, 0.42, False),
+        ("rain-umbrella", rain_umbrella, 0.30, True),
+        ("train-distant", train_distant, 0.38, False),
+        ("paranoia-pulse", paranoia_pulse, 0.42, True),
+    ):
+        channels = synth()
+        if loop:
+            # The crossfade wraps the sound itself. Give the MP3 filter bank a
+            # 2 ms smooth edge at digital zero on either side of the gapless cut.
+            edge = round(0.002 * RATE)
+            for i in range(edge):
+                weight = 0.5 - 0.5 * cos(pi * i / edge)
+                for channel in channels:
+                    channel[i] *= weight
+                    channel[-1 - i] *= weight
+        encode(folder, name, channels, peak, loop)
+
+
 def main():
     OUTPUT.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=OUTPUT) as tmp:
         folder = Path(tmp)
+        if "--c2" in sys.argv:
+            encode_c2(folder)
+            return
         if "--stamp" in sys.argv or "--warehouse" not in sys.argv:
             encode(folder, "paper-stamp", paper_stamp(), 0.46)
         if "--stamp" in sys.argv:
@@ -307,6 +488,7 @@ def main():
         encode(folder, "stage-chime", chime(), 0.26)
         encode(folder, "umbrella-open", umbrella_open(), 0.36)
         encode(folder, "token-clink", token_clink(), 0.42)
+        encode_c2(folder)
 
 
 if __name__ == "__main__":

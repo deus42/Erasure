@@ -67,6 +67,12 @@ import Level0HudIdentity from './hud/Level0HudIdentity';
 import Level0HudStatus, { Level0HudCameraLoop, Level0HudCarriedCase, Level0HudZone } from './hud/Level0HudStatus';
 import Level0HudTactical from './hud/Level0HudTactical';
 import Level0MainMenu, { type Level0MainMenuSave } from './hud/Level0MainMenu';
+import {
+  getLevel0AudioMix,
+  setLevel0AudioBusVolume,
+  type Level0AudioBus,
+  type Level0AudioMix,
+} from '../../game/feedback/audioCues';
 import Level0SafehouseScreen, { type Level0SafehouseHotspot, type Level0SafehouseResearchOption } from './hud/Level0SafehouseScreen';
 import Level0ReconciliationPanel from './hud/Level0ReconciliationPanel';
 import { getSafehouseChoices } from '../../game/level0/episode/hidzuOperationDialogue';
@@ -105,9 +111,14 @@ const announceMuted = (muted: boolean): void => {
   window.dispatchEvent(new CustomEvent<boolean>(LEVEL0_AUDIO_MUTE_EVENT, { detail: muted }));
 };
 
-const isTypingTarget = (target: EventTarget | null): boolean =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+const isTypingTarget = (target: EventTarget | null): boolean => {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT') return true;
+  if (target instanceof HTMLInputElement) {
+    return !['range', 'checkbox', 'radio', 'button'].includes(target.type);
+  }
+  return false;
+};
 
 // Street tactics go to the scene through one window event; the scene owns the rules and answers with the aim state.
 const sendTacticalCommand = (command: TacticalCommand): void => {
@@ -379,6 +390,7 @@ const Level0RuntimeShell = () => {
   const locale = useSelector((state: RootState) => state.settings.locale);
   const [entryState, setEntryState] = useState(readEntryState);
   const [menuOpen, setMenuOpen] = useState(true);
+  const [menuMode, setMenuMode] = useState<'title' | 'pause'>('title');
   // Read once per menu opening; openMenu persists the run before it opens.
   const menuSaves = useMemo(
     () => (menuOpen ? readMenuSaves(entryState) : null),
@@ -390,6 +402,7 @@ const Level0RuntimeShell = () => {
   const [characterOpen, setCharacterOpen] = useState(false);
   const [compactHud, setCompactHud] = useState(isCompactHud);
   const [muted, setMuted] = useState(readMuted);
+  const [audioMix, setAudioMix] = useState<Level0AudioMix>(getLevel0AudioMix);
   // Token aim lives in the scene; the shell mirrors it for the HUD and for Esc.
   const [aimingDistraction, setAimingDistraction] = useState(false);
   const newGameTriggerRef = useRef<HTMLButtonElement>(null);
@@ -480,6 +493,16 @@ const Level0RuntimeShell = () => {
   const openMenu = useCallback(() => {
     if (run) dispatch(acquireLevel0Pause('menu'));
     persistCurrentRun();
+    const isEnding = run ? level0EndingOf(run) !== null : false;
+    setMenuMode(run && !isEnding ? 'pause' : 'title');
+    setMenuOpen(true);
+  }, [dispatch, persistCurrentRun, run]);
+
+  // Returning from an ending screen restores the clean opening title view (zero pause sliders), keeping Continue available.
+  const openTitleMenu = useCallback(() => {
+    if (run) dispatch(acquireLevel0Pause('menu'));
+    persistCurrentRun();
+    setMenuMode('title');
     setMenuOpen(true);
   }, [dispatch, persistCurrentRun, run]);
 
@@ -555,11 +578,11 @@ const Level0RuntimeShell = () => {
       }
       dispatch(chooseHidzuOperation(choice));
       persistCurrentRun();
-      if (choice === 'end') openMenu();
+      if (choice === 'end') openTitleMenu();
     };
     window.addEventListener(OPERATION_CHOICE, handleChoice);
     return () => window.removeEventListener(OPERATION_CHOICE, handleChoice);
-  }, [beginOperation, dispatch, openMenu, persistCurrentRun]);
+  }, [beginOperation, dispatch, openTitleMenu, persistCurrentRun]);
 
   // Safehouse actions run on one click or key: the hotspot already shows the cost and arrival time.
   const restInSafehouse = useCallback(() => {
@@ -751,6 +774,21 @@ const Level0RuntimeShell = () => {
     });
   }, []);
 
+  const changeAudioVolume = useCallback((bus: Level0AudioBus, value: number) => {
+    setAudioMix(setLevel0AudioBusVolume(bus, value));
+    if (value > 0) {
+      setMuted((current) => {
+        if (!current) return current;
+        try {
+          window.localStorage.setItem(LEVEL0_AUDIO_MUTED_KEY, '0');
+        } catch {
+          // Storage can be blocked; the unmute still applies for this session.
+        }
+        return false;
+      });
+    }
+  }, []);
+
   useEffect(() => {
     const handleMuteKey = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() !== 'm' && event.code !== 'KeyM') return;
@@ -936,6 +974,7 @@ const Level0RuntimeShell = () => {
       run={run}
       sceneRevision={runtime.sceneRevision}
       menuPreview={menuPreview}
+      titleMenu={menuPreview && (!run || menuMode === 'title')}
       locale={locale}
       movementPaused={menuPreview || movementPaused}
       observationActive={!menuPreview && observationActive}
@@ -966,6 +1005,8 @@ const Level0RuntimeShell = () => {
           departureTime={departureMinute === null ? null : formatWorldTime(departureMinute)}
           retiredSave={entryState.incompatibleSave}
           muted={muted}
+          audioMix={run && menuMode === 'pause' ? audioMix : undefined}
+          onAudioVolumeChange={run && menuMode === 'pause' ? changeAudioVolume : undefined}
           newGameRef={newGameTriggerRef}
           onNewGame={startNewGame}
           onContinue={continueGame}
@@ -993,11 +1034,11 @@ const Level0RuntimeShell = () => {
       departureTime: endingDeparture === null ? null : formatWorldTime(endingDeparture),
       onRestart: restartOperationAttempt,
       onNewGame: startNewGame,
-      onMenu: openMenu,
-      // End demo goes to the main menu; Continue there reopens the quarter after validation (GDR-MIS-014).
+      onMenu: openTitleMenu,
+      // End demo goes to the clean title menu; Continue there reopens the quarter after validation (GDR-MIS-014).
       onEndDemo: () => {
         if (ending?.id === 'success') sendOperationChoice('explore');
-        openMenu();
+        openTitleMenu();
       },
       onStay: () => sendOperationChoice('explore'),
     };

@@ -11,6 +11,7 @@ export interface Level0GameCanvasProps {
   run: Level0RunState | null;
   sceneRevision?: number;
   menuPreview?: boolean;
+  titleMenu?: boolean;
   locale: 'en' | 'uk';
   movementPaused: boolean;
   observationActive: boolean;
@@ -25,6 +26,7 @@ const Level0GameCanvas = ({
   run,
   sceneRevision = 0,
   menuPreview = false,
+  titleMenu = !run,
   locale,
   movementPaused,
   observationActive,
@@ -43,7 +45,9 @@ const Level0GameCanvas = ({
 
   const latestRef = useRef({
     run,
+    sceneRevision,
     menuPreview,
+    titleMenu,
     locale,
     movementPaused,
     observationActive,
@@ -54,13 +58,13 @@ const Level0GameCanvas = ({
     onEpisodeCheckpoint,
   });
   useLayoutEffect(() => {
-    latestRef.current = { run, menuPreview, locale, movementPaused, observationActive, georgePresentationVisible,
+    latestRef.current = { run, sceneRevision, menuPreview, titleMenu, locale, movementPaused, observationActive, georgePresentationVisible,
       onSceneReady, onObservationToggle, onOperationInteraction, onEpisodeCheckpoint };
   });
   const sessionId = run?.hidzuEpisode ? run.sessionId : undefined;
   useLayoutEffect(() => {
-    sceneRef.current?.syncRun(latestRef.current.run, menuPreview);
-  }, [sessionId, sceneRevision, menuPreview]);
+    sceneRef.current?.syncRun(latestRef.current.run, menuPreview, sceneRevision, titleMenu);
+  }, [sessionId, sceneRevision, menuPreview, titleMenu]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -71,7 +75,9 @@ const Level0GameCanvas = ({
       onOperationInteraction: (anchor) => latestRef.current.onOperationInteraction(anchor),
       onEpisodeCheckpoint: (episode) => latestRef.current.onEpisodeCheckpoint(episode),
       getRun: () => mounted ? latestRef.current.run : null,
+      getSceneRevision: () => latestRef.current.sceneRevision,
       isMenuPreview: () => latestRef.current.menuPreview,
+      isTitleMenu: () => latestRef.current.titleMenu,
       getLocale: () => latestRef.current.locale,
       onSceneReady: (ready) => {
         if (mounted) {
