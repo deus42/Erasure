@@ -118,7 +118,8 @@ export type SafehouseActionId =
 
 export type Level0GroundingActionId =
   | 'grounding.transit-road-vending-coffee'
-  | 'grounding.market-ring-shrine';
+  | 'grounding.market-ring-shrine'
+  | 'grounding.cafe-terrace-pause';
 
 // Attempt recovery ledger (GET-214): grounding one-use and the single
 // difficult-escape relief. George threshold history lives in

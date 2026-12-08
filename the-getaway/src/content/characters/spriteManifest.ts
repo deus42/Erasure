@@ -33,6 +33,9 @@ export const UNTAGGED_CAST_MANIFEST = {
     ban: castSheet('ban', 2),
     naila: castSheet('naila', 2),
     commuter: castSheet('commuter', 2),
+    cafeGuest: castSheet('cafe-guest', 2),
+    passerbyA: castSheet('passerby-a', 3),
+    passerbyB: castSheet('passerby-b', 3),
   },
 } as const;
 

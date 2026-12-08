@@ -35,10 +35,10 @@ The clock holds at **20:30** until you accept Lira’s job, then runs at **10×*
 
 | Time | What changes |
 | --- | --- |
-| **20:30** | Lira, Ban, Naila, café, stop queue, and safehouse open. Lira’s briefing and each first contact talk cost `15 min` (`+10` Paranoia if directly observed). |
+| **20:30** | Lira, Ban, Naila, the corner café (lit window, steam, seated guest), walking locals under umbrellas, stop queue, and the lit safehouse entrance door left of the vending machine are open. Lira’s briefing and each first contact talk cost `15 min` (`+10` Paranoia if directly observed). |
 | **21:00** | Delivery gate, service hatch, and street camera terminal open. Signing in as Ban costs `10 min` while `Clear`; his pass holds across empty-handed crossings until you leave restricted ground with the box, or step off restricted ground after `22:00`. |
-| **21:30** | Ban leaves (an already learned protocol still works). |
-| **22:00** | Curfew starts. Naila, public gate, and stop queue close; the corner café dims. The unarmed patrol drone **Needle** begins patrolling. Being outside the safehouse at `22:00` adds `+10` Paranoia. Service hatch and street terminal stay open. |
+| **21:30** | Ban walks off the street (deferred while mid-conversation; an already learned protocol still works). Walking locals begin clearing off-frame at `21:45`; the seated café guest walks off at `21:50`. |
+| **22:00** | Curfew starts. Naila and the transit-stop commuter walk off; the public gate and stop queue close; the corner café lowers physical shutters and goes dark (while the safehouse doorway stays warmly lit). The unarmed patrol drone **Needle** begins patrolling. Being outside the safehouse at `22:00` adds `+10` Paranoia. Service hatch and street terminal stay open. |
 | **23:30** | Last-train announcement plays. |
 | **24:00** | Ledger closes and the evening resolves. |
 
@@ -71,7 +71,7 @@ Starting abilities (all **fragile**, lock at `Tense` `35+`): **Read People**, **
 | `100` | **Breakdown · Зрив** | Plays the Breakdown ending. |
 
 - **Safehouse Rest:** `20 min` while `Clear` and unobserved, relieves up to `30` Paranoia (disabled at `0` Paranoia or if crossing `24:00`).
-- **Street grounding (once each per attempt):** Vending coffee and shrine each cost `10 min` and relieve up to `20` Paranoia.
+- **Street grounding (once each per attempt):** Vending coffee and shrine each cost `10 min` and relieve up to `20` Paranoia; **Café terrace pause** (in-world, no modal dialogue) costs `5 min` and relieves up to `5` Paranoia while `Clear` and unobserved before `21:55` (`Shift` cover at the terrace tables stays available before and after `22:00`).
 
 ## Endings and replay
 

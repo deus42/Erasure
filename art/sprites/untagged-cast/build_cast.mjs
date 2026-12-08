@@ -10,6 +10,7 @@ const publicDir = path.join(root, 'the-getaway/public');
 const output = path.join(publicDir, 'characters/untagged-cast');
 const review = path.join(root, 'output/review/2026-11-29-cast');
 const heroReview = path.join(root, 'output/review/2026-12-06-slice-b1');
+const c1Review = path.join(root, 'output/review/2026-12-08-slice-c1');
 const { chromium } = createRequire(path.join(root, 'the-getaway/package.json'))('playwright');
 
 // Native columns, in output order SW / SE / NW / NE.
@@ -68,6 +69,21 @@ const recipes = {
   ban: { poses: [[1, 0, 3, 2], [flip(0), 0, 3, flip(3)]] },
   naila: { poses: [[1, 0, 3, 2], [1, 0, 3, 2]] },
   commuter: { poses: [[flip(0), 0, 2, flip(2)], [flip(0), 0, 2, flip(2)]] },
+  'cafe-guest': {
+    height: 168,
+    rowCuts: [389],
+    poses: [[1, 0, 2, flip(2)], [1, 0, 3, flip(3)]],
+  },
+  'passerby-a': {
+    height: 236,
+    rowCuts: [351, 680],
+    poses: [[1, 0, 2, flip(2)], [flip(0), 0, 2, flip(2)], [1, flip(1), 2, flip(2)]],
+  },
+  'passerby-b': {
+    height: 234,
+    rowCuts: [350, 681],
+    poses: [[flip(0), 0, 2, flip(2)], [flip(1), 1, 2, flip(2)], [1, flip(1), 2, flip(2)]],
+  },
 };
 const cell = 256, height = 212, foot = { x: 128, y: 242 };
 const png = url => Buffer.from(url.split(',')[1], 'base64');
@@ -85,8 +101,9 @@ async function buildAtlas({ name, url, recipe, actionUrl, actions, crouchUrl, cr
   }
   // The three-row drawings slightly overlap an even grid. Cut in the measured gutters.
   const rowEdges = [0, ...(recipe.rowCuts ?? [Math.round(source.height / 2)]), source.height];
+  const rowHeight = recipe.height ?? height;
   const rows = recipe.poses.map((columns, i) => ({
-    source, columns, height, y: rowEdges[i], end: rowEdges[i + 1],
+    source, columns, height: rowHeight, y: rowEdges[i], end: rowEdges[i + 1],
   }));
   if (actionUrl) {
     const sheet = await createImageBitmap(await (await fetch(actionUrl)).blob());
@@ -428,10 +445,10 @@ async function buildAtlas({ name, url, recipe, actionUrl, actions, crouchUrl, cr
   return { url: packed, verifiedFrames, heights: rows.map(row => row.height) };
 }
 
-async function makeReview({ sprites, plate, cell }) {
+async function makeReview({ sprites, plate, cell, tileW = 154, tileH = 236, cropY = 18 }) {
   const bitmap = async url => createImageBitmap(await (await fetch(url)).blob());
   const street = await bitmap(plate);
-  const gutter = 100, tileW = 154, tileH = 236, header = 58;
+  const gutter = 108, header = 58;
   const rows = sprites.reduce((total, a) => total + a.rows, 0);
   const sheet = document.createElement('canvas');
   sheet.width = gutter + tileW * 8;
@@ -471,7 +488,7 @@ async function makeReview({ sprites, plate, cell }) {
             }
           }
         }
-        ctx.drawImage(img, (col % 4) * cell + (cell - tileW) / 2, row * cell + 18,
+        ctx.drawImage(img, (col % 4) * cell + (cell - tileW) / 2, row * cell + cropY,
           tileW, tileH, x, y, tileW, tileH);
       }
     }
@@ -483,9 +500,12 @@ const browser = await chromium.launch({ channel: 'chromium' });
 try {
   const page = await browser.newPage();
   const heroOnly = process.argv.includes('--hero-only');
+  const c1Only = process.argv.includes('--c1-only');
+  const c1Names = new Set(['cafe-guest', 'passerby-a', 'passerby-b']);
   const sprites = [];
   for (const [name, recipe] of Object.entries(recipes)) {
     if (heroOnly && name !== 'hero') continue;
+    if (c1Only && !c1Names.has(name) && name !== 'commuter') continue;
     const url = await dataUrl(path.join(source, name + '-sheet-raw.jpg'), 'image/jpeg');
     const actionUrl = name === 'hero' ? await dataUrl(path.join(source, 'hero-actions-sheet-raw.jpg'), 'image/jpeg') : null;
     const crouchUrl = name === 'hero' ? await dataUrl(path.join(source, 'hero-crouch-walk-raw.jpg'), 'image/jpeg') : null;
@@ -502,14 +522,27 @@ try {
   }
   const plate = await dataUrl(path.join(publicDir, 'environment/august/2x/world.png'), 'image/png');
   await mkdir(output, { recursive: true });
-  for (const sprite of sprites) await writeFile(path.join(output, sprite.name + '.png'), png(sprite.url));
-  const heroSheet = await page.evaluate(makeReview, { sprites: sprites.filter(sprite => sprite.name === 'hero'), plate, cell });
-  await mkdir(heroReview, { recursive: true });
-  await writeFile(path.join(heroReview, 'hero-cast-check.png'), png(heroSheet));
-  if (!heroOnly) {
-    const sheet = await page.evaluate(makeReview, { sprites, plate, cell });
-    await mkdir(review, { recursive: true });
-    await writeFile(path.join(review, 'cast-sheet.png'), png(sheet));
+  for (const sprite of sprites) {
+    if (c1Only && !c1Names.has(sprite.name)) continue;
+    await writeFile(path.join(output, sprite.name + '.png'), png(sprite.url));
+  }
+  const c1Sprites = sprites.filter(sprite => c1Names.has(sprite.name) || sprite.name === 'commuter');
+  if (c1Sprites.some(sprite => c1Names.has(sprite.name))) {
+    const c1Sheet = await page.evaluate(makeReview, {
+      sprites: c1Sprites, plate, cell, tileW: 204, tileH: 250, cropY: 3,
+    });
+    await mkdir(c1Review, { recursive: true });
+    await writeFile(path.join(c1Review, 'c1-art-check.png'), png(c1Sheet));
+  }
+  if (!c1Only) {
+    const heroSheet = await page.evaluate(makeReview, { sprites: sprites.filter(sprite => sprite.name === 'hero'), plate, cell });
+    await mkdir(heroReview, { recursive: true });
+    await writeFile(path.join(heroReview, 'hero-cast-check.png'), png(heroSheet));
+    if (!heroOnly) {
+      const sheet = await page.evaluate(makeReview, { sprites, plate, cell });
+      await mkdir(review, { recursive: true });
+      await writeFile(path.join(review, 'cast-sheet.png'), png(sheet));
+    }
   }
 } finally {
   await browser.close();

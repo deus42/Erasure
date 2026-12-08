@@ -9,7 +9,13 @@ const bx = axisY.x - origin.x, by = axisY.y - origin.y;
 const determinant = ax * by - ay * bx;
 
 export function toPlate(point: WorldPoint): WorldPoint {
-  return { x: origin.x + ax * point.x + bx * point.y, y: origin.y + ay * point.x + by * point.y };
+  return toPlateInto(point, { x: 0, y: 0 });
+}
+
+export function toPlateInto(point: WorldPoint, out: WorldPoint): WorldPoint {
+  out.x = origin.x + ax * point.x + bx * point.y;
+  out.y = origin.y + ay * point.x + by * point.y;
+  return out;
 }
 
 export function fromPlate(x: number, y: number): WorldPoint {
@@ -51,10 +57,21 @@ export const AUGUST_FOOTPRINTS = [
   region('corner-building', [1313,566],[1586,400],[1586,910],[1300,759],[1277,701]),
 ];
 
+export const SAFEHOUSE_DOOR_ORIGIN = { x: 240, y: 260 } as const;
+export const SAFEHOUSE_DOOR_PIN = { x: 373, y: 398 } as const;
+export const SAFEHOUSE_DOOR_LABEL = { x: 372, y: 334 } as const;
+export const SAFEHOUSE_INTERCOM_PIN = { x: 353, y: 382 } as const;
+export const SAFEHOUSE_THRESHOLD = { x: 362, y: 462 } as const;
+
+export const CAFE_SHUTTER_ORIGIN = { x: 490, y: 250 } as const;
+export const CAFE_GUEST_SEAT = { x: 592, y: 525 } as const;
+export const CAFE_STEAM_PINS = [{ x: 608, y: 486 }, { x: 702, y: 448 }] as const;
+
 export const AUGUST_ANCHORS = {
-  safehouse: fromPlate(564,553), lira: fromPlate(668,538),
+  terrace: fromPlate(724,474),
+  safehouse: fromPlate(358,464), lira: fromPlate(668,538),
   naila: fromPlate(456,812), brant: fromPlate(824,464),
-  coffee: fromPlate(411,485), shrine: fromPlate(904,287),
+  coffee: fromPlate(428,500), shrine: fromPlate(904,287),
   blend: fromPlate(454,844), gate: fromPlate(1171,358),
   camera: fromPlate(1020,307), cache: fromPlate(1095,253),
 };

@@ -1,3 +1,4 @@
+import { LEVEL0_DIALOGUE_COPY } from '../../content/levels/level0/dialogueCopy';
 import type {
   Level0AbilityId,
   Level0GateId,
@@ -138,6 +139,7 @@ const SOURCE_COPY: Record<string, Level0LocalizedCopy> = {
   'drone.verification': { en: "Needle’s ID check", uk: "Перевірка особи від Needle" },
   'interception.identity_gate': { en: "Stopped at the ID checkpoint", uk: "Зупинили на пункті перевірки особи" },
   'grounding.transit-road-vending-coffee': { en: "Coffee from the machine on Transit Road", uk: "Кава з автомата на Транзитній дорозі" },
+  'grounding.cafe-terrace-pause': LEVEL0_DIALOGUE_COPY['terrace.source'],
   'grounding.market-ring-shrine': { en: "The shrine where Market Ring meets the crossing", uk: "Святилище там, де Ринкове кільце виходить до переходу" },
   'relief.difficult_escape': { en: "Lost the search after a close escape", uk: "Ледве втік і збив пошук зі сліду" },
 };

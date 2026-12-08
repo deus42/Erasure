@@ -2,7 +2,7 @@ import { STREET_DOORS, STREET_RETURNS, WAREHOUSE_ANCHORS } from './warehouseGeom
 import { AUGUST_ANCHORS, AUGUST_HIDES, AUGUST_POST } from './augustGeometry';
 import { createNextState } from '@reduxjs/toolkit';
 import { EVENING_COST, level0Available, level0ContactPassed } from './eveningTimetable';
-import { applyLevel0GroundingAction, applyLevel0DifficultEscapeRelief } from '../city/grounding';
+import { applyLevel0GroundingAction, applyLevel0DifficultEscapeRelief, groundingOpenAt, LEVEL0_GROUNDING_ACTIONS } from '../city/grounding';
 import { createHidzuNetwork, isHidzuRestrictedPoint, type HidzuNetwork } from './hidzuNetwork';
 import type { Level0RunState } from '../runtime/types';
 import type { Level0AbilityId, Level0GateId, Level0ParanoiaTier } from '../rpg/types';
@@ -116,6 +116,11 @@ export function operationAnchorPresent(id: string, run: Level0RunState): boolean
   if (ep?.zone === 'warehouse') return id in indoorAnchors || id === 'patrol' || id === 'hero';
   if (id in indoorAnchors) return false;
   const minute = run.worldClock.currentMinute;
+  if (id === 'terrace') {
+    const action = LEVEL0_GROUNDING_ACTIONS['grounding.cafe-terrace-pause'];
+    return !run.worldClock.curfewActive && groundingOpenAt(action, minute) &&
+      !run.recovery.usedGroundingActionIds.includes(action.actionId);
+  }
   if (id === 'warehouse_public') return Boolean(ep?.operation.departed && ep.operation.publicAuthorized);
   if (id === 'warehouse_service') return Boolean(ep?.operation.departed && level0ContactPassed(run, 'naila') && level0Available('route.service_gap', minute));
   if (id === 'brant' || id === 'naila') {
@@ -239,6 +244,21 @@ export function interactOperation(run:Level0RunState,requested?:OperationAnchor)
   }
   const p=ep.position;
   const target = nearestOperationAnchor(run, p, requested);
+  if (target === 'terrace' || requested === 'terrace') {
+    if (ep.zone !== 'street' || !operationNear(p, OPERATION_ANCHORS.terrace, operationInteractionRadius('terrace'))) return run;
+    const result = operationClear(run) ? applyLevel0GroundingAction(run, 'grounding.cafe-terrace-pause') : null;
+    const next = result?.run ?? run;
+    let feedback = 'terrace.watched';
+    let events = op.events;
+    if (result?.applied) {
+      feedback = 'terrace.applied';
+      events = [...events, { id: 'grounding.cafe_terrace', minute: next.worldClock.currentMinute,
+        detail: 'Five-minute pause at the café terrace' }];
+    } else if (result) {
+      feedback = result.blockedReasonId === 'grounding.blocked.used' ? 'terrace.used' : 'terrace.closed';
+    }
+    return { ...next, hidzuEpisode: { ...ep, feedback, operation: { ...op, events, revision: op.revision + 1 } } };
+  }
   if (target && isWarehouseDoor(target)) return syncOperation(run, transitionEpisodeZone(ep, target));
   if (target === 'cache' || target === 'breaker' || target === 'camera' || target === 'manifest') return activateDevice(run, target);
   if (target) return setOperationNode(run, target);

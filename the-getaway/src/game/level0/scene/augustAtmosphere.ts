@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { AUGUST_PLATE } from '../episode/augustGeometry';
+import { AUGUST_PLATE, CAFE_STEAM_PINS, SAFEHOUSE_THRESHOLD } from '../episode/augustGeometry';
 import type { WorldPoint } from '../layout/types';
 import { softLight } from './augustScenery';
 
@@ -15,15 +15,17 @@ const AMBER = 0xffad61;
 const CRIMSON = 0xff4033;
 const WEATHER_DEPTH = 2400;
 
-export function actorLightTint(foot: WorldPoint): number {
-  const proximity = (light: WorldPoint, radius: number) => {
-    const dx = foot.x - light.x, dy = foot.y - light.y;
-    return Math.max(0, 1 - (dx * dx + dy * dy) / (radius * radius));
-  };
-  const warm = Math.max(proximity(CAFE, 240),
-    proximity({ x: CORNER_LAMP.x, y: CORNER_LAMP.footY }, 110),
-    proximity({ x: CROSSING_LAMP.x, y: CROSSING_LAMP.footY }, 110));
-  const red = proximity({ x: GATE_BEACON.x, y: GATE_BEACON.footY }, 130);
+function lightProximity(foot: WorldPoint, x: number, y: number, radius: number): number {
+  const dx = foot.x - x, dy = foot.y - y;
+  return Math.max(0, 1 - (dx * dx + dy * dy) / (radius * radius));
+}
+
+export function actorLightTint(foot: WorldPoint, cafeLevel = 1): number {
+  const warm = Math.max(lightProximity(foot, CAFE.x, CAFE.y, 240) * cafeLevel,
+    lightProximity(foot, SAFEHOUSE_THRESHOLD.x, SAFEHOUSE_THRESHOLD.y, 85),
+    lightProximity(foot, CORNER_LAMP.x, CORNER_LAMP.footY, 110),
+    lightProximity(foot, CROSSING_LAMP.x, CROSSING_LAMP.footY, 110));
+  const red = lightProximity(foot, GATE_BEACON.x, GATE_BEACON.footY, 130);
   // Multiplicative tint. Local lamps warm the slate shadows without lifting black.
   const r = Math.round(225 + 26 * warm + 22 * red);
   const g = Math.round(233 + 7 * warm - 12 * red);
@@ -110,17 +112,19 @@ export function createAugustAtmosphere(scene: Phaser.Scene, reducedMotion: boole
   const rain = reducedMotion ? [] : [rainLayer(scene, false), rainLayer(scene, true)];
   const ripples = reducedMotion ? [] : PUDDLES.map(([x, y]) =>
     scene.add.ellipse(x, y, 22, 7).setStrokeStyle(.9, 0xbacecf).setDepth(-1.5));
-  const footsteps = reducedMotion ? [] : Array.from({ length: 14 }, () => ({
+  const footsteps = reducedMotion ? [] : Array.from({ length: 24 }, () => ({
     ring: scene.add.ellipse(0, 0, 20, 6.5).setStrokeStyle(.9, 0xc4d8dc).setDepth(-1.4).setVisible(false),
     start: 0, quiet: false,
   }));
+  const steam = reducedMotion ? [] : Array.from({ length: 8 }, (_, i) => {
+    const pin = CAFE_STEAM_PINS[i % CAFE_STEAM_PINS.length];
+    return glow(pin.x, pin.y, 6, 12, 0xffe6c6, 0, 505);
+  });
   let nextFootstep = 0;
   return {
     reset() {
       for (const step of footsteps) step.ring.setVisible(false);
       nextFootstep = 0;
-      cafeDimmed = false;
-      cafeLevel = dimFrom = 1;
     },
     spawnFootRipple(x: number, y: number, quiet: boolean) {
       if (reducedMotion) return;
@@ -130,20 +134,27 @@ export function createAugustAtmosphere(scene: Phaser.Scene, reducedMotion: boole
       step.start = scene.time.now;
       step.ring.setPosition(x, y).setScale(.15).setAlpha(quiet ? .13 : .24).setVisible(true);
     },
+    getCafeLevel(): number { return cafeLevel; },
+    snapCurfewCafeDim(active: boolean) {
+      cafeDimmed = active;
+      cafeLevel = dimFrom = active ? 0 : 1;
+      dimAt = scene.time.now;
+    },
     setCurfewCafeDim(active: boolean) {
       if (cafeDimmed === active) return;
       cafeDimmed = active;
+      if (reducedMotion) cafeLevel = active ? 0 : 1;
       dimFrom = cafeLevel;
       dimAt = scene.time.now;
     },
     update(time: number, curfew: boolean) {
       const t = reducedMotion ? 1 : Math.min(1, (time - dimAt) / 650);
-      cafeLevel = Phaser.Math.Linear(dimFrom, cafeDimmed ? .65 : 1, t * t * (3 - 2 * t));
+      cafeLevel = Phaser.Math.Linear(dimFrom, cafeDimmed ? 0 : 1, t * t * (3 - 2 * t));
       awning.setAlpha(.12 * cafeLevel);
       for (let i = 0; i < puddleLights.length; i++) {
         const breath = reducedMotion ? 1 : 1 + .12 * Math.sin(time / 1600 + i);
         const dim = i < cafeSpills.length ? cafeLevel : 1;
-        puddleLights[i].setAlpha(Phaser.Math.Clamp(puddleAlphas[i] * dim * breath, .14, .28));
+        puddleLights[i].setAlpha(Phaser.Math.Clamp(puddleAlphas[i] * breath, .14, .28) * dim);
       }
       const pulse = reducedMotion ? .5 : .5 + .5 * Math.sin(time / 1060);
       night.setAlpha(curfew ? .17 : 0);
@@ -151,6 +162,13 @@ export function createAugustAtmosphere(scene: Phaser.Scene, reducedMotion: boole
       bulb.setAlpha(.82 + .14 * pulse);
       sheen.setAlpha((curfew ? .87 : .70) + .09 * pulse);
       if (reducedMotion) return;
+      for (let i = 0; i < steam.length; i++) {
+        const pin = CAFE_STEAM_PINS[i % CAFE_STEAM_PINS.length];
+        const rise = (time / (1900 + i % 2 * 260) + i * .137) % 1;
+        const wisp = steam[i].setVisible(cafeLevel > 0);
+        if (wisp.visible) wisp.setPosition(pin.x + 3 * rise * Math.sin(rise * 5 + i), pin.y - 17 * rise)
+          .setDisplaySize(3 + 5 * rise, 6 + 8 * rise).setAlpha(.13 * Math.sin(Math.PI * rise) * cafeLevel);
+      }
       const flicker = Math.sin(time / 813) * Math.sin(time / 369);
       alley.setAlpha(.205 - .055 * Math.max(0, flicker) ** 8);
       for (let i = 0; i < rain.length; i++) {

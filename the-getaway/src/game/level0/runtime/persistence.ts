@@ -482,6 +482,7 @@ const isCompletion = (value: unknown): boolean =>
 const GROUNDING_ACTION_IDS = [
   'grounding.transit-road-vending-coffee',
   'grounding.market-ring-shrine',
+  'grounding.cafe-terrace-pause',
 ] as const;
 
 const isAttemptRecovery = (value: unknown): boolean =>

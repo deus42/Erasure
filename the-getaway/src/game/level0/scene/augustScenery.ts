@@ -1,47 +1,74 @@
 import { STREET_DOORS } from '../episode/warehouseGeometry';
 import Phaser from 'phaser';
-import { AUGUST_ANCHORS, AUGUST_OCCLUDERS, type AugustOccluder, AUGUST_POST, toPlate } from '../episode/augustGeometry';
+import { AUGUST_ANCHORS, AUGUST_OCCLUDERS, type AugustOccluder, AUGUST_POST, SAFEHOUSE_DOOR_PIN, SAFEHOUSE_INTERCOM_PIN, SAFEHOUSE_THRESHOLD, toPlate } from '../episode/augustGeometry';
 import { LOGISTICS_CAMERAS, logisticsCameraPoses } from '../episode/hidzuNetwork';
 import type { HidzuEpisodeState } from '../episode/hidzuEpisode';
 import type { WorldPoint } from '../layout/types';
 import { isPointInPolygon } from '../layout/validator';
 
+interface CurfewOverlay { image: HTMLImageElement; x: number; y: number; density: number }
+
 export function createAugustOccluders(scene: Phaser.Scene, source: HTMLImageElement, density: number,
-  outlines: readonly AugustOccluder[] = AUGUST_OCCLUDERS, zone = 'august') {
+  outlines: readonly AugustOccluder[] = AUGUST_OCCLUDERS, zone = 'august', overlay?: CurfewOverlay) {
   return outlines.map(({ id, pixels, base }) => {
     const left = Math.min(...pixels.map(p => p.x)), right = Math.max(...pixels.map(p => p.x));
     const top = Math.min(...pixels.map(p => p.y)), bottom = Math.max(...pixels.map(p => p.y));
     const key = zone + ':cutout:' + id;
-    const texture = scene.textures.createCanvas(key, (right - left) * density, (bottom - top) * density)!;
-    const ctx = texture.context;
-    ctx.scale(density, density);
-    ctx.translate(-left, -top);
-    ctx.beginPath();
-    pixels.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
-    ctx.closePath();
-    ctx.clip();
-    ctx.drawImage(source, 0, 0, source.width / density, source.height / density);
-    texture.refresh();
-
     const baseline = (x: number) => Phaser.Math.Linear(base[0].y, base[1].y,
       Phaser.Math.Clamp((x - base[0].x) / (base[1].x - base[0].x), 0, 1));
-    // Sloping facades need different depths at their two ends. Adjacent
-    // frames share one clipped texture and are ordered by projected foot Y.
-    const strips: Phaser.GameObjects.Image[] = [];
-    for (let x = left; x < right; x += 16) {
-      const width = Math.min(16, right - x);
-      texture.add(x, 0, (x - left) * density, 0, width * density, (bottom - top) * density);
-      strips.push(scene.add.image(x, top, key, x).setOrigin(0).setScale(1 / density).setDepth(baseline(x + width / 2)));
+    function strips(textureKey: string, curfew?: CurfewOverlay) {
+      const texture = scene.textures.createCanvas(textureKey, (right - left) * density, (bottom - top) * density)!;
+      const ctx = texture.context;
+      ctx.scale(density, density);
+      ctx.translate(-left, -top);
+      ctx.beginPath();
+      pixels.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(source, 0, 0, source.width / density, source.height / density);
+      if (curfew) ctx.drawImage(curfew.image, curfew.x, curfew.y,
+        curfew.image.width / curfew.density, curfew.image.height / curfew.density);
+      texture.refresh();
+
+      const images: Phaser.GameObjects.Image[] = [];
+      for (let x = left; x < right; x += 16) {
+        const width = Math.min(16, right - x);
+        texture.add(x, 0, (x - left) * density, 0, width * density, (bottom - top) * density);
+        images.push(scene.add.image(x, top, textureKey, x).setOrigin(0).setScale(1 / density)
+          .setDepth(baseline(x + width / 2)).setAlpha(curfew ? 0 : 1));
+      }
+      return images;
     }
+    const open = strips(key);
+    const closed = overlay && left < overlay.x + overlay.image.width / overlay.density &&
+      right > overlay.x && top < overlay.y + overlay.image.height / overlay.density && bottom > overlay.y
+      ? strips(key + ':curfew', overlay) : null;
+    const probe = { x: 0, y: 0 };
+    let curfewAlpha = 0;
     return {
+      setCurfewAlpha(alpha: number) { curfewAlpha = alpha; },
       update(foot: WorldPoint, height: number) {
-        const behind = foot.x >= left && foot.x <= right && foot.y <= baseline(foot.x) &&
-          [0, .25, .5, .75, 1].some(fraction => isPointInPolygon({ x: foot.x, y: foot.y - height * fraction }, pixels));
-        for (const strip of strips) strip.setAlpha(behind ? .28 : 1);
+        let opacity = 1;
+        if (foot.x >= left && foot.x <= right && foot.y <= baseline(foot.x)) {
+          probe.x = foot.x;
+          for (let i = 0; i <= 4; i++) {
+            probe.y = foot.y - height * i / 4;
+            if (isPointInPolygon(probe, pixels)) { opacity = .28; break; }
+          }
+        }
+        // Source-over compensation keeps the hero reveal constant throughout the crossfade.
+        const front = closed ? opacity * curfewAlpha : 0;
+        const back = front === 1 ? 0 : (opacity - front) / (1 - front);
+        for (const strip of open) strip.setAlpha(back);
+        if (closed) for (const strip of closed) strip.setAlpha(front);
       },
       dispose() {
-        for (const strip of strips) strip.destroy();
+        for (const strip of open) strip.destroy();
         scene.textures.remove(key);
+        if (closed) {
+          for (const strip of closed) strip.destroy();
+          scene.textures.remove(key + ':curfew');
+        }
       },
     };
   });
@@ -141,6 +168,9 @@ export function createAugustDevices(scene: Phaser.Scene) {
     contactShadow(scene, false).setDisplaySize(width, height).setPosition(p.x, p.y).setDepth(p.y - .1);
   const led = (pin: WorldPoint, size: number, depth: number) =>
     softLight(scene, pin.x, pin.y, size, size, 0xffffff, .7, depth + .02);
+  softLight(scene, SAFEHOUSE_DOOR_PIN.x, SAFEHOUSE_DOOR_PIN.y - 8, 38, 56, 0xffc278, .22, 450);
+  softLight(scene, SAFEHOUSE_THRESHOLD.x, SAFEHOUSE_THRESHOLD.y, 56, 18, 0xffb86b, .22, -2);
+  softLight(scene, SAFEHOUSE_INTERCOM_PIN.x, SAFEHOUSE_INTERCOM_PIN.y, 5, 5, 0x78e8ea, .78, 452);
   shadow(terminal, 26, 7);
   prop('terminal', terminal);
   const screen = led(terminalScreen, 8, terminal.y).setDisplaySize(8, 6).setAngle(18);

@@ -84,7 +84,19 @@ const level0RuntimeSlice = createSlice({
       state.feedbackId = 'operation.intro';
     },
     interactHidzuOperation: (state, action: PayloadAction<OperationAnchor | undefined>) => {
-      if (state.run) state.run = interactOperation(state.run, action.payload);
+      if (!state.run) return;
+      const priorFeedback = state.run.hidzuEpisode?.feedback;
+      const priorRevision = state.run.hidzuEpisode?.operation.revision;
+      state.run = interactOperation(state.run, action.payload);
+      const nextFeedback = state.run.hidzuEpisode?.feedback ?? null;
+      const changed = nextFeedback !== priorFeedback ||
+        state.run.hidzuEpisode?.operation.revision !== priorRevision;
+      if (changed && nextFeedback) {
+        state.feedbackId = nextFeedback;
+        if (nextFeedback.startsWith('terrace.')) {
+          state.feedbackParanoiaEventIds = [];
+        }
+      }
     },
     chooseHidzuOperation: (state, action: PayloadAction<string>) => {
       if (state.run) {

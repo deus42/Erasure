@@ -1,4 +1,6 @@
-import { applyLevel0ParanoiaEffect } from '../rpg/paranoia';
+import { LEVEL0_DIALOGUE_COPY } from '../../../content/levels/level0/dialogueCopy';
+import { EVENING } from '../episode/eveningTimetable';
+import { applyLevel0ParanoiaEffect, PARANOIA_CHANGE } from '../rpg/paranoia';
 import { applyClockResult } from '../runtime/safehouse';
 import type { Level0GroundingActionId, Level0RunState } from '../runtime/types';
 import { jumpWorldClockMinutes } from '../runtime/worldClock';
@@ -11,8 +13,10 @@ export interface GroundingActionDefinition {
   actionId: GroundingActionId;
   anchorId: string;
   // Approved fixed values (GDR-PAR-006): not tunable content.
-  worldMinuteCost: 10;
-  paranoiaDelta: -10;
+  worldMinuteCost: 5 | 10;
+  paranoiaDelta: -5 | -10;
+  availableUntilMinute?: number;
+  closedReason?: Level0CityCopy;
   usesPerAttempt: 1;
   title: Level0CityCopy;
   confirmPreview: Level0CityCopy;
@@ -22,6 +26,20 @@ export interface GroundingActionDefinition {
 }
 
 export const LEVEL0_GROUNDING_ACTIONS: Record<GroundingActionId, GroundingActionDefinition> = {
+  'grounding.cafe-terrace-pause': {
+    actionId: 'grounding.cafe-terrace-pause',
+    anchorId: 'interaction.grounding.cafe_terrace',
+    worldMinuteCost: 5,
+    paranoiaDelta: PARANOIA_CHANGE.terracePause,
+    usesPerAttempt: 1,
+    availableUntilMinute: EVENING.curfew,
+    title: LEVEL0_DIALOGUE_COPY['terrace.source'],
+    confirmPreview: LEVEL0_DIALOGUE_COPY['terrace.prompt'],
+    beatText: LEVEL0_DIALOGUE_COPY['terrace.applied'],
+    usedReason: LEVEL0_DIALOGUE_COPY['terrace.used'],
+    closedReason: LEVEL0_DIALOGUE_COPY['terrace.closed'],
+    cueId: 'cue.grounding.cafe_terrace',
+  },
   'grounding.transit-road-vending-coffee': {
     actionId: 'grounding.transit-road-vending-coffee',
     anchorId: 'interaction.grounding.vending_coffee',
@@ -76,7 +94,7 @@ export const LEVEL0_DIFFICULT_ESCAPE_RELIEF = {
 
 export interface GroundingVerdict {
   allowed: boolean;
-  reasonId?: 'grounding.blocked.used' | 'grounding.blocked.deadline';
+  reasonId?: 'grounding.blocked.used' | 'grounding.blocked.deadline' | 'grounding.blocked.closed';
   reason?: Level0CityCopy;
 }
 
@@ -92,10 +110,17 @@ export const getGroundingActionByAnchor = (
   return match ?? null;
 };
 
+export function groundingOpenAt(action: GroundingActionDefinition, minute: number): boolean {
+  return action.availableUntilMinute === undefined || minute + action.worldMinuteCost < action.availableUntilMinute;
+}
+
 export const resolveGroundingVerdict = (
   action: GroundingActionDefinition,
   options: { usedGroundingIds: readonly string[]; currentMinute: number }
 ): GroundingVerdict => {
+  if (!groundingOpenAt(action, options.currentMinute)) {
+    return { allowed: false, reasonId: 'grounding.blocked.closed', reason: action.closedReason };
+  }
   if (options.usedGroundingIds.includes(action.actionId)) {
     return { allowed: false, reasonId: 'grounding.blocked.used', reason: action.usedReason };
   }

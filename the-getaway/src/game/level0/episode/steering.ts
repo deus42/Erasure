@@ -1,4 +1,4 @@
-import { inAlleyCover } from './augustGeometry';
+import { AUGUST_FOOTPRINTS, inAlleyCover } from './augustGeometry';
 import { getZoneGeometry, type EpisodeZoneId } from './zoneRegistry';
 import type { WorldPoint, WorldPolygon } from '../layout/types';
 
@@ -91,9 +91,23 @@ export function moveWithPolygonSlide(origin: WorldPoint, velocity: WorldPoint, s
   return best;
 }
 
+const cafeTables = AUGUST_FOOTPRINTS.find(region => region.id === 'cafe-tables')!.polygon;
+const CAFE_CLEAR_SIGHT_DISTANCE = 4.5;
+
 export function isPointInTacticalCover(player: WorldPoint, stance: PlayerStance,
   observers: readonly WorldPoint[], sightDistance: SightDistance, zone: EpisodeZoneId = 'street'): boolean {
   if (stance !== 'sneak' || !observers.length) return false;
+  if (zone === 'street' && cafeTables.some((a, i) =>
+    edgeDistanceSquared(player, a, cafeTables[(i + 1) % cafeTables.length]) <= COVER_EDGE_DISTANCE ** 2)) {
+    // The low awning screens a crouched player from distant observers on either side.
+    for (const observer of observers) {
+      const dx = player.x - observer.x, dy = player.y - observer.y;
+      const distance = Math.hypot(dx, dy);
+      if (distance === 0 || (distance < CAFE_CLEAR_SIGHT_DISTANCE &&
+          sightDistance(observer, { x: dx / distance, y: dy / distance }, distance) >= distance - 1e-6)) return false;
+    }
+    return true;
+  }
   const nearby = getZoneGeometry(zone).cover.filter(({ polygon }) => polygon.some((a, i) =>
     edgeDistanceSquared(player, a, polygon[(i + 1) % polygon.length]) <= COVER_EDGE_DISTANCE ** 2));
   if (!nearby.length && !(zone === 'street' && inAlleyCover(player))) return false;

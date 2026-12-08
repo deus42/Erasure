@@ -474,6 +474,10 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
 }
 
 export const EPISODE_COPY: Record<string, { en: string; uk: string }> = {
+  'terrace.applied': LEVEL0_DIALOGUE_COPY['terrace.applied'],
+  'terrace.used': LEVEL0_DIALOGUE_COPY['terrace.used'],
+  'terrace.closed': LEVEL0_DIALOGUE_COPY['terrace.closed'],
+  'terrace.watched': LEVEL0_DIALOGUE_COPY['terrace.watched'],
   'tactical.umbrella_indoors': { en: "The rain stayed on the other side of the door. The umbrella can wait.", uk: "Дощ лишився по той бік дверей. Парасолька зачекає." },
   'warehouse.entered_public': { en: "Receiving bay. Wet footprints between the racks, some of them yours.", uk: "Зона приймання. Між стелажами мокрі сліди, серед них і твої." },
   'warehouse.entered_service': { en: "In through the service hatch. The warehouse smells of cold cardboard.", uk: "Ти всередині, через службовий люк. Склад пахне холодним картоном." },

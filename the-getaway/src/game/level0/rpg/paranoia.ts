@@ -5,12 +5,13 @@ import type { Level0ParanoiaEvent } from './types';
 export const PARANOIA_CHANGE = {
   watchedContact: 10, curfew: 10, exposurePerSecond: 6, pursuit: 22,
   interception: 30, needleLock: 15, unaidedLoop: 5, unaidedWipe: 12,
-  grounding: -20, rest: -30, cleanEscape: -10,
+  grounding: -20, terracePause: -5, rest: -30, cleanEscape: -10,
 } as const;
 
 const CITY_RELIEF: Readonly<Partial<Record<string, number>>> = {
   'grounding.transit-road-vending-coffee': PARANOIA_CHANGE.grounding,
   'grounding.market-ring-shrine': PARANOIA_CHANGE.grounding,
+  'grounding.cafe-terrace-pause': PARANOIA_CHANGE.terracePause,
   'relief.difficult_escape': PARANOIA_CHANGE.cleanEscape,
 };
 
@@ -47,7 +48,7 @@ export const applyLevel0ParanoiaEffect = (
   if (existing || run.mission === 'L0_FAILED' || run.mission === 'L0_COMPLETE') {
     return { run, event: existing ?? null, applied: false };
   }
-  // The episode ledger owns the balance for the two existing city relief actions.
+  // The episode ledger owns the balance for city relief actions.
   const amount = CITY_RELIEF[input.sourceId] ?? input.amount;
   const before = run.paranoia;
   const after = Math.max(0, Math.min(100, Math.round(before + amount)));
