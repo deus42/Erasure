@@ -6,7 +6,7 @@ import { HidzuEpisodeInteraction } from './HidzuEpisodeInteraction';
 import { currentStep, describeLevel0ActionCost } from '../../game/level0/episode/currentStep';
 import { EVENING, EVENING_COST } from '../../game/level0/episode/eveningTimetable';
 import { EPISODE_COPY } from '../../game/level0/episode/hidzuEpisode';
-import { TACTICAL_AIM_EVENT, TACTICAL_COMMAND_EVENT, type TacticalCommand } from '../../game/level0/episode/steering';
+import { TACTICAL_COMMAND_EVENT, type TacticalCommand } from '../../game/level0/episode/steering';
 import { watchedReason } from '../../game/level0/episode/dialogueGraph';
 import { setHidzuEpisodeState } from '../../store/level0RuntimeSlice';
 import {
@@ -120,7 +120,7 @@ const isTypingTarget = (target: EventTarget | null): boolean => {
   return false;
 };
 
-// Street tactics go to the scene through one window event; the scene owns the rules and answers with the aim state.
+// Street tactics go to the scene through one window event; the scene owns the rules.
 const sendTacticalCommand = (command: TacticalCommand): void => {
   window.dispatchEvent(new CustomEvent<TacticalCommand>(TACTICAL_COMMAND_EVENT, { detail: command }));
 };
@@ -403,8 +403,6 @@ const Level0RuntimeShell = () => {
   const [compactHud, setCompactHud] = useState(isCompactHud);
   const [muted, setMuted] = useState(readMuted);
   const [audioMix, setAudioMix] = useState<Level0AudioMix>(getLevel0AudioMix);
-  // Token aim lives in the scene; the shell mirrors it for the HUD and for Esc.
-  const [aimingDistraction, setAimingDistraction] = useState(false);
   const newGameTriggerRef = useRef<HTMLButtonElement>(null);
   const characterTriggerRef = useRef<HTMLButtonElement>(null);
   const characterWasOpenRef = useRef(false);
@@ -419,9 +417,6 @@ const Level0RuntimeShell = () => {
   // The menu lies over the same live street the run plays in: one canvas, never remounted.
   const menuPreview = !run || menuOpen;
   const ukrainian = locale === 'uk';
-  const conversationOpen = Boolean(run?.hidzuEpisode?.progress?.conversation);
-  // Same lock as the street HUD's background controls, plus the menu: a token aim never survives behind a panel.
-  const tacticalLocked = menuPreview || characterOpen || terminalMission || conversationOpen;
   const persistCurrentRun = useCallback(() => {
     const storage = getStorage();
     const currentRun = store.getState().level0Runtime.run;
@@ -720,25 +715,13 @@ const Level0RuntimeShell = () => {
     return () => window.removeEventListener('keydown', handleCaseKey);
   }, [canOpenCharacter, characterOpen, closeCharacter, openCharacter]);
 
-  useEffect(() => {
-    const handleAim = (event: Event) => setAimingDistraction(Boolean((event as CustomEvent<boolean>).detail));
-    window.addEventListener(TACTICAL_AIM_EVENT, handleAim);
-    return () => window.removeEventListener(TACTICAL_AIM_EVENT, handleAim);
-  }, []);
-
-  useEffect(() => {
-    if (!tacticalLocked) return;
-    sendTacticalCommand('cancel-distract-aim');
-    setAimingDistraction(false);
-  }, [tacticalLocked]);
-
-  // Shift sneaks, 1 opens the umbrella, 2 aims a token: street exploration only, by physical key on any layout.
+  // Shift sneaks, 1 opens the umbrella: street exploration only, by physical key on any layout.
   useEffect(() => {
     const handleTacticalKey = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
       const shift = event.key === 'Shift' || event.code === 'ShiftLeft' || event.code === 'ShiftRight';
-      const digit = event.code === 'Digit1' || event.code === 'Digit2';
-      if (!shift && !(digit && !event.shiftKey)) return;
+      const digit1 = event.code === 'Digit1';
+      if (!shift && !(digit1 && !event.shiftKey)) return;
       if (isTypingTarget(event.target)) return;
       const current = store.getState().level0Runtime.run;
       const episode = current?.hidzuEpisode;
@@ -751,7 +734,7 @@ const Level0RuntimeShell = () => {
         return;
       }
       event.preventDefault();
-      sendTacticalCommand(event.code === 'Digit1' ? 'toggle-umbrella' : 'toggle-distract-aim');
+      sendTacticalCommand('toggle-umbrella');
     };
     window.addEventListener('keydown', handleTacticalKey);
     return () => window.removeEventListener('keydown', handleTacticalKey);
@@ -856,12 +839,6 @@ const Level0RuntimeShell = () => {
     if (!hasRun) return undefined;
     const handleEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
-      // Esc first drops a token aim; the menu waits for the next press.
-      if (aimingDistraction && !menuOpen && !characterOpen) {
-        event.preventDefault();
-        sendTacticalCommand('cancel-distract-aim');
-        return;
-      }
       if (store.getState().level0Runtime.run?.hidzuEpisode?.progress?.conversation) {
         event.preventDefault(); window.dispatchEvent(new CustomEvent(OPERATION_CHOICE, {detail: 'leave'})); return;
       }
@@ -873,7 +850,6 @@ const Level0RuntimeShell = () => {
     window.addEventListener('keydown', handleEscape);
     return () => window.removeEventListener('keydown', handleEscape);
   }, [
-    aimingDistraction,
     characterOpen,
     closeCharacter,
     continueGame,
@@ -908,7 +884,7 @@ const Level0RuntimeShell = () => {
   // Stage banners wait for every other overlay and for the scene (F0 §5).
   const eveningBlocked = !sceneReady || menuOpen || characterOpen ||
     (run?.worldClock.pauseOwners.some((owner) => owner !== 'stage') ?? true);
-  const { activeMoment, completeMoment, georgeLine } = useEveningCrossings(run, eveningBlocked);
+  const { activeMoment, completeMoment, georgeLine } = useEveningCrossings(run, eveningBlocked, runtime.sceneRevision);
   // A George stage line holds from the minute it reaches the dock; the shell keeps
   // that minute so reopening the HUD after the menu does not restart it.
   const [georgeLineArrival, setGeorgeLineArrival] = useState<{ line: typeof georgeLine; at: number }>({ line: null, at: 0 });
@@ -1116,7 +1092,6 @@ const Level0RuntimeShell = () => {
                 ukrainian={ukrainian}
                 disabled={backgroundControlsLocked || observationActive || safehouseOpen}
                 tactical={episode.tactical}
-                aimingDistraction={aimingDistraction}
                 handsBusy={episode.progress.extractionSeconds !== null || episode.operation.terminalAccess !== null}
                 inWarehouse={inWarehouse}
                 onCommand={sendTacticalCommand}

@@ -230,6 +230,7 @@ export interface Level0PaAnnouncement {
   minute: number;
   en: string;
   uk: string;
+  eventId?: string;
 }
 
 // Pre-warnings only. At 21:00, 22:00 and 23:30 the stage banner speaks for the

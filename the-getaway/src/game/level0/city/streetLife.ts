@@ -6,6 +6,8 @@ import { LEVEL0_TIME_SCALE } from '../runtime/worldClock';
 const WIND_DOWN = EVENING.curfew - 15;
 export const guestLeaveMinute = EVENING.curfew - 10;
 const EXIT_SPEED = 1.8;
+const SCATTER_SPEED = 2.45;
+const RETURN_DELAY = 4;
 const CONTACT_SPEED = 1.55;
 const EDGE_FADE_PX = 28;
 
@@ -68,6 +70,19 @@ interface StreetPose {
 interface Walker extends StreetPose {
   active: boolean;
   direction: number;
+  hurrying: boolean;
+  scattered: boolean;
+  returnDelay: number;
+  glanceRemaining: number;
+  glanceCooldown: number;
+  glanceFacing: WorldPoint | null;
+  readonly glanceVector: WorldPoint;
+}
+export interface StreetLifeReactions {
+  alertActive: boolean;
+  onEdge: boolean;
+  heroPosition: WorldPoint;
+  reducedMotion: boolean;
 }
 export interface StreetDeparture extends StreetPose {
   status: 'present' | 'departing' | 'departed';
@@ -113,7 +128,11 @@ export function resetStreetLife(minute: number): StreetLifeState {
   const windingDown = minute >= WIND_DOWN;
   const walkers = WALKER_ROUTES.map((path, i) => {
     const { phase, speed } = WALKERS[i];
-    const walker: Walker = { ...initialPose(), active: minute >= EVENING.start && minute < EVENING.curfew, direction: 1 };
+    const walker: Walker = {
+      ...initialPose(), active: minute >= EVENING.start && minute < EVENING.curfew, direction: 1,
+      hurrying: false, scattered: false, returnDelay: 0,
+      glanceRemaining: 0, glanceCooldown: 0, glanceFacing: null, glanceVector: { x: 0, y: 0 },
+    };
     const minutes = Math.max(0, Math.min(minute, WIND_DOWN) - EVENING.start);
     cruise(walker, path, phase * path.length + minutes * secondsPerMinute * speed);
     if (walker.active && windingDown) windDown(walker, path, (minute - WIND_DOWN) * secondsPerMinute * EXIT_SPEED, true);
@@ -131,17 +150,69 @@ export function resetStreetLife(minute: number): StreetLifeState {
   } };
 }
 
+function updateGlance(walker: Walker, seconds: number, hero?: WorldPoint): void {
+  walker.glanceFacing = null;
+  if (!walker.active || !hero) {
+    walker.glanceRemaining = 0;
+    return;
+  }
+  walker.glanceCooldown = Math.max(0, walker.glanceCooldown - seconds);
+  walker.glanceRemaining = Math.max(0, walker.glanceRemaining - seconds);
+  const dx = hero.x - walker.position.x, dy = hero.y - walker.position.y;
+  const distance = Math.hypot(dx, dy);
+  if (seconds > 0 && !walker.glanceRemaining && !walker.glanceCooldown && walker.edgeAlpha > .35 && distance <= 3.8 && distance > .35) {
+    walker.glanceRemaining = .9;
+    walker.glanceCooldown = 4.2;
+  }
+  if (walker.glanceRemaining && distance > .01) {
+    walker.glanceVector.x = dx / distance;
+    walker.glanceVector.y = dy / distance;
+    walker.glanceFacing = walker.glanceVector;
+  }
+}
+
 /** Advance only the supplied presentation state. Quest, clock and save data are read-only inputs. */
 export function stepStreetLife(state: StreetLifeState, minute: number, dt: number,
-  indoors: boolean, activeDialogueNode: string | null): void {
+  indoors: boolean, activeDialogueNode: string | null, reactions?: StreetLifeReactions): void {
   const seconds = Math.max(0, Math.min(.05, dt));
   const windingDown = minute >= WIND_DOWN;
+  const walkingHours = minute >= EVENING.start && minute < EVENING.curfew;
+  const scatter = reactions?.alertActive && !indoors;
+  const glanceTarget = activeDialogueNode === null && reactions?.onEdge && !reactions.alertActive && !reactions.reducedMotion && !indoors
+    ? reactions.heroPosition : undefined;
   for (let i = 0; i < state.walkers.length; i++) {
     const walker = state.walkers[i];
-    if (minute >= EVENING.curfew || minute < EVENING.start) walker.active = false;
-    if (!walker.active) continue;
-    if (windingDown) windDown(walker, WALKER_ROUTES[i], EXIT_SPEED * seconds, !state.windingDown);
-    else cruise(walker, WALKER_ROUTES[i], WALKERS[i].speed * seconds);
+    const path = WALKER_ROUTES[i];
+    if (!walkingHours) {
+      walker.active = walker.hurrying = false;
+    } else if (walker.active && scatter) {
+      const speed = reactions.reducedMotion ? EXIT_SPEED : SCATTER_SPEED;
+      windDown(walker, path, seconds * speed, !walker.hurrying);
+      walker.hurrying = walker.active;
+      if (!walker.active) {
+        walker.scattered = true;
+        walker.returnDelay = RETURN_DELAY;
+      }
+    } else if (walker.active) {
+      walker.hurrying = false;
+      if (windingDown) windDown(walker, path, EXIT_SPEED * seconds, !state.windingDown);
+      else cruise(walker, path, WALKERS[i].speed * seconds);
+    } else if (walker.scattered && !reactions?.alertActive && !windingDown) {
+      walker.returnDelay = Math.max(0, walker.returnDelay - seconds);
+      if (walker.returnDelay <= 1e-8) {
+        const edge = walker.direction > 0 ? path.length - .01 : .01;
+        walker.direction *= -1;
+        locate(walker, path, edge, walker.direction, true);
+        walker.active = true;
+        walker.scattered = false;
+        walker.returnDelay = 0;
+      }
+    }
+    if (windingDown || !walkingHours) {
+      walker.scattered = false;
+      walker.returnDelay = 0;
+    }
+    updateGlance(walker, seconds, glanceTarget);
   }
   state.windingDown = windingDown;
   for (const id of DEPARTURE_IDS) {

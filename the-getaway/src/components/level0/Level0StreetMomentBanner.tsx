@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../store';
+import { level0EndingOf } from '../../game/level0/episode/endings';
 import type { Level0RunState } from '../../game/level0/runtime/types';
 import { playLevel0FeedbackCue } from '../../game/feedback/audioCues';
 import {
@@ -32,43 +33,52 @@ const AMBIENCE_CAPTION_SOURCES = Object.values(LEVEL0_AMBIENCE_EMITTERS).flatMap
 
 export interface Level0StreetMomentBannerProps {
   run: Level0RunState;
+  sceneRevision?: number;
+  paused?: boolean;
 }
 
 // Street PA is the guaranteed channel for the evening schedule (F0 §6): the
 // shell publishes at most one announcement per time jump, after any stage
 // moment closes, and the banner shows them one at a time.
-const Level0StreetMomentBanner = ({ run }: Level0StreetMomentBannerProps) => {
+const Level0StreetMomentBanner = ({ run, sceneRevision = 0, paused = false }: Level0StreetMomentBannerProps) => {
   const locale = useSelector((state: RootState) => state.settings.locale);
   const ukrainian = locale === 'uk';
   const [queue, setQueue] = useState<Level0PaAnnouncement[]>([]);
   const announcedCueRef = useRef<Level0PaAnnouncement | null>(null);
+  const departed = Boolean(run.hidzuEpisode?.operation.departed);
+  const endingActive = level0EndingOf(run) !== null;
   const previousRunRef = useRef({
     sessionId: run.sessionId,
     currentMinute: run.worldClock.currentMinute,
+    sceneRevision,
+    departed,
   });
 
   useEffect(() => {
     const previous = previousRunRef.current;
     const attemptReset =
       previous.sessionId !== run.sessionId ||
-      run.worldClock.currentMinute < previous.currentMinute;
+      run.worldClock.currentMinute < previous.currentMinute ||
+      (previous.sceneRevision !== sceneRevision && previous.departed);
     previousRunRef.current = {
       sessionId: run.sessionId,
       currentMinute: run.worldClock.currentMinute,
+      sceneRevision,
+      departed,
     };
-    if (!attemptReset) return;
+    if (!attemptReset && !endingActive) return;
     announcedCueRef.current = null;
     setQueue([]);
-  }, [run.sessionId, run.worldClock.currentMinute]);
+  }, [run.sessionId, run.worldClock.currentMinute, sceneRevision, departed, endingActive]);
 
   useEffect(() => subscribeLevel0PaAnnouncements((announcement) => {
     setQueue((current) => [...current, announcement]);
   }), []);
 
-  const active = queue[0] ?? null;
+  const active = endingActive ? null : (queue[0] ?? null);
 
   useEffect(() => {
-    if (!active) return undefined;
+    if (!active || paused) return undefined;
     if (announcedCueRef.current !== active) {
       announcedCueRef.current = active;
       playLevel0FeedbackCue('street-pa');
@@ -77,7 +87,9 @@ const Level0StreetMomentBanner = ({ run }: Level0StreetMomentBannerProps) => {
       setQueue((current) => current.slice(1));
     }, ANNOUNCEMENT_VISIBLE_MS);
     return () => window.clearTimeout(timer);
-  }, [active]);
+  }, [active, paused]);
+
+  if (paused || endingActive) return null;
 
 
   const stage = streetStageAt(run.worldClock.currentMinute);
@@ -105,6 +117,7 @@ const Level0StreetMomentBanner = ({ run }: Level0StreetMomentBannerProps) => {
           className="level0-street-moments__announcement"
           data-testid="level0-street-announcement"
           data-pa-minute={active.minute}
+          data-pa-event={active.eventId}
         >
           <span className="level0-street-moments__announcement-kicker">PA</span>
           <span className="level0-street-moments__announcement-line">

@@ -6,9 +6,8 @@ import { INTERCEPTION_RADIUS, zoneCameraPoses, observeHidzuNetwork, type HidzuEv
 import type { WorldPoint } from '../layout/types';
 import { AUGUST_ANCHORS, AUGUST_POST, inAlleyCover, inQueue, onApron } from './augustGeometry';
 import {
-  COVER_SIGHT_RANGE, createInitialTacticalState, DISTRACTION_COOLDOWN_SECONDS, DISTRACTION_DURATION_SECONDS,
-  DISTRACTION_HEARING_RANGE, DISTRACTION_VISUAL_RADIUS, edgeDistanceSquared, GUARD_INVESTIGATE_SPEED,
-  isPointInTacticalCover, MAX_THROW_RANGE, MOVE_SPEED, moveWithPolygonSlide, nearestWalkableTarget,
+  COVER_SIGHT_RANGE, createInitialTacticalState, edgeDistanceSquared, GUARD_INVESTIGATE_SPEED,
+  isPointInTacticalCover, MOVE_SPEED, moveWithPolygonSlide,
   SNEAK_SIGHT_RANGE, UMBRELLA_SPEED_FACTOR, type TacticalState,
 } from './steering';
 import { isPointInPolygon } from '../layout/validator';
@@ -57,7 +56,7 @@ export interface EpisodeSecurity {
   facing: WorldPoint;
   lastSeen: WorldPoint | null;
   // The patrol investigates a sound locally. Other observers retain their last visual report.
-  lastReportBeforeToken?: WorldPoint | null;
+  lastReportBeforeSound?: WorldPoint | null;
   searchRemaining: number;
   recoverySeconds: number;
 }
@@ -109,17 +108,17 @@ const INITIAL_PROGRESS: EpisodeProgress = {
   directlyObserved: false, wasDetected: false, recoveries: 0, interruptions: 0, attempt: 1,
 };
 export const lastReportedPlayerPosition = (security: EpisodeSecurity): WorldPoint | null =>
-  security.lastReportBeforeToken === undefined ? security.lastSeen : security.lastReportBeforeToken;
+  security.lastReportBeforeSound === undefined ? security.lastSeen : security.lastReportBeforeSound;
 
-function finishTokenInvestigation(security: EpisodeSecurity): void {
+function finishSoundInvestigation(security: EpisodeSecurity): void {
   security.lastSeen = lastReportedPlayerPosition(security);
-  delete security.lastReportBeforeToken;
+  delete security.lastReportBeforeSound;
 }
 
 export function clearSoundInvestigation(saved: EpisodeSecurity, suspicion: number): EpisodeSecurity {
-  if (saved.lastReportBeforeToken === undefined) return saved;
+  if (saved.lastReportBeforeSound === undefined) return saved;
   const security = { ...saved };
-  finishTokenInvestigation(security);
+  finishSoundInvestigation(security);
   if (suspicion === 0 || !security.lastSeen) {
     security.mode = 'return';
     security.searchRemaining = 0;
@@ -134,7 +133,7 @@ export const resumeHidzuEpisode = (state: HidzuEpisodeState): HidzuEpisodeState 
   const captured = state.phase === 'captured';
   return {
     ...state,
-    tactical: { ...state.tactical, inCover: false, distractionCooldown: 0, activeDistraction: null },
+    tactical: { ...state.tactical, inCover: false, activeDistraction: null },
     security: clearSoundInvestigation(state.security, state.suspicion),
     warehouse: { ...state.warehouse, security: clearSoundInvestigation(state.warehouse.security, state.suspicion) },
     feedback: interrupted ? 'episode.interrupted' : state.feedback,
@@ -232,34 +231,6 @@ export function toggleStreetEquipment(state: HidzuEpisodeState, command: 'toggle
     tactical: { ...tactical, umbrellaOpen } };
 }
 
-export const canThrowTokenAt = (origin: WorldPoint, target: WorldPoint, zone: EpisodeZoneId = 'street'): boolean =>
-  distance(origin, target) <= MAX_THROW_RANGE && zoneWalkable(zone, target, .15, true, true);
-
-export function triggerTokenDistraction(state: HidzuEpisodeState, target: WorldPoint): HidzuEpisodeState | null {
-  const { tactical } = state;
-  const guardPosition = episodeActiveGuardPose(state).position;
-  if (tactical.distractionsLeft <= 0 || tactical.distractionCooldown > 0 || !canThrowTokenAt(state.position, target, state.zone)) {
-    return null;
-  }
-  let security = activeSecurity(state);
-  if (state.suspicion <= 65 && distance(guardPosition, target) <= DISTRACTION_HEARING_RANGE) {
-    security = {
-      ...security, mode: 'investigate', lastReportBeforeToken: lastReportedPlayerPosition(security),
-      lastSeen: nearestWalkableTarget(target, guardPosition, guardStand(state.zone)),
-      searchRemaining: DISTRACTION_DURATION_SECONDS, facing: directionTo(guardPosition, target, security.facing),
-    };
-  }
-  return {
-    ...state, ...(state.zone === 'warehouse' ? { warehouse: { ...state.warehouse, security } } : { security }),
-    feedback: 'tactical.distraction_thrown',
-    tactical: {
-      ...tactical, distractionsLeft: tactical.distractionsLeft - 1, distractionCooldown: DISTRACTION_COOLDOWN_SECONDS,
-      activeDistraction: { position: { ...target }, remaining: DISTRACTION_DURATION_SECONDS,
-        radius: DISTRACTION_VISUAL_RADIUS, source: 'token' },
-    },
-  };
-}
-
 export const createHidzuEpisode = (operation: HidzuEpisodeState['operation']): HidzuEpisodeState => ({
   zone: 'street', warehouse: createInitialWarehouseState(),
   version: HIDZU_EPISODE_VERSION, phase: 'approach', position: { ...EPISODE_SPAWN },
@@ -318,7 +289,6 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
   const allowGate = state.operation.publicAuthorized || episodeGateOccupied(state.position);
   const p = moveWithPolygonSlide(state.position, velocity, speed * dt,
     point => zoneWalkable(state.zone, point, .22, allowGate, conditions.serviceGapOpen), getZoneGeometry(state.zone).slidePolygons);
-  tactical.distractionCooldown = Math.max(0, tactical.distractionCooldown - dt);
   if (tactical.activeDistraction) {
     const remaining = tactical.activeDistraction.remaining - dt;
     tactical.activeDistraction = remaining > 1e-8 ? { ...tactical.activeDistraction, remaining } : null;
@@ -412,7 +382,7 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
   progress.directlyObserved=visible;
   progress.wasDetected=progress.wasDetected||noticed;
   if (noticed) {
-    delete security.lastReportBeforeToken;
+    delete security.lastReportBeforeSound;
     security.mode = 'investigate'; security.lastSeen = {...p};
     security.searchRemaining = EPISODE_SEARCH_SECONDS; security.recoverySeconds = 0;
     guard.facing = directionTo(guard.position,p,guard.facing);
@@ -443,7 +413,7 @@ export function stepHidzuEpisode(state:HidzuEpisodeState,input:WorldPoint,second
   }
   if (security.mode === 'investigate' && security.searchRemaining === 0) {
     security.mode = 'return';
-    finishTokenInvestigation(security);
+    finishSoundInvestigation(security);
     if (suspicion === 0) security.lastSeen = null;
   }
   security.facing = guard.facing;
@@ -493,7 +463,6 @@ export const EPISODE_COPY: Record<string, { en: string; uk: string }> = {
   'operation.camera_early': { en: "The terminal wakes at 21:00.", uk: "Термінал прокидається о 21:00." },
   'operation.camera_used': { en: "The camera loop already ran. It won’t fall for it twice.", uk: "Петля на камері вже спрацювала. Удруге камера на це не купиться." },
   'operation.watched_blocked': { en: "Someone’s watching the terminal. Wait them out.", uk: "За терміналом хтось стежить. Перечекай." },
-  'tactical.distraction_thrown': { en: "Token away.", uk: "Жетон полетів." },
   'tactical.umbrella_opened': { en: "Umbrella up.", uk: "Парасольку розкрито." },
   'tactical.umbrella_folded': { en: "Umbrella down.", uk: "Парасольку складено." },
   'tactical.umbrella_hands_busy': { en: "You need a free hand for the umbrella.", uk: "Для парасольки потрібна вільна рука." },

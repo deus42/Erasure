@@ -7,8 +7,6 @@ export interface Level0HudTacticalProps {
   /** Locked behind a panel, a talk, an ending or Observation. */
   disabled: boolean;
   tactical: TacticalState;
-  /** The scene is waiting for a token throw target. */
-  aimingDistraction: boolean;
   /** Locker extraction or terminal access holds both hands: the umbrella stays folded. */
   handsBusy: boolean;
   /** Indoors there is no rain: the umbrella stays folded and its slot is disabled. */
@@ -17,7 +15,7 @@ export interface Level0HudTacticalProps {
 }
 
 interface TacticalSlot {
-  id: 'sneak' | 'umbrella' | 'distract';
+  id: 'sneak' | 'umbrella';
   label: string;
   /** Full keycap, and the narrow one compact screens show instead. */
   keycap: string;
@@ -47,19 +45,11 @@ const UmbrellaIcon = () => (
   </svg>
 );
 
-const TokenIcon = () => (
-  <svg className="level0-hud-tactical__icon" viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="9" cy="12" r="4.5" fill="none" stroke="currentColor" strokeWidth="1.8" />
-    <path d="M16 7.5a6.5 6.5 0 0 1 0 9 M19 5a10 10 0 0 1 0 14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-  </svg>
-);
-
-/** Bottom-right tactical bar: Sneak (Shift), Umbrella (1), Token (2). Mirrors the actions dock. */
+/** Bottom-right tactical bar: Sneak (Shift) and Umbrella (1). Mirrors the actions dock. */
 const Level0HudTactical = ({
   ukrainian,
   disabled,
   tactical,
-  aimingDistraction,
   handsBusy,
   inWarehouse = false,
   onCommand,
@@ -90,17 +80,6 @@ const Level0HudTactical = ({
       disabled: disabled || !tactical.umbrellaOwned || handsBusy || inWarehouse,
       command: 'toggle-umbrella',
       indoors: inWarehouse,
-    },
-    {
-      id: 'distract',
-      icon: <TokenIcon />,
-      label: `${ukrainian ? 'Жетон' : 'Token'} · ${tactical.distractionsLeft}`,
-      keycap: '2',
-      shortcut: '2',
-      pressed: aimingDistraction,
-      disabled: disabled ||
-        (!aimingDistraction && (tactical.distractionsLeft <= 0 || tactical.distractionCooldown > 0)),
-      command: 'toggle-distract-aim',
     },
   ];
 

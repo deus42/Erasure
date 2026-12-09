@@ -232,7 +232,7 @@ const Level0GameCanvas = ({
           Loading district…
         </div>
       ) : null}
-      {sceneReady && !menuPreview && run ? <Level0StreetMomentBanner run={run} /> : null}
+      {sceneReady && run ? <Level0StreetMomentBanner run={run} sceneRevision={sceneRevision} paused={menuPreview || !georgePresentationVisible} /> : null}
     </div>
   );
 };

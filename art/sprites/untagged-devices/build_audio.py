@@ -175,21 +175,6 @@ def umbrella_open():
     return [track]
 
 
-def token_clink():
-    rng = Random(683)
-    track = silence(0.32)
-    contact = NoiseBand(650, 5400)
-    for start, gain in ((0.004, 1.0), (0.117, 0.46)):
-        for i in range(round(start * RATE), len(track)):
-            t = i / RATE - start
-            ring = (sin(tau * 1640 * t) + 0.39 * sin(tau * 3721 * t)
-                    + 0.18 * sin(tau * 5340 * t))
-            grit = contact.sample(rng.uniform(-1, 1))
-            track[i] += gain * (ring * envelope(t, 0.0006, 0.028)
-                                + grit * envelope(t, 0.0003, 0.006))
-    return [track]
-
-
 def paper_stamp():
     rng = Random(4126)
     track = silence(0.30)
@@ -487,7 +472,6 @@ def main():
         encode(folder, "alert-camera", camera(), 0.28)
         encode(folder, "stage-chime", chime(), 0.26)
         encode(folder, "umbrella-open", umbrella_open(), 0.36)
-        encode(folder, "token-clink", token_clink(), 0.42)
         encode_c2(folder)
 
 

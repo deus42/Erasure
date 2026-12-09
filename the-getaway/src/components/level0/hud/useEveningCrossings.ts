@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  SYSTEMIC_PA_COPY,
+  type SystemicPaEventId,
+} from '../../../content/levels/level0/systemicPaCopy';
+import {
   crossedSince,
   LEVEL0_SILENT_CLOCK_JUMP_EVENT,
   type Level0EveningContext,
@@ -9,6 +13,7 @@ import {
 } from '../../../game/level0/city/streetMoments';
 import type { Level0RunState } from '../../../game/level0/runtime/types';
 import { EVENING, level0ContactPassed } from '../../../game/level0/episode/eveningTimetable';
+import { level0EndingOf } from '../../../game/level0/episode/endings';
 
 export type Level0QueuedStageMoment = Level0EveningCrossing['moments'][number];
 
@@ -71,9 +76,18 @@ export interface Level0EveningCrossings {
  */
 export const useEveningCrossings = (
   run: Level0RunState | null,
-  blocked: boolean
+  blocked: boolean,
+  sceneRevision = 0
 ): Level0EveningCrossings => {
   const lastSeenRef = useRef<{ sessionId: string; minute: number } | null>(null);
+  const lastSystemicRef = useRef<{
+    sessionId: string;
+    sceneRevision: number;
+    departed: boolean;
+    cameraHistory: string;
+    borrowedNameState: string;
+  } | null>(null);
+  const firedSystemicRef = useRef<Set<SystemicPaEventId>>(new Set());
   const silentTargetRef = useRef<number | null>(null);
   const [queue, setQueue] = useState<PendingCrossing[]>([]);
   const [georgeLine, setGeorgeLine] = useState<Level0GeorgeStageLineState | null>(null);
@@ -90,36 +104,92 @@ export const useEveningCrossings = (
   useEffect(() => {
     if (!run) {
       lastSeenRef.current = null;
-      return;
-    }
-    const minute = run.worldClock.currentMinute;
-    const last = lastSeenRef.current;
-    lastSeenRef.current = { sessionId: run.sessionId, minute };
-    if (!last || last.sessionId !== run.sessionId || minute < last.minute) {
-      silentTargetRef.current = null;
+      lastSystemicRef.current = null;
+      firedSystemicRef.current.clear();
       paBacklog = [];
       setQueue([]);
       setGeorgeLine(null);
       return;
     }
-    if (minute === last.minute) return;
-    const silentTarget = silentTargetRef.current;
-    if (silentTarget !== null && minute >= silentTarget - 1e-6) {
+    const minute = run.worldClock.currentMinute;
+    const last = lastSeenRef.current;
+    lastSeenRef.current = { sessionId: run.sessionId, minute };
+    const op = run.hidzuEpisode?.operation;
+    const departed = Boolean(op?.departed);
+    const cameraHistory = op?.cameraHistory ?? 'unused';
+    const borrowedNameState = op?.borrowedNameState ?? 'unused';
+    const prevSystemic = lastSystemicRef.current;
+    lastSystemicRef.current = {
+      sessionId: run.sessionId,
+      sceneRevision,
+      departed,
+      cameraHistory,
+      borrowedNameState,
+    };
+
+    const sameMinuteRestart = Boolean(
+      prevSystemic && prevSystemic.sceneRevision !== sceneRevision && prevSystemic.departed
+    );
+    const attemptReset = !last || last.sessionId !== run.sessionId || minute < last.minute || sameMinuteRestart;
+    if (attemptReset) {
       silentTargetRef.current = null;
+      paBacklog = [];
+      firedSystemicRef.current.clear();
+      setQueue([]);
+      setGeorgeLine(null);
       return;
     }
-    const crossing = crossedSince(last.minute, minute, eveningContextOf(run));
-    const accepted = run.hidzuEpisode?.operation.accepted;
-    const canAnnounce = (at: number) => accepted || (at !== EVENING.gatesOpen && at !== EVENING.banLeaves);
-    const moments = crossing.moments.filter(moment => canAnnounce(moment.minute));
-    const george = crossing.george && canAnnounce(crossing.george.minute) ? crossing.george : null;
-    if (moments.length === 0 && !crossing.pa && !george) return;
-    setQueue((current) => [...current, {
-      moments,
-      pa: crossing.pa,
-      george,
-    }]);
-  }, [run]);
+    if (level0EndingOf(run) !== null) {
+      paBacklog = [];
+      setQueue([]);
+      return;
+    }
+
+    const systemicEntries: PendingCrossing[] = [];
+    if (!prevSystemic || prevSystemic.sessionId !== run.sessionId) {
+      firedSystemicRef.current.clear();
+    } else if (op && prevSystemic.sceneRevision === sceneRevision) {
+      const enqueueSystemic = (eventId: SystemicPaEventId) => {
+        if (firedSystemicRef.current.has(eventId)) return;
+        firedSystemicRef.current.add(eventId);
+        const line = SYSTEMIC_PA_COPY[eventId];
+        systemicEntries.push({
+          moments: [],
+          pa: { minute: Math.floor(minute), en: line.en, uk: line.uk, eventId },
+          george: null,
+        });
+      };
+      if (prevSystemic.cameraHistory === 'unused' && cameraHistory !== 'unused') {
+        enqueueSystemic('camera_loop');
+      }
+      if (prevSystemic.borrowedNameState !== 'wiped_clean' && borrowedNameState === 'wiped_clean') {
+        enqueueSystemic('camera_wipe');
+      }
+      if (prevSystemic.borrowedNameState !== 'traced_to_ban' && borrowedNameState === 'traced_to_ban') {
+        enqueueSystemic('traced_audit');
+      }
+    }
+
+    const nextEntries: PendingCrossing[] = [];
+    if (minute !== last.minute) {
+      const silentTarget = silentTargetRef.current;
+      if (silentTarget !== null && minute >= silentTarget - 1e-6) {
+        silentTargetRef.current = null;
+      } else {
+        const crossing = crossedSince(last.minute, minute, eveningContextOf(run));
+        const accepted = op?.accepted;
+        const canAnnounce = (at: number) => accepted || (at !== EVENING.gatesOpen && at !== EVENING.banLeaves);
+        const moments = crossing.moments.filter(moment => canAnnounce(moment.minute));
+        const george = crossing.george && canAnnounce(crossing.george.minute) ? crossing.george : null;
+        if (moments.length > 0 || crossing.pa || george) {
+          nextEntries.push({ moments, pa: crossing.pa, george });
+        }
+      }
+    }
+    if (nextEntries.length > 0 || systemicEntries.length > 0) {
+      setQueue((current) => [...current, ...nextEntries, ...systemicEntries]);
+    }
+  }, [run, sceneRevision]);
 
   useEffect(() => {
     if (blocked) return;

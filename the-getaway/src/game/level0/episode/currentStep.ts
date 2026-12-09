@@ -71,7 +71,7 @@ const ROWS = {
   takeFromCooler: {
     number: 3,
     title: { en: "Take the insulin from the Lot 041 cooler", uk: "Забери інсулін із холодильника партії 041" },
-    hint: { en: "Crouch behind racks (Shift), throw a token (2), or trip the breaker.", uk: "Присядь за стелажами (Shift), кинь жетон (2) або вимкни щиток." },
+    hint: { en: "Crouch behind racks (Shift) or trip the breaker.", uk: "Присядь за стелажами (Shift) або вимкни щиток." },
     targets: ['cache'],
   },
   leaveWarehouse: {

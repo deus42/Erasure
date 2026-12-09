@@ -2,10 +2,7 @@ import { WAREHOUSE_CAMERA, WAREHOUSE_PATROL_SECONDS } from '../episode/warehouse
 import type { EpisodeZoneId } from '../episode/zoneRegistry';
 import { paranoiaTiersCrossed } from '../rpg/paranoia';
 import { PLAYABLE_PARANOIA_STATES } from '../rpg/types';
-import {
-  createInitialTacticalState, DISTRACTION_COOLDOWN_SECONDS, DISTRACTION_DURATION_SECONDS,
-  DISTRACTION_VISUAL_RADIUS, INITIAL_DISTRACTIONS, type TacticalState,
-} from '../episode/steering';
+import { createInitialTacticalState, DISTRACTION_VISUAL_RADIUS, type TacticalState } from '../episode/steering';
 import { onApron } from '../episode/augustGeometry';
 import { LOGISTICS_CAMERAS } from '../episode/hidzuNetwork';
 import { OPERATION_NODES } from '../episode/hidzuOperation';
@@ -536,13 +533,13 @@ const isSecurityTarget = (value: unknown, zone: EpisodeZoneId): boolean =>
 
 const isEpisodeSecurity = (value: unknown, zone: EpisodeZoneId = 'street'): boolean =>
   isRecord(value) && hasAllowedKeys(value, ['mode','patrolSeconds','facing','lastSeen','searchRemaining','recoverySeconds'],
-    ['lastReportBeforeToken']) &&
+    ['lastReportBeforeSound']) &&
   ['patrol','investigate','return'].includes(String(value.mode)) &&
   isFiniteNumber(value.patrolSeconds) && value.patrolSeconds >= 0 && value.patrolSeconds < (zone === 'warehouse' ? WAREHOUSE_PATROL_SECONDS : EPISODE_PATROL_CYCLE_SECONDS) &&
   isNormalizedFacing(value.facing) && isSecurityTarget(value.lastSeen, zone) &&
-  (value.lastReportBeforeToken === undefined || (value.mode === 'investigate' && isSecurityTarget(value.lastReportBeforeToken, zone))) &&
+  (value.lastReportBeforeSound === undefined || (value.mode === 'investigate' && isSecurityTarget(value.lastReportBeforeSound, zone))) &&
   (value.mode !== 'investigate' || value.lastSeen !== null) &&
-  isFiniteNumber(value.searchRemaining) && value.searchRemaining >= 0 && value.searchRemaining <= Math.max(EPISODE_SEARCH_SECONDS, DISTRACTION_DURATION_SECONDS) &&
+  isFiniteNumber(value.searchRemaining) && value.searchRemaining >= 0 && value.searchRemaining <= Math.max(EPISODE_SEARCH_SECONDS, BREAKER_BLACKOUT_SECONDS) &&
   isFiniteNumber(value.recoverySeconds) && value.recoverySeconds >= 0 && value.recoverySeconds < EPISODE_PURSUIT_RECOVERY_SECONDS;
 
 const isCameraExposure = (value: unknown): boolean =>
@@ -584,20 +581,16 @@ const isHidzuOperation = (value: unknown): boolean =>
   Array.isArray(value.events) && value.events.every(event=>isRecord(event) && hasExactKeys(event,['id','minute','detail']) && isNonEmptyString(event.id) && isFiniteNumber(event.minute) && event.minute >= 0 && isNonEmptyString(event.detail));
 
 const isTacticalState = (value: unknown, zone: EpisodeZoneId): value is TacticalState => {
-  if (!isRecord(value) || !hasExactKeys(value, ['stance', 'inCover', 'umbrellaOwned', 'umbrellaOpen',
-    'distractionsLeft', 'distractionCooldown', 'activeDistraction'])) return false;
+  if (!isRecord(value) || !hasExactKeys(value, ['stance', 'inCover', 'umbrellaOwned', 'umbrellaOpen', 'activeDistraction'])) return false;
   const active = value.activeDistraction;
   return (value.stance === 'walk' || value.stance === 'sneak') &&
     typeof value.inCover === 'boolean' && (!value.inCover || value.stance === 'sneak') &&
     typeof value.umbrellaOwned === 'boolean' && typeof value.umbrellaOpen === 'boolean' &&
     (!value.umbrellaOpen || (value.umbrellaOwned && zone === 'street')) &&
-    isIntegerInRange(value.distractionsLeft, 0, INITIAL_DISTRACTIONS) &&
-    isFiniteNumber(value.distractionCooldown) && value.distractionCooldown >= 0 &&
-    value.distractionCooldown <= DISTRACTION_COOLDOWN_SECONDS &&
     (active === null || (isRecord(active) && hasExactKeys(active, ['source', 'position', 'remaining', 'radius']) &&
-      (active.source === 'token' || active.source === 'breaker') &&
+      active.source === 'breaker' && zone === 'warehouse' &&
       isWorldPoint(active.position) && zoneWalkable(zone, active.position, .15, true, true) &&
-      isFiniteNumber(active.remaining) && active.remaining > 0 && active.remaining <= (active.source === 'breaker' ? BREAKER_BLACKOUT_SECONDS : DISTRACTION_DURATION_SECONDS) &&
+      isFiniteNumber(active.remaining) && active.remaining > 0 && active.remaining <= BREAKER_BLACKOUT_SECONDS &&
       active.radius === DISTRACTION_VISUAL_RADIUS));
 };
 
@@ -697,6 +690,56 @@ const projectBaselineFromRun = (run: Level0RunState): OperationAttemptBaseline =
   completion: run.completion,
 });
 
+// Legacy v3 token schema limits, retained strictly for validating saves made before token removal.
+const LEGACY_INITIAL_DISTRACTIONS = 3;
+const LEGACY_DISTRACTION_COOLDOWN_SECONDS = 2.5;
+const LEGACY_DISTRACTION_DURATION_SECONDS = 7;
+
+const migrateLegacySecurityField = (security: unknown, zone: EpisodeZoneId): boolean => {
+  if (!isRecord(security) || !('lastReportBeforeToken' in security)) return true;
+  if ('lastReportBeforeSound' in security) return false;
+  if (security.mode !== 'investigate' || !isSecurityTarget(security.lastReportBeforeToken, zone)) return false;
+  security.lastReportBeforeSound = security.lastReportBeforeToken;
+  delete security.lastReportBeforeToken;
+  return true;
+};
+
+const migrateLegacyEpisodeFields = (episode: Record<string, unknown>): boolean => {
+  episode.zone ??= 'street';
+  if (episode.zone !== 'street' && episode.zone !== 'warehouse') return false;
+  const zone: EpisodeZoneId = episode.zone;
+  if (!isRecord(episode.warehouse)) episode.warehouse = createInitialWarehouseState();
+  const tactical = episode.tactical;
+  if (isRecord(tactical)) {
+    if ('distractionsLeft' in tactical) {
+      if (!isIntegerInRange(tactical.distractionsLeft, 0, LEGACY_INITIAL_DISTRACTIONS)) return false;
+      delete tactical.distractionsLeft;
+    }
+    if ('distractionCooldown' in tactical) {
+      if (!isFiniteNumber(tactical.distractionCooldown) ||
+          tactical.distractionCooldown < 0 ||
+          tactical.distractionCooldown > LEGACY_DISTRACTION_COOLDOWN_SECONDS) return false;
+      delete tactical.distractionCooldown;
+    }
+    const active = tactical.activeDistraction;
+    if (isRecord(active) && active.source === 'token') {
+      if (!hasExactKeys(active, ['source', 'position', 'remaining', 'radius']) ||
+          !isWorldPoint(active.position) || !zoneWalkable(zone, active.position, .15, true, true) ||
+          !isFiniteNumber(active.remaining) || active.remaining <= 0 ||
+          active.remaining > LEGACY_DISTRACTION_DURATION_SECONDS ||
+          active.radius !== DISTRACTION_VISUAL_RADIUS) return false;
+      tactical.activeDistraction = null;
+    }
+  } else episode.tactical = createInitialTacticalState();
+  if (!migrateLegacySecurityField(episode.security, 'street')) return false;
+  if (isRecord(episode.warehouse) && !migrateLegacySecurityField(episode.warehouse.security, 'warehouse')) return false;
+  if (isRecord(episode.operation)) {
+    if (!('untaggedCueShown' in episode.operation)) episode.operation.untaggedCueShown = false;
+    episode.operation.livingEyesWitnessed ??= false;
+  }
+  return true;
+};
+
 const decodeEnvelope = <T>(
   raw: string | null,
   expectedKind: Level0PersistenceEnvelope<T>['kind'],
@@ -719,14 +762,10 @@ const decodeEnvelope = <T>(
   if (!hasCurrentContentVersions(parsed.contentVersions)) {
     return { status: 'incompatible', reason: 'content-version' };
   }
-  // Both save kinds share the same episode upgrades before strict validation.
+  // Both save kinds share the same validated episode upgrades before strict validation.
   const episode = isRecord(parsed.payload) ? parsed.payload.hidzuEpisode : null;
   if (isRecord(episode) && isRecord(episode.operation)) {
-    episode.zone ??= 'street';
-    if (!isRecord(episode.warehouse)) episode.warehouse = createInitialWarehouseState();
-    if (!isRecord(episode.tactical)) episode.tactical = createInitialTacticalState();
-    if (!('untaggedCueShown' in episode.operation)) episode.operation.untaggedCueShown = false;
-    episode.operation.livingEyesWitnessed ??= false;
+    if (!migrateLegacyEpisodeFields(episode)) return { status: 'incompatible', reason: 'payload' };
   }
   if (!payloadGuard(parsed.payload)) return { status: 'incompatible', reason: 'payload' };
   return {

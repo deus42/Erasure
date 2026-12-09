@@ -174,10 +174,12 @@ export function createAugustDevices(scene: Phaser.Scene) {
   shadow(terminal, 26, 7);
   prop('terminal', terminal);
   const screen = led(terminalScreen, 8, terminal.y).setDisplaySize(8, 6).setAngle(18);
+  const doorLights: { image: Phaser.GameObjects.Image; baseAlpha: number }[] = [];
   for (const [door, color] of [[STREET_DOORS.warehouse_public, 0xffc073], [STREET_DOORS.warehouse_service, 0x85d7df]] as const) {
     const foot = toPlate(door);
-    softLight(scene, foot.x, foot.y - 20, 42, 44, color, .30, foot.y - .1);
-    softLight(scene, foot.x, foot.y, 52, 14, color, .28, -2);
+    const doorLamp = softLight(scene, foot.x, foot.y - 20, 42, 44, color, .30, foot.y - .1);
+    const spill = softLight(scene, foot.x, foot.y, 52, 14, color, .28, -2);
+    doorLights.push({ image: doorLamp, baseAlpha: doorLamp.alpha }, { image: spill, baseAlpha: spill.alpha });
   }
   const cameras = LOGISTICS_CAMERAS.map(camera => {
     const ground = toPlate(camera.position);
@@ -192,8 +194,9 @@ export function createAugustDevices(scene: Phaser.Scene) {
   const pool = softLight(scene, 0, 0, 37, 10, 0xffffff, .17, 0);
   const flight = [drone, droneShadow, eye, beam, pool];
   return {
-    update(model: HidzuEpisodeState, curfew: boolean, time: number, reducedMotion: boolean) {
+    update(model: HidzuEpisodeState, curfew: boolean, time: number, reducedMotion: boolean, exteriorBayLevel = 1) {
       const { operation, elapsed } = model;
+      for (const light of doorLights) light.image.setAlpha(light.baseAlpha * exteriorBayLevel);
       const pulse = reducedMotion ? .9 : .78 + .22 * Math.cos(time / 240);
       const looped = operation.cameraUntil > elapsed;
       const traced = operation.borrowedNameState === 'traced_to_ban';

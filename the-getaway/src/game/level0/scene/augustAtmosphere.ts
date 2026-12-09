@@ -10,10 +10,38 @@ const CORNER_LAMP = { x: 514, y: 321, footY: 571 };
 const CROSSING_LAMP = { x: 861, y: 301, footY: 420 };
 const ALLEY_LAMP = { x: 935, y: 138 };
 const GATE_BEACON = { x: 1161, y: 239, footY: 315 };
+// Guard booth, upper wall, bus shelter and east kiosk on the 1586 × 992 plate.
+const CIVIC_SCREENS = [
+  [1070, 174, 32, 30, 285], [1122, 182, 32, 42, 318], [1016, 271, 22, 20, 309],
+  [1345, 95, 34, 44, 195], [1404, 42, 34, 38, 195],
+  [188, 725, 46, 84, 775], [1200, 634, 30, 46, 695],
+] as const;
+const GLITCH_DURATION_MS = 1400;
+const BAY_RECOVERY_MS = 420;
 const PUDDLES = [[355, 588], [493, 693], [742, 595], [805, 611], [998, 473], [1075, 530], [1181, 354]];
 const AMBER = 0xffad61;
 const CRIMSON = 0xff4033;
 const WEATHER_DEPTH = 2400;
+
+export type GateBeaconMode = 'normal' | 'audit' | 'alert';
+export interface AtmosphereUpdateOptions {
+  gateBeaconMode?: GateBeaconMode;
+  exteriorBlackout?: boolean;
+}
+
+function auditPulse(time: number): number {
+  const phase = (time % 2400) / 2400;
+  if (phase <= .18) return Math.sin(Math.PI * phase / .18);
+  if (phase >= .24 && phase <= .42) return Math.sin(Math.PI * (phase - .24) / .18);
+  return 0;
+}
+
+function recoveringBayLevel(age: number): number {
+  if (age < 70) return .6 * age / 70;
+  if (age < 145) return .6;
+  if (age < 205) return .26;
+  return .26 + .74 * Math.min(1, (age - 205) / (BAY_RECOVERY_MS - 205));
+}
 
 function lightProximity(foot: WorldPoint, x: number, y: number, radius: number): number {
   const dx = foot.x - x, dy = foot.y - y;
@@ -107,6 +135,27 @@ export function createAugustAtmosphere(scene: Phaser.Scene, reducedMotion: boole
   const bulb = glow(gate.x, gate.y, 6, 5, 0xff7761, .91, gate.depth + .1);
   const sheen = scene.add.image(gate.x, GATE_BEACON.footY, reflectionTexture(scene)).setOrigin(.5, 0)
     .setDisplaySize(38, 77).setAngle(-6).setBlendMode(Phaser.BlendModes.ADD).setDepth(-2);
+  const screens = CIVIC_SCREENS.map(([x, y, w, h, depth]) =>
+    glow(x, y, w, h, 0xc2ecf6, 0, depth).setVisible(false));
+  let glitchAt = -Infinity;
+  const isCivicGlitchActive = (nowMs: number): boolean => nowMs >= glitchAt && nowMs - glitchAt < GLITCH_DURATION_MS;
+  const baySign = glow(1245, 58, 110, 52, 0xc8e4f0, .11, 190);
+  const bayLamp = glow(1224, 195, 118, 64, 0xffb96c, .16, 190);
+  const bayShadow = scene.add.graphics().setDepth(192).fillStyle(0x060912)
+    .beginPath().moveTo(1178, 10).lineTo(1310, 44).lineTo(1306, 224).lineTo(1174, 194)
+    .closePath().fillPath().setAlpha(0);
+  let wasExteriorBlackout = false, bayRecoveryAt = -Infinity, bayLevel = 1;
+  function setBayLevel(level: number): void {
+    bayLevel = level;
+    baySign.setAlpha(.11 * level);
+    bayLamp.setAlpha(.16 * level);
+    bayShadow.setAlpha(.62 * (1 - level));
+  }
+  function snapExteriorBlackout(active: boolean): void {
+    wasExteriorBlackout = active;
+    bayRecoveryAt = -Infinity;
+    setBayLevel(active ? 0 : 1);
+  }
   const night = scene.add.rectangle(0, 0, AUGUST_PLATE.width, AUGUST_PLATE.height, 0x101c32)
     .setOrigin(0).setDepth(WEATHER_DEPTH - 2).setAlpha(0);
   const rain = reducedMotion ? [] : [rainLayer(scene, false), rainLayer(scene, true)];
@@ -125,7 +174,14 @@ export function createAugustAtmosphere(scene: Phaser.Scene, reducedMotion: boole
     reset() {
       for (const step of footsteps) step.ring.setVisible(false);
       nextFootstep = 0;
+      glitchAt = -Infinity;
+      for (const screen of screens) screen.setVisible(false);
+      snapExteriorBlackout(false);
     },
+    triggerCivicDisplayGlitch(nowMs: number) { glitchAt = nowMs; },
+    isCivicGlitchActive,
+    snapExteriorBlackout,
+    getExteriorBayLevel(): number { return bayLevel; },
     spawnFootRipple(x: number, y: number, quiet: boolean) {
       if (reducedMotion) return;
       const step = footsteps[nextFootstep];
@@ -147,7 +203,7 @@ export function createAugustAtmosphere(scene: Phaser.Scene, reducedMotion: boole
       dimFrom = cafeLevel;
       dimAt = scene.time.now;
     },
-    update(time: number, curfew: boolean) {
+    update(time: number, curfew: boolean, options?: AtmosphereUpdateOptions) {
       const t = reducedMotion ? 1 : Math.min(1, (time - dimAt) / 650);
       cafeLevel = Phaser.Math.Linear(dimFrom, cafeDimmed ? 0 : 1, t * t * (3 - 2 * t));
       awning.setAlpha(.12 * cafeLevel);
@@ -156,11 +212,53 @@ export function createAugustAtmosphere(scene: Phaser.Scene, reducedMotion: boole
         const dim = i < cafeSpills.length ? cafeLevel : 1;
         puddleLights[i].setAlpha(Phaser.Math.Clamp(puddleAlphas[i] * breath, .14, .28) * dim);
       }
-      const pulse = reducedMotion ? .5 : .5 + .5 * Math.sin(time / 1060);
       night.setAlpha(curfew ? .17 : 0);
-      gate.setAlpha((curfew ? .55 : .40) + .09 * pulse);
-      bulb.setAlpha(.82 + .14 * pulse);
-      sheen.setAlpha((curfew ? .87 : .70) + .09 * pulse);
+      switch (options?.gateBeaconMode) {
+        case 'audit': {
+          const pulse = reducedMotion ? .78 : auditPulse(time);
+          gate.setAlpha((curfew ? .56 : .44) + .24 * pulse);
+          bulb.setAlpha(.82 + .18 * pulse);
+          sheen.setAlpha((curfew ? .78 : .68) + (curfew ? .20 : .24) * pulse);
+          break;
+        }
+        case 'alert': {
+          const pulse = reducedMotion ? 1 : .5 + .5 * Math.sin(time / 240);
+          gate.setAlpha((curfew ? .60 : .48) + .30 * pulse);
+          bulb.setAlpha(.88 + .12 * pulse);
+          sheen.setAlpha((curfew ? .76 : .70) + (curfew ? .24 : .28) * pulse);
+          break;
+        }
+        default: {
+          const pulse = reducedMotion ? .5 : .5 + .5 * Math.sin(time / 1060);
+          gate.setAlpha((curfew ? .55 : .40) + .09 * pulse);
+          bulb.setAlpha(.82 + .14 * pulse);
+          sheen.setAlpha((curfew ? .87 : .70) + .09 * pulse);
+        }
+      }
+      const blackout = options?.exteriorBlackout === true;
+      if (wasExteriorBlackout && !blackout) bayRecoveryAt = time;
+      wasExteriorBlackout = blackout;
+      const age = time - bayRecoveryAt;
+      let level = 1;
+      if (blackout) level = 0;
+      else if (!reducedMotion && age < BAY_RECOVERY_MS) level = recoveringBayLevel(age);
+      if (level !== bayLevel) setBayLevel(level);
+
+      const glitch = isCivicGlitchActive(time);
+      let signal = 0;
+      if (glitch) {
+        if (reducedMotion) signal = .14;
+        else {
+          const age = time - glitchAt;
+          const envelope = Math.sin(Math.PI * age / GLITCH_DURATION_MS);
+          const dimStep = Math.floor(age / 95) % 3 === 1;
+          signal = envelope * (dimStep ? .07 : .24);
+        }
+      }
+      for (const screen of screens) {
+        screen.setVisible(glitch);
+        if (glitch) screen.setAlpha(signal);
+      }
       if (reducedMotion) return;
       for (let i = 0; i < steam.length; i++) {
         const pin = CAFE_STEAM_PINS[i % CAFE_STEAM_PINS.length];

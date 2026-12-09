@@ -65,17 +65,30 @@ export function deriveCityBureaucraticNotices(run: Level0RunState, uk: boolean):
   if (op?.borrowedNameState === 'traced_to_ban') {
     notices.push({
       id: 'shift.reassignment',
-      shortStatus: uk ? 'Зміну передано іншому' : 'Shift reassignment queued',
-      feedLine: uk ? "Диспетчерська HIDZU · Одну кур’єрську зміну перепризначено на час перевірки зони приймання. Дякуємо кур’єрові за гнучкість."
-        : "HIDZU Dispatch · One courier shift has been reassigned while we review the loading bay. We thank the courier for his flexibility.",
+      shortStatus: uk ? 'Ручний аудит брами · зміну передано' : 'Manual gate audit · shift reassigned',
+      feedLine: uk ? "Диспетчерська HIDZU · Брама доставки сектора 3 перейшла на ручний аудит посвідчень через розбіжність у зоні приймання. Одну кур’єрську зміну перепризначено на час аудиту. Дякуємо кур’єрові за гнучкість."
+        : "HIDZU Dispatch · The Sector 3 delivery gate is on manual credential audit after a loading-bay discrepancy. One courier shift has been reassigned for the duration. We thank the courier for his flexibility.",
     });
   }
   if (op && (op.cameraHistory !== 'unused' || op.borrowedNameState === 'wiped_clean')) {
+    // Select the latest recorded terminal action when both a wipe and a normal loop occurred.
+    let lastLoop = -1;
+    let lastWipe = -1;
+    for (let i = 0; i < op.events.length; i++) {
+      if (op.events[i].id === 'camera.loop') lastLoop = i;
+      else if (op.events[i].id === 'camera.wiped') lastWipe = i;
+    }
+    const archiveWiped = op.borrowedNameState === 'wiped_clean' && lastWipe >= lastLoop;
     notices.push({
       id: 'optical.resync',
-      shortStatus: uk ? 'Камери пересинхронізовано' : 'Optical feed resynced',
-      feedLine: uk ? "Логістика, сектор 3 · Канал камер знову синхронізовано. Перепрошуємо за хвилини, що минули без нагляду. Увімкнено ручний аудит брами."
-        : "Sector 3 Logistics · Camera feed back in sync. We apologize for the minutes that went unobserved. Manual gate audit enabled.",
+      shortStatus: archiveWiped
+        ? (uk ? 'Архів брами звірено' : 'Gate archive reconciled')
+        : (uk ? 'Камери пересинхронізовано' : 'Optical feed resynced'),
+      feedLine: archiveWiped
+        ? (uk ? "Логістика, сектор 3 · Архів брами завершив планову синхронізацію цілісності. Порожні фрагменти звірено й підшито до справи. Розбіжностей не виявлено."
+          : "Sector 3 Logistics · Gate archive retention has completed a routine integrity resync. Blank segments have been reconciled and filed. No discrepancies found.")
+        : (uk ? "Логістика, сектор 3 · Оптичні канали знову синхронізовано після короткого збою відтворення. Перепрошуємо за хвилини, які вулиця провела в повторі."
+          : "Sector 3 Logistics · Optical feeds back in sync after a brief playback lapse. We apologize for the minutes the street spent in reruns."),
     });
   }
   if (run.facts.known['fact.lira.stakes'] || run.facts.known['fact.lira.medkits_seized']) {

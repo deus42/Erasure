@@ -12,7 +12,7 @@ import { applyClockResult } from '../runtime/safehouse';
 import { acquirePauseOwner, releasePauseOwner, jumpWorldClockMinutes } from '../runtime/worldClock';
 import { applyLevel0ParanoiaEffect, PARANOIA_CHANGE } from '../rpg/paranoia';
 import { createHidzuEpisode, activeSecurity, clearSoundInvestigation, BREAKER_BLACKOUT_SECONDS, BREAKER_COOLDOWN_SECONDS, EMERGENCY_EXIT_SPILL_SECONDS, EPISODE_SEARCH_SECONDS, warehouseWalkable, LATCH_SECONDS, UNAIDED_WIPE_MINUTES, EPISODE_SECURITY, guardSightRange, guardSeesPlayer, lastReportedPlayerPosition, episodeSightDistance, type TerminalAccess, type HidzuEpisodeState } from './hidzuEpisode';
-import { DISTRACTION_VISUAL_RADIUS, INITIAL_DISTRACTIONS, nearestWalkableTarget } from './steering';
+import { DISTRACTION_VISUAL_RADIUS, nearestWalkableTarget } from './steering';
 import type { WorldPoint } from '../layout/types';
 
 export const OPERATION_CHOICE = 'hidzu-operation:choice';
@@ -101,7 +101,7 @@ export function setOperationNode(run:Level0RunState,node:OperationNode|null):Lev
     hidzuEpisode: {
       ...episode,
       tactical: node === 'safehouse'
-        ? { ...episode.tactical, umbrellaOpen: false, distractionsLeft: Math.max(episode.tactical.distractionsLeft, INITIAL_DISTRACTIONS) }
+        ? { ...episode.tactical, umbrellaOpen: false }
         : episode.tactical,
       operation: { ...operation, node, revision: operation.revision + 1 },
       progress: { ...episode.progress, conversation: node ? 'operation' : null },
@@ -159,7 +159,7 @@ export function transitionEpisodeZone(state: HidzuEpisodeState, door: WarehouseD
   if (spill) {
     security.mode = 'investigate';
     security.lastSeen = { ...AUGUST_POST.patrolNear };
-    delete security.lastReportBeforeToken;
+    delete security.lastReportBeforeSound;
     security.searchRemaining = EPISODE_SEARCH_SECONDS;
     security.recoverySeconds = 0;
   }
@@ -196,7 +196,7 @@ function activateDevice(run: Level0RunState, id: 'camera' | 'cache' | 'breaker' 
       ep.tactical.activeDistraction = { position: { ...panel }, remaining: BREAKER_BLACKOUT_SECONDS,
         radius: DISTRACTION_VISUAL_RADIUS, source: 'breaker' };
       if (ep.suspicion <= 65) {
-        room.security.lastReportBeforeToken = lastReportedPlayerPosition(room.security);
+        room.security.lastReportBeforeSound = lastReportedPlayerPosition(room.security);
         room.security.mode = 'investigate';
         room.security.lastSeen = nearestWalkableTarget(panel, room.guardPosition, warehouseWalkable);
         room.security.searchRemaining = BREAKER_BLACKOUT_SECONDS;

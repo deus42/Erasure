@@ -5,6 +5,7 @@ import {
 } from '../../feedback/audioCues';
 import { CAFE_AMBIENCE_ANCHOR } from '../episode/augustGeometry';
 import { EVENING } from '../episode/eveningTimetable';
+import { STREET_DOORS } from '../episode/warehouseGeometry';
 import type { Level0CityCopy } from '../city/routeNames';
 import type { StreetStage } from '../city/streetMoments';
 
@@ -123,6 +124,7 @@ const EMITTER_LOOPS: Record<AmbienceEmitterId, LoopId> = {
   'ambience.workshop': 'ambience.workshop',
   'ambience.apartment': 'ambience.apartment',
 };
+const EXTERIOR_RELAY = { bus: 'worldFx', lowpassHz: 1200 } as const;
 
 // A shared, soft room tone behind the two quieter thresholds. Taper the ends to zero
 // so neither the workshop nor the apartment needs a live oscillator.
@@ -236,10 +238,16 @@ export class Level0ThresholdAmbience {
         this.pendingTrainUntil = 0;
       }
     }
-    if (this.wasInBlackout && input.inWarehouse && !input.warehouseBlackout && !input.silentJump) {
-      playLevel0Sample('warehouse-power-up', .42);
+    if (this.wasInBlackout && !input.warehouseBlackout && !input.silentJump && !input.paused) {
+      if (input.inWarehouse) playLevel0Sample('warehouse-power-up', .42);
+      else if (street) {
+        const door = STREET_DOORS.warehouse_public;
+        if (Math.hypot(input.playerX - door.x, input.playerY - door.y) <= 11) {
+          playLevel0Sample('warehouse-power-up', .18, EXTERIOR_RELAY);
+        }
+      }
     }
-    this.wasInBlackout = Boolean(input.inWarehouse && input.warehouseBlackout);
+    this.wasInBlackout = Boolean((input.inWarehouse || street) && input.warehouseBlackout);
     this.previousMinute = minute;
     this.wasOnStreet = street;
   }

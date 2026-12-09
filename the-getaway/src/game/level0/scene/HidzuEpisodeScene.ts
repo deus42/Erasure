@@ -3,8 +3,8 @@ import type { EpisodeZoneId } from '../episode/zoneRegistry';
 import { WAREHOUSE_CONTROLS, WAREHOUSE_FIXTURES, createWarehouseDevices, warehouseLightTint } from './warehouseScenery';
 import { AUGUST_DISPLAYS, AUGUST_PLATE, AUGUST_POST, CAFE_AMBIENCE_ANCHOR, CAFE_SHUTTER_ORIGIN, SAFEHOUSE_DOOR_ORIGIN, SAFEHOUSE_DOOR_PIN, SAFEHOUSE_DOOR_LABEL, fromPlate, isUnderStreetShelter, toPlate, toPlateInto } from '../episode/augustGeometry';
 import { contactShadow, createAugustDevices, createAugustOccluders, PROP_SCALE, preloadAugustProps, terminalScreen } from './augustScenery';
-import { actorLightTint, createAugustAtmosphere } from './augustAtmosphere';
-import { cafeStateAt, resetStreetLife, stepStreetLife, type StreetDeparture } from '../city/streetLife';
+import { actorLightTint, createAugustAtmosphere, type AtmosphereUpdateOptions, type GateBeaconMode } from './augustAtmosphere';
+import { cafeStateAt, resetStreetLife, stepStreetLife, type StreetDeparture, type StreetLifeReactions } from '../city/streetLife';
 import { EVENING, level0Available, level0ContactPassed } from '../episode/eveningTimetable';
 import { DEVICE_NAMES, isDeviceId, operationKnownMarkers, operationTime, type KnownMarker } from '../episode/hidzuKnowledge';
 import { level0EndingOf, type Level0Ending } from '../episode/endings';
@@ -27,12 +27,12 @@ import type { WorldPoint } from '../layout/types';
 import { reachedStreetDeparture } from '../runtime/safehouse';
 import type { Level0RunState } from '../runtime/types';
 import {
-  canThrowTokenAt, toggleStreetEquipment, triggerTokenDistraction, umbrellaShieldsFromCameras,
+  toggleStreetEquipment, umbrellaShieldsFromCameras,
   activeSecurity, stepHidzuEpisode, episodeActiveGuardPose, zoneWalkable, zoneCameraDisabled, guardSightRange, guardSeesPlayer,
   EPISODE_CONTACT, EPISODE_SECURITY, EPISODE_TRANSIT,
   type EpisodeSecurity, type HidzuEpisodeState, LATCH_SECONDS, SIGHT_RANGE, terminalAccessSeconds,
 } from '../episode/hidzuEpisode';
-import { TACTICAL_AIM_EVENT, TACTICAL_COMMAND_EVENT, type TacticalCommand } from '../episode/steering';
+import { TACTICAL_COMMAND_EVENT, type TacticalCommand } from '../episode/steering';
 import { HERO_CROUCH_HEIGHT_RATIO, HERO_SPRITE_ROWS, UNTAGGED_CAST_MANIFEST as CAST } from '../../../content/characters/spriteManifest';
 
 type CastSheet = keyof typeof CAST.sheets;
@@ -112,7 +112,6 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   private prevSuspicion = 0;
   private investigateAt = -Infinity;
   private suspicionAt = -Infinity;
-  private aimingDistraction = false;
   private carriedCase!: Phaser.GameObjects.Image;
   private interactPoseUntil = 0;
   private interactFacing: Facing | null = null;
@@ -123,6 +122,10 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   private warehouseDevices!: ReturnType<typeof createWarehouseDevices>;
   private warehouseArchitecture: ReturnType<typeof createAugustOccluders> = [];
   private population = resetStreetLife(EVENING.start);
+  private readonly crowdReactions: StreetLifeReactions = {
+    alertActive: false, onEdge: false, heroPosition: this.model.position, reducedMotion: this.reducedMotion,
+  };
+  private readonly atmosphereOptions: AtmosphereUpdateOptions = {};
   private shutters!: Phaser.GameObjects.Image;
   private readonly crowd: Phaser.GameObjects.Sprite[] = [];
   private readonly crowdTags: WorldLabel[] = [];
@@ -133,12 +136,36 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   private preDepartureSession: string | null = null;
   private lastStreetMinute: number = EVENING.start;
 
+  private get districtAlert(): boolean {
+    return this.model.suspicion > 0 || this.model.warehouse.emergencyExitSpillUntil > this.model.elapsed;
+  }
+  private get gateBeaconMode(): GateBeaconMode {
+    if (this.districtAlert) return 'alert';
+    return this.model.operation.borrowedNameState === 'traced_to_ban' ? 'audit' : 'normal';
+  }
+  private get walkerReactionCounts() {
+    const walkers = this.population.walkers;
+    return {
+      hurryingWalkerCount: walkers.filter(w => w.active && w.hurrying).length,
+      glancingWalkerCount: walkers.filter(w => w.active && w.glanceFacing !== null).length,
+    };
+  }
+  get systemicReactions() {
+    return {
+      gateBeaconMode: this.gateBeaconMode,
+      civicGlitchActive: this.atmosphere?.isCivicGlitchActive(this.time.now) ?? false,
+      exteriorBlackout: this.model.zone === 'street' && this.model.warehouse.breakerBlackoutUntil > this.model.elapsed,
+      exteriorBayLevel: this.atmosphere?.getExteriorBayLevel() ?? 1,
+      ...this.walkerReactionCounts,
+    } as const;
+  }
   /** Snapshot for the existing development scene inspector. */
   get streetLife() {
     const run = this.menuPreview ? null : this.runtime.getRun();
     const { departures, walkers } = this.population;
     return {
       activeWalkerCount: walkers.filter(w => w.active).length,
+      ...this.walkerReactionCounts,
       cafeShutterAlpha: this.shutters?.alpha ?? 0,
       guestStatus: departures.cafeGuest.status,
       departures: { brant: departures.brant.status, naila: departures.naila.status, commuter: departures.commuter.status },
@@ -361,10 +388,6 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     const onCommand = (event: Event) => this.dispatchTacticalCommand((event as CustomEvent<TacticalCommand>).detail);
     window.addEventListener(TACTICAL_COMMAND_EVENT, onCommand);
     this.input.on('pointerdown',(pointer:Phaser.Input.Pointer)=>{
-      if (pointer.rightButtonDown()) {
-        this.setDistractionAim(false);
-        return;
-      }
       if (this.transitioningZone || !pointer.leftButtonDown()) return;
       if (this.pendingInteractAnchor) this.destination = null;
       this.pendingInteractAnchor = null;
@@ -376,18 +399,6 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       if(this.model.phase==='captured'||this.model.phase==='complete')return;
       const hit=pointer.positionToCamera(this.cameras.main) as Phaser.Math.Vector2;
       const p=this.unproject(hit);
-      if (this.aimingDistraction) {
-        const next = triggerTokenDistraction(this.model, p);
-        if (!next) {
-          this.streetPointer.reject(hit, this.time.now);
-          return;
-        }
-        this.model = next;
-        playLevel0Sample('token-clink', .34);
-        this.setDistractionAim(false);
-        this.publish();
-        return;
-      }
       if (zoneWalkable(this.model.zone, p, .22, this.model.operation?.publicAuthorized, this.eveningConditions().serviceGapOpen)) {
         this.moveTo(p, .2, false);
       } else {
@@ -417,7 +428,6 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       this.stopObservationZoom();
       window.removeEventListener(TACTICAL_COMMAND_EVENT, onCommand);
       window.removeEventListener(LEVEL0_SILENT_CLOCK_JUMP_EVENT, onSilentJump);
-      this.setDistractionAim(false);
       this.events.off('shutdown', release);
       this.events.off('destroy', release);
       this.scale.off('resize', this.resize, this);
@@ -442,30 +452,14 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     );
   }
 
-  private setDistractionAim(active: boolean): void {
-    if (this.aimingDistraction === active) return;
-    this.aimingDistraction = active;
-    if (active) {
-      this.pendingInteractAnchor = null;
-      this.destination = null;
-    }
-    window.dispatchEvent(new CustomEvent<boolean>(TACTICAL_AIM_EVENT, { detail: active }));
-  }
-
   public dispatchTacticalCommand(command: TacticalCommand): void {
-    if (command === 'cancel-distract-aim') {
-      this.setDistractionAim(false);
-      return;
-    }
     const run = this.runtime.getRun();
     if (this.transitioningZone || this.menuPreview || !run || level0EndingOf(run) || this.runtime.isMovementPaused() ||
         this.runtime.isObservationActive()) return;
     this.syncOperationModel(run.hidzuEpisode);
     if (this.model.progress.conversation || this.model.phase === 'captured' || this.model.phase === 'complete') return;
     const { tactical } = this.model;
-    if (command === 'toggle-distract-aim') {
-      this.setDistractionAim(!this.aimingDistraction && tactical.distractionsLeft > 0 && tactical.distractionCooldown === 0);
-    } else if (command === 'toggle-sneak' || command === 'toggle-umbrella') {
+    if (command === 'toggle-sneak' || command === 'toggle-umbrella') {
       this.model = toggleStreetEquipment(this.model, command);
       if (tactical.umbrellaOpen !== this.model.tactical.umbrellaOpen) {
         playLevel0Sample('umbrella-open', this.model.tactical.umbrellaOpen ? .36 : .20);
@@ -477,7 +471,6 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   syncRun(run: Level0RunState | null, menuPreview: boolean, sceneRevision = 0, titleMenu = !run): void {
     // Props may change while fonts and textures are loading. create() replays the latest pair.
     if (!this.controls) return;
-    this.setDistractionAim(false);
     const sameAttemptMenuSwitch = Boolean(
       !titleMenu && !this.titleMenu && run && run.sessionId === this.audioSessionId &&
       sceneRevision === this.audioSceneRevision && menuPreview !== this.menuPreview &&
@@ -573,7 +566,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   private bindStreetTarget(object: Phaser.GameObjects.GameObject, foot: WorldPoint, mode: TargetMode, activate: () => void): void {
     this.hoverTargets.set(object, { foot, mode });
     object.on('pointerdown', (pointer: Phaser.Input.Pointer, _x: number, _y: number, event: Phaser.Types.Input.EventData) => {
-      if (this.transitioningZone || this.aimingDistraction || !pointer.leftButtonDown() || this.menuPreview || this.runtime.isMovementPaused() ||
+      if (this.transitioningZone || !pointer.leftButtonDown() || this.menuPreview || this.runtime.isMovementPaused() ||
           this.endingId || this.gateYieldsToGround(object)) return;
       event.stopPropagation();
       activate();
@@ -598,11 +591,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     const pointer = this.input.activePointer;
     let mode: StreetCursorMode = 'default';
     let hover: WorldPoint | null = null;
-    let aimTarget: WorldPoint | null = null;
-    if (exploring && this.pointerInside && this.aimingDistraction) {
-      aimTarget = this.cameras.main.getWorldPoint(pointer.x, pointer.y, this.groundHover);
-      mode = canThrowTokenAt(this.model.position, this.unproject(aimTarget), this.model.zone) ? 'interact' : 'blocked';
-    } else if (this.pointerInside && observing) {
+    if (this.pointerInside && observing) {
       mode = this.drag && pointer.isDown ? 'panning' : 'pan';
     } else if (this.pointerInside && exploring && !pointer.wasTouch) {
       const object = this.hoveredObject;
@@ -628,10 +617,6 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     this.streetPointer.draw(this.time.now, exploring, mode, hover, this.destination !== null);
     if (!exploring) return;
     if (this.model.tactical.activeDistraction) this.streetPointer.drawDistraction(this.model.tactical.activeDistraction);
-    if (aimTarget) {
-      const hand = { x: this.hero.x + 5, y: this.hero.y - this.manifest.humanHeightPx * .52 };
-      this.streetPointer.drawThrowAim(hand, aimTarget, mode !== 'blocked');
-    }
   }
 
   private fixtureAvailable(id: OperationAnchor, run: Level0RunState): boolean {
@@ -667,7 +652,6 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     }
     const camera = this.cameras.main;
     this.transitioningZone = true;
-    this.setDistractionAim(false);
     this.drag = null;
     this.streetPointer.draw(this.time.now, false, 'default', null, false);
     camera.fadeOut(180, 7, 8, 11, (_camera: Phaser.Cameras.Scene2D.Camera, progress: number) => {
@@ -828,7 +812,6 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     this.playOperationSounds(this.model, latest);
     this.model = latest;
     if (newDialogue || latest.phase === 'captured' || latest.phase === 'complete') {
-      this.setDistractionAim(false);
       this.pendingInteractAnchor = null;
       this.destination = null;
       Object.values(this.controls).forEach(key => key.reset());
@@ -880,14 +863,14 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     const safehouse = node === 'safehouse' || node === 'departure';
     const paused = !this.menuPreview && (this.runtime.isMovementPaused() || this.transitioningZone);
     const skippedInside = minute > this.lastStreetMinute + 1 && run?.safehouse.insideBoundary === true;
-    stepStreetLife(this.population, minute, paused ? 0 : delta / 1000,
-      this.model.zone === 'warehouse' || safehouse || this.wasInsideSafehouse || skippedInside, node);
+    const indoors = this.model.zone === 'warehouse' || safehouse || this.wasInsideSafehouse || skippedInside;
+    this.crowdReactions.alertActive = !this.menuPreview && !indoors && this.districtAlert;
+    this.crowdReactions.onEdge = run !== null && operationTier(run) === 'on_edge';
+    this.crowdReactions.heroPosition = this.model.position;
+    stepStreetLife(this.population, minute, paused ? 0 : delta / 1000, indoors, node, this.crowdReactions);
     this.lastStreetMinute = minute;
     this.wasInsideSafehouse = safehouse;
     const ending = run && level0EndingOf(run);
-    if (ending || !run || this.model.progress.conversation || this.runtime.isMovementPaused() || this.runtime.isObservationActive()) {
-      this.setDistractionAim(false);
-    }
     this.updateAmbience(currentRun, !run || paused);
     const x=Number(this.controls.D.isDown||this.controls.RIGHT.isDown)-Number(this.controls.A.isDown||this.controls.LEFT.isDown);
     const y=Number(this.controls.S.isDown||this.controls.DOWN.isDown)-Number(this.controls.W.isDown||this.controls.UP.isDown);
@@ -1029,11 +1012,13 @@ export class HidzuEpisodeScene extends Phaser.Scene {
   }
 
   private movingStreetPose(sprite: Phaser.GameObjects.Sprite, index: number,
-    actor: Pick<StreetDeparture, 'position' | 'facing' | 'progress' | 'edgeAlpha'>, gaitSheet: boolean): void {
+    actor: Pick<StreetDeparture, 'position' | 'facing' | 'progress' | 'edgeAlpha'>, gaitSheet: boolean,
+    glanceFacing: WorldPoint | null = null, hurrying = false): void {
     const foot = toPlateInto(actor.position, this.projectedFoot);
-    const beat = actor.progress * 4.8 + index;
+    const beat = actor.progress * (hurrying && !this.reducedMotion ? 6 : 4.8) + index;
     const row = gaitSheet ? WALK_ROWS[Math.floor(beat) % WALK_ROWS.length] : 0;
-    this.pose(sprite, foot, this.walkingDirection(actor.facing), true, index, row);
+    const facing = !this.reducedMotion && glanceFacing ? glanceFacing : actor.facing;
+    this.pose(sprite, foot, this.walkingDirection(facing), true, index, row);
     if (!this.reducedMotion) {
       sprite.x += Math.sin(beat * Math.PI / 2) * .8;
       sprite.y -= Math.abs(Math.sin(beat * Math.PI / 2)) * 1.4;
@@ -1083,7 +1068,8 @@ export class HidzuEpisodeScene extends Phaser.Scene {
         sprite.setAlpha(1);
         this.shadows[shadowIndex].setAlpha(1);
       } else {
-        this.movingStreetPose(sprite, shadowIndex, actor, true);
+        const walker = walkers[i];
+        this.movingStreetPose(sprite, shadowIndex, actor, true, walker?.glanceFacing, walker?.hurrying);
       }
       if (tag.visible) tag.setScale(unit).setAlpha(.60 * actor.edgeAlpha)
         .setLabel(dialogueLine(guest ? 'registry.patron' : 'registry.passerby', uk))
@@ -1128,7 +1114,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     if (visible && suspicion > 0 && this.prevSuspicion === 0) this.suspicionAt = now;
     this.prevGuardMode = security.mode;
     this.prevSuspicion = suspicion;
-    const investigating = security.mode === 'investigate' && (suspicion === 0 || security.lastReportBeforeToken !== undefined);
+    const investigating = security.mode === 'investigate' && (suspicion === 0 || security.lastReportBeforeSound !== undefined);
     const headY = this.patrol.y - this.manifest.humanHeightPx;
     const pop = this.reducedMotion ? 0 : Math.max(0, 1 - (now - this.investigateAt) / 220);
     this.investigationBadge.setVisible(visible && investigating)
@@ -1151,6 +1137,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     const ending=currentRun?level0EndingOf(currentRun):null;
     const indoors = this.model.zone === 'warehouse';
     const blackout = indoors && this.model.warehouse.breakerBlackoutUntil > this.model.elapsed;
+    const exteriorBlackout = !indoors && this.model.warehouse.breakerBlackoutUntil > this.model.elapsed;
     const observing = Boolean(currentRun && !ending && this.runtime.isObservationActive());
     const p = this.project(this.model.position);
     if (this.renderedZone !== this.model.zone) {
@@ -1166,6 +1153,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
       this.investigateAt = this.suspicionAt = -Infinity;
       this.lastFootstep = this.lastPatrolRipple = this.time.now;
       this.atmosphere.reset();
+      this.atmosphere.snapExteriorBlackout(exteriorBlackout);
       this.atmosphere.snapCurfewCafeDim(cafeStateAt(currentRun?.worldClock.currentMinute ?? EVENING.start) === 'shuttersClosed');
       this.cameras.main.setZoom(this.fitZoom * this.playZoom());
       this.applyUiScale();
@@ -1183,7 +1171,9 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     const { needleActive, serviceGapOpen } = this.eveningConditions(currentRun);
     if (!indoors) {
       this.atmosphere.setCurfewCafeDim(cafeStateAt(currentRun?.worldClock.currentMinute ?? EVENING.start) === 'shuttersClosed');
-      this.atmosphere.update(this.time.now, needleActive);
+      this.atmosphereOptions.gateBeaconMode = this.gateBeaconMode;
+      this.atmosphereOptions.exteriorBlackout = exteriorBlackout;
+      this.atmosphere.update(this.time.now, needleActive, this.atmosphereOptions);
       this.shutters.setAlpha(1 - this.atmosphere.getCafeLevel());
       for (const layer of this.architecture) layer.setCurfewAlpha(this.shutters.alpha);
     }
@@ -1233,7 +1223,7 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     if (indoors) {
       this.warehouseDevices.update(this.model.elapsed, blackout, operation.cameraUntil > this.model.elapsed, this.carriedCase);
     } else {
-      this.devices.update(this.model, needleActive, this.time.now, this.reducedMotion);
+      this.devices.update(this.model, needleActive, this.time.now, this.reducedMotion, this.atmosphere.getExteriorBayLevel());
     }
     const architecture = indoors ? this.warehouseArchitecture : this.architecture;
     for (const layer of architecture) layer.update(p, this.manifest.humanHeightPx);
@@ -1388,8 +1378,12 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     }
 
     const showCivicDisplays = observing && !indoors && Boolean(operation);
+    let displayAlpha = 1;
+    if (showCivicDisplays && this.atmosphere.isCivicGlitchActive(this.time.now)) {
+      displayAlpha = this.reducedMotion ? .85 : .65 + .35 * (Math.floor(this.time.now / 70) % 2);
+    }
     for (let i = 0; i < this.civicDisplays.length; i++) {
-      this.civicDisplays[i].setVisible(showCivicDisplays);
+      this.civicDisplays[i].setVisible(showCivicDisplays).setAlpha(displayAlpha);
     }
     if(operation){
       const run = currentRun;
@@ -1495,6 +1489,10 @@ export class HidzuEpisodeScene extends Phaser.Scene {
     };
   }
   private playOperationSounds(before: HidzuEpisodeState, after: HidzuEpisodeState): void {
+    if ((before.operation.cameraHistory === 'unused' && after.operation.cameraHistory !== 'unused') ||
+        (before.operation.borrowedNameState !== 'wiped_clean' && after.operation.borrowedNameState === 'wiped_clean')) {
+      this.atmosphere.triggerCivicDisplayGlitch(this.time.now);
+    }
     if (after.feedback === 'terrace.applied' && before.feedback !== after.feedback) {
       this.interactPoseUntil = this.time.now + 750;
       this.interactFacing = Facing.NW;

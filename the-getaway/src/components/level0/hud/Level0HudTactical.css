@@ -1,4 +1,4 @@
-/* Street HUD, bottom right: a 42px horizon strip of Sneak, Umbrella and Token, on the hero strip's baseline. Tint and border appear only when a tool is on. */
+/* Street HUD, bottom right: a 42px horizon strip of Sneak and Umbrella, on the hero strip's baseline. Tint and border appear only when a tool is on. */
 .level0-hud-tactical {
   position: absolute;
   z-index: 24;
@@ -77,16 +77,14 @@
   color: var(--ui-george);
 }
 
-/* Hidden behind cover, or aiming a token: amber, the colour of things the street does not see yet. */
-.level0-runtime .level0-hud-tactical__button--sneak[data-in-cover='true'],
-.level0-runtime .level0-hud-tactical__button--distract[aria-pressed='true'] {
+/* Hidden behind cover: amber, the colour of things the street does not see yet. */
+.level0-runtime .level0-hud-tactical__button--sneak[data-in-cover='true'] {
   border-color: var(--ui-amber-line);
   background: color-mix(in srgb, var(--ui-amber) 18%, transparent);
   color: var(--ui-amber);
 }
 
-.level0-runtime .level0-hud-tactical__button--sneak[data-in-cover='true'] .level0-hud-tactical__key,
-.level0-runtime .level0-hud-tactical__button--distract[aria-pressed='true'] .level0-hud-tactical__key {
+.level0-runtime .level0-hud-tactical__button--sneak[data-in-cover='true'] .level0-hud-tactical__key {
   border-color: var(--ui-amber-line);
   color: var(--ui-amber);
 }
@@ -131,8 +129,7 @@
     background: color-mix(in srgb, var(--ui-george) 24%, transparent);
   }
 
-  .level0-runtime .level0-hud-tactical__button--sneak[data-in-cover='true']:hover:not(:disabled),
-  .level0-runtime .level0-hud-tactical__button--distract[aria-pressed='true']:hover:not(:disabled) {
+  .level0-runtime .level0-hud-tactical__button--sneak[data-in-cover='true']:hover:not(:disabled) {
     border-color: var(--ui-amber-line);
     background: color-mix(in srgb, var(--ui-amber) 24%, transparent);
   }

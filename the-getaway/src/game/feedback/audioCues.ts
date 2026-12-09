@@ -5,7 +5,7 @@ export type Level0FeedbackCue =
 const SAMPLES = [
   'rain-street', 'drone-hum', 'footstep-wet-1', 'footstep-wet-2', 'footstep-wet-3',
   'footstep-dry-1', 'footstep-dry-2', 'footstep-dry-3', 'breaker-clunk', 'door-transition',
-  'umbrella-open', 'token-clink', 'latch-tick', 'latch-open', 'paper-stamp', 'alert-camera', 'stage-chime', 'music-night', 'music-tension',
+  'umbrella-open', 'latch-tick', 'latch-open', 'paper-stamp', 'alert-camera', 'stage-chime', 'music-night', 'music-tension',
   'cafe-ambience', 'cafe-shutter', 'warehouse-chiller', 'warehouse-power-up', 'rain-umbrella',
   'train-distant', 'paranoia-pulse',
 ] as const;
@@ -236,7 +236,9 @@ function sampleBus(id: Level0Sample): SampleBus {
   return 'worldFx';
 }
 
-export function playLevel0Sample(id: Level0Sample, volume: number, options?: { bus?: SampleBus; pan?: number }): boolean {
+export function playLevel0Sample(id: Level0Sample, volume: number, options?: {
+  bus?: SampleBus; pan?: number; lowpassHz?: number;
+}): boolean {
   const buffer = buffers.get(id);
   const bus = options?.bus ?? sampleBus(id);
   const output = id === 'train-distant' && bus === 'worldFx' ? getLevel0ExteriorFilter() : getLevel0AudioBus(bus);
@@ -245,7 +247,13 @@ export function playLevel0Sample(id: Level0Sample, volume: number, options?: { b
   const gain = context.createGain();
   source.buffer = buffer;
   gain.gain.value = volume;
-  source.connect(gain);
+  let filter: BiquadFilterNode | undefined;
+  if (options?.lowpassHz !== undefined) {
+    filter = context.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = options.lowpassHz;
+    source.connect(filter).connect(gain);
+  } else source.connect(gain);
   const pan = options?.pan;
   const panner = pan !== undefined && Number.isFinite(pan) ? context.createStereoPanner() : null;
   if (panner && pan !== undefined) {
@@ -258,6 +266,7 @@ export function playLevel0Sample(id: Level0Sample, volume: number, options?: { b
     try {
       source.disconnect();
       gain.disconnect();
+      filter?.disconnect();
       panner?.disconnect();
     } catch {
       // Ignore already detached nodes.

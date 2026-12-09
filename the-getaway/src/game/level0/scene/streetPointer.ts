@@ -1,8 +1,8 @@
 import type Phaser from 'phaser';
 import type { WorldPoint } from '../layout/types';
 import { BREAKER_BLACKOUT_SECONDS } from '../episode/hidzuEpisode';
-import { toPlate } from '../episode/augustGeometry';
-import { DISTRACTION_DURATION_SECONDS, DISTRACTION_VISUAL_RADIUS, type ActiveDistraction } from '../episode/steering';
+import { toPlate, toPlateInto } from '../episode/augustGeometry';
+import type { ActiveDistraction } from '../episode/steering';
 import { STREET_CURSORS, type StreetCursorMode } from './streetCursors';
 
 const CYAN = 0x6bd1ea;
@@ -32,6 +32,7 @@ export class StreetPointer {
   private readonly graphics: Phaser.GameObjects.Graphics;
   private readonly target = { x: 0, y: 0 };
   private readonly rejected = { x: 0, y: 0 };
+  private readonly breakerCenter = { x: 0, y: 0 };
   private color = CYAN;
   private rippleAt = -Infinity;
   private rejectedAt = -Infinity;
@@ -132,44 +133,21 @@ export class StreetPointer {
     }
   }
 
-  drawThrowAim(hand: WorldPoint, target: WorldPoint, valid: boolean): void {
-    const color = valid ? AMBER : BLOCKED;
-    const g = this.graphics;
-    this.acousticRadius(target, DISTRACTION_VISUAL_RADIUS, color, 0.32, true);
-    g.lineStyle(1.5, color, 0.82);
-    const dx = target.x - hand.x, dy = target.y - hand.y;
-    const lift = Math.min(42, 12 + Math.hypot(dx, dy) * 0.14);
-    const arcY = (t: number) => hand.y + dy * t - 4 * lift * t * (1 - t);
-    for (let i = 0; i < 24; i += 2) {
-      const t = i / 24, end = (i + 1) / 24;
-      g.lineBetween(hand.x + dx * t, arcY(t), hand.x + dx * end, arcY(end));
-    }
-    this.ring(target, 10);
-    if (valid) g.fillStyle(color, 0.85).fillCircle(target.x, target.y, 1.6);
-    else g.lineBetween(target.x - 4, target.y - 2, target.x + 4, target.y + 2)
-      .lineBetween(target.x + 4, target.y - 2, target.x - 4, target.y + 2);
-  }
-
   drawDistraction(active: ActiveDistraction): void {
-    const duration = active.source === 'breaker' ? BREAKER_BLACKOUT_SECONDS : DISTRACTION_DURATION_SECONDS;
-    const age = duration - active.remaining;
-    const center = toPlate(active.position);
+    const age = BREAKER_BLACKOUT_SECONDS - active.remaining;
+    const center = toPlateInto(active.position, this.breakerCenter);
     const phase = this.reducedMotion ? 1 : (age % 1.2) / 1.2;
     const fade = Math.min(1, active.remaining);
-    this.acousticRadius(center, active.radius * (0.15 + 0.85 * phase), AMBER,
-      fade * (this.reducedMotion ? 0.32 : 0.62 - 0.5 * phase), false);
-  }
-
-  private acousticRadius(center: WorldPoint, radius: number, color: number, alpha: number, fill: boolean): void {
-    const g = this.graphics.lineStyle(1, color, alpha).beginPath();
-    for (const [i, offset] of acousticRing.entries()) {
+    const radius = active.radius * (0.15 + 0.85 * phase);
+    const alpha = fade * (this.reducedMotion ? 0.32 : 0.62 - 0.5 * phase);
+    const g = this.graphics.lineStyle(1, AMBER, alpha).beginPath();
+    for (let i = 0; i < acousticRing.length; i++) {
+      const offset = acousticRing[i];
       const x = center.x + radius * offset.x, y = center.y + radius * offset.y;
       if (i === 0) g.moveTo(x, y);
       else g.lineTo(x, y);
     }
-    g.closePath();
-    if (fill) g.fillStyle(color, 0.045).fillPath();
-    g.strokePath();
+    g.closePath().strokePath();
   }
 
   private ring(center: WorldPoint, radius: number): void {

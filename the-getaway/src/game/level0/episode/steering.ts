@@ -3,15 +3,14 @@ import { getZoneGeometry, type EpisodeZoneId } from './zoneRegistry';
 import type { WorldPoint, WorldPolygon } from '../layout/types';
 
 export type PlayerStance = 'walk' | 'sneak';
-export type TacticalCommand = 'toggle-sneak' | 'toggle-umbrella' | 'toggle-distract-aim' | 'cancel-distract-aim';
+export type TacticalCommand = 'toggle-sneak' | 'toggle-umbrella';
 export const TACTICAL_COMMAND_EVENT = 'level0:tactical-command';
-export const TACTICAL_AIM_EVENT = 'level0:tactical-aim';
 
 export interface ActiveDistraction {
   position: WorldPoint;
   remaining: number;
   radius: number;
-  source: 'token' | 'breaker';
+  source: 'breaker';
 }
 
 export interface TacticalState {
@@ -19,19 +18,12 @@ export interface TacticalState {
   inCover: boolean;
   umbrellaOwned: boolean;
   umbrellaOpen: boolean;
-  distractionsLeft: number;
-  distractionCooldown: number;
   activeDistraction: ActiveDistraction | null;
 }
 
 export const MOVE_SPEED: Record<PlayerStance, number> = { walk: 3.4, sneak: 2.0 };
 export const UMBRELLA_SPEED_FACTOR = 0.82;
-export const INITIAL_DISTRACTIONS = 3;
-export const DISTRACTION_DURATION_SECONDS = 7;
-export const DISTRACTION_COOLDOWN_SECONDS = 2.5;
 export const DISTRACTION_VISUAL_RADIUS = 3.2;
-export const DISTRACTION_HEARING_RANGE = 6.5;
-export const MAX_THROW_RANGE = 5.5;
 export const COVER_EDGE_DISTANCE = 0.65;
 export const SNEAK_SIGHT_RANGE = 4.8;
 export const COVER_SIGHT_RANGE = 3.2;
@@ -40,7 +32,7 @@ export const GUARD_INVESTIGATE_SPEED = 1.05;
 
 export const createInitialTacticalState = (): TacticalState => ({
   stance: 'walk', inCover: false, umbrellaOwned: true, umbrellaOpen: false,
-  distractionsLeft: INITIAL_DISTRACTIONS, distractionCooldown: 0, activeDistraction: null,
+  activeDistraction: null,
 });
 
 type CanStand = (point: WorldPoint) => boolean;

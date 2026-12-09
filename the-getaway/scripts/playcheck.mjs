@@ -41,9 +41,9 @@ const points = {
   spawn: [604, 572], safehouse: [358, 464], coffee: [428, 500], lira: [656, 552], ban: [816, 468], naila: [446, 822],
   crossing: [880, 438], checkpoint: [998, 388],
   terminal: [990, 301], publicGate: [1171, 358], publicMouth: [1186, 330], apron: [1190, 295],
-  kioskBack: [1147, 273], serviceStaging: [1060, 315], serviceMouth: [1082, 292],
+  serviceStaging: [1060, 315], serviceMouth: [1082, 292],
   publicDoor: [1196, 266], serviceDoor: [1088, 252], cover: [969, 292],
-  boothEdge: [1016, 306], aimStreet: [692, 575],
+  boothEdge: [1016, 306],
   terrace: [724, 474], tableFace: [704, 456],
 };
 
@@ -741,16 +741,8 @@ async function play(browser, route) {
     await page.keyboard.press(key);
     await slot(name).and(page.locator('[aria-pressed="' + pressed + '"]')).waitFor({ timeout: 3000 });
   }
-  async function aimAt(pixel) {
-    const point = await canvasPoint(pixel);
-    assert.ok(point, 'Token target must be on the visible canvas: ' + pixel);
-    await page.mouse.move(point.x, point.y);
-    await waitTactical(() => window.__level0Scene.aimingDistraction &&
-      window.__level0Scene.streetPointer.cursorMode === 'interact');
-    return point;
-  }
   async function checkStreetControls() {
-    at('toggle sneak and umbrella, then cancel a targeted throw');
+    at('toggle sneak and umbrella');
     await pressSlot('Shift', 'sneak', true);
     await waitTactical(() => window.__level0Scene.model.tactical.stance === 'sneak');
     await pressSlot('Shift', 'sneak', false);
@@ -767,15 +759,6 @@ async function play(browser, route) {
 
     await pressSlot('1', 'umbrella', false);
     await waitTactical(() => !window.__level0Scene.umbrella.visible);
-    await pressSlot('2', 'distract', true);
-    await aimAt(points.aimStreet);
-
-    await pressSlot('Escape', 'distract', false);
-    assert.ok(await page.getByTestId('level0-new-game').isHidden(), 'Escape opened the menu while aiming');
-    await waitTactical(() => {
-      const scene = window.__level0Scene;
-      return !scene.aimingDistraction && !scene.runtime.isMovementPaused() && scene.model.tactical.distractionsLeft === 3;
-    });
   }
   async function checkSneakWalk() {
     if (captureSet) await page.getByTestId('level0-stage-moment').waitFor({ state: 'detached' });
@@ -849,19 +832,6 @@ async function play(browser, route) {
     await waitTactical(() => window.__level0Scene.umbrella.visible && !window.__level0Scene.registryTags.get('hero').visible);
     await pressSlot('1', 'umbrella', false);
     await waitTactical(() => window.__level0Scene.registryTags.get('hero').visible);
-  }
-  async function checkPatrolDistraction() {
-    at('throw a token from the public post onto the loading apron');
-    assert.equal(await page.evaluate(() => window.__level0Scene.model.tactical.distractionsLeft), 3);
-    await pressSlot('2', 'distract', true);
-    const target = await aimAt(points.kioskBack);
-    await page.mouse.click(target.x, target.y);
-    await waitTactical(() => {
-      const scene = window.__level0Scene;
-      return scene.model.tactical.activeDistraction?.source === 'token' && scene.model.tactical.distractionsLeft === 2 &&
-        scene.model.security.mode === 'investigate' && scene.model.suspicion === 0 && scene.investigationBadge.visible;
-    });
-
   }
   async function checkBoothCover() {
     at('slide along the sloping booth wall, then crouch in cover');
@@ -956,6 +926,16 @@ async function play(browser, route) {
     console.log(route, 'HUD gaps (CSS px)', gap);
   }
 
+  async function checkCivicNotice(id, expectedCopy) {
+    await page.keyboard.press('j');
+    const feed = page.getByTestId('level0-civic-feed');
+    const notice = feed.locator('[data-notice="' + id + '"]');
+    await notice.waitFor({ timeout: 3000 });
+    if (expectedCopy) assert.match(await notice.textContent(), expectedCopy);
+    await page.keyboard.press('j');
+    await feed.waitFor({ state: 'detached' });
+  }
+
   async function directTerminal(action, withClue, modalCount) {
     const before = await modalCount();
     await page.keyboard.press('e');
@@ -985,6 +965,9 @@ async function play(browser, route) {
     if (action === 'loop' && !withClue) await waitTactical(() => window.__level0Scene.runtime.getRun().rpg.paranoiaEvents
       .some(e => e.sourceId === 'camera.loop' && e.amount === 5));
     assert.equal(await modalCount(), before, 'Direct terminal action opened a dialogue');
+    await page.waitForFunction(event => window.__level0Scene.systemicReactions.civicGlitchActive ||
+      document.querySelector('[data-pa-event="' + event + '"]'), 'camera_' + action, { timeout: 2000 });
+    await checkCivicNotice('optical.resync', action === 'wipe' ? /archive|архів/iu : /optical|оптичн/iu);
     console.log(route, action, 'hold / remaining (s)', holdSeconds.toFixed(2), (end.until - end.elapsed).toFixed(2));
   }
 
@@ -1140,6 +1123,7 @@ async function play(browser, route) {
           return;
         }
         if (!(node instanceof Element) || node.matches('script, style')) return;
+        if (node.matches('[data-testid="level0-tactical-distract"]')) issues.add('Removed tactical slot appeared');
         if (node.hasAttribute('title')) issues.add('Native tooltip: ' + node.title);
         if (node.matches('[data-testid="level0-dialogue"]')) dialogues++;
         node.childNodes.forEach(inspect);
@@ -1301,10 +1285,26 @@ async function play(browser, route) {
     assert.equal(bar.titled, 0, 'Action buttons must not carry native title tooltips');
     assert.ok(bar.bar.left >= bar.hero.right + 8, 'The action bar collides with the hero card: ' + JSON.stringify(bar));
     await tactical.waitFor();
-    assert.equal(await tactical.getByRole('button').count(), 3);
-    for (const name of ['sneak', 'umbrella', 'distract']) assert.ok(await slot(name).isVisible());
+    assert.equal(await tactical.getByRole('button').count(), 2);
+    for (const name of ['sneak', 'umbrella']) assert.ok(await slot(name).isVisible());
     assert.equal(await tactical.locator('[title]').count(), 0);
     assert.equal(await tactical.getAttribute('title'), null);
+    const removedSlot = page.getByTestId('level0-tactical-distract');
+    assert.equal(await removedSlot.count(), 0);
+    const pavement = await canvasPoint([692, 575]);
+    assert.ok(pavement, 'Expected visible pavement near the hero');
+    await page.mouse.move(pavement.x, pavement.y);
+    await waitTactical(() => window.__level0Scene.streetPointer.cursorMode === 'default');
+    await page.keyboard.press('2');
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.equal(await page.evaluate(() => window.__level0Scene.streetPointer.cursorMode), 'default');
+    assert.equal(await removedSlot.count(), 0);
+    assert.ok(await newGame.isHidden());
+    assert.ok(await page.evaluate(() => {
+      const scene = window.__level0Scene;
+      return !scene.runtime.isMovementPaused() && scene.model.tactical.stance === 'walk' &&
+        !scene.model.tactical.umbrellaOpen && scene.model.tactical.activeDistraction === null;
+    }));
     const tacticalGap = (await tactical.boundingBox()).x - bar.bar.right;
     assert.ok(tacticalGap >= 8, 'Tactical bar clearance: ' + tacticalGap + 'px');
     console.log(route, 'tactical bar clearance (CSS px)', tacticalGap);
@@ -1444,12 +1444,9 @@ async function play(browser, route) {
         'Identity must sit at the corner or directly below the observation pill: ' + JSON.stringify(corner));
     }
     if (cleanPublic || service) {
-      if (cleanPublic) {
-        await checkPatrolDistraction();
-        if (!videoDir || c1Dir) {
-          await walk(points.terminal);
-          await checkBoothCover();
-        }
+      if (cleanPublic && (!videoDir || c1Dir)) {
+        await walk(points.terminal);
+        await checkBoothCover();
       }
       at('loop the logistics cameras directly');
       await walk(points.terminal, .15);
@@ -1554,6 +1551,7 @@ async function play(browser, route) {
         const frame = Number(hero.frame.name);
         return model.warehouse.breakerBlackoutUntil > model.elapsed && model.warehouse.breakerUses === 1 &&
           model.warehouse.security.mode === 'investigate' && investigationBadge.visible &&
+          model.tactical.activeDistraction?.source === 'breaker' &&
           ((frame >= 16 && frame <= 19) || interactPoseUntil > time.now);
       });
       assert.equal(await dialogue.count(), 0);
@@ -1694,6 +1692,12 @@ async function play(browser, route) {
       await walk(points.apron);
       await walk(points.publicMouth);
       await page.locator('[data-identity="traced_to_ban"]').waitFor({ timeout: 7000 });
+      assert.ok(await page.evaluate(() => {
+        const { model, systemicReactions } = window.__level0Scene;
+        const alert = model.suspicion > 0 || model.warehouse.emergencyExitSpillUntil > model.elapsed;
+        return systemicReactions.gateBeaconMode === (alert ? 'alert' : 'audit');
+      }));
+      await checkCivicNotice('shift.reassignment');
       await walk(points.publicGate);
       await walk(points.checkpoint);
       at('break sight behind the booth');
@@ -1727,11 +1731,9 @@ async function play(browser, route) {
     await walk(points.spawn);
     await walk(points.safehouse, .35);
     assert.equal(await page.evaluate(() => window.__level0Scene.prompt.content), enterPrompt);
-    if (cleanPublic && !videoDir) assert.equal(await page.evaluate(() => window.__level0Scene.model.tactical.distractionsLeft), 2);
     await page.keyboard.press('e');
     const reconciliation = page.getByTestId('level0-reconciliation');
     await reconciliation.waitFor();
-    if (cleanPublic) await waitTactical(() => window.__level0Scene.model.tactical.distractionsLeft === 3);
     await checkImage(page.locator('img[data-testid="safehouse-room"][src*="safehouse-room.png"]'), 1920);
     assert.equal(await page.getByTestId('reconciliation-lot-receipt').textContent(), values.uk ? 'Партія 041 · Інсулін' : 'Lot 041 · Insulin');
     assert.equal(await page.getByTestId('reconciliation-lot-extract').textContent(), values.uk ? 'Партія 041 · Знищено' : 'Lot 041 · Destroyed');
@@ -1788,11 +1790,13 @@ async function play(browser, route) {
     assert.equal(endingSamples.visibleDisplayFrames, 0, 'Visible civic display behind the ending');
     assert.ok(await page.evaluate(() => !window.__level0Scene.civicDisplays.some(d => d.visible)));
     console.log(route, 'ending frames / frames with civic displays', endingSamples.endingFrames, endingSamples.visibleDisplayFrames);
+    assert.equal(await page.getByTestId('level0-street-announcement').count(), 0);
     await checkScreenCopy('the ending');
     at('restart at the first consultation');
     await click('level0-ending-end');
     await page.getByTestId('level0-start-menu').waitFor();
     assert.equal(await page.getByTestId('level0-pause-audio').count(), 0, 'Mixer must stay hidden after End demo');
+    assert.equal(await page.locator('input[type="range"], [role="slider"]').count(), 0);
     await click('level0-restart-attempt-menu');
     await page.waitForFunction(() => window.__level0Scene?.model.operation.route === 'unentered' &&
       !window.__level0Scene.runtime.isMovementPaused());
