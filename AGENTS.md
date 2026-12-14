@@ -1,103 +1,106 @@
 # The Getaway Agent Guide
 
-A lasting instruction from Deus in chat becomes one dated line in §1, in his words; agents add no process rules without them. Shared policy lives in the Vault Agent Operating System; this overlay decides the project's process (§§1–10). Contract (commands, gates, lanes, dated model overrides): `.agents/project.yaml`. Chronicle and retired procedures: [docs/milestones/history.md](docs/milestones/history.md).
+Lasting instructions from Deus become one dated line in §1. Shared policy lives in the Vault Agent Operating System; this overlay decides repo process (§§1–10). Contract: `.agents/project.yaml`. Chronicle: [docs/milestones/history.md](docs/milestones/history.md).
 
 ## 1. Now
 
 Deus owns this block; the lead keeps it current.
 
-- **Active milestone (Deus 2026-12-09: «Phone & Case все повинно бути в одному … всі контроли може краще посередині … паранойя без вертикальних рисок … діалоги — зверху аж 3 блоки, зроби один … портрети всіх НПС дуже АІ-йні … погані самі НПС і я … анімації дуже погані, треба плавний рух»):** **Slice D — UI Simplification & Cast/Animation Overhaul** (Plan Mode & deep visual interview before implementation). Previous milestone complete: **Slice C — Living District** (`docs/milestones/slice-c-living-district.md`, tagged `demo-0.4` locally on `main`, no push).
-- **Baselines:** `demo-0.1` `6778466f` (old story, H3 look) · `demo-0.2` `e82ac696` · Slice A `4559c17e` · `demo-0.3` Slice B `ebaf62bd` / `29d1af7a` · `demo-0.4` Slice C (local tag on `main`, no push).
-- **Title and vision (Deus 2026-12-07: «redacted давай поки»; 2026-12-08: «зібрати попередні всі мої ідеї … в єдиний простий vision.md»):** playable title **`REDACTED`**; on-screen registry tag **`UNTAGGED`** (Ukrainian gloss: «без запису»). Full premise, pillars, references, tone/look rules, anti-vision, and design gate live in `docs/vision.md` (mandatory read for every agent).
-- **Standing playtest rules** (Deus 2026-11-28 → 2026-12-08: «просто як телефон … автоматичний бот/агент у телефоні без імені … що це за іїрогліфи … клік-маркер без pathfinding'a … що це за "токен" який я кудись швиряю — це повна бредятіна — випилюй це звідки воно пролізло»): unnamed automated pocket-phone bot (no human buddy, no hologram); no kanji in UI; direct click-to-move without pathfinding; no throwable distraction token (`Shift` sneak/cover, `1` clear umbrella, street camera terminal, and warehouse breaker only); no world-text pileups outside Observation; non-blocking toasts; a clear midnight deadline clock.
-- **World look (Deus 2026-11-22: «Шлях А»):** lived-in August street (reference frames in `docs/milestones/untagged-slice.md`), not glossy H3.
-- **Parked (2026-12-08):** legacy 3D character pipeline and Blender W3/H3/Cycles tuning (`f01360de`).
-- **Review host: `https://redacted.exmachina`** (Deus 2026-11-22: «завжди публікуй туди мені для перевірки»; renamed from `untagged.exmachina` 2026-12-07). Every build or review page goes there first and the link goes to Deus. Publish with `scripts/publish-review.py [YYYY-MM-DD]` from the repo root; runbook `docs/ops/review-host.md`; `/version.json` shows the live commit.
-- **Permissions (Deus 2026-11-22 / 2026-12-03: «Так, коміть» / «без пушу»):** commit only when Deus approves each time; push never without Deus; Linear `Done` only after Deus verifies the committed build.
+- Deus 2026-12-14 — Team split locked: Antigravity (Gemini 4 Neon) coordinates from one single focus thread and delegates disjoint subtasks into separate child chats — **GPT-6.3 Astra `xhigh` for all 3D work**, **Claude Opus 5.5 (`high`) for everything else** (UI/HUD, dialogue/narrative, state, audio/wiring, reviews, docs).
+- Deus 2026-12-13 — Antigravity (Gemini 4 Neon) owns overall game direction and coordinates GPT-6.3 Astra `xhigh` strictly as scoped builder hands (no Astra self-chaining, handoff spirals, or offline diagnostic loops).
+- Deus 2026-12-12 — For Kissa 08, use the game-slice pipeline and hand off each distinct task to a fresh chat, sequentially, until independent visual review reaches ≥9/10. Keep owner acceptance separate.
+- Deus 2026-12-12 — Background checks only. No visible Godot windows or focus changes.
+- Deus 2026-12-11 — GPT-6.3 Astra `xhigh` builds approved Godot tickets. Keep review gates.
+
+- **Active milestone (Deus 2026-12-11 PIVOT — «головний критерій: КРАСИВА гра»):** **Slice E0 — Godot 4.7.2 Forward+ Native Metal Full 3D Isometric Detective-RPG Vertical Proof** powered by owned **`KitBash3D Neo Tokyo 2`** (`wet.blend`, `Kitbash3d_NeoTokyo2-Native.FBX`, `142` PBR `KB3D_NTT_*` maps) + rigged CC0 MPFB2 `.glb` cast (`Gamedec` Wet-Rain 3D, pure `Disco Elysium / Gamedec` investigative RPG — zero flat 2D plates, zero moving arcade traffic, zero clunky stealth). Master spec: `docs/superpowers/specs/2026-12-11-slice-e0-godot4-sota-architecture-and-pipeline.md`; tail-pull tracker: `docs/milestones/slice-e0-3d-corner-proof.md`; `GET-237`, one session per ticket `E0-0` (`GET-238`, In Review: Godot skills + 2-subscription model matrix) → `E0-1` (`GET-239`, In Review, HIDZU and cast imported) → `E0-2` (`GET-240`, In Review: Pass 4b 1440p 62+ FPS baseline, blind Opus `7.3/10`; Blender hero-asset polish parked post-loop) → `E0-3` (`GET-241`, In Review: 516-poly Recast NavMesh, CharacterBody3D + 60 Hz physics with interpolation, 0/0/0/0 penetrations across 19.6k Metal frames, 62.3 FPS 1440p zoom 1.0, Opus review fixes verified, motion video published) → `E0-4` (`GET-242`, In Review: Pure Detective-RPG Loop, 6 physical 3D interactables, `Tab` highlight, Lira & Ban EN/UK dialogues, D1 Godot `Control` UI `9.3/10 SHIP`, 3D spatial audio, 61.1–62.0 FPS 1440p Metal, 6/6 real-input QA, Opus review & click-occlusion fixes verified, showcase published) → **`E0-5` (`GET-243`, In Review — Slice E0 Vertical Proof Ready for Deus Playtest: `playcheck_e0.gd` Metal QA + 60s video + 4× 3× close-ups, 4/4 3D AI Gamer Critics `PASS`, `deus-ui-taste-review 9.3/10`, `grill-me-review READY`, `./scripts/play-godot.sh` native launcher, live showcase `https://redacted.exmachina/review/2026-12-14-slice-e0-godot/`)**. Legacy uncommitted Phaser 2D Slice D stays parked on `main` (never commit/reset without Deus's OK); Godot in `godot-app/`.
+- **Baselines:** `demo-0.1` `6778466f` · `demo-0.2` `e82ac696` · Slice A `4559c17e` · `demo-0.3` `ebaf62bd`/`29d1af7a` · `demo-0.4` `63be4c4d` (local tags, no push).
+- **Workflow rules (Deus 2026-12-09: «рухатися через Linear тікети і в кожному специфікація … балк мод окремими ворктрі … спеціалізовані суб-агенти під кожен AI геймер таск … новий чат підгружає базу/віжн … не скакати між задачами … top-down інтерв’ю … авто-перехід у виконання … анти-реббіт-хоул контроли»):** spec-backed Linear ticket per task; fresh chats auto-load Vault `## Зараз`, `AGENTS.md` §1, `docs/vision.md`, active milestone and Linear with zero task-jumping; top-down visual interviews (`Vision → Scope → Details`) auto-execute on approval; anti-rabbit-hole cap (`≤ 2` P1 polish loops, stay on the game's center of gravity); disjoint tickets run in parallel worktrees and pass `pipe-write` (for EN/UK copy), `yarn playcheck`, 4 specialized AI Gamer critics, independent `GPT-6.3 Astra xhigh` review, `deus-ui-taste-review >= 9/10`, and `grill-me-review` before Deus.
+- **Title & vision (Deus 2026-12-07/08):** playable title **`REDACTED`**, registry tag **`UNTAGGED`** («без запису»). Mandatory read: `docs/vision.md`.
+- **Standing playtest rules (Deus 2026-11-28 → 2026-12-08):** unnamed automated pocket-phone bot (no George, no hologram); no kanji in UI; direct click-to-move without pathfinding; no throwable distraction token (`Shift` sneak/cover, `1` umbrella, camera terminal, warehouse breaker only); no world-text pileups outside Observation; non-blocking toasts; clear midnight deadline clock.
+- **World look (Deus 2026-11-22: «Шлях А»):** lived-in August street (`docs/milestones/untagged-slice.md`), not glossy H3. Legacy Cycles W3/H3 tuning parked (`f01360de`).
+- **Review host: `https://redacted.exmachina`** (`scripts/publish-review.py [YYYY-MM-DD]`, runbook `docs/ops/review-host.md`, `/version.json`). Publish here before showing Deus.
+- **Permissions (Deus 2026-11-22 / 2026-12-03):** commit only with Deus's approval; push never without Deus; Linear `Done` only after Deus verifies the committed build.
 
 ## 2. Roles
 
-Deus 2026-11-22: every agent/chat «підхоплює саме тільки свою частину, іншу делегує правильному агенту». Split each request by this table, do only your part, delegate the rest (§8).
+Split every request by lane (§8):
 
 | Owner | Owns | Delegates |
 | --- | --- | --- |
 | **Deus** | Direction, scope, frozen list, taste, playtests, commits/pushes, purchases | Never relays between agents |
-| **Claude (Opus)**, lead | Milestone plan, briefs, receipts, review gates, review-host publishing, EN/UK voice, fine UI/CSS, approved commits | Bulk work → Codex; look or design pivots → Antigravity + Deus |
-| **Antigravity (Gemini 4 Neon)**, creative and technical director | Game design, core loop, art direction, reference audits, architecture cuts, unsticking milestones, prototypes Deus assigns | Orchestration and dialogue → Claude; bulk runs → Codex |
-| **Codex**, bounded executor | Written briefs in named paths: cleanup, migrations, asset/Blender scripts, play-checks, measurements | Design, fairness and taste calls; commits, pushes, server start/stop |
+| **Claude (Opus)**, lead | Milestone plan, briefs, receipts, review gates, publishing, EN/UK voice, fine UI/CSS, approved commits | Bulk work → Codex; look/design pivots → Antigravity + Deus |
+| **Antigravity (Gemini 4 Neon)**, creative & tech director | Game design, core loop, art direction, top-down interviews, reference audits, architecture cuts, `deus-ui-taste-review` & `grill-me-review` | Orchestration/UI → Claude; bulk runs → Codex |
+| **Codex**, primary Godot builder | Approved tickets in owned paths, asset scripts, scenes, play-checks and measurements | Design, taste calls; commits, pushes, server start/stop |
 
-- Codex model: the temporary `gpt-6.2-astra` `xhigh` exception (Deus 2026-11-22: «щоб ми не жгли токени Клода») is `model_overrides.bulk_executor` in `.agents/project.yaml`, `review_after: 2026-12-20`; ask Deus before relying on it after that date.
-- Antigravity is read-only during a Claude-led milestone unless Deus asks for instructions, briefs or a bounded prototype; it is not a fallback executor. If Codex seems capped, test it with a one-word prompt, note the real reset time and wait.
-- Codex writes readable code (no code-golf, no magic coordinates in inline `if` chains, no `JSON.parse(JSON.stringify(...))` in hot loops), stays in its owned paths, writes a factual receipt, and stops to report an unfair timing window, broken sightline or reference contradiction instead of hiding it.
+- **Godot 4 routing.** Use `gpt-6.3-astra` at `xhigh` for approved builds in this project, including the asset pipeline, lookdev, navigation and HUD. The project contract, local Codex config and shared `pipe-game-slice` select this model. Use a fresh session for review. Keep independent review and visual acceptance gates. Skill `deus-godot4-forward-plus`. Evidence in Vault `36 Agents/Godot 4 GameDev Model Matrix Benchmark 2026-12-11`, wave 4.
+- Codex writes readable code (no code-golf, no inline magic-coordinate `if` chains, no `JSON.parse(JSON.stringify(...))` in hot loops), stays in owned paths, returns factual receipts, and reports unfair timings or broken sightlines instead of hiding them.
 
-## 3. The working loop
+## 3. Working loop
 
-1. Run the Vault preflight (§11). Read §§1–2, `docs/vision.md` (spirit & references), and the active milestone. Take the assigned brief or the first unchecked item in your lane.
-2. Before locking the visual base, a HUD overhaul, a major mechanic or the final gate, the lead requests a short read-only Antigravity check.
-3. Make the smallest playable change. Keep New Game through an ending playable on `main`. Preserve other people's work.
-4. Play from New Game with ordinary input at 1920×1080 and 1280×720 (DPR 2 for visual changes), before/after of the same spot. Human play decides fun and fairness.
-5. Run `yarn lint` and `yarn build`, tick the milestone item with one line of evidence, commit as §1 permits, batch visual questions for the next gate.
+1. **Fresh-chat tail-pull (`підтягування хвоста` — 1 fresh session per Linear ticket):** Run Vault preflight (§11 — loads Vault `## Зараз`), read §§1–2, `docs/vision.md`, `docs/milestones/slice-e0-3d-corner-proof.md`, and the active Linear ticket (`E0-0`..`E0-5`). Execute ONLY the active ticket; at session end, update the milestone checkpoint, Linear status, and Vault `## Зараз`, and output the exact 1-line start prompt for the next fresh session. File side ideas as separate Linear tickets.
+2. **Top-down Plan → Auto-Execution:** Run top-down visual interviews (`Vision → Center of Gravity → Scope → Details` with A/B mockups), save the balanced spec to `docs/superpowers/specs/` + Linear, and automatically enter execution upon approval.
+3. **Bulk worktrees + isolated copy gate:** Run disjoint Linear tickets in parallel `isolation: "worktree"` delegates (`yarn lint` + `yarn build` green per worktree). Non-trivial EN/UK copy changes route through isolated `pipe-write`. Integrate sequentially onto `main`.
+4. **Autonomous gates before Deus:** Run `yarn lint`, `yarn build`, full `yarn playcheck` (`1920×1080`, `1280×720 DPR 2`, `1180×760`, all endings), the **4 specialized AI Gamer critics** (`.agents/skills/ai-gamer-critics/SKILL.md`: `city-layout`, `cast-motion`, `audio`, `gameplay`), independent `GPT-6.3 Astra xhigh` review, `deus-ui-taste-review >= 9/10`, and `grill-me-review` (anti-rabbit-hole cap: `≤ 2` P1 polish loops).
+5. **Stage publish & checkpoint:** Publish to `https://redacted.exmachina`, update milestone doc, Linear status, and Vault `## Зараз` top block so any fresh chat resumes with full context. Commit locally only as §1 permits.
 
 ## 4. Size of a change
 
-- **S** (bug, copy, value, small placement): the lead decides, plays it, writes one line in the milestone note.
-- **M** (a new piece inside the milestone): 3–5 lines in the note (goal, done when), build, play, show at the next gate; update `docs/game.md` when it lands.
-- **L** (anything frozen in §1, edits to `docs/vision.md` §§2, 6, 7, a new system, geometry, camera, HUD layout, cast identity, licensed sources, save format): stop, write a one-page proposal with before/after frames; Deus decides.
+- **S** (bug, copy, value, small placement): lead decides, verifies live, logs one line in milestone note.
+- **M** (piece inside milestone): goal + done-when in note, build, verify, update `docs/game.md`.
+- **L** (frozen list, `docs/vision.md` §§2/6/7, new system, geometry, camera, HUD layout, cast identity, save format): top-down interview + visual mockup; Deus decides.
 
 ## 5. What needs Deus
 
-Scope and order, the frozen list, any L change, visual acceptance, commits and pushes (unless §1 grants them), Linear `Done`, public release, buying assets. The lead decides everything else and writes it down.
+Scope/order, frozen list, L changes, visual acceptance, commits/pushes, Linear `Done`, public release, paid assets. The lead decides everything else and records it.
 
 ## 6. Review gates
 
-- A gate is a playable build plus `output/review/<YYYY-MM-DD>/index.html`, both on `https://redacted.exmachina`: before/after pairs of the same spot and state, a 3–6 step playtest, known issues, one line per question with options.
-- Deus answers each item (accept, fix, drop); the lead handles all answers in one pass. At least weekly while a milestone is active.
+Playable build + `output/review/<YYYY-MM-DD>/index.html` on `https://redacted.exmachina` with matched before/after frames, playtest steps, known issues, and concise A/B options.
 
 ## 7. One source of truth
 
-Focus and permissions: §1. Game spirit, design pillars, references and anti-vision: `docs/vision.md`. Checklists, decisions, evidence, render receipts: `docs/milestones/<milestone>.md`. Current Evening 1 rules and timings: `docs/game.md`; Case 01 premise: `docs/concept/untagged.md`. Outside status: one Linear issue per milestone, updated at gates. `progress/` is scratch. Write each fact once and link to it.
+Focus/permissions: §1. Vision/anti-vision: `docs/vision.md`. Checklists/evidence: `docs/milestones/<milestone>.md`. Evening 1 rules: `docs/game.md`; premise: `docs/concept/untagged.md`. External tracker: one spec-backed Linear issue per task/milestone. Write each fact once and link it.
 
-## 8. Several agents and delegation
+## 8. Delegation & Bulk Worktrees
 
-- Delegate through **T3 Code `delegate_task`** to the lane owner with a self-contained brief: **Goal**, **Context / files**, **Owned paths**, **Constraints**, **Done when**; the delegate returns a factual receipt.
-- **Sandbox fallback only:** write `output/handoff/<YYYY-MM-DD>-<from>-to-<to>-<topic>.md` (`claude`, `antigravity`, `codex`) with the same fields and a `## Receipt` section, then give Deus one short Ukrainian line naming the file and harness. Never bypass a sandbox. `scripts/check-handoffs.mjs` surfaces open briefs (`node scripts/check-handoffs.mjs codex` for Codex).
-- Project skills live in `.agents/skills/` (`phaser3-iso-2d`, `game-core-architecture`, `harness-handoff`), symlinked into `.claude/skills/`.
-- Owned paths in the milestone note and active briefs are off-limits to others while in flight. Never commit while another agent has unfinished edits. One active milestone. Keep §§1, 2, 8 and 11 intact when trimming this file.
+- Delegate via **T3 Code `delegate_task`** with **Linear ticket**, **Goal**, **Context/files**, **Owned paths**, **Constraints**, **Done when**. Use `isolation: "worktree"` for parallel disjoint Linear tickets (**Bulk Worktree Mode**), then integrate green branches sequentially onto `main` for `:5174` verification.
+- **Sandbox fallback only:** `output/handoff/<YYYY-MM-DD>-<from>-to-<to>-<topic>.md` (`node scripts/check-handoffs.mjs`).
+- Project skills: `.agents/skills/` (`phaser3-iso-2d`, `game-core-architecture`, `harness-handoff`, `ai-gamer-critics`), symlinked into `.claude/skills/`.
+- Owned paths are exclusive while in flight. Keep §§1, 2, 8 and 11 intact when trimming this file.
 
 ## 9. Milestone done
 
-Every ending reachable from New Game; no errors at 1920×1080 and 1280×720, DPR 1 and 2; Restart from departure works; Deus accepted the last gate; `yarn lint` and `yarn build` green; committed and tagged `demo-<x.y>`; known-issues list in the note; §1 points at the next milestone; Vault current-state note updated.
+All endings reachable from New Game; `0` errors at `1920×1080`, `1280×720 DPR 2`, `1180×760`; Restart works; 4 AI Gamer critics + independent `GPT-6.3 Astra xhigh` review + `deus-ui-taste-review >= 9/10` + `grill-me-review` passed; Deus accepted gate; `yarn lint` & `yarn build` green; committed & tagged `demo-<x.y>` locally; §1, Linear and Vault `## Зараз` updated.
 
 ## 10. Talking to Deus
 
-Talk to Deus in plain, short **Ukrainian**, result first. Never a bare key (GET-…, B1-…): say what it is. Every visual question shows before/after frames of the same spot. One question at a time, with options. No slogans or filler. Agent handoffs are in English.
+Plain, short **Ukrainian**, result first. Never bare ticket keys (`GET-…`): explain what it is. Show before/after frames for visual choices; concise options; zero filler. Agent handoffs stay in English.
 
 ## 11. Vault preload
 
-- Before each new task, follow-up or compaction/resume, run `node <vault-tec-checkout>/scripts/vault-preflight.mjs` here (the maintainer's local checkout, kept out of this public file) and read the complete output; stop project changes if it fails. Apply the Vault OS `Mandatory Current Vault and Writeback` contract before handoff.
-- The preflight loads `00 Agent Memory.md`, `35 Context/Agent Operating System.md`, overlay `local-the-getaway`, workspace record `the-getaway` and `.agents/project.yaml`. This file is the repo-specific specialization after Vault defaults.
-- Local overrides: shared `main` unless Deus asks for a branch (T3 threads here default to worktrees); prove live behaviour before closeout; commit only with Deus's permission.
+- Before every new task, follow-up or compaction, run `node <vault-tec-checkout>/scripts/vault-preflight.mjs` here and read full output; stop edits if it fails. Apply the Vault OS `Mandatory Current Vault and Writeback` contract before handoff.
+- Loads `00 Agent Memory.md`, `35 Context/Agent Operating System.md`, `The Getaway Current State.md` (`## Зараз`), workspace record `the-getaway` and `.agents/project.yaml`.
+- Local overrides: worktrees for parallel build, integrate on `main` for `:5174` proof; commit only with Deus's permission.
 
 ## 12. Workspace
 
-- The app lives in `the-getaway/` (Vite, React, TypeScript, Redux Toolkit, Phaser; `src/`, `public/`, `dist/`). Use Yarn: `yarn lint`, `yarn build`, `yarn playcheck` (both routes against the running dev server; `--size 1280x720 --dpr 2 --uk` for the small Ukrainian run).
-- The LaunchAgent owns Vite at `http://localhost:5174`: navigate to it, never start or stop it. `yarn preview` serves `http://localhost:4174`. Both ports are strict. Secrets go in `.env.local` with `VITE_` prefixes; large optimized assets in `public/`. Keep shared exported APIs explicitly typed.
+App in `the-getaway/` (`yarn lint`, `yarn build`, `yarn playcheck`; `--size 1280x720 --dpr 2 --uk`). LaunchAgent owns Vite on `http://localhost:5174` — never start/stop it (`yarn preview` uses `:4174`). Secrets in `.env.local` (`VITE_*`); large assets in `public/`.
 
 ## 13. Commits
 
-`type(GET-XXX): imperative summary` (`feat`, `fix`, `improvement`, `docs`, `refactor`, `test`, `perf`; summary ≤ 72 chars). Human-only history: no AI, agent or tool attribution anywhere; preserve the configured identity; inspect `git log '@{upstream}..HEAD' --format='%an%n%ae%n%cn%n%ce%n%B'` before pushing. Commit only intended files; never secrets or uncurated playtest reports.
+`type(GET-XXX): imperative summary` (≤ 72 chars). Strictly human-only history (zero AI/tool attribution or trailers); inspect `git log '@{upstream}..HEAD' --format='%an%n%ae%n%cn%n%ce%n%B'` before any authorized push.
 
-## 14. Testing
+## 14. Testing & Specialized AI Gamer Critics
 
-**No tests until the game is finished** (Deus 2026-11-22: «ми палимо мільярди токенів для тестів»): do not write, update or fix unit tests (the old suite is in Git history), no AI Gamer runs, no coverage gates. A change is checked by `yarn lint`, `yarn build`, one play-check run from New Game to an ending, and a look at the changed spot.
+**No unit tests until the game is finished** (Deus 2026-11-22): never write/fix Jest unit tests or coverage gates. Verify every integrated wave via `yarn lint`, `yarn build`, full `yarn playcheck` (all routes & endings), the **4 specialized AI Gamer critics** (`.agents/skills/ai-gamer-critics/SKILL.md`: `city-layout`, `cast-motion`, `audio`, `gameplay`), independent `GPT-6.3 Astra xhigh` review, `deus-ui-taste-review >= 9/10`, and `grill-me-review`.
 
-## 15. World, art and HUD rules
+## 15. World, art & HUD rules
 
-- **Placement is measured geometry:** keep collision footprint, visual base, door anchor and reachability aligned; change one variable class per pass (footprint, render offset, anchor, depth/opacity); if a pass moves the wrong edge, restore the baseline first.
-- **Provenance:** 2D plates, paint-over and hybrid art are allowed for the slice; settle commercial provenance before any public release. Raw 3D masters keep KitBash3D Neo Tokyo 2 / Poly Haven (CC0) provenance; no new Cycles tuning.
-- City detail serves gameplay, human scale or readability. Evening 1 actors run in `HidzuEpisodeScene` via `the-getaway/src/content/characters/spriteManifest.ts` and `the-getaway/public/characters/`; the only missing-asset fallback is a neutral diagnostic human.
-- Each HUD component owns its CSS with semantic theme tokens: no style blob, no hard-coded colours. Never delete or overwrite source masters, recovery archives or another agent's uncommitted work. Deus sees only strong candidates, in the live game, with before/after.
+- **Measured geometry:** keep footprints, visual bases, crosswalk curbs, stop anchors and occluders aligned; change one variable class per pass.
+- **Provenance:** 2D plates, paint-over and NPR 3D→2D sprites are allowed for the slice; settle commercial provenance before public release.
+- Evening 1 actors run in `HidzuEpisodeScene` via `spriteManifest.ts` and `public/characters/`; fallback is neutral diagnostic human only.
+- Each HUD component owns its CSS with semantic tokens (zero hard-coded hex colors). Never overwrite masters or another agent's uncommitted work.
 
 ## 16. Canon
 
-- The former canon is in Git at `e6f283b2` (`git show e6f283b2:<path>`); the former process text at `4b74a0cd`; the full pre-slim guide at `29d1af7a`. §§1–10 take precedence over older procedures.
+Former canon: `e6f283b2`; former process: `4b74a0cd`; pre-slim guide: `29d1af7a`. §§1–10 override older docs.

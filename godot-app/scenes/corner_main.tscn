@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/corner_lookdev.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/corner_main.gd" id="2"]
+
+[sub_resource type="NavigationMesh" id="Block"]
+resource_local_to_scene = true
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 7
+geometry_source_geometry_mode = 2
+geometry_source_group_name = &"corner_navigation"
+cell_size = 0.1
+cell_height = 0.05
+agent_radius = 0.32
+agent_height = 1.75
+agent_max_climb = 0.1
+agent_max_slope = 30.0
+edge_max_error = 0.5
+filter_low_hanging_obstacles = true
+filter_ledge_spans = true
+filter_walkable_low_height_spans = true
+filter_baking_aabb = AABB(-13.5, -0.5, -15.5, 23, 4, 22)
+
+[node name="CornerMain" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("Block")

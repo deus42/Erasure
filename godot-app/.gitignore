@@ -1,0 +1,15 @@
+/.godot/
+*.blend*
+*.glb
+*.bin
+/assets/**/*.jpg
+/assets/**/*.jpeg
+/assets/**/*.png
+/assets/**/*.webp
+/assets/**/*.exr
+# Godot generates these with the extracted images. Their checksums prevent
+# extraction on a fresh checkout if the companion images are absent.
+/assets/**/*.jpg.import
+/assets/**/*.png.import
+!/assets/portraits/*.png
+!/assets/portraits/*.png.import

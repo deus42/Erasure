@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player_controller.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/cast/hero.glb" id="2"]
+
+[sub_resource type="CapsuleShape3D" id="Body"]
+radius = 0.28
+height = 1.72
+
+[sub_resource type="AnimationNodeAnimation" id="Idle"]
+animation = &"Idle"
+
+[sub_resource type="AnimationNodeAnimation" id="Walk"]
+animation = &"Walk"
+
+[sub_resource type="AnimationNodeAnimation" id="Jog"]
+animation = &"Jog"
+use_custom_timeline = true
+timeline_length = 1.0
+stretch_time_scale = true
+loop_mode = 1
+
+[sub_resource type="AnimationNodeBlendSpace1D" id="Gait"]
+blend_point_0/node = SubResource("Idle")
+blend_point_0/pos = 0.0
+blend_point_1/node = SubResource("Walk")
+blend_point_1/pos = 1.45
+blend_point_2/node = SubResource("Jog")
+blend_point_2/pos = 3.0
+min_space = 0.0
+max_space = 3.0
+sync = true
+
+[sub_resource type="Gradient" id="Falloff"]
+offsets = PackedFloat32Array(0, 0.33, 0.71, 1)
+colors = PackedColorArray(0.008, 0.012, 0.018, 0.91, 0.008, 0.012, 0.018, 0.74, 0.008, 0.012, 0.018, 0.21, 0.008, 0.012, 0.018, 0)
+
+[sub_resource type="GradientTexture2D" id="Shadow"]
+gradient = SubResource("Falloff")
+width = 96
+height = 96
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="Hero" type="CharacterBody3D"]
+collision_layer = 8
+collision_mask = 7
+floor_max_angle = 0.61086524
+floor_snap_length = 0.15
+floor_constant_speed = true
+wall_min_slide_angle = 0.17453293
+script = ExtResource("1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.86, 0)
+shape = SubResource("Body")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Model" parent="Visual" instance=ExtResource("2")]
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.18
+target_desired_distance = 0.22
+path_max_distance = 0.5
+simplify_path = true
+simplify_epsilon = 0.02
+radius = 0.3
+
+[node name="AnimationTree" type="AnimationTree" parent="."]
+root_node = NodePath("../Visual/Model")
+anim_player = NodePath("../Visual/Model/AnimationPlayer")
+tree_root = SubResource("Gait")
+callback_mode_process = 2
+active = false
+
+[node name="ContactShadow" type="Decal" parent="."]
+position = Vector3(0, 0.02, 0)
+size = Vector3(0.84, 0.22, 0.84)
+texture_albedo = SubResource("Shadow")
+normal_fade = 0.75
