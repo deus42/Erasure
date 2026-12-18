@@ -84,20 +84,12 @@ func _ready() -> void:
 	box(g, "brass", Vector3(1.19, .31, 1.223), Vector3(1.09, .089, .017))
 	box(g, "rubber", Vector3(1.24, 1.68, 1.172), Vector3(.53, .21, .019))
 	label(g, "OPEN", Vector3(1.24, 1.68, 1.183), .095, "acrylic")
-	# Ribbed rain hood, sign band and bronze drip edge.
-	finish("wet_teal", "133438", .14)
-	box(g, "wet_teal", Vector3(0, 2.75, 1.035), Vector3(4.21, .16, 2.47))
+	canvas_awning(g)
+	# Retain the rigid sign band and bronze drip edge below the fabric.
 	box(g, "iron", Vector3(0, 2.76, 2.25), Vector3(4.24, .34, .12))
 	box(g, "brass", Vector3(0, 2.905, 2.32), Vector3(4.22, .023, .02))
 	box(g, "warm", Vector3(0, 2.585, 2.23), Vector3(3.97, .018, .036))
-	for j in 18:
-		box(g, "wet_teal", Vector3(-2. + j * .235, 2.85, 1.055), Vector3(.022, .035, 2.39))
-	# Capped standing seams and a copper rain channel along the low edge.
 	pole(g, "brass", Vector3(0, 2.92, 2.267), .034, 4.24, Vector3(0, 0, 90))
-	for side in [-1., 1.]:
-		box(g, "iron", Vector3(side * 2.092, 2.85, 1.055), Vector3(.077, .127, 2.46))
-		for i in 4:
-			pole(g, "brass", Vector3(side * 2.092, 2.92, .17 + .53 * i), .018, .013)
 	fascia(g)
 	for x: float in [-1.88, 1.88]:
 		pole(g, "iron", Vector3(x, 2.38, 1.85), .009, .6)
@@ -112,6 +104,34 @@ func _ready() -> void:
 	counter_details(g)
 	build()
 	_clear_bench_rail(g)
+
+
+func canvas_awning(g: Node3D) -> void:
+	# Pitch falls toward the existing gutter. Eight intervals per panel let the
+	# cloth dip between seams without moving the supported front and back edges.
+	const PANELS := 8
+	const PITCH := 5.
+	var canvas := PlaneMesh.new()
+	canvas.size = Vector2(4.17, 2.44)
+	canvas.subdivide_width = PANELS * 8 - 1
+	canvas.subdivide_depth = 11
+	var fabric := ShaderMaterial.new()
+	fabric.shader = preload("res://shaders/wet_canvas.gdshader")
+	fabric.set_shader_parameter("panels", float(PANELS))
+	canvas.material = fabric
+	var hood := MeshInstance3D.new()
+	hood.name = "CanvasAwning"
+	hood.mesh = canvas
+	hood.position = Vector3(0, 2.994, 1.035)
+	hood.rotation_degrees.x = PITCH
+	hood.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
+	g.add_child(hood)
+	for side: float in [-1., 1.]:
+		var rail := hood.position + Vector3.RIGHT * side * 2.092
+		box(g, "iron", rail, Vector3(.077, .087, 2.46), hood.rotation_degrees)
+		for i in 4:
+			var cap := rail + hood.basis * Vector3(0., .046, -.87 + .53 * i)
+			pole(g, "brass", cap, .018, .013, hood.rotation_degrees)
 
 
 func _clear_bench_rail(g: Node3D) -> void:
@@ -308,9 +328,6 @@ func counter_details(g: Node3D) -> void:
 	pole(g, "brass", Vector3(-1.984, 1.474, 1.219), .039, 2.65)
 	for y in [.38, 1.35, 2.37]:
 		pole(g, "iron", Vector3(-1.984, y, 1.219), .055, .046)
-	for j in range(10):
-		var offset := Vector3(-1.68 + .338 * j, 2.86, 1.2)
-		box(g, "wet_teal", offset, Vector3(.029, .013, 1.54))
 
 
 # Bent tubes spell コーヒー on the street side of the awning.

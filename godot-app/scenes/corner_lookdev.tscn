@@ -83,7 +83,12 @@ light_specular = 0.14
 light_volumetric_fog_energy = 0.15
 light_angular_distance = 0.0
 directional_shadow_mode = 1
-directional_shadow_max_distance = 42.0
+directional_shadow_split_1 = 0.32
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 37.0
+shadow_bias = 0.035
+shadow_normal_bias = 0.6
+shadow_blur = 1.65
 
 [node name="Camera" parent="." index="2"]
 projection = 0

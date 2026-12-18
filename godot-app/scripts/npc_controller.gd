@@ -4,6 +4,8 @@ extends Node3D
 
 const CROSSFADE := 0.25
 const TURN_RATE := 6.5
+const WET_BODY := preload("res://shaders/wet_body.gdshader")
+enum Surface { PANEL, SKIN, SUIT }
 
 var home_yaw: float
 var _visual: Node3D
@@ -11,8 +13,32 @@ var _player: AnimationPlayer
 var _target_yaw: float
 
 
+## Use the original texture even if the rain study has already dressed the rig.
+## Eyes, cutout hair, brows and boots keep their existing materials.
+static func dress_actor(actor: Node3D) -> void:
+	for mesh: MeshInstance3D in actor.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count():
+			var source := mesh.mesh.surface_get_material(i) as StandardMaterial3D
+			if not source:
+				continue
+			var tag := source.resource_name.to_lower()
+			if not tag.ends_with("_skin") and "suit" not in tag:
+				continue
+			var skin := tag.ends_with("_skin")
+			var mat := ShaderMaterial.new()
+			mat.shader = WET_BODY
+			mat.set_shader_parameter("cast_surface", Surface.SKIN if skin else Surface.SUIT)
+			mat.set_shader_parameter("albedo_map", source.albedo_texture)
+			var tint := source.albedo_color
+			if skin:
+				tint *= Color("cda995")
+			mat.set_shader_parameter("tint", tint)
+			mesh.set_surface_override_material(i, mat)
+
+
 func bind(actor: Node3D) -> void:
 	_visual = actor.get_node("Skeleton")
+	dress_actor(_visual)
 	_visual.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	home_yaw = _visual.global_rotation.y
 	_target_yaw = home_yaw

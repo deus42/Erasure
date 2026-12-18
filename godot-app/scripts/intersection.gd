@@ -61,7 +61,9 @@ func triangle(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
 		normal = -normal
 	for point in [a, b, c]:
 		st.set_normal(normal)
-		if st != paint:
+		if st == kerb:
+			st.set_uv(kerb_uv(point, normal.y == 0.))
+		elif st != paint:
 			st.set_uv(Vector2(point.x, point.z) / 3.2)
 		st.add_vertex(point)
 
@@ -84,7 +86,7 @@ func rect(st: SurfaceTool, x: float, z: float, w: float, h: float, y: float) -> 
 
 func attach(parent: Node3D, st: SurfaceTool, label: String, mask := 0) -> void:
 	st.index()
-	if st == paving:
+	if st == paving or st == kerb:
 		st.generate_tangents()
 	var mi := MeshInstance3D.new()
 	mi.name = label
@@ -104,6 +106,24 @@ func attach(parent: Node3D, st: SurfaceTool, label: String, mask := 0) -> void:
 # Both edges descend to road height for the entire width of each crossing.
 func lip(t: float) -> float:
 	return lerpf(ROAD, WALK, clampf(maxf(STRIPE_START - t, t - STRIPE_END) / FLARE, 0., 1.))
+
+
+# Unwrap each return as four voussoirs and continue with straight 65 cm
+# blocks. Project the same joint down the face, including on the ramp cuts.
+func kerb_uv(point: Vector3, face: bool) -> Vector2:
+	const BLOCK_LENGTH := .65
+	const ARC_BLOCKS := 4.
+	var corner := Vector2(HALF_MAIN, HALF_SIDE) + Vector2.ONE * CURVE
+	var delta := Vector2(absf(point.x), absf(point.z - CENTER_Z)) - corner
+	var station: float
+	if delta.x > 0.:
+		station = ARC_BLOCKS + delta.x / BLOCK_LENGTH
+	elif delta.y > 0.:
+		station = -delta.y / BLOCK_LENGTH
+	else:
+		station = atan2(-delta.y, -delta.x) * ARC_BLOCKS / (PI * .5)
+	var depth := CURVE - delta.min(Vector2.ZERO).length()
+	return Vector2(station, point.y - WALK - CURB_SEAM.y if face else depth)
 
 
 func curb_face(a: Vector3, b: Vector3, outward: Vector3) -> void:

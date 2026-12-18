@@ -31,6 +31,9 @@ const TAG_LIFT := 14.0
 const TAG_GAP := 6.0
 const TAG_EDGE := 12.0
 const TOAST_HOLD := 2.4
+const OPTION_HANG := 8.0
+const PIP_EDGE := 18.0
+const PIP_GAP := 6.0
 
 const MODE_NONE := ""
 const MODE_DIALOGUE := "dialogue"
@@ -74,6 +77,7 @@ var _lang_uk: Label
 var _lang_en: Label
 var _tags_layer: Control
 var _tag_pool: Array[PanelContainer] = []
+var _pip_pool: Array[PanelContainer] = []
 var _dim: ColorRect
 var _dialogue: PanelContainer
 var _dlg_frame: PanelContainer
@@ -246,6 +250,14 @@ func get_visible_tag_rects() -> Array[Rect2]:
 	return rects
 
 
+func get_visible_edge_pip_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for pip in _pip_pool:
+		if pip.visible:
+			rects.append(Rect2(pip.position, pip.size))
+	return rects
+
+
 func get_font_roles_in_use() -> Array[String]:
 	return ["serif", "serif_bold", "sans", "sans_medium", "mono", "mono_medium"]
 
@@ -399,6 +411,7 @@ func _rebuild() -> void:
 		_root.remove_child(child)
 		child.free()
 	_tag_pool.clear()
+	_pip_pool.clear()
 	_choice_rows.clear()
 	_dock_labels.clear()
 	_dock_items.clear()
@@ -1017,9 +1030,13 @@ func _slider_row(bus: String, title: String) -> HBoxContainer:
 	return row
 
 
+## Pause option rows share the slider rows' left edge: the text column starts
+## at x = 0 and the hover wash hangs OPTION_HANG into the card padding.
 func _option_row(key: String, title: String, action: Callable) -> PanelContainer:
 	var item := PanelContainer.new()
-	item.theme_type_variation = &"NoirChoice"
+	var rest := _option_style(NoirTheme.CLEAR)
+	var hover := _option_style(NoirTheme.AMBER_WASH)
+	item.add_theme_stylebox_override("panel", rest)
 	item.mouse_filter = Control.MOUSE_FILTER_STOP
 	item.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var row := _hbox(10)
@@ -1029,8 +1046,8 @@ func _option_row(key: String, title: String, action: Callable) -> PanelContainer
 	var label := _label("sans", 14, NoirTheme.TEXT, title)
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(label)
-	item.mouse_entered.connect(func() -> void: item.theme_type_variation = &"NoirChoiceHover")
-	item.mouse_exited.connect(func() -> void: item.theme_type_variation = &"NoirChoice")
+	item.mouse_entered.connect(func() -> void: item.add_theme_stylebox_override("panel", hover))
+	item.mouse_exited.connect(func() -> void: item.add_theme_stylebox_override("panel", rest))
 	item.gui_input.connect(func(event: InputEvent) -> void:
 		if _is_left_click(event):
 			item.accept_event()
@@ -1038,6 +1055,13 @@ func _option_row(key: String, title: String, action: Callable) -> PanelContainer
 			action.call_deferred()
 	)
 	return item
+
+
+func _option_style(bg: Color) -> StyleBoxFlat:
+	var sb := NoirTheme.box(bg, NoirTheme.CLEAR, _u, OPTION_HANG, 6)
+	sb.content_margin_left = 0
+	sb.expand_margin_left = _px(OPTION_HANG)
+	return sb
 
 
 # --- World tags ----------------------------------------------------------
@@ -1048,9 +1072,12 @@ func _layout_tags() -> void:
 	if _store == null or _mode != MODE_NONE or _tag_payload.is_empty():
 		for pill in _tag_pool:
 			pill.visible = false
+		_layout_edge_pips([])
 		return
 	var hovered_id := String(_tag_payload["hovered_id"])
 	var entries: Array[Dictionary] = []
+	var offscreen: Array[Dictionary] = []
+	var frame := Rect2(Vector2.ZERO, _viewport_size)
 	if not hovered_id.is_empty():
 		entries.append({
 			"id": hovered_id,
@@ -1061,10 +1088,18 @@ func _layout_tags() -> void:
 	if bool(_tag_payload["highlight"]):
 		for target: Dictionary in _tag_payload["targets"]:
 			var id := String(target.get("id", ""))
-			if id.is_empty() or id == hovered_id or not bool(target.get("on_screen", true)):
+			if id.is_empty() or id == hovered_id:
 				continue
 			var pos: Variant = target.get("screen_pos", target.get("pos", null))
 			if not pos is Vector2:
+				continue
+			if not bool(target.get("on_screen", true)) or not frame.has_point(pos as Vector2):
+				offscreen.append({
+					"id": id,
+					"kind": String(target.get("kind", _store.get_kind(id))),
+					"pos": pos as Vector2,
+					"behind": bool(target.get("behind", false)),
+				})
 				continue
 			entries.append({
 				"id": id,
@@ -1096,6 +1131,78 @@ func _layout_tags() -> void:
 		placed.append(rect)
 		pill.position = rect.position.round()
 		pill.size = size
+	_layout_edge_pips(offscreen, placed)
+
+
+## Tab-only direction pips for targets outside the frame: one quiet chevron
+## pill per target, pinned PIP_EDGE inside the viewport edge it lies beyond.
+## Empty `targets` hides them all, so plain exploration never shows a pip.
+func _layout_edge_pips(targets: Array[Dictionary], tag_rects: Array[Rect2] = []) -> void:
+	while _pip_pool.size() < targets.size():
+		_pip_pool.append(_make_edge_pip())
+	var edge := float(_px(PIP_EDGE))
+	var bounds := Rect2(Vector2.ZERO, _viewport_size).grow(-edge)
+	bounds.end.y = _viewport_size.y - _px(DOCK_BOTTOM + DOCK_HEIGHT) - edge
+	var centre := _viewport_size * 0.5
+	var placed: Array[Rect2] = tag_rects.duplicate()
+	for i in _pip_pool.size():
+		var pip := _pip_pool[i]
+		if i >= targets.size():
+			pip.visible = false
+			continue
+		var target := targets[i]
+		var dir: Vector2 = (target["pos"] as Vector2) - centre
+		if bool(target["behind"]):
+			dir = -dir
+		if dir.length_squared() < 1.0:
+			dir = Vector2.DOWN
+		_fill_edge_pip(pip, target, dir)
+		pip.visible = true
+		var size := pip.get_combined_minimum_size()
+		var anchor := _edge_anchor(centre, dir, bounds.grow_individual(-size.x * 0.5, -size.y * 0.5, -size.x * 0.5, -size.y * 0.5))
+		var rect := Rect2(anchor - size * 0.5, size)
+		rect = _separate_pip(rect, placed, bounds, absf(dir.x) * bounds.size.y >= absf(dir.y) * bounds.size.x)
+		placed.append(rect)
+		pip.position = rect.position.round()
+		pip.size = size
+
+
+## Where the ray from the screen centre along `dir` leaves `box`.
+func _edge_anchor(origin: Vector2, dir: Vector2, box: Rect2) -> Vector2:
+	var t := INF
+	if dir.x > 0.0:
+		t = minf(t, (box.end.x - origin.x) / dir.x)
+	elif dir.x < 0.0:
+		t = minf(t, (box.position.x - origin.x) / dir.x)
+	if dir.y > 0.0:
+		t = minf(t, (box.end.y - origin.y) / dir.y)
+	elif dir.y < 0.0:
+		t = minf(t, (box.position.y - origin.y) / dir.y)
+	if is_inf(t):
+		return origin
+	return (origin + dir * maxf(t, 0.0)).clamp(box.position, box.end)
+
+
+## Slide a pip along its edge until it clears the pips already placed.
+func _separate_pip(rect: Rect2, placed: Array[Rect2], bounds: Rect2, on_side_edge: bool) -> Rect2:
+	var gap := float(_px(PIP_GAP))
+	var result := rect
+	for _pass in 8:
+		var moved := false
+		for other in placed:
+			if not result.grow(gap * 0.5).intersects(other.grow(gap * 0.5)):
+				continue
+			moved = true
+			if on_side_edge:
+				var down := other.end.y + gap
+				result.position.y = down if down + result.size.y <= bounds.end.y else other.position.y - gap - result.size.y
+			else:
+				var right := other.end.x + gap
+				result.position.x = right if right + result.size.x <= bounds.end.x else other.position.x - gap - result.size.x
+		if not moved:
+			break
+	result.position = result.position.clamp(bounds.position, (bounds.end - result.size).max(bounds.position))
+	return result
 
 
 func _resolve_overlap(rect: Rect2, placed: Array[Rect2], bounds: Rect2) -> Rect2:
@@ -1147,6 +1254,61 @@ func _fill_pill(pill: PanelContainer, entry: Dictionary) -> void:
 	verb.text = _store.get_verb("talk" if is_talk else "inspect")
 	verb.visible = hovered
 	pill.theme_type_variation = &"NoirPillHover" if hovered else &"NoirPill"
+
+
+func _make_edge_pip() -> PanelContainer:
+	var pip := PanelContainer.new()
+	pip.theme_type_variation = &"NoirPill"
+	pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var row := _hbox(6)
+	row.name = "Row"
+	var dot := _dot(NoirTheme.AMBER, 5)
+	dot.name = "Dot"
+	row.add_child(dot)
+	var name_label := _label("sans_medium", 12, NoirTheme.TEXT_SOFT)
+	name_label.name = "Name"
+	row.add_child(name_label)
+	# Vector chevron: the HUD fonts carry no ▸◂▴▾ glyphs.
+	var chevron := Control.new()
+	chevron.name = "Chevron"
+	chevron.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chevron.custom_minimum_size = Vector2(_px(7), _px(9))
+	chevron.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	chevron.set_meta("dir", Vector2.RIGHT)
+	chevron.draw.connect(func() -> void: _draw_chevron(chevron))
+	row.add_child(chevron)
+	pip.add_child(row)
+	pip.visible = false
+	_tags_layer.add_child(pip)
+	return pip
+
+
+func _fill_edge_pip(pip: PanelContainer, target: Dictionary, dir: Vector2) -> void:
+	var id := String(target["id"])
+	var kind := String(target["kind"])
+	var is_talk := kind == "talk" or kind == "npc" or DialogueStore.NPC_IDS.has(id)
+	var done := _store.is_inspected(id) and not is_talk
+	var row := pip.get_node("Row") as HBoxContainer
+	_set_dot_color(row.get_node("Dot") as Panel, NoirTheme.LINE_STRONG if done else (NoirTheme.AMBER if is_talk else NoirTheme.CYAN))
+	(row.get_node("Name") as Label).text = _store.get_label(id)
+	var axis := Vector2.RIGHT * signf(dir.x) if absf(dir.x) >= absf(dir.y) else Vector2.DOWN * signf(dir.y)
+	var chevron := row.get_node("Chevron") as Control
+	chevron.set_meta("dir", axis)
+	chevron.custom_minimum_size = Vector2(_px(7), _px(9)) if axis.y == 0.0 else Vector2(_px(9), _px(7))
+	# The chevron sits on the side it points to: trailing for right/down, leading for left/up.
+	row.move_child(chevron, row.get_child_count() - 1 if axis.x > 0.0 or axis.y > 0.0 else 0)
+	chevron.queue_redraw()
+
+
+func _draw_chevron(chevron: Control) -> void:
+	var dir: Vector2 = chevron.get_meta("dir", Vector2.RIGHT)
+	var r := Rect2(Vector2.ZERO, chevron.size)
+	var c := r.get_center()
+	var tip := c + dir * (r.size * 0.5)
+	var side := Vector2(-dir.y, dir.x)
+	var back := c - dir * (r.size * 0.5)
+	var half := absf(side.dot(r.size * 0.5))
+	chevron.draw_colored_polygon(PackedVector2Array([tip, back + side * half, back - side * half]), NoirTheme.MUTED)
 
 
 # --- Toast ---------------------------------------------------------------

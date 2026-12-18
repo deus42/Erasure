@@ -7,8 +7,6 @@ signal interaction_triggered(interact_id: String, kind: String)
 signal hover_changed(interact_id: String, kind: String, screen_pos: Vector2)
 signal highlight_changed(active: bool, targets: Array[Dictionary])
 
-const Interactable3D = preload("res://scripts/interactable_3d.gd")
-const NpcController = preload("res://scripts/npc_controller.gd")
 const Player = preload("res://scripts/player_controller.gd")
 const IsoCamera = preload("res://scripts/iso_camera.gd")
 const Fixtures = preload("res://scripts/fixtures.gd")
@@ -303,12 +301,16 @@ func _project_highlights() -> void:
 	if highlight_active:
 		for item in _items:
 			var anchor := item.get_screen_anchor()
-			if not _camera.is_position_in_frustum(anchor):
-				continue
 			var pos := _camera.unproject_position(anchor)
-			if get_viewport().get_visible_rect().has_point(pos):
-				targets.append({"id": item.interact_id, "kind": item.kind,
-						"screen_pos": pos, "inspected": item.inspected})
+			var on_screen := _camera.is_position_in_frustum(anchor) and get_viewport().get_visible_rect().has_point(pos)
+			targets.append({
+				"id": item.interact_id,
+				"kind": item.kind,
+				"screen_pos": pos,
+				"on_screen": on_screen,
+				"behind": _camera.is_position_behind(anchor),
+				"inspected": item.inspected,
+			})
 	highlight_changed.emit(highlight_active, targets)
 
 

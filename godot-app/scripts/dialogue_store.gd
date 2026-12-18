@@ -23,8 +23,12 @@ const CLUE_IDS: Array[String] = [
 const NPC_IDS: Array[String] = ["lira", "ban"]
 
 const PORTRAIT_LIRA := "res://assets/portraits/contact_lira.png"
-const PORTRAIT_BAN := "res://assets/portraits/contact_brant.png"
+const PORTRAIT_BAN := "res://assets/portraits/contact_ban.png"
 const PORTRAIT_PHONE := "res://assets/portraits/phone.png"
+
+const PHONE_LOG_ROWS := 4
+## The deduction row stays on the Phone once recorded, even after later logs.
+const PINNED_LOG_KEY := "log.mismatch"
 
 const START_MINUTES := 20 * 60 + 30
 const MINUTES_PER_INSPECTION := 1
@@ -352,13 +356,13 @@ func get_phone_snapshot() -> Dictionary:
 		},
 	]
 	var logs: Array[Dictionary] = []
-	var start := maxi(0, phone_logs.size() - 4)
-	for i in range(start, phone_logs.size()):
+	for i in _phone_log_rows():
 		var entry: Dictionary = phone_logs[i]
 		logs.append({
 			"tag": entry["tag"],
 			"time": entry["time"],
 			"text": String(entry["en"] if lang == "en" else entry["uk"]),
+			"pinned": String(entry.get("key", "")) == PINNED_LOG_KEY,
 		})
 	return {
 		"title": t("phone.case_title"),
@@ -371,6 +375,25 @@ func get_phone_snapshot() -> Dictionary:
 		"portrait_path": PORTRAIT_PHONE,
 		"case_ready": case_ready,
 	}
+
+
+## Indices of the Phone log rows: the latest PHONE_LOG_ROWS entries, except
+## that the latest Bay 04 mismatch keeps the first row once it would scroll
+## out. Always chronological and never more than PHONE_LOG_ROWS rows.
+func _phone_log_rows() -> Array[int]:
+	var rows: Array[int] = []
+	var start := maxi(0, phone_logs.size() - PHONE_LOG_ROWS)
+	var pinned := -1
+	for i in range(phone_logs.size() - 1, -1, -1):
+		if String(phone_logs[i].get("key", "")) == PINNED_LOG_KEY:
+			pinned = i
+			break
+	if pinned >= 0 and pinned < start:
+		rows.append(pinned)
+		start += 1
+	for i in range(start, phone_logs.size()):
+		rows.append(i)
+	return rows
 
 
 func _case_status_key() -> String:
@@ -438,6 +461,7 @@ func _log(tag: String, key: String) -> void:
 	var pair: Array = _copy[key]
 	var entry := {
 		"tag": tag,
+		"key": key,
 		"en": String(pair[0]),
 		"uk": String(pair[1]),
 		"time": get_clock_text(),
@@ -700,7 +724,7 @@ func _build_copy() -> Dictionary:
 		],
 
 		# Phone logs
-		"log.registry": ["Registry: UNTAGGED.", "Реєстр: БЕЗ ЗАПИСУ."],
+		"log.registry": ["Registry: UNTAGGED.", "Реєстр: UNTAGGED."],
 		"log.start": [
 			"20:30 · HIDZU corner. Lira is waiting under the Kissa 08 awning.",
 			"20:30 · Кут HIDZU. Ліра чекає під навісом Kissa 08.",

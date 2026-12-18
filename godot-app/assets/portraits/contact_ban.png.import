@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dq1o83csfl7op"
-path="res://.godot/imported/contact_brant.png-74ee763df67439f9eb7d19160f1a0ddc.ctex"
+uid="uid://cx7pp7mvokc1h"
+path="res://.godot/imported/contact_ban.png-766afa9ec3ead0b4a3c9de40315618ed.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/portraits/contact_brant.png"
-dest_files=["res://.godot/imported/contact_brant.png-74ee763df67439f9eb7d19160f1a0ddc.ctex"]
+source_file="res://assets/portraits/contact_ban.png"
+dest_files=["res://.godot/imported/contact_ban.png-766afa9ec3ead0b4a3c9de40315618ed.ctex"]
 
 [params]
 

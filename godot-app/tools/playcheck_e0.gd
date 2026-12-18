@@ -1,6 +1,7 @@
 extends SceneTree
-## E0 on embedded Forward+ Metal. Pass -- <absolute output directory> closeups|film.
-## Use --fixed-fps 30 for both capture modes, 2560x1440 for stills and 1920x1080 for film.
+## E0 on embedded Forward+ Vulkan or Metal. Use --fixed-fps 30.
+## Pass -- <output directory> closeups (1440p), film (1080p), or film shots
+## (1440p film with lossless UI stills from the same frame readbacks).
 ## The host runner audits final logs and monitor receipts after process exit.
 
 const Player = preload("res://scripts/player_controller.gd")
@@ -24,6 +25,8 @@ const FRONTAGE := Vector3(4.4, 0.12, -9.1)
 
 var out: String
 var mode: String
+var with_shots := false
+var still_frames := {}
 var size: Vector2i
 var world: Node3D
 var hero: Player
@@ -43,6 +46,7 @@ var steps := 0
 var jog_steps := 0
 var toggles := 0
 var frame := 0
+var checks := 0
 var errors: Array[String] = []
 var events: Array[Dictionary] = []
 var arrivals: Array[String] = []
@@ -54,6 +58,7 @@ func _initialize() -> void:
 
 
 func _check(ok: bool, label: String) -> bool:
+	checks += 1
 	if not ok:
 		errors.append(label)
 		printerr("CHECK_FAILED ", label)
@@ -88,22 +93,25 @@ func _physics_process(_delta: float) -> bool:
 
 func _run() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size() != 2 or args[1] not in ["film", "closeups"]:
-		printerr("Usage: -- <output directory> closeups|film")
+	with_shots = args.size() == 3 and args[1] == "film" and args[2] == "shots"
+	if not with_shots and (args.size() != 2 or args[1] not in ["film", "closeups"]):
+		printerr("Usage: -- <output directory> closeups|film [shots]")
 		quit(2)
 		return
 	out = ProjectSettings.globalize_path(args[0])
 	mode = args[1]
-	size = FILM_SIZE if mode == "film" else STILL_SIZE
+	size = STILL_SIZE if mode == "closeups" or with_shots else FILM_SIZE
 	_check(DirAccess.make_dir_recursive_absolute(out) == OK, "output directory")
 	_check(DisplayServer.get_name() == "embedded", "embedded only")
-	_check(RenderingServer.get_current_rendering_driver_name() == "metal", "native Metal")
+	_check(RenderingServer.get_current_rendering_driver_name() in ["vulkan", "metal"], "Vulkan or Metal")
 	_check(RenderingServer.get_current_rendering_method() == "forward_plus", "Forward+")
-	_check(DisplayServer.window_get_vsync_mode() == DisplayServer.VSYNC_DISABLED, "vsync off")
+	# Fixed-step capture is independent of the display's VSync setting.
 	await process_frame
 	_check(is_equal_approx(root.get_process_delta_time(), 1.0 / FPS), "fixed 30 fps")
 	var subdir := "movie" if mode == "film" else "closeups"
 	_check(DirAccess.make_dir_recursive_absolute(out.path_join(subdir)) == OK, subdir)
+	if with_shots:
+		_check(DirAccess.make_dir_recursive_absolute(out.path_join("shots")) == OK, "shots")
 	if errors.is_empty():
 		await _capture()
 	print("RESULT ", "PASS" if errors.is_empty() else "FAIL", " ", mode, " issues=", errors.size())
@@ -143,15 +151,19 @@ func _capture() -> void:
 	_check(world.audio.get_load_errors().is_empty() and world.audio.get_loaded_stem_names().size() == 12, "audio")
 	report = {"mode": mode, "dimensions": [size.x, size.y], "scale": root.scaling_3d_scale,
 		"physics_hz": Engine.physics_ticks_per_second, "driver": RenderingServer.get_current_rendering_driver_name(),
+		"vsync": DisplayServer.window_get_vsync_mode(), "fixed_delta_s": root.get_process_delta_time(),
+		"pipeline_cache": ProjectSettings.get_setting("rendering/rendering_device/pipeline_cache/enable"),
 		"renderer": RenderingServer.get_current_rendering_method(), "display": DisplayServer.get_name()}
 	_mouse(Vector2.ZERO)
 	if mode == "closeups":
 		await _closeups()
 	else:
+		report.shots = []
 		RenderingServer.frame_post_draw.connect(_record)
 		await _film()
 		RenderingServer.frame_post_draw.disconnect(_record)
 		_check(frame == FRAMES, "continuous movie length")
+		_check(report.shots.size() == (6 if with_shots else 1), "film stills")
 		report.frames = frame
 		report.fps = FPS
 	_check(physics_ticks > 0 and penetrations == 0 and npc_hits == 0, "collision")
@@ -167,7 +179,7 @@ func _capture() -> void:
 	_check(not is_instance_valid(world) and store_ref.get_ref() == null, "scene teardown")
 	report.merge({"physics_samples": physics_ticks, "penetrations": penetrations, "npc_penetrations": npc_hits,
 		"steps": steps, "jog_steps": jog_steps, "distance_m": travelled, "max_step_m": max_step,
-		"route": arrivals, "events": events, "failures": errors})
+		"route": arrivals, "events": events, "checks": checks, "failures": errors})
 	_write(mode + ".json", report)
 
 
@@ -226,6 +238,9 @@ func _arrived(id: String) -> bool:
 		var actor := world.get_node("Cast/" + id.capitalize())
 		var anim := actor.find_child("AnimationPlayer", true, false) as AnimationPlayer
 		_check(anim.is_playing() and anim.current_animation == "Talk", "talk " + id)
+		var portrait := hud._dlg_portrait
+		_check(portrait.is_visible_in_tree() and portrait.texture != null
+			and portrait.texture.resource_path == "res://assets/portraits/contact_%s.png" % id, "portrait " + id)
 	else:
 		_check(item.inspected and store.is_inspected(id), "inspect " + id)
 	print("ARRIVAL ", id, " ", hero.global_position, " frame=", frame)
@@ -293,15 +308,26 @@ func _record() -> void:
 	if not errors.is_empty() or frame >= FRAMES:
 		return
 	var pixels := root.get_texture().get_image()
-	if _check(pixels != null and pixels.get_size() == FILM_SIZE, "movie pixels"):
+	if _check(pixels != null and pixels.get_size() == size, "movie pixels"):
+		if still_frames.has(frame):
+			var filename: String = still_frames[frame]
+			var png := out.path_join(filename)
+			if _check(pixels.save_png(png) == OK, "save " + filename):
+				var digest := FileAccess.get_sha256(png)
+				report.shots.append({"path": filename, "frame": frame, "sha256": digest})
+				print("SHOT ", frame, " ", filename, " ", digest)
 		var path := out.path_join("movie/%05d.jpg" % frame)
 		if _check(pixels.save_jpg(path, 0.98) == OK, "save movie frame"):
 			frame += 1
 
 
-func _mark(beat: String) -> void:
+func _mark(beat: String, still := "", settle_frames := 0) -> void:
+	# Let the conversation camera settle without pausing or extending the take.
+	if with_shots and not still.is_empty():
+		still_frames[frame + settle_frames] = "shots/%s_1440.png" % still
 	events.append({"beat": beat, "frame": frame, "seconds": float(frame) / FPS,
 		"hero": str(hero.position), "mode": hud.get_mode(), "lang": store.lang,
+		"case_ready": store.case_ready, "gate_window_2130": store.facts.has("gate_window_2130"),
 		"clues": store.discovered_clues.size()})
 	print("BEAT ", frame, " ", beat, " ", hero.position)
 
@@ -359,35 +385,105 @@ func _inspect(id: String, number: int) -> void:
 	_check(hud._toast.visible, "clue toast " + id)
 
 
+func _check_highlight() -> void:
+	var tags := hud.get_visible_tag_rects()
+	var pips := hud.get_visible_edge_pip_rects()
+	_check(interaction.highlight_active and tags.size() == 3, "Tab labels")
+	_check(pips.size() == 3, "Tab edge pips")
+	var markers := tags + pips
+	for i in markers.size():
+		_check(root.get_visible_rect().encloses(markers[i]), "visible marker")
+		for j in i:
+			_check(not markers[i].intersects(markers[j]), "separate markers")
+	var names: Array[String] = []
+	for pip in hud._pip_pool:
+		if pip.is_visible_in_tree():
+			_check(pip.get_global_rect().get_center().x > size.x * 0.5, "east pip")
+			names.append((pip.get_node("Row/Name") as Label).text)
+	for id: String in ["ban", VAN, SCANNER]:
+		_check(store.get_label(id) in names, "off-screen " + id)
+	for item in interaction.get_interactables():
+		_check(item.get_node("Indicator").visible, "halo " + item.interact_id)
+	report.visible_labels = tags.size()
+	report.edge_pips = pips.size()
+	report.edge_pip_names = names
+
+
+func _check_phone(phone: Dictionary) -> void:
+	_check(hud.get_mode() == "phone" and phone.clue_count == 4 and phone.clue_total == 4, "phone 4/4")
+	_check(phone.contacts[0].met and phone.contacts[1].met, "phone contacts")
+	var portraits: Array[String] = []
+	for image: TextureRect in hud._phone.find_children("*", "TextureRect", true, false):
+		if image.is_visible_in_tree() and image.texture:
+			portraits.append(image.texture.resource_path)
+	for contact: Dictionary in phone.contacts:
+		var path := "res://assets/portraits/contact_%s.png" % contact.id
+		_check(contact.portrait_path == path and path in portraits, "phone " + path)
+
+	# The pinned deduction displaces the scanner from the four visible rows.
+	# The full journal still has to place the 21:30 source before case readiness.
+	var keys: Array[String] = []
+	for entry: Dictionary in store.phone_logs:
+		keys.append(entry.key)
+	var expected := [VAN + ".log", "log.mismatch", SCANNER + ".log", "log.case_ready",
+		"log.ban_met", "log.ban_cooperated"]
+	_check(keys.slice(-expected.size()) == expected and keys.count("log.case_ready") == 1, "case log order")
+	_check("21:30" in store.t(SCANNER + ".log") and "UNTAGGED" in store.t(SCANNER + ".log"), "scanner source")
+	report.phone_history = store.phone_logs
+	var visible_keys := ["log.mismatch", "log.case_ready", "log.ban_met", "log.ban_cooperated"]
+	if not _check(phone.logs.size() == visible_keys.size(), "four phone rows"):
+		return
+	var labels: Array[String] = []
+	for label: Label in hud._phone.find_children("*", "Label", true, false):
+		if label.is_visible_in_tree():
+			labels.append(label.text)
+	for i in visible_keys.size():
+		var row: Dictionary = phone.logs[i]
+		_check(row.pinned == (i == 0) and row.tag == ("LOG" if i == 2 else "CHECK")
+			and row.text == store.t(visible_keys[i]) and row.text in labels, "phone " + visible_keys[i])
+
+
+func _check_pause() -> void:
+	var sliders := hud._pause.find_children("*", "HSlider", true, false)
+	_check(hud.get_mode() == "pause" and sliders.size() == 3, "audio controls")
+	var left: Array[float] = []
+	for slider: HSlider in sliders:
+		left.append((slider.get_parent().get_child(0) as Control).global_position.x)
+	for label: Label in hud._pause.find_children("*", "Label", true, false):
+		if label.text == "M":
+			left.append((label.get_parent() as Control).global_position.x)
+		elif label.text == store.t("pause.language"):
+			left.append(label.global_position.x)
+	report.pause_left_px = left
+	_check(left.size() == 5 and left.max() == left.min(), "pause left alignment")
+
+
 func _film() -> void:
-	_mark("explore")
+	_mark("explore", "explore")
 	var dock := hud.get_node("Root/Dock") as Control
 	var status := hud.get_node("Root/StatusChip") as Control
 	var covered := dock.size.x * dock.size.y + status.size.x * status.size.y
 	report.dock_height = dock.size.y
 	report.clear_percent = 100.0 * (1.0 - covered / (size.x * size.y))
-	_check(dock.visible and status.visible and dock.size.y == 42 and report.clear_percent >= 98.5, "HUD")
-	await _png("explore_1080.png")
+	_check(dock.visible and status.visible and dock.size.y == roundf(42 * hud.get_hud_unit())
+		and report.clear_percent >= 98.5, "HUD")
+	_check((status.find_child("Untagged", true, false) as Label).text == "UNTAGGED", "registry")
+	_check(hud.get_visible_edge_pip_rects().is_empty() and hud.get_visible_tag_count() == 0, "clean spawn")
+	if not with_shots:
+		still_frames[frame] = "explore_1080.png"
 	await _until(2.4)
 	_key(KEY_TAB)
 	await _wait(4)
-	_mark("highlight")
-	var tags := hud.get_visible_tag_rects()
-	_check(interaction.highlight_active and tags.size() >= 3, "Tab labels")
-	for i in tags.size():
-		_check(root.get_visible_rect().encloses(tags[i]), "visible label")
-		for j in i:
-			_check(not tags[i].intersects(tags[j]), "separate labels")
-	for item in interaction.get_interactables():
-		_check(item.get_node("Indicator").visible, "halo " + item.interact_id)
-	report.visible_labels = tags.size()
+	_mark("highlight", "tab_highlight")
+	_check_highlight()
 	await _until(5.2)
 	_key(KEY_TAB)
 	await _wait(6)
-	_check(not interaction.highlight_active and hud.get_visible_tag_count() == 0, "Tab off")
+	_check(not interaction.highlight_active and hud.get_visible_tag_count() == 0
+		and hud.get_visible_edge_pip_rects().is_empty(), "Tab off")
 	if not await _select("lira"):
 		return
-	_mark("lira")
+	_mark("lira", "dialogue_lira", 60)
 	_check(hud._current_view.choices[0].tag_label == "Читати людей", "UK Lira choice")
 	await _wait(74)
 	_key(KEY_1)
@@ -419,8 +515,7 @@ func _film() -> void:
 	_mark("crosswalk")
 	await _cross_street()
 
-	# Switch between beats. Existing toast strings retain their original
-	# language, including case-ready and manifest notices if queued together.
+	# Keyed toasts retranslate live on UK ↔ EN switches. Keep the cut between notices.
 	_check(not hud._toast.visible and hud._toast_queue.is_empty(), "UK notices finished")
 	var lang := hud.find_child("Dock_lang", true, false) as Control
 	_click(lang.get_global_rect().get_center())
@@ -432,16 +527,19 @@ func _film() -> void:
 		return
 	await _inspect(VAN, 3)
 	_check(store.facts.has("bay04_mismatch") and jog_steps > 0, "Bay 04 mismatch and jog")
+	_check(store.case_accepted and not store.case_ready and not store.facts.has("gate_window_2130"),
+		"manifest alone does not establish the gate window")
 
 	await _go(FRONTAGE)
 	await _wait(8)
 	if not await _select(SCANNER):
 		return
 	await _inspect(SCANNER, 4)
+	_check(store.facts.has("gate_window_2130") and store.case_ready, "scanner establishes 21:30 before Ban")
 	await _wait(7)
 	if not await _select("ban"):
 		return
-	_mark("ban")
+	_mark("ban", "dialogue_ban_en", 60)
 	await _wait(80)
 	report.shadows_only = _fade_count()
 	_check(hud._current_view.choices[1].tag_label == "Bay 04 Log", "EN Ban evidence")
@@ -454,14 +552,9 @@ func _film() -> void:
 
 	_key(KEY_J)
 	await _wait(4)
-	_mark("phone")
+	_mark("phone", "phone", 30)
 	var phone := store.get_phone_snapshot()
-	_check(hud.get_mode() == "phone" and phone.clue_count == 4 and phone.clue_total == 4, "phone 4/4")
-	_check(phone.contacts[0].met and phone.contacts[1].met, "phone contacts")
-	var entries: Array[String] = []
-	for row: Dictionary in phone.logs:
-		entries.append(row.tag)
-	_check("CHECK" in entries and "LOG" in entries, "phone log")
+	_check_phone(phone)
 	_check(store.case_ready and arrivals == ROUTE and store.discovered_clues == CLUES, "complete route")
 	report.merge({"case_accepted": store.case_accepted, "ban_cooperated": store.ban_cooperated,
 		"case_ready": store.case_ready, "clues": store.discovered_clues, "phone": phone,
@@ -471,8 +564,8 @@ func _film() -> void:
 	await _wait(9)
 	_key(KEY_ESCAPE)
 	await _wait(5)
-	_mark("pause_audio")
-	_check(hud.get_mode() == "pause" and hud._pause.find_children("*", "HSlider", true, false).size() == 3, "audio controls")
+	_mark("pause_audio", "pause", 12)
+	_check_pause()
 	await _wait(23)
 	_key(KEY_M)
 	await _wait(25)

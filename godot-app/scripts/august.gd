@@ -40,8 +40,10 @@ func _ready() -> void:
 	RenderingServer.positional_soft_shadow_filter_set_quality(
 		RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW
 	)
+	# The 3× lens sits 8.23 m from its subject. Keep the entire booth in
+	# the near 11.84 m cascade of the shared 4096 atlas, with filtered edges.
 	RenderingServer.directional_soft_shadow_filter_set_quality(
-		RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW
+		RenderingServer.SHADOW_QUALITY_SOFT_LOW
 	)
 	$Camera.set_view($Camera.home, 1., true)
 	# Recess the service frontage to make space for the pedestrian gate.
@@ -67,7 +69,9 @@ func _ready() -> void:
 	rain_on_cast()
 	contact_shadows()
 	umbrella($Cast/Hero)
-	add_child(Cafe.new())
+	var cafe := Cafe.new()
+	add_child(cafe)
+	replant_thresholds(cafe)
 	add_child(Detail.new())
 	add_child(preload("res://scripts/drizzle.gd").new())
 
@@ -158,6 +162,22 @@ func clear_frontage() -> void:
 		trimmed.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
 		trimmed.surface_set_material(0, part.mesh.surface_get_material(0))
 		part.mesh = trimmed
+
+
+func replant_thresholds(garden: Fixtures) -> void:
+	# Reuse the café's leaf texture for the three occupied street pots. The
+	# cleared entrance stays empty and the imported shells and bodies stay put.
+	for pot: Node3D in $Corner.get_children():
+		if not pot.visible or not pot.name.begins_with("Threshold_planter_W2_full_shrub_"):
+			continue
+		var index := pot.name.get_slice("_", 5)
+		var soil: MeshInstance3D = $Corner.get_node("Threshold_planter_W2_soil_" + index)
+		var bed := soil.transform * soil.get_aabb()
+		var root := bed.get_center()
+		root.y = bed.end.y
+		pot.hide()
+		garden.shrub($Corner, root, 1.18, 23)
+	garden.build()
 
 
 func rain_material(source: StandardMaterial3D, shader: Shader) -> ShaderMaterial:
@@ -308,8 +328,7 @@ func dress_street() -> void:
 						"strength", .085 if offices else .31 if "dim" in tag else .64
 					)
 					local_mats[orig] = glass
-					mi.set_surface_override_material(i, glass)
-					continue
+					# Keep the overrides instance-local even for shared GLB surfaces.
 				elif "ads" in tag or "poster" in tag:
 					m.emission_enabled = true
 					m.emission_texture = m.albedo_texture
@@ -334,32 +353,38 @@ func dress_street() -> void:
 					m.emission_texture = m.albedo_texture
 					m.emission = Color("718ebc")
 					m.emission_energy_multiplier = .054
-				local_mats[orig] = m
+				if not local_mats.has(orig):
+					local_mats[orig] = m
 			mi.set_surface_override_material(i, local_mats[orig])
-	# The tower shares its window materials with the café block and skyline.
-	var tower_glass: MeshInstance3D = $Corner.get_node("HIDZU_EPISODE_outer-east_MediumH_Glass")
-	tower_glass.set_instance_shader_parameter("cool_only", true)
+			if local_mats[orig] is ShaderMaterial:
+				# Keep warm shop rooms on the west wing only. This includes
+				# the shared MediumH glazing and its distant street neighbours.
+				mi.set_instance_shader_parameter("cool_only", not mi.name.begins_with("MediumF_"))
 	var road: StandardMaterial3D = $Corner/Asphalt.get_active_material(0)
 	var tile: StandardMaterial3D = $Corner/Walk_Pavement.get_active_material(0)
 	wet($Corner/Asphalt, road, false)
 	wet($Corner/Walk_Pavement, tile, true)
 	wet($Corner.get_node("Crossing paint"), road, false, Color("c9c4b9"))
 	wet($Corner/Tactile, tile, true, Color("9d7730"))
-	# The vertical curb faces need a different projection from the flat tiles.
-	var granite := tile.duplicate() as StandardMaterial3D
-	granite.uv1_triplanar = true
-	granite.uv1_world_triplanar = true
-	granite.uv1_scale = Vector3.ONE * .71
-	granite.albedo_color = Color("565b61")
-	granite.roughness = .28
-	granite.cull_mode = BaseMaterial3D.CULL_BACK
-	granite.emission_enabled = false
+	var granite := ShaderMaterial.new()
+	granite.shader = preload("res://shaders/wet_granite.gdshader")
+	granite.set_shader_parameter("stone", preload("res://assets/env/corner_KB3D_NTT_StoneFloor_basecolor.jpg"))
+	granite.set_shader_parameter("relief", preload("res://assets/env/corner_KB3D_NTT_StoneFloor_normal.jpg"))
+	granite.set_shader_parameter("wear", preload("res://assets/env/corner_KB3D_NTT_StoneFloor_orm.png"))
 	$Corner/Curbs.material_override = granite
 	# Keep the cooler, weathered finish local to the return beside Kissa.
 	var pillar: MeshInstance3D = $Corner/MediumF_WhitePanels
 	var concrete := pillar.get_active_material(0).duplicate() as StandardMaterial3D
-	concrete.albedo_color = Color("9b9fa1")
+	concrete.albedo_color = Color("858e99")
 	pillar.material_override = concrete
+	# The pale ring and the adjacent service tower occupy separate GLB batches.
+	$Corner/HIDZU_EPISODE_hidzu_MediumE_BrownPanels.material_override = Fixtures.surface(
+		"timber", "515963", .72, .12
+	)
+	$Corner/HIDZU_EPISODE_hidzu_MediumE_BlackPanels.material_override = Fixtures.surface(
+		"spandrel", "303e4d", .58, .36
+	)
+	upper_frontages()
 
 
 func close_skyline() -> void:
@@ -379,8 +404,104 @@ func close_skyline() -> void:
 				building.mesh = source.mesh
 				building.transform = source.transform
 				building.position += shift
+				# These distant repetitions sit outside the junction. Their trim
+				# need not consume space in the street's shadow pass.
+				building.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				building.name = "Skyline"
 				$Corner.add_child(building)
+
+
+# Align to the two exposed facets of MediumE and the stepped roofs of F and
+# the western SmallB. Everything here is trim, outside the collision bake.
+func upper_frontages() -> void:
+	var kit := Fixtures.new()
+	kit.name = "UpperFrontages"
+	add_child(kit)
+	kit.finish("spandrel", "384751", .64, .34)
+	kit.finish("porcelain", "738088", .67, .1)
+	kit.finish("collector", "304357", .47, .39)
+	kit.finish("louver", "637984", .57, .41)
+	kit.finish("slate", "445462", .64, .25)
+	kit.finish("pilot", "89c7ca", .49, .0, .22)
+	var panes := ShaderMaterial.new()
+	panes.shader = preload("res://shaders/night_windows.gdshader")
+	panes.set_shader_parameter("bay", true)
+	panes.set_shader_parameter("strength", .27)
+	panes.set_shader_parameter(
+		"glazing", preload("res://assets/env/corner_KB3D_NTT_GlassTri_basecolor.jpg")
+	)
+	kit.finishes["bay"] = panes
+	var chamfer := kit.group(Vector3(-7.08, 0, -10.291), 45.)
+	var east := kit.group(Vector3(-6.31, 0, -11.84), 90.)
+	for level: float in [5.52, 7.39]:
+		window_bay(kit, chamfer, level, 2.17, 5)
+		window_bay(kit, east, level, 1.55, 3)
+	window_bay(kit, east, 3.65, 1.55, 3)
+	# East riser, cap flashing, and a narrow maintenance catwalk.
+	var chase := kit.group(Vector3(-7.778, 0., -8.85), 90.)
+	for x in [-.48, -.35]:
+		kit.pole(chase, "louver", Vector3(x, 2.84, .072), .044, 5.24)
+		for y in [1.01, 2.32, 3.63, 4.94]:
+			kit.pole(chase, "iron", Vector3(x, y, .072), .058, .06)
+	kit.box(chase, "slate", Vector3(.06, 3.52, .058), Vector3(.55, 1.97, .095))
+	for i in 12:
+		kit.box(chase, "louver", Vector3(.06, 3.97 + .038 * i, .12), Vector3(.45, .016, .07))
+	kit.box(chase, "pilot", Vector3(.21, 3.07, .112), Vector3(.09, .018, .012))
+	kit.box(chase, "spandrel", Vector3(0, 5.48, .17), Vector3(1.34, .075, .49))
+	condenser(kit, chase, Vector3(.07, 5.53, .16))
+
+	var wing := kit.group(Vector3(-11.46, 0, -8.89))
+	kit.box(wing, "spandrel", Vector3(0, 4.01, .225), Vector3(5.71, .105, .52))
+	guard_rail(kit, wing, Vector3(0, 4.06, .46), 5.63)
+	kit.box(wing, "porcelain", Vector3(0, 5.29, .115), Vector3(5.75, .15, .29))
+	for x in [-2.5, -1.86, 2.41]:
+		condenser(kit, wing, Vector3(x, 5.36, .065))
+	# The small block beyond the bus has a stepped tar roof, 2.175 m above grade.
+	var west := kit.group(Vector3(-18.32, 2.175, -7.89), 90.)
+	kit.box(west, "slate", Vector3(0, .06, -.06), Vector3(2.22, .15, .25))
+	guard_rail(kit, west, Vector3(0, .14, .035), 2.12)
+	for x in [-.63, .03]:
+		condenser(kit, west, Vector3(x, 0, -.62))
+	for i in 3:
+		kit.box(west, "collector", Vector3(.67, .36, -.55 - .54 * i),
+			Vector3(.54, .06, .52), Vector3(17, 0, 0))
+		kit.box(west, "iron", Vector3(.67, .16, -.55 - .54 * i), Vector3(.13, .32, .13))
+	kit.build()
+
+
+func window_bay(kit: Fixtures, g: Node3D, base: float, width: float, count: int) -> void:
+	# Sills and piers stand proud of the glazing. Slab bands cover the original
+	# storey joints, including the return round the 45 degree chamfer.
+	kit.box(g, "spandrel", Vector3(0, base + .17, .044), Vector3(width, .34, .12))
+	kit.box(g, "bay", Vector3(0, base + 1., .032), Vector3(width - .06, 1.27, .046))
+	kit.box(g, "porcelain", Vector3(0, base + 1.75, .049), Vector3(width, .23, .15))
+	for y in [.34, 1.24, 1.63]:
+		kit.box(g, "iron", Vector3(0, base + y, .092), Vector3(width, .047, .15))
+	for j in count + 1:
+		var x := (float(j) / count - .5) * (width - .07)
+		kit.box(g, "iron", Vector3(x, base + .99, .1), Vector3(.045, 1.3, .11))
+		if j == 0 or j == count:
+			kit.box(g, "louver", Vector3(x, base + .94, .16), Vector3(.074, 1.88, .082))
+
+
+func guard_rail(kit: Fixtures, g: Node3D, origin: Vector3, span: float) -> void:
+	var steps := ceili(span / .27)
+	for j in steps + 1:
+		var x := (float(j) / steps - .5) * span
+		kit.box(g, "iron", origin + Vector3(x, .23, 0), Vector3(.024, .46, .024))
+	for height in [.16, .46]:
+		kit.box(g, "louver", origin + Vector3.UP * height, Vector3(span, .026, .035))
+
+
+func condenser(kit: Fixtures, g: Node3D, base: Vector3) -> void:
+	kit.box(g, "porcelain", base + Vector3.UP * .255, Vector3(.61, .47, .38))
+	kit.box(g, "spandrel", base + Vector3.UP * .49, Vector3(.64, .03, .41))
+	kit.pole(g, "rubber", base + Vector3(-.065, .25, .193), .195, .018, Vector3(90, 0, 0))
+	for j in range(-4, 5):
+		kit.box(g, "louver", base + Vector3(-.065, .25 + .042 * j, .209),
+			Vector3(.419, .012, .018))
+	kit.box(g, "iron", base + Vector3(.192, .25, .196), Vector3(.014, .44, .02))
+	kit.box(g, "pilot", base + Vector3(.24, .385, .196), Vector3(.061, .016, .012))
 
 
 func contact_shadows() -> void:

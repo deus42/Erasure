@@ -6,6 +6,11 @@ signal umbrella_toggled(is_open: bool)
 signal arrived_at_target(world_pos: Vector3)
 
 const August = preload("res://scripts/august.gd")
+const Fixtures = preload("res://scripts/fixtures.gd")
+# Local apex of August's eight-rib canopy before posing.
+const HUB := Vector3(-.14, 2.137, .078)
+# Sweep the 88 cm cane back clear of the pavement at the lowest Jog pose.
+const FOLDED_TILT := Vector3(.81, 0., -.12)
 const WALK_SPEED: float = 1.45
 const JOG_SPEED: float = 3.0
 const TURN_RATE: float = 10.5
@@ -24,6 +29,9 @@ const GAIT_PHASE := &"parameters/1/current_position"
 @onready var visual: Node3D = $Visual
 @onready var tree: AnimationTree = $AnimationTree
 @onready var rig: Skeleton3D = $Visual/Model/Skeleton/Skeleton3D
+@onready var _head: int = rig.find_bone("mixamorig_Head")
+@onready var _elbow: int = rig.find_bone("mixamorig_RightForeArm")
+@onready var _wrist: int = rig.find_bone("mixamorig_RightHand")
 @onready var _index: int = rig.find_bone("mixamorig_RightHandIndex1")
 @onready var _thumb: int = rig.find_bone("mixamorig_RightHandThumb3")
 
@@ -35,6 +43,10 @@ var _double_click: bool
 var _input_blocked: bool
 var _facing_target := Vector3.INF
 var _umbrella: Node3D
+var _folded: Node3D
+var _lowered_elbow: Quaternion
+var _lowered_wrist: Quaternion
+var _shaft: Vector3
 var _hold: Dictionary[int, Quaternion] = {}
 var _grip: Vector3
 var _manual: Vector2
@@ -54,12 +66,13 @@ func _ready() -> void:
 	player.play("Idle")
 	player.advance(0.75)
 	player.pause()
+	NpcController.dress_actor($Visual/Model)
 	August.umbrella(visual)
 	_umbrella = visual.get_node("VinylUmbrella")
 	_grip = _hand_position()
-	for bone: String in ["RightArm", "RightForeArm", "RightHand"]:
-		var id: int = rig.find_bone("mixamorig_" + bone)
-		_hold[id] = rig.get_bone_pose_rotation(id)
+	_shaft = (HUB - _grip).normalized()
+	_prepare_carry()
+	_folded = _make_folded_umbrella()
 	tree.active = true
 	_animate(0.0, 0.0)
 
@@ -68,6 +81,95 @@ func _hand_position() -> Vector3:
 	var index: Vector3 = rig.get_bone_global_pose(_index).origin
 	var thumb: Vector3 = rig.get_bone_global_pose(_thumb).origin
 	return visual.to_local(rig.to_global(index.lerp(thumb, 0.45)))
+
+
+# Rotate the wrist about the forearm until the knuckle line follows the
+# shaft, then bend the fingers around the 32 mm grip. Only the carry pose
+# is overridden. The animation resources and lower-body gait stay untouched.
+func _prepare_carry() -> void:
+	var pinky := rig.find_bone("mixamorig_RightHandPinky1")
+	var axis := (rig.get_bone_global_pose(_wrist).origin - rig.get_bone_global_pose(_elbow).origin).normalized()
+	var knuckles := rig.get_bone_global_pose(_index).origin - rig.get_bone_global_pose(pinky).origin
+	var roll := knuckles.slide(axis).signed_angle_to(_shaft.slide(axis), axis)
+	var hand := rig.get_bone_global_pose(_wrist)
+	hand.basis = Basis(axis, roll * .86) * hand.basis
+	rig.set_bone_global_pose(_wrist, hand)
+	for finger in ["Index", "Middle", "Ring", "Pinky"]:
+		for joint in 3:
+			var id := rig.find_bone("mixamorig_RightHand%s%d" % [finger, joint + 1])
+			var bend := Quaternion(Vector3.RIGHT, [.27, .61, .38][joint])
+			_hold[id] = rig.get_bone_pose_rotation(id) * bend
+	for bone in ["RightArm", "RightForeArm", "RightHand", "RightHandThumb1", "RightHandThumb2", "RightHandThumb3"]:
+		var id := rig.find_bone("mixamorig_" + bone)
+		_hold[id] = rig.get_bone_pose_rotation(id)
+	# Relax the elbow alongside the coat when carrying the closed umbrella.
+	var arm := rig.get_bone_global_pose(_elbow)
+	var lower := Vector3(-.32, .94, .19) - arm.origin
+	arm.basis = Basis(Quaternion(axis, lower.normalized())) * arm.basis
+	rig.set_bone_global_pose(_elbow, arm)
+	_lowered_elbow = rig.get_bone_pose_rotation(_elbow)
+	hand = rig.get_bone_global_pose(_wrist)
+	knuckles = rig.get_bone_global_pose(_index).origin - rig.get_bone_global_pose(pinky).origin
+	hand.basis = Basis(Quaternion(knuckles.normalized(), Basis.from_euler(FOLDED_TILT).y)) * hand.basis
+	rig.set_bone_global_pose(_wrist, hand)
+	_lowered_wrist = rig.get_bone_pose_rotation(_wrist)
+
+
+func _make_folded_umbrella() -> Node3D:
+	var frame := Fixtures.new()
+	frame.name = "FoldedUmbrella"
+	frame.rotation = FOLDED_TILT
+	visual.add_child(frame)
+	# Hand at the origin, cane down. The hook curls away from the jacket.
+	frame.pole(frame, "iron", Vector3.ZERO, .016, .2)
+	var last := Vector3.UP * .1
+	for i in range(1, 13):
+		var angle := PI * i / 12.
+		var point := Vector3(-.044 * (1. - cos(angle)), .1 + .044 * sin(angle), 0.)
+		frame.wire(frame, "iron", last, point, .013)
+		last = point
+	frame.wire(frame, "iron", last, last + Vector3.DOWN * .043, .013)
+	frame.pole(frame, "metal", Vector3.DOWN * .48, .008, .78)
+	frame.pole(frame, "iron", Vector3.DOWN * .851, .013, .055)
+	var film := CylinderMesh.new()
+	film.top_radius = .043
+	film.bottom_radius = .015
+	film.height = .654
+	film.radial_segments = 64
+	film.rings = 9
+	var vinyl := ShaderMaterial.new()
+	vinyl.shader = preload("res://shaders/umbrella_vinyl.gdshader")
+	vinyl.set_shader_parameter("folded", true)
+	film.material = vinyl
+	var pleats := MeshInstance3D.new()
+	pleats.mesh = film
+	pleats.position.y = -.505
+	frame.add_child(pleats)
+	frame.pole(frame, "iron", Vector3.DOWN * .33, .0375, .026)
+	for i in 8:
+		var direction := Vector3(cos(i * PI / 4.), 0., sin(i * PI / 4.))
+		frame.wire(frame, "metal", direction * .036 - Vector3.UP * .174, direction * .012 - Vector3.UP * .83, .002)
+	frame.build()
+	for part: GeometryInstance3D in frame.get_children():
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	frame.visible = false
+	return frame
+
+
+func _carry_umbrella() -> void:
+	for id: int in _hold:
+		rig.set_bone_pose_rotation(id, _hold[id])
+	if not _umbrella.visible:
+		rig.set_bone_pose_rotation(_elbow, _lowered_elbow)
+		rig.set_bone_pose_rotation(_wrist, _lowered_wrist)
+		_folded.position = _hand_position()
+		return
+	var palm := _hand_position()
+	var head := visual.to_local(rig.to_global(rig.get_bone_global_pose(_head).origin))
+	# Keep the rigid frame pivoted at the hand even as the head bobs or turns.
+	var crown := head + Vector3(-.035, .59, .035)
+	_umbrella.basis = Basis(Quaternion(_shaft, (crown - palm).normalized()))
+	_umbrella.position = palm - _umbrella.basis * _grip
 
 
 func _animate(speed: float, delta: float) -> void:
@@ -91,14 +193,15 @@ func _animate(speed: float, delta: float) -> void:
 			before -= 1.0
 		if (before < previous.x and after >= plants.x) or (before < previous.y and after >= plants.y):
 			footstep.emit(mix > 0.5)
-	if _umbrella.visible:
-		for id: int in _hold:
-			rig.set_bone_pose_rotation(id, _hold[id])
-		_umbrella.position = _hand_position() - _grip
+	_carry_umbrella()
 
 
 func toggle_umbrella() -> void:
 	_umbrella.visible = not _umbrella.visible
+	_folded.visible = not _umbrella.visible
+	_carry_umbrella()
+	_umbrella.reset_physics_interpolation()
+	_folded.reset_physics_interpolation()
 	umbrella_toggled.emit(_umbrella.visible)
 
 
