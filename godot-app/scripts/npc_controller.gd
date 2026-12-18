@@ -1,6 +1,6 @@
 class_name NpcController
 extends Node3D
-## Turn only the imported rig. The solid Body and baked Clearance stay stationary.
+## Turn just the rig during conversation. Schedule changes move the whole actor.
 
 const CROSSFADE := 0.25
 const TURN_RATE := 6.5
@@ -52,6 +52,18 @@ func bind(actor: Node3D) -> void:
 			push_error("%s requires a looping %s clip" % [actor.name, clip])
 			return
 	set_talking(false)
+
+
+func set_on_shift(actor: Node3D, active: bool) -> void:
+	actor.visible = active
+	var body: StaticBody3D = actor.get_node("Body")
+	body.collision_layer = 1 if active else 0
+	body.get_child(0).disabled = not active
+	var obstacle: NavigationObstacle3D = actor.get_node("Clearance")
+	obstacle.affect_navigation_mesh = active
+	obstacle.avoidance_enabled = active
+	_player.active = active
+	set_process(active)
 
 
 func look_at_target(world_pos: Vector3) -> void:

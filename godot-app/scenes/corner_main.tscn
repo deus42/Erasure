@@ -2,6 +2,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/corner_lookdev.tscn" id="1"]
 [ext_resource type="Script" path="res://scripts/corner_main.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/cast/naila.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/cast/guard.glb" id="4"]
 
 [sub_resource type="NavigationMesh" id="Block"]
 resource_local_to_scene = true
@@ -11,7 +13,7 @@ geometry_source_geometry_mode = 2
 geometry_source_group_name = &"corner_navigation"
 cell_size = 0.1
 cell_height = 0.05
-agent_radius = 0.32
+agent_radius = 0.4
 agent_height = 1.75
 agent_max_climb = 0.1
 agent_max_slope = 30.0
@@ -26,3 +28,31 @@ script = ExtResource("2")
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
 navigation_mesh = SubResource("Block")
+
+[node name="Naila" parent="Cast" instance=ExtResource("3")]
+position = Vector3(-7.70, 0.12, -5.49)
+rotation_degrees = Vector3(0, 52, 0)
+
+[node name="Guard" parent="Cast" instance=ExtResource("4")]
+position = Vector3(5.04, 0.12, -12.56)
+rotation_degrees = Vector3(0, -22, 0)
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="street_default" type="Marker3D" parent="Spawns"]
+position = Vector3(-5.87, 0.12, -6.37)
+
+[node name="street_from_gate" type="Marker3D" parent="Spawns"]
+position = Vector3(4.62, 0.12, -10.43)
+
+[node name="street_from_hatch" type="Marker3D" parent="Spawns"]
+position = Vector3(6.53, 0.12, -5.53)
+
+[node name="street_from_emergency" type="Marker3D" parent="Spawns"]
+position = Vector3(8.76, 0.12, -5.45)
+
+[node name="street_from_safehouse" type="Marker3D" parent="Spawns"]
+position = Vector3(-7.44, 0.12, -6.48)
+
+[node name="street_bench" type="Marker3D" parent="Spawns"]
+position = Vector3(-5.78, 0.12, -7.65)

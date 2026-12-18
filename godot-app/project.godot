@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="REDACTED"
-run/main_scene="res://scenes/corner_main.tscn"
+run/main_scene="res://scenes/game_root.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 
 [display]

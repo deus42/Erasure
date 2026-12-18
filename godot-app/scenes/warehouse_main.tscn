@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/warehouse_main.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/iso_camera.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/hero.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://assets/cast/storekeeper.glb" id="4"]
+[ext_resource type="Shader" path="res://shaders/warehouse_concrete.gdshader" id="5"]
+[ext_resource type="Texture2D" path="res://assets/env/corner_KB3D_NTT_Tar_basecolor.jpg" id="6"]
+[ext_resource type="Texture2D" path="res://assets/env/corner_KB3D_NTT_Tar_normal.jpg" id="7"]
+[ext_resource type="Texture2D" path="res://assets/env/corner_KB3D_NTT_Tar_orm.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/env/corner_KB3D_NTT_MetalStriated_basecolor.jpg" id="9"]
+
+[sub_resource type="Environment" id="Bay"]
+resource_local_to_scene = true
+background_mode = 1
+background_color = Color(0.026, 0.045, 0.065, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.48, 0.63, 0.74, 1)
+ambient_light_energy = 0.52
+tonemap_mode = 4
+tonemap_exposure = 1.14
+ssao_enabled = true
+ssao_radius = 0.76
+ssao_intensity = 2.4
+ssao_light_affect = 0.4
+glow_enabled = true
+glow_intensity = 0.48
+glow_strength = 0.95
+glow_blend_mode = 1
+glow_hdr_threshold = 1.14
+
+[sub_resource type="NavigationMesh" id="BayFloor"]
+resource_local_to_scene = true
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 3
+geometry_source_geometry_mode = 2
+geometry_source_group_name = &"warehouse_navigation"
+cell_size = 0.05
+cell_height = 0.05
+agent_height = 1.75
+agent_radius = 0.4
+agent_max_climb = 0.05
+edge_max_error = 0.45
+filter_ledge_spans = true
+filter_walkable_low_height_spans = true
+filter_baking_aabb = AABB(-7, -0.5, -5, 14, 5, 10)
+
+[sub_resource type="ShaderMaterial" id="Damp"]
+resource_local_to_scene = true
+shader = ExtResource("5")
+shader_parameter/concrete = ExtResource("6")
+shader_parameter/relief = ExtResource("7")
+shader_parameter/orm = ExtResource("8")
+shader_parameter/stain = ExtResource("9")
+
+[sub_resource type="PlaneMesh" id="Slab"]
+size = Vector2(14, 10)
+
+[sub_resource type="BoxShape3D" id="Floor"]
+size = Vector3(14, 0.32, 10)
+
+[sub_resource type="CapsuleShape3D" id="Keeper"]
+radius = 0.3
+height = 1.76
+
+[node name="WarehouseMain" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Bay")
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+fov = 27.0
+far = 70.0
+script = ExtResource("2")
+home = Vector3(0, 1.35, 0)
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("BayFloor")
+
+[node name="Floor" type="StaticBody3D" parent="."]
+collision_layer = 2
+
+[node name="Slab" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("Slab")
+material_override = SubResource("Damp")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+position = Vector3(0, -0.16, 0)
+shape = SubResource("Floor")
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="warehouse_from_gate" type="Marker3D" parent="Spawns"]
+position = Vector3(-4.84, 0, -2.04)
+
+[node name="warehouse_from_hatch" type="Marker3D" parent="Spawns"]
+position = Vector3(-5.38, 0, 3.48)
+
+[node name="Cast" type="Node3D" parent="."]
+
+[node name="Hero" parent="Cast" instance=ExtResource("3")]
+
+[node name="Storekeeper" parent="Cast" instance=ExtResource("4")]
+position = Vector3(3.83, 0, -2.47)
+rotation_degrees = Vector3(0, -38, 0)
+
+[node name="Body" type="StaticBody3D" parent="Cast/Storekeeper"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Cast/Storekeeper/Body"]
+position = Vector3(0, 0.88, 0)
+shape = SubResource("Keeper")

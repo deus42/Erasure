@@ -1,6 +1,16 @@
 extends "res://scripts/fixtures.gd"
 ## Place a glass-fronted counter against the diagonal kit facade.
 const ENTRANCE := Vector3(-6.19, 0, -10.495)
+const SideFixtures = preload("res://scripts/fixtures.gd")
+const Contracts = preload("res://scripts/evening_contracts.gd")
+# Just south of the west wing hull (z = -7.41), beside the café planter.
+const SIDE_ENTRY := Vector3(-7.63, .12, -7.37)
+const DOOR_PICK := SIDE_ENTRY + Vector3(0, 1.14, .115)
+const BENCH := ENTRANCE + Basis(Vector3.UP, PI / 4.) * Vector3(-1.32, .623, 1.575)
+var _shutters: Node3D
+var _daylight_energy: Dictionary[Light3D, float] = {}
+var _daylight_glow: Dictionary[StandardMaterial3D, float] = {}
+var _steam: GPUParticles3D
 
 
 func _ready() -> void:
@@ -104,6 +114,12 @@ func _ready() -> void:
 	counter_details(g)
 	build()
 	_clear_bench_rail(g)
+	_install_shutters(g)
+	# Independent fixtures so the upstairs entry never shares the curfew dimmer.
+	var entry := SideFixtures.new()
+	entry.name = "Safehouse"
+	add_child(entry)
+	_side_entry(entry)
 
 
 func canvas_awning(g: Node3D) -> void:
@@ -137,6 +153,18 @@ func canvas_awning(g: Node3D) -> void:
 func _clear_bench_rail(g: Node3D) -> void:
 	# A buried MediumE handrail and low plinth lip stick through the paving.
 	# Remove only low triangles (all vertices <= 0.37 m) touching its footprint.
+	# The export proxy includes the rail removed below. Its convex projection
+	# ran 51 cm beyond the counter, through the bench. Align that part of
+	# the instance's proxy with the existing solid counter face (0.70 + 0.57).
+	var collider: CollisionShape3D = get_node("../Corner/Building_hidzu_MediumE").get_child(0)
+	var to_counter := g.global_transform.affine_inverse() * collider.global_transform
+	var hull: PackedVector3Array = to_counter * collider.shape.get_debug_mesh().get_faces()
+	for i in hull.size():
+		if hull[i].x >= -1.97 and hull[i].x <= 1.97:
+			hull[i].z = minf(hull[i].z, 1.27)
+	var fitted := ConvexPolygonShape3D.new()
+	fitted.points = to_counter.affine_inverse() * hull
+	collider.shape = fitted
 	var rail: AABB = AABB(Vector3(-3.65, -0.35, 0.65), Vector3(3.55, 0.72, 1.25))
 	for finish_name: String in ["MetalBlack", "Props", "WhitePanels"]:
 		var facade: MeshInstance3D = get_node("../Corner/HIDZU_EPISODE_hidzu_MediumE_" + finish_name)
@@ -267,6 +295,7 @@ func steam(g: Node3D, at: Vector3) -> void:
 	drift.gravity = Vector3(.044, .018, 0.)
 	drift.color_ramp = fade
 	var plume := GPUParticles3D.new()
+	_steam = plume
 	plume.position = at
 	plume.amount = 18
 	plume.lifetime = 1.25
@@ -347,3 +376,69 @@ func fascia(g: Node3D) -> void:
 	for s: Vector4 in strokes:
 		wire(g, "fascia", origin + Vector3(s.x, s.y, 0), origin + Vector3(s.z, s.w, 0), .009)
 	label(g, "/   0 8", origin + Vector3(1.43, 0, 0), .188, "fascia")
+
+
+func _install_shutters(g: Node3D) -> void:
+	for lamp: Light3D in g.find_children("*", "Light3D", true, false):
+		if lamp.position.y < 3.:
+			_daylight_energy[lamp] = lamp.light_energy
+	for key in ["warm", "lamp", "fascia", "liner"]:
+		var material: StandardMaterial3D = finishes[key]
+		_daylight_glow[material] = material.emission_energy_multiplier
+	_shutters = Node3D.new()
+	_shutters.name = "Rollers"
+	g.add_child(_shutters)
+	finish("louver", "67747b", .40, .49)
+	for bay: Vector3 in [Vector3(-.69, .816, 2.47), Vector3(1.225, .205, 1.32)]:
+		var height := 2.44 - bay.y
+		var rows := ceili(height / .088)
+		var pitch := height / rows
+		box(_shutters, "iron", Vector3(bay.x, bay.y + height * .5, 1.419), Vector3(bay.z, height, .023))
+		for row in rows:
+			var center := Vector3(bay.x, bay.y + (row + .5) * pitch, 1.45)
+			box(_shutters, "louver", center, Vector3(bay.z, pitch - .004, .028), Vector3(15, 0, 0))
+		box(_shutters, "metal", Vector3(bay.x, bay.y, 1.45), Vector3(bay.z, .071, .07))
+	for x in [-1.935, .555, 1.907]:
+		box(_shutters, "iron", Vector3(x, 1.35, 1.47), Vector3(.055, 2.29, .064))
+	build()
+	_shutters.hide()
+
+
+func apply_schedule_state(clock_minutes: int) -> void:
+	var closed := clock_minutes >= Contracts.TIME_CURFEW
+	if closed == _shutters.visible:
+		return
+	_shutters.visible = closed
+	_steam.emitting = not closed
+	for lamp in _daylight_energy:
+		lamp.light_energy = _daylight_energy[lamp] * (.09 if closed else 1.)
+	for material in _daylight_glow:
+		material.emission_energy_multiplier = _daylight_glow[material] * (.075 if closed else 1.)
+
+
+func _side_entry(kit: SideFixtures) -> void:
+	var g: Node3D = kit.group(SIDE_ENTRY)
+	g.name = "WestReturn"
+	# Carry the reveal back to the existing cedar wall behind the street
+	# hull. These jambs and roof are trim only, on the building side.
+	for edge in [-.694, .694]:
+		kit.box(g, "teal", Vector3(edge, 1.22, -.59), Vector3(.052, 2.44, 1.18))
+	kit.box(g, "iron", Vector3(0, 2.43, -.59), Vector3(1.47, .12, 1.19))
+	kit.box(g, "iron", Vector3(0, 1.24, .032), Vector3(1.44, 2.48, .064))
+	kit.solid(g, Vector3(0, 1.23, .061), Vector3(1.44, 2.46, .122))
+	kit.box(g, "timber", Vector3(0, 1.11, .081), Vector3(1.06, 2.2, .049))
+	for x in [-.605, .605]:
+		kit.box(g, "cedar", Vector3(x, 1.17, .08), Vector3(.117, 2.34, .135))
+		kit.box(g, "brass", Vector3(x, 1.14, .153), Vector3(.012, 2.23, .012))
+	for i in 9:
+		kit.box(g, "cedar", Vector3(-.46 + .115 * i, .57, .108), Vector3(.093, 1.01, .025))
+		kit.box(g, "umber", Vector3(-.46 + .115 * i, 1.64, .111), Vector3(.097, .965, .016))
+	for y in [1.12, 1.65, 2.17]:
+		kit.box(g, "timber", Vector3(0, y, .122), Vector3(1.05, .052, .04))
+	kit.box(g, "brass", Vector3(.386, 1.03, .15), Vector3(.041, .38, .061))
+	kit.box(g, "teal", Vector3(0, 2.43, .225), Vector3(1.54, .09, .49))
+	kit.box(g, "brass", Vector3(0, 2.39, .468), Vector3(1.54, .03, .03))
+	kit.box(g, "lamp", Vector3(0, 2.346, .204), Vector3(.74, .065, .134))
+	var lamp: OmniLight3D = kit.light(g, Vector3(.24, 2.11, .56), "ffbb72", 2.10, 3.65)
+	lamp.name = "DoorLamp"
+	kit.build()

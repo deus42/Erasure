@@ -3,10 +3,12 @@ extends Node
 ## Corner-specific interaction layer. The Hero owns mouse dispatch and navigation.
 ## HUD consumers receive world events and viewport coordinates only.
 
+# Notification only. Signals cannot return a result to the movement controller.
 signal interaction_triggered(interact_id: String, kind: String)
 signal hover_changed(interact_id: String, kind: String, screen_pos: Vector2)
 signal highlight_changed(active: bool, targets: Array[Dictionary])
 
+const Contracts = preload("res://scripts/evening_contracts.gd")
 const Player = preload("res://scripts/player_controller.gd")
 const IsoCamera = preload("res://scripts/iso_camera.gd")
 const Fixtures = preload("res://scripts/fixtures.gd")
@@ -23,6 +25,14 @@ const MANIFEST := Vector3(8.80, 1.94, -3.60)
 # Civic.checkpoint's illuminated upper slot, including the cover thickness.
 const SCANNER := Vector3(4.18, 0, -12.43) + Basis(Vector3.UP, deg_to_rad(-37.0)) * Vector3(0, 1.52, 0.325)
 
+const LIRA_APPROACH := Vector3(-5.22, .12, -7.81)
+const DOOR_APPROACH := Vector3(-7.56, .12, -6.30)
+const LATE_APPROACH := Vector3(-5.52, .12, -6.35)
+
+## (id: String, kind: String) -> EveningContracts.InteractionResult
+var dispatch: Callable
+## Only offer F for actions supported by the mounted dialogue adapter.
+var quick_filter: Callable
 var highlight_active := false
 var handle_tab_key: bool = true
 var _hero: Player
@@ -48,12 +58,19 @@ func setup(world: Node3D, hero: CharacterBody3D, camera: Camera3D, lira: Node3D,
 	process_priority = _camera.process_priority + 1
 	_hero.interaction_pick = _pick_click
 	_hero.arrived_at_target.connect(_on_arrival)
-	_add_npc("lira", lira, Vector3(-5.22, 0.12, -7.81))
+	_add_npc(Contracts.ID_LIRA, lira, LIRA_APPROACH)
 	_add_npc("ban", ban, Vector3(4.50, 0.12, -10.84))
-	_add_clue("clue_cafe_receipt", RECEIPT, Vector3(-5.65, 0.12, -7.88), Vector3(0.42, 0.28, 0.42))
+	_add_clue(Contracts.ID_CLUE_RECEIPT, RECEIPT, Vector3(-5.65, 0.12, -7.88), Vector3(.56, .28, .15))
 	_add_clue("clue_clinic_notice", NOTICE, Vector3(-10.76, 0.12, -4.95), Vector3(0.52, 0.62, 0.16))
 	_add_clue("clue_van_manifest", MANIFEST, Vector3(8.80, 0.12, -4.90), Vector3(0.58, 0.26, 0.46))
 	_add_clue("clue_gate_scanner", SCANNER, Vector3(4.40, 0.12, -10.90), Vector3(0.46, 0.72, 0.46))
+	_add_npc(Contracts.ID_NAILA, world.get_node("Cast/Naila"), Vector3(-6.66, .12, -5.76))
+	_add_npc(Contracts.ID_GUARD, world.get_node("Cast/Guard"), Vector3(4.99, .12, -10.97))
+	_add_clue(Contracts.ID_CAM_TERMINAL, Fixtures.TERMINAL, Vector3(5.16, .12, -5.55), Vector3(.47, .76, .12))
+	_add_clue(Contracts.ID_SERVICE_HATCH, Fixtures.HATCH, Vector3(6.35, .12, -5.46), Vector3(1.11, 2.12, .12))
+	_add_clue(Contracts.ID_SAFEHOUSE_DOOR, Cafe.DOOR_PICK, DOOR_APPROACH, Vector3(1.16, 2.16, .14))
+	_add_clue(Contracts.ID_VENDING_COFFEE, Fixtures.VENDING, Vector3(-4.05, .12, 5.79), Vector3(.10, .62, .83))
+	_add_clue(Contracts.ID_WAIT_BENCH, Cafe.BENCH, Vector3(-5.75, .12, -7.38), Vector3(.36, .14, .22))
 	_paperwork()
 
 
@@ -73,11 +90,20 @@ func _add_npc(id: String, actor: Node3D, approach: Vector3) -> void:
 func _add_clue(id: String, surface: Vector3, approach: Vector3, size: Vector3) -> void:
 	var item := Interactable3D.new()
 	item.configure(id, "clue", surface, approach, surface, size)
-	if id == "clue_cafe_receipt":
+	if id == Contracts.ID_WAIT_BENCH:
+		item.rotation.y = PI / 4.
+	elif id in [Contracts.ID_CAM_TERMINAL, Contracts.ID_SERVICE_HATCH, Contracts.ID_SAFEHOUSE_DOOR, Contracts.ID_VENDING_COFFEE]:
+		var halo: MeshInstance3D = item.get_node("Indicator/Halo")
+		halo.rotation = Vector3(0, PI / 2. if id == Contracts.ID_VENDING_COFFEE else 0., 0)
+		halo.position = halo.basis.z * .065
+	elif id == Contracts.ID_CLUE_RECEIPT:
 		# The café's solid hull covers the glazed counter. Put only the pick
 		# box on the street side, along the normal isometric sightline.
 		var box := item.find_children("*", "CollisionShape3D", false, false)[0] as CollisionShape3D
-		box.position = Vector3(0.0, 0.45, 0.70).rotated(Vector3.UP, PI / 4.0)
+		# Aim at the upper fold, above the shoulder of a nearby customer.
+		item.focus_point = surface + Vector3.UP * .135
+		box.rotation.y = PI / 4.
+		box.position = box.basis * Vector3(0, .42, .43)
 	add_child(item)
 	_items.append(item)
 
@@ -92,11 +118,11 @@ func _paperwork() -> void:
 	props.finish("clinic", "467c79", 0.7)
 	var slip := props.group(RECEIPT, 39.0)
 	props.box(slip, "paper", Vector3(0, 0.001, 0), Vector3(0.10, 0.002, 0.17))
-	var fold := Vector3(0, 0.025, 0.023)
-	var tilt := Vector3(22, 0, 0)
-	props.box(slip, "paper", fold, Vector3(0.10, 0.002, 0.12), tilt)
+	var fold := Vector3(0, .068, .043)
+	var tilt := Vector3(60, 0, 0)
+	props.box(slip, "paper", fold, Vector3(.10, .002, .154), tilt)
 	for i in 4:
-		var line := Vector3(0, 0.0015, -0.04 + 0.015 * i).rotated(Vector3.RIGHT, deg_to_rad(22))
+		var line := Vector3(0, 0.0015, -0.04 + 0.015 * i).rotated(Vector3.RIGHT, deg_to_rad(tilt.x))
 		props.box(slip, "ink", fold + line, Vector3(0.068, 0.001, 0.004), tilt)
 
 	var notice := props.group(NOTICE)
@@ -128,8 +154,33 @@ func _paperwork() -> void:
 	props.build()
 
 
+func set_npc_on_shift(id: String, actor: Node3D, active: bool) -> void:
+	_npcs[id].set_on_shift(actor, active)
+	var item: Interactable3D = get_node(id)
+	sync_npc(id, actor, item.approach_position)
+
+
+func sync_npc(id: String, actor: Node3D, approach: Vector3) -> void:
+	var item: Interactable3D = get_node(id)
+	if _pending == item:
+		_pending = null
+		_hero.stop_movement()
+	if _hovered == item:
+		_set_hover(null)
+	if _active == item and not actor.visible:
+		end_interaction()
+	item.global_position = actor.global_position
+	item.approach_position = approach
+	item.focus_point = actor.global_position + Vector3.UP * EYE_HEIGHT
+	item.reset_physics_interpolation()
+	item.visible = actor.visible
+	item.collision_layer = Interactable3D.PICK_LAYER if actor.visible else 0
+	item.input_ray_pickable = actor.visible
+	item.set_highlighted(actor.visible and highlight_active)
+
+
 func get_interactables() -> Array[Interactable3D]:
-	return _items.duplicate()
+	return _items.filter(func(item: Interactable3D) -> bool: return item.visible)
 
 
 func get_spatial_anchors() -> Dictionary:
@@ -150,7 +201,7 @@ func toggle_highlight() -> void:
 func set_highlight_active(active: bool) -> void:
 	highlight_active = active and not _blocked()
 	for item in _items:
-		item.set_highlighted(highlight_active)
+		item.set_highlighted(highlight_active and item.visible)
 	_project_highlights()
 
 
@@ -195,7 +246,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		KEY_F:
 			var nearest: Interactable3D
 			var distance := QUICK_RANGE
-			for item in _items:
+			for item in get_interactables():
+				if quick_filter.is_valid() and not quick_filter.call(item.interact_id):
+					continue
 				var d := (item.global_position - _hero.global_position).slide(Vector3.UP).length()
 				if d <= distance:
 					distance = d
@@ -241,7 +294,7 @@ func interact_with_id(interact_id: String) -> void:
 
 
 func _walk_to(item: Interactable3D, jog: bool) -> void:
-	if _blocked():
+	if not item.visible or _blocked():
 		return
 	_pending = item
 	_destination = _hero.command_move_to(item.approach_position, jog)
@@ -259,7 +312,22 @@ func _on_arrival(world_pos: Vector3) -> void:
 		npc.set_talking(true)
 	var eyes := _hero.global_position + Vector3.UP * EYE_HEIGHT
 	_camera.set_conversation_focus(eyes.lerp(_active.focus_point, 0.5))
-	interaction_triggered.emit(_active.interact_id, _active.kind)
+	var id := _active.interact_id
+	var kind := _active.kind
+	var outcome := _dispatch(id, kind)
+	if outcome != Contracts.InteractionResult.MODAL and outcome != Contracts.InteractionResult.TRANSITION:
+		end_interaction()
+	interaction_triggered.emit(id, kind)
+
+
+func _dispatch(id: String, kind: String) -> Contracts.InteractionResult:
+	return validated_result(dispatch.call(id, kind) if dispatch.is_valid() else null)
+
+
+static func validated_result(result: Variant) -> Contracts.InteractionResult:
+	if result is int and result in Contracts.InteractionResult.values():
+		return result as Contracts.InteractionResult
+	return Contracts.InteractionResult.DECLINED
 
 
 func end_interaction() -> void:
@@ -299,7 +367,7 @@ func _set_hover(item: Interactable3D) -> void:
 func _project_highlights() -> void:
 	var targets: Array[Dictionary] = []
 	if highlight_active:
-		for item in _items:
+		for item in get_interactables():
 			var anchor := item.get_screen_anchor()
 			var pos := _camera.unproject_position(anchor)
 			var on_screen := _camera.is_position_in_frustum(anchor) and get_viewport().get_visible_rect().has_point(pos)

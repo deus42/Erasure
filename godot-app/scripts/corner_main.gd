@@ -3,10 +3,12 @@ extends "res://scripts/august.gd"
 
 signal navigation_ready
 
+const Contracts = preload("res://scripts/evening_contracts.gd")
+const CURFEW_LIRA := Vector3(-6.50, .12, -6.90)
+const PLAYER_CLEARANCE := .32
 const Player = preload("res://scripts/player_controller.gd")
 const HERO_SCENE: PackedScene = preload("res://scenes/hero.tscn")
 const HUD_SCENE: PackedScene = preload("res://ui/corner_hud.tscn")
-const TAG_KINDS := {"npc": "talk", "clue": "inspect", "": ""}
 
 @onready var region: NavigationRegion3D = $NavigationRegion3D
 var hero: Player
@@ -14,6 +16,9 @@ var store: DialogueStore
 var audio: CornerAudio
 var interaction: WorldInteraction
 var hud: CornerHud
+var navigation_is_ready := false
+var _routed := false
+var _lira_home: Vector3
 var _listener: AudioListener3D
 var _highlight_active := false
 var _highlight_targets: Array[Dictionary] = []
@@ -24,6 +29,15 @@ var _foreground: Array[MeshInstance3D] = []
 var _pick_through: Array[RID] = []
 var _front_bounds: AABB
 var _fade: float
+@onready var _roof: MeshInstance3D = $Corner/Shelter_W2_folded_roof
+var _roof_fade := 0.
+
+
+func attach_services(dialogue: DialogueStore, sound: CornerAudio, interface: CornerHud) -> void:
+	_routed = true
+	store = dialogue
+	audio = sound
+	hud = interface
 
 
 func _ready() -> void:
@@ -37,8 +51,13 @@ func _ready() -> void:
 	hero.reset_physics_interpolation()
 	hero.set_physics_process(false)
 	dress_cast(hero.get_node("Visual/Model"))
-	for actor: Node3D in [$Cast/Lira, $Cast/Ban]:
+	_lira_home = $Cast/Lira.position
+	for actor: Node3D in [$Cast/Lira, $Cast/Ban, $Cast/Naila, $Cast/Guard]:
 		_setup_npc(actor)
+	var street := Fixtures.new()
+	street.name = "StreetServices"
+	add_child(street)
+	street.service_frontage()
 	_prepare_frontage()
 	$Camera.follow_target = hero
 	$Camera.set_view(hero.global_position + Vector3.UP * 1.35, 1.0, true)
@@ -58,23 +77,36 @@ func _ready() -> void:
 	_keep_connected_floor(mesh)
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	while NavigationServer3D.map_get_closest_point_owner(map, hero.global_position) != region.get_rid():
+	for tick in 300:
+		if NavigationServer3D.map_get_closest_point_owner(map, hero.global_position) == region.get_rid():
+			_setup_investigation()
+			navigation_is_ready = true
+			if not _routed:
+				activate_room()
+			navigation_ready.emit()
+			return
 		await get_tree().physics_frame
-	_setup_investigation()
-	hero.set_physics_process(true)
-	navigation_ready.emit()
+	push_error("Street navigation did not publish its connected floor")
 
 
 func _setup_investigation() -> void:
-	store = DialogueStore.new()
-	audio = CornerAudio.new()
-	audio.name = "CornerAudio"
-	add_child(audio)
+	if not _routed:
+		store = DialogueStore.new()
+		audio = CornerAudio.new()
+		audio.name = "CornerAudio"
+		add_child(audio)
+		hud = HUD_SCENE.instantiate() as CornerHud
+		add_child(hud)
+		hud.setup(store, audio)
 	interaction = WorldInteraction.new()
 	interaction.name = "WorldInteraction"
 	add_child(interaction)
 	interaction.setup(self, hero, $Camera, $Cast/Lira, $Cast/Ban)
+	interaction.quick_filter = _has_action
+	interaction.set_ui_blocking(true)
 
+
+func activate_room() -> void:
 	# The overview camera is outside the audible range of the Hero's footsteps.
 	_listener = AudioListener3D.new()
 	_listener.position.y = WorldInteraction.EYE_HEIGHT
@@ -83,9 +115,6 @@ func _setup_investigation() -> void:
 	audio.setup(interaction.get_spatial_anchors())
 	audio.set_umbrella_open(hero.is_umbrella_open(), false)
 
-	hud = HUD_SCENE.instantiate() as CornerHud
-	add_child(hud)
-	hud.setup(store, audio)
 	hud.set_umbrella_state(hero.is_umbrella_open())
 	hero.handle_umbrella_key = not hud.handle_input
 	interaction.handle_tab_key = not hud.handle_input
@@ -94,11 +123,101 @@ func _setup_investigation() -> void:
 	hud.umbrella_requested.connect(hero.toggle_umbrella)
 	hud.highlight_toggled.connect(interaction.set_highlight_active)
 	hud.modal_state_changed.connect(interaction.set_ui_blocking)
-	hud.interaction_closed.connect(func(_id: String) -> void: interaction.end_interaction())
+	hud.interaction_closed.connect(_on_closed)
 	hud.clue_inspected.connect(interaction.mark_inspected)
-	interaction.interaction_triggered.connect(func(id: String, _kind: String) -> void: hud.open_interaction(id))
+	interaction.dispatch = dispatch_interaction
 	interaction.highlight_changed.connect(_on_highlight_changed)
 	interaction.hover_changed.connect(_on_hover_changed)
+	store.state_changed.connect(_refresh_schedule)
+	_refresh_schedule()
+	hero.set_physics_process(true)
+	interaction.set_ui_blocking(_routed or hud.is_modal_open())
+
+
+func deactivate_room() -> void:
+	store.state_changed.disconnect(_refresh_schedule)
+	hero.footstep.disconnect(audio.play_footstep)
+	hero.umbrella_toggled.disconnect(hud.set_umbrella_state)
+	hud.umbrella_requested.disconnect(hero.toggle_umbrella)
+	hud.highlight_toggled.disconnect(interaction.set_highlight_active)
+	hud.modal_state_changed.disconnect(interaction.set_ui_blocking)
+	hud.interaction_closed.disconnect(_on_closed)
+	hud.clue_inspected.disconnect(interaction.mark_inspected)
+	interaction.highlight_changed.disconnect(_on_highlight_changed)
+	interaction.hover_changed.disconnect(_on_hover_changed)
+	interaction.dispatch = Callable()
+	interaction.end_interaction()
+	_listener.clear_current()
+	audio.setup({})
+	hud.update_world_tags(false, [], "", "", Vector2.ZERO)
+	# A reload can keep the GLB meshes alive through the next PackedScene.
+	# Drop instance overrides before their material RIDs leave the renderer.
+	for part in $Corner.get_children():
+		if not part is MeshInstance3D:
+			continue
+		part.material_override = null
+		for surface in part.get_surface_override_material_count():
+			part.set_surface_override_material(surface, null)
+
+
+func _has_action(id: String) -> bool:
+	# A standalone E0 store has no label or action for the new fixtures.
+	return store.get_label(id) != id
+
+
+func dispatch_interaction(id: String, _kind: String) -> Contracts.InteractionResult:
+	if not _has_action(id) or id == Contracts.ID_SAFEHOUSE_DOOR:
+		return Contracts.InteractionResult.DECLINED
+	if hud.has_signal("transition_requested"):
+		return WorldInteraction.validated_result(hud.call("open_interaction", id))
+	# The E0 HUD has a void opener and only supports modal interactions.
+	if store.has_method("get_prompt"):
+		var prompt: Dictionary = store.call("get_prompt", id)
+		if not prompt.available:
+			hud.show_toast_key(prompt.reason_key)
+			return Contracts.InteractionResult.DECLINED
+	hud.open_interaction(id)
+	return Contracts.InteractionResult.MODAL if hud.is_modal_open() else Contracts.InteractionResult.DECLINED
+
+
+func _on_closed(_id: String) -> void:
+	interaction.end_interaction()
+
+
+func _refresh_schedule() -> void:
+	apply_schedule_state(store.clock_minutes)
+
+
+## Router adapter, shared with the interiors: the street follows the clock
+## (21:30 Ban leaves, 22:00 shutters and Lira at the safehouse door).
+func apply_evening_state(state: EveningState) -> void:
+	apply_schedule_state(state.clock_minutes)
+
+
+func get_spatial_anchors() -> Dictionary:
+	return interaction.get_spatial_anchors()
+
+
+func apply_schedule_state(clock_minutes: int) -> void:
+	super(clock_minutes)
+	if not interaction:
+		return
+	var ban_on_shift := clock_minutes < Contracts.TIME_BAN_CLOSE
+	var open := clock_minutes < Contracts.TIME_CURFEW
+	if $Cast/Ban.visible == ban_on_shift and $Cast/Naila.visible == open:
+		return
+	if $Cast/Ban.visible != ban_on_shift:
+		interaction.set_npc_on_shift(Contracts.ID_BAN, $Cast/Ban, ban_on_shift)
+	if $Cast/Naila.visible != open:
+		interaction.set_npc_on_shift(Contracts.ID_NAILA, $Cast/Naila, open)
+		$Cast/Lira.position = _lira_home if open else CURFEW_LIRA
+		$Cast/Lira.reset_physics_interpolation()
+		interaction.sync_npc(Contracts.ID_LIRA, $Cast/Lira,
+			WorldInteraction.LIRA_APPROACH if open else WorldInteraction.LATE_APPROACH)
+	# Departure removes the carved exclusions as well as the physical bodies.
+	# Two discrete milestones per evening, never bake per clock tick.
+	region.bake_navigation_mesh(false)
+	_keep_connected_floor(region.navigation_mesh)
 
 
 func _on_highlight_changed(active: bool, targets: Array[Dictionary]) -> void:
@@ -106,14 +225,16 @@ func _on_highlight_changed(active: bool, targets: Array[Dictionary]) -> void:
 	_highlight_targets = []
 	for target in targets:
 		var tag := target.duplicate()
-		tag.kind = TAG_KINDS[target.kind]
+		if not _has_action(tag.id):
+			continue
+		tag.kind = store.get_kind(tag.id)
 		_highlight_targets.append(tag)
 	_update_world_tags()
 
 
-func _on_hover_changed(id: String, kind: String, screen_pos: Vector2) -> void:
-	_hovered_id = id
-	_hovered_kind = TAG_KINDS[kind]
+func _on_hover_changed(id: String, _kind: String, screen_pos: Vector2) -> void:
+	_hovered_id = "" if id.is_empty() or not _has_action(id) else id
+	_hovered_kind = "" if _hovered_id.is_empty() else store.get_kind(id)
 	_hovered_pos = screen_pos
 	_update_world_tags()
 
@@ -150,13 +271,23 @@ func _process(delta: float) -> void:
 		_listener.global_rotation.y = $Camera.global_rotation.y
 	var focus: Vector3 = hero.get_global_transform_interpolated().origin + Vector3.UP * 0.9
 	var blocked: bool = _front_bounds.intersects_segment($Camera.global_position, focus) != null
-	var fade: float = move_toward(_fade, 1.0 if blocked else 0.0, delta * 5.0)
-	if fade == _fade:
+	# At the steepest yaw the shelter canopy hides its own timetable.
+	# Use the same physical cutaway when standing at the stop.
+	var canopy: AABB = _roof.global_transform * _roof.get_aabb()
+	var at_stop := focus.distance_to(WorldInteraction.NOTICE) < WorldInteraction.QUICK_RANGE
+	var obscured := at_stop and canopy.intersects_segment($Camera.global_position, WorldInteraction.NOTICE) != null
+	var fade := move_toward(_fade, 1.0 if blocked else 0.0, delta * 5.0)
+	var roof_fade := move_toward(_roof_fade, 1.0 if obscured else 0.0, delta * 5.0)
+	if fade == _fade and roof_fade == _roof_fade:
 		return
 	_fade = fade
+	_roof_fade = roof_fade
 	hero.pick_exclusions.assign([$Corner/BlockBoundary.get_rid()])
 	if blocked:
 		hero.pick_exclusions.append_array(_pick_through)
+	_roof.transparency = roof_fade
+	if obscured:
+		hero.pick_exclusions.append(_roof.get_child(0).get_rid())
 	var shadows_only: bool = _fade >= 0.99
 	for item: MeshInstance3D in _foreground:
 		item.cast_shadow = (
@@ -184,7 +315,10 @@ func _gather_colliders(mesh: NavigationMesh) -> void:
 		if shape and shape.shape and body.get_child_count() == 1:
 			var bounds: AABB = shape.global_transform * shape.shape.get_debug_mesh().get_aabb()
 			if apron.has_point(bounds.get_center()):
-				_carve_apron(bounds.grow(mesh.agent_radius))
+				# Actors have their own movable carve. A second fixed cut
+				# would leave a hole at the stop after Naila's departure.
+				if not body.get_parent().get_node_or_null("Clearance") is NavigationObstacle3D:
+					_carve_apron(bounds.grow(PLAYER_CLEARANCE))
 				continue
 		body.add_to_group(mesh.geometry_source_group_name)
 	for cut: NavigationObstacle3D in find_children("*", "NavigationObstacle3D", true, false):
@@ -294,7 +428,7 @@ func _setup_npc(actor: Node3D) -> void:
 	var outline: PackedVector3Array = PackedVector3Array()
 	for i: int in 16:
 		var angle: float = TAU * i / 16.0
-		outline.append(Vector3(cos(angle), 0, sin(angle)) * (obstacle.radius + 0.32))
+		outline.append(Vector3(cos(angle), 0, sin(angle)) * (obstacle.radius + PLAYER_CLEARANCE))
 	obstacle.vertices = outline
 	actor.add_child(obstacle)
 

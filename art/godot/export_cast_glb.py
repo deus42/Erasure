@@ -1,8 +1,14 @@
-"""Build the three clothed, in-place MPFB2 actors. Run blender -b -P this_file."""
+"""Build in-place MPFB2 actors. blender -b -P this_file -- naila guard
+
+With no arguments rebuild only the original E0 trio. Install the CC0 packs
+from tmp/3d-sources/mpfb in MPFB's user data directory before exporting.
+"""
+import argparse
 import glob
 import json
 import math
 import os
+import sys
 from pathlib import Path
 
 import addon_utils
@@ -12,7 +18,6 @@ from mathutils import Matrix, Quaternion, Vector
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "godot-app/assets/cast"
-QA = ROOT / "output/e0-1/build"
 HEIGHT = 1.76
 FPS = 30
 
@@ -50,6 +55,13 @@ CAST = {
                       (.3, .85, (.62, 1., .77))),
     "ban": character(1., .62, .44, .42, .85, "middleage_asian_male", "short02",
                      "male_casualsuit05", "toigo_ankle_boots_male", (.55, .42, (1., .88, .7))),
+    "naila": character(0., .39, .33, .29, .91, "young_asian_female", "toigo_blunt_bob",
+                       "toigo_female_suit_2", "toigo_ankle_boots_female", (.025, .48, (.64, .82, .72))),
+    "guard": character(0., .42, .37, .24, .93, "young_asian_female", "rehmanpolanski_hair_bun_brown",
+                       "toigo_female_double-breasted_suit", "toigo_ankle_boots_female",
+                       (.09, .54, (.54, .72, 1.))),
+    "storekeeper": character(1., .72, .45, .54, .96, "middleage_asian_male", "short02",
+                             "male_casualsuit05", "toigo_ankle_boots_male", (.19, .75, (.92, 1., .78))),
 }
 
 
@@ -235,7 +247,59 @@ def gesture(rig, phase):
         bone.rotation_quaternion = bone.rotation_quaternion @ Quaternion(axis, math.radians(angle))
 
 
-def animate(rig, meshes):
+def uniform_details(actor, rig):
+    """Fit the rain collar and peaked service cap to the MPFB rest skeleton.
+
+    Rings are in millimetres relative to the neck/head joint, facing -Y.
+    Rigid weights keep the cap, visor and shield together during the nod.
+    """
+    pieces = []
+
+    def fit(bone, name, color, rings, rough=.6):
+        joint = "mixamorig:" + bone
+        pivot = rig.data.bones[joint].head_local
+        count = 32
+        vertices, faces = [], []
+        for z, rx, ry, offset, tilt in rings:
+            for i in range(count):
+                angle = math.tau * i / count
+                x, y = math.sin(angle), -math.cos(angle)
+                vertices.append(pivot + Vector((x * rx, offset + y * ry, z - y * tilt)) * .001)
+        for base in range(0, len(vertices) - count, count):
+            for i in range(count):
+                j = (i + 1) % count
+                faces.append((base+i, base+j, base+j+count, base+i+count))
+        faces.extend([tuple(reversed(range(count))), tuple(range(len(vertices)-count, len(vertices)))])
+        mesh = bpy.data.meshes.new(name)
+        mesh.from_pydata(vertices, [], faces)
+        mesh.update()
+        obj = bpy.data.objects.new(actor + "_" + name, mesh)
+        bpy.context.collection.objects.link(obj)
+        obj.parent = rig
+        obj.modifiers.new("Armature", "ARMATURE").object = rig
+        obj.vertex_groups.new(name=joint).add(list(range(len(vertices))), 1., "REPLACE")
+        mesh.materials.append(make_material(obj.name, color=color, rough=rough))
+        pieces.append(obj)
+
+    if actor == "guard":
+        navy = (.022, .032, .05)
+        fit("Head", "cap", navy, [(102, 80, 95, -7, 7), (134, 83, 99, -7, 10),
+                                  (154, 110, 125, -10, 13), (175, 103, 116, -10, 18),
+                                  (192, 75, 92, -10, 8), (195, 22, 38, -10, 2)])
+        fit("Head", "visor", (.009, .013, .02), [(95, 78, 64, -91, -12),
+                                                  (100, 79, 65, -91, -12)], .29)
+        fit("Head", "braid", (.46, .32, .12), [(112, 82, 98, -7, 8), (116, 82, 98, -7, 8)])
+        fit("Head", "shield", (.62, .55, .36), [(146, 3, 5, -131, 0), (162, 17, 7, -135, 0),
+                                                 (182, 16, 5, -133, 0)], .32)
+    elif actor == "naila":
+        fit("Neck", "storm_collar", (.055, .074, .063), [(-29, 105, 84, -19, -11),
+                                                          (41, 90, 81, -17, -19),
+                                                          (47, 86, 79, -17, -19)])
+        fit("Neck", "piping", (.21, .24, .2), [(36, 93, 84, -17, -19), (40, 93, 84, -17, -19)])
+    return pieces
+
+
+def animate(rig, meshes, shoes):
     char = moveset.new_char(rig)
     run = moveset.library()["actions"]["run"]
     moveset.take_lib(char, run["action"], run["params"])
@@ -264,7 +328,6 @@ def animate(rig, meshes):
     bpy.context.view_layer.update()
     solver = moveset.retarget.Retarget(rig)
     lift = hips.bone.matrix_local.to_3x3().inverted() @ Vector((0, 0, 1))
-    shoes = meshes[-1]
     actions = []
     summary = {}
     for name, mode in (("Idle", "idle"), ("Walk", "walk"), ("Jog", "run"), ("Talk", "idle")):
@@ -321,7 +384,9 @@ def build(actor, config):
         meshes.append(obj)
     for obj in meshes:
         freeze_mesh(obj)
-    clips = animate(rig, meshes)
+    shoes = meshes[-1]
+    meshes.extend(uniform_details(actor, rig))
+    clips = animate(rig, meshes, shoes)
     bpy.context.scene.frame_set(1)
     bpy.ops.object.select_all(action="DESELECT")
     for obj in [rig] + meshes:
@@ -338,9 +403,20 @@ def build(actor, config):
     return clips
 
 
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("actors", nargs="+", choices=CAST)
+    parser.add_argument("--report-dir", type=Path)
+    args = parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else ["hero", "lira", "ban"])
+    wave = "e1-3a" if "storekeeper" in args.actors else "e1-2" if {"guard", "naila"}.intersection(args.actors) else "e0-1"
+    qa = args.report_dir or ROOT / "output" / wave / "build"
+    OUT.mkdir(exist_ok=True, parents=True)
+    qa.mkdir(exist_ok=True, parents=True)
+    report = {key: build(key, CAST[key]) for key in args.actors}
+    (qa / "cast.json").write_text(json.dumps(report, indent=2))
+    (qa / "cast-textures.json").write_text(json.dumps(sources, indent=2))
+
+
 sources = {}
-OUT.mkdir(exist_ok=True, parents=True)
-QA.mkdir(exist_ok=True, parents=True)
-report = {key: build(key, config) for key, config in CAST.items()}
-(QA / "cast.json").write_text(json.dumps(report, indent=2))
-(QA / "cast-textures.json").write_text(json.dumps(sources, indent=2))
+if __name__ == "__main__":
+    main()

@@ -6,6 +6,7 @@ const WetCast = preload("res://shaders/wet_cast.gdshader")
 const Detail = preload("res://scripts/street_fixtures.gd")
 const Cafe = preload("res://scripts/kissa.gd")
 const Fixtures = preload("res://scripts/fixtures.gd")
+var cafe: Cafe
 var _previous_msaa: Viewport.MSAA
 var _previous_aa: Viewport.ScreenSpaceAA
 
@@ -20,11 +21,11 @@ func _ready() -> void:
 	RenderingServer.gi_set_use_half_resolution(true)
 	# The broad marine layer is low frequency. Keep native surfaces, shadows
 	# and shafts while shading fewer volumetric cells across the whole view.
-	RenderingServer.environment_set_volumetric_fog_volume_size(96, 48)
-	# Keep geometry, SSR and the primary color pass native. Reduce only the
-	# indirect buffers and filter radii on this compact, mostly static block.
+	RenderingServer.environment_set_volumetric_fog_volume_size(72, 32)
+	# Keep the primary pass native. The warm bounce is broad enough to
+	# sample more sparsely than the contact occlusion around feet and curbs.
 	RenderingServer.environment_set_ssil_quality(
-		RenderingServer.ENV_SSIL_QUALITY_LOW, true, .5, 1, 16., 42.
+		RenderingServer.ENV_SSIL_QUALITY_VERY_LOW, true, .5, 1, 16., 42.
 	)
 	RenderingServer.environment_set_ssao_quality(
 		RenderingServer.ENV_SSAO_QUALITY_LOW, true, .5, 1, 16., 42.
@@ -41,9 +42,10 @@ func _ready() -> void:
 		RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW
 	)
 	# The 3× lens sits 8.23 m from its subject. Keep the entire booth in
-	# the near 11.84 m cascade of the shared 4096 atlas, with filtered edges.
+	# the near 11.84 m cascade of the shared 4096 atlas. Use fewer filter
+	# taps on the sky light without shrinking either shadow map.
 	RenderingServer.directional_soft_shadow_filter_set_quality(
-		RenderingServer.SHADOW_QUALITY_SOFT_LOW
+		RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW
 	)
 	$Camera.set_view($Camera.home, 1., true)
 	# Recess the service frontage to make space for the pedestrian gate.
@@ -69,11 +71,15 @@ func _ready() -> void:
 	rain_on_cast()
 	contact_shadows()
 	umbrella($Cast/Hero)
-	var cafe := Cafe.new()
+	cafe = Cafe.new()
 	add_child(cafe)
 	replant_thresholds(cafe)
 	add_child(Detail.new())
 	add_child(preload("res://scripts/drizzle.gd").new())
+
+
+func apply_schedule_state(clock_minutes: int) -> void:
+	cafe.apply_schedule_state(clock_minutes)
 
 
 func _exit_tree() -> void:
@@ -200,7 +206,7 @@ func rain_material(source: StandardMaterial3D, shader: Shader) -> ShaderMaterial
 	else:
 		var tag := source.resource_name.to_lower()
 		mat.set_shader_parameter("cloth", "suit" in tag)
-		mat.set_shader_parameter("hair", "hair" in tag or "short0" in tag)
+		mat.set_shader_parameter("hair", "hair" in tag or "bob" in tag or "short0" in tag)
 		if source.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
 			mat.set_shader_parameter("cutout", source.alpha_scissor_threshold)
 	return mat
@@ -228,7 +234,9 @@ func dress_cast(actors: Node3D) -> void:
 			if not source:
 				continue
 			var tag := source.resource_name.to_lower()
-			if "suit" in tag or "hair" in tag or "short0" in tag or "boots" in tag:
+			if (tag.begins_with("guard_") and not source.albedo_texture) or tag in ["naila_storm_collar", "naila_piping"]:
+				continue
+			if "suit" in tag or "hair" in tag or "bob" in tag or "short0" in tag or "boots" in tag:
 				mi.set_surface_override_material(i, rain_material(source, WetCast))
 				continue
 			var face := source.duplicate() as StandardMaterial3D

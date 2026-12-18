@@ -32,6 +32,15 @@ const CYAN_WASH := Color(103.0 / 255.0, 195.0 / 255.0, 214.0 / 255.0, 0.07)
 const CYAN_HAIRLINE := Color(103.0 / 255.0, 195.0 / 255.0, 214.0 / 255.0, 0.5)
 const CRIMSON := Color("#d94e43")
 const CRIMSON_TEXT := Color("#f2b7b2")
+const CRIMSON_LINE := Color(217.0 / 255.0, 78.0 / 255.0, 67.0 / 255.0, 0.42)
+const CRIMSON_WASH := Color(217.0 / 255.0, 78.0 / 255.0, 67.0 / 255.0, 0.09)
+const CRIMSON_HAIRLINE := Color(217.0 / 255.0, 78.0 / 255.0, 67.0 / 255.0, 0.55)
+# Paranoia tier pill: muted slate at Calm, warm amber at Tense, restrained
+# crimson On the edge. Never a number on screen.
+const SLATE := Color("#8d939b")
+const SLATE_LINE := Color(141.0 / 255.0, 147.0 / 255.0, 155.0 / 255.0, 0.36)
+# Ending veil: the world recedes behind the card without going fully black.
+const VEIL := Color(7.0 / 255.0, 8.0 / 255.0, 11.0 / 255.0, 0.84)
 const HOVER_WASH := Color(236.0 / 255.0, 230.0 / 255.0, 216.0 / 255.0, 0.05)
 const DIM := Color(0.0, 0.0, 0.0, 0.42)
 const SHADOW := Color(0.0, 0.0, 0.0, 0.45)
@@ -185,6 +194,30 @@ static func build(u: float) -> Theme:
 	theme.set_stylebox("panel", "NoirTagClue", box(CYAN_WASH, CYAN_LINE, u, 7, 1))
 	theme.set_type_variation("NoirTagUsed", "PanelContainer")
 	theme.set_stylebox("panel", "NoirTagUsed", box(CLEAR, LINE, u, 7, 1))
+	theme.set_type_variation("NoirTagMissing", "PanelContainer")
+	theme.set_stylebox("panel", "NoirTagMissing", box(CLEAR, LINE_FAINT, u, 7, 1))
+	theme.set_type_variation("NoirTagWarn", "PanelContainer")
+	theme.set_stylebox("panel", "NoirTagWarn", box(AMBER_WASH, AMBER_LINE, u, 6, 0))
+	theme.set_type_variation("NoirTagCrimson", "PanelContainer")
+	theme.set_stylebox("panel", "NoirTagCrimson", box(CRIMSON_WASH, CRIMSON_LINE, u, 7, 1))
+
+	# Reconciliation cells and terminal buttons
+	theme.set_type_variation("NoirCell", "PanelContainer")
+	theme.set_stylebox("panel", "NoirCell", box(CLEAR, LINE, u, 10, 6))
+	theme.set_type_variation("NoirCellHover", "PanelContainer")
+	theme.set_stylebox("panel", "NoirCellHover", box(HOVER_WASH, LINE_STRONG, u, 10, 6))
+	theme.set_type_variation("NoirCellCursor", "PanelContainer")
+	theme.set_stylebox("panel", "NoirCellCursor", box(HOVER_WASH, AMBER_LINE, u, 10, 6))
+	theme.set_type_variation("NoirCellSelected", "PanelContainer")
+	theme.set_stylebox("panel", "NoirCellSelected", box(AMBER_WASH, AMBER_HAIRLINE, u, 10, 6))
+	theme.set_type_variation("NoirCellPaired", "PanelContainer")
+	theme.set_stylebox("panel", "NoirCellPaired", box(CYAN_WASH, CYAN_LINE, u, 10, 6))
+	theme.set_type_variation("NoirButton", "PanelContainer")
+	theme.set_stylebox("panel", "NoirButton", box(AMBER_WASH, AMBER_LINE, u, 12, 7))
+	theme.set_type_variation("NoirButtonHover", "PanelContainer")
+	theme.set_stylebox("panel", "NoirButtonHover", box(AMBER_WASH, AMBER_HAIRLINE, u, 12, 7))
+	theme.set_type_variation("NoirButtonDisabled", "PanelContainer")
+	theme.set_stylebox("panel", "NoirButtonDisabled", box(CLEAR, LINE, u, 12, 7))
 
 	# Separators
 	var hline := StyleBoxLine.new()
@@ -226,8 +259,164 @@ static func _grabber_texture(u: float, color: Color) -> Texture2D:
 	return ImageTexture.create_from_image(image)
 
 
+## Tier accent for the Paranoia pill (EveningContracts.ParanoiaTier values).
+static func tier_color(tier: int) -> Color:
+	match tier:
+		1:
+			return AMBER
+		2, 3:
+			return CRIMSON
+	return SLATE
+
+
+# --- Shared builders (HUD panels) ---------------------------------------------
+
+static func label(u: float, role: String, size: float, color: Color, text: String = "") -> Label:
+	var l := Label.new()
+	l.text = text
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	style_label(l, role, px(u, size), color)
+	return l
+
+
+static func eyebrow(u: float, text: String, color: Color) -> Label:
+	var l := label(u, "mono_medium", 11, color, text.to_upper())
+	l.add_theme_font_override("font", tracked("mono_medium", 1))
+	return l
+
+
+static func wrap(l: Label, max_lines: int = 0) -> void:
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if max_lines > 0:
+		l.max_lines_visible = max_lines
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+
+
+## One line, trimmed with an ellipsis when the column is too narrow.
+static func clip(l: Label) -> void:
+	l.clip_text = true
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+
+static func hbox(u: float, separation: float) -> HBoxContainer:
+	var b := HBoxContainer.new()
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_theme_constant_override("separation", px(u, separation) if separation > 0.0 else 0)
+	return b
+
+
+static func vbox(u: float, separation: float) -> VBoxContainer:
+	var b := VBoxContainer.new()
+	b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_theme_constant_override("separation", px(u, separation) if separation > 0.0 else 0)
+	return b
+
+
+static func keycap(u: float, key: String) -> PanelContainer:
+	var cap := PanelContainer.new()
+	cap.theme_type_variation = &"NoirKeycap"
+	cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var l := label(u, "mono_medium", 11, TEXT_SOFT, key)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.custom_minimum_size = Vector2(px(u, 10), 0)
+	cap.add_child(l)
+	return cap
+
+
+static func key_hint(u: float, key: String, text: String) -> HBoxContainer:
+	var row := hbox(u, 8)
+	row.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(keycap(u, key))
+	row.add_child(label(u, "sans", 12, TEXT_META, text))
+	return row
+
+
+static func dot(u: float, color: Color, diameter: float) -> Panel:
+	var d := Panel.new()
+	d.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var edge := px(u, diameter)
+	d.custom_minimum_size = Vector2(edge, edge)
+	d.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	set_dot_color(d, color)
+	return d
+
+
+static func set_dot_color(d: Panel, color: Color) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = color
+	sb.set_corner_radius_all(maxi(1, roundi(d.custom_minimum_size.x * 0.5)))
+	sb.anti_aliasing = true
+	d.add_theme_stylebox_override("panel", sb)
+
+
+## Flat square bar for the Paranoia segments.
+static func segment(u: float, color: Color) -> Panel:
+	var bar := Panel.new()
+	bar.name = "Segment"
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.custom_minimum_size = Vector2(px(u, 12), px(u, 3))
+	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	set_segment_color(bar, color)
+	return bar
+
+
+static func set_segment_color(bar: Panel, color: Color) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = color
+	sb.anti_aliasing = false
+	bar.add_theme_stylebox_override("panel", sb)
+	bar.set_meta("color", color)
+
+
+## Choice cost line: `+10 min · +tension` and an amber boundary pill.
+## `meta` carries `time_cost_min`, `stress_hint` ("up"/"down"/"") and
+## `boundary_warning` ("21:30"/"22:00"/"24:00"/""); `translate` is
+## DialogueStore.t. Returns null when there is nothing to say.
+static func cost_row(u: float, translate: Callable, meta: Dictionary) -> HBoxContainer:
+	var minutes := int(meta.get("time_cost_min", 0))
+	var stress := String(meta.get("stress_hint", ""))
+	var warning := String(meta.get("boundary_warning", ""))
+	if minutes <= 0 and stress.is_empty() and warning.is_empty():
+		return null
+	var row := hbox(u, 7)
+	row.name = "CostRow"
+	var parts: Array[Label] = []
+	if minutes > 0:
+		var cost := label(u, "mono", 12, TEXT_META, String(translate.call("hud.cost_minutes", {"n": minutes})))
+		cost.name = "Cost"
+		parts.append(cost)
+	if stress == "up" or stress == "down":
+		var hint := label(u, "sans", 12, CRIMSON_TEXT if stress == "up" else CYAN,
+			String(translate.call("hud.stress_up" if stress == "up" else "hud.stress_down")))
+		hint.name = "Stress"
+		parts.append(hint)
+	for i in parts.size():
+		if i > 0:
+			row.add_child(label(u, "mono", 12, MUTED, "·"))
+		row.add_child(parts[i])
+	if not warning.is_empty():
+		var pill := PanelContainer.new()
+		pill.name = "Warning"
+		pill.theme_type_variation = &"NoirTagWarn"
+		pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		pill.add_child(label(u, "sans_medium", 11, AMBER, String(translate.call("hud.warn.%s" % warning.replace(":", "")))))
+		row.add_child(pill)
+	return row
+
+
+static func is_left_click(event: InputEvent) -> bool:
+	var mouse := event as InputEventMouseButton
+	return mouse != null and mouse.pressed and mouse.button_index == MOUSE_BUTTON_LEFT
+
+
 ## Configures a label in one call: role is a font role from FONT_FILES.
-static func style_label(label: Label, role: String, size_px: int, color: Color) -> void:
-	label.add_theme_font_override("font", font(role))
-	label.add_theme_font_size_override("font_size", size_px)
-	label.add_theme_color_override("font_color", color)
+static func style_label(target: Label, role: String, size_px: int, color: Color) -> void:
+	target.add_theme_font_override("font", font(role))
+	target.add_theme_font_size_override("font_size", size_px)
+	target.add_theme_color_override("font_color", color)

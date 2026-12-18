@@ -1,14 +1,26 @@
 class_name CornerHud
 extends CanvasLayer
-## Editorial Neo-Noir HUD for the E0 corner.
+## Editorial Neo-Noir HUD for the corner and the full Evening 1 (Slice E1).
 ##
-## Exploration shows only a top-left status chip and a 42 px bottom dock.
-## Dialogue/inspection, Phone (J) and Pause (Esc) are single blocks: no tabs,
-## drawers, accordions or scrollbars. Layout is authored in 1920×1080 units
-## and multiplied by `_u`, so text is rasterised at its final size.
+## Exploration shows only a top-left status chip and a 42 px bottom dock whose
+## first segment holds the clock and the quiet Paranoia pill (tier word + 3
+## segments, never a number). Dialogue/inspection, Phone (J), Pause (Esc), the
+## Reconciliation Terminal and the ending card are single blocks: no tabs,
+## drawers, accordions or scrollbars. Layout is authored in 1920×1080 units and
+## multiplied by `_u`, so text is rasterised at its final size.
 ##
 ## Input: with `handle_input` on, the HUD owns TAB, J, 1, M, Esc and the
-## dialogue keys (1–4, Up/Down, Enter/Space). Callers should not bind them too.
+## dialogue keys (1–4, Up/Down, Enter/Space), plus the terminal's arrows and
+## Tab while it is open. Callers should not bind them too.
+##
+## E1 contract (E1-4 → E1-5b):
+## - `setup(store, audio, state?, reconciliation?, save?)`: optional services
+##   default to `store.state` and a ReconciliationStore over it.
+## - `open_interaction(id) -> EveningContracts.InteractionResult`: MODAL keeps
+##   the hero locked until `interaction_closed`; INSTANT/DECLINED never lock.
+## - Close payloads from `store.choose()` become signals: `transition_requested`,
+##   `ending_opened`; ending and pause actions emit `restart_requested`,
+##   `new_game_requested`, `continue_requested`, `stay_requested`.
 
 signal modal_state_changed(is_open: bool)
 signal highlight_toggled(active: bool)
@@ -16,6 +28,15 @@ signal umbrella_requested()
 signal interaction_closed(interact_id: String)
 signal clue_inspected(interact_id: String)
 signal language_changed(lang: String)
+## A choice or door moved the simulation to another room: the router swaps it.
+signal transition_requested(scene_id: String, spawn_id: String)
+## The ending card is on screen (it survives router `close_modals()` calls).
+signal ending_opened(ending_id: String)
+signal restart_requested()
+signal new_game_requested()
+signal continue_requested()
+## Success: the player chose to stay in the quarter after the ending card.
+signal stay_requested()
 
 const BASE_SIZE := Vector2(1920.0, 1080.0)
 const STATUS_MARGIN := 24.0
@@ -25,6 +46,9 @@ const DIALOGUE_WIDTH := 760.0
 const DIALOGUE_BOTTOM := 28.0
 const PORTRAIT_SIZE := 116.0
 const PHONE_WIDTH := 520.0
+## Phone height budget (1920×1080 units): no scroll, no tabs, ever.
+const PHONE_MAX_HEIGHT := 520.0
+const PHONE_HEAD_WIDTH := 88.0
 const PAUSE_WIDTH := 400.0
 const TOAST_GAP := 12.0
 const TAG_LIFT := 14.0
@@ -39,11 +63,18 @@ const MODE_NONE := ""
 const MODE_DIALOGUE := "dialogue"
 const MODE_PHONE := "phone"
 const MODE_PAUSE := "pause"
+const MODE_RECON := "reconciliation"
+const MODE_ENDING := "ending"
+
+const C = preload("res://scripts/evening_contracts.gd")
 
 @export var handle_input := true
 
 var _store: DialogueStore
 var _audio: CornerAudio
+var _state: EveningState
+var _recon: ReconciliationStore
+var _save: SaveStore
 var _root: Control
 var _u := 1.0
 var _viewport_size := Vector2.ZERO
@@ -65,7 +96,10 @@ var _textures: Dictionary = {}
 
 # Nodes rebuilt on resize
 var _status_chip: PanelContainer
-var _status_time: Label
+var _clock: Label
+var _tier_pill: HBoxContainer
+var _tier_label: Label
+var _tier_segments: Array[Panel] = []
 var _dock: PanelContainer
 var _dock_labels: Dictionary = {}
 var _dock_items: Dictionary = {}
@@ -96,6 +130,11 @@ var _pause_body: VBoxContainer
 var _toast: PanelContainer
 var _toast_label: Label
 var _toast_tween: Tween
+var _recon_panel: ReconciliationPanel
+var _ending_source_id := ""
+var _ending_panel: EndingPanel
+## Pinned cards to re-pin on the next frame, after their labels have wrapped.
+var _unsettled_pins: Array[Control] = []
 
 
 func _exit_tree() -> void:
@@ -111,41 +150,97 @@ func _ready() -> void:
 
 # --- Public contract -----------------------------------------------------
 
-func setup(store: DialogueStore, audio: CornerAudio) -> void:
+## E0 callers pass (store, audio). E1 may pass the run's EveningState,
+## ReconciliationStore and SaveStore; missing ones fall back to `store.state`,
+## `store.reconciliation` (when present) or a fresh ReconciliationStore.
+func setup(store: DialogueStore, audio: CornerAudio, state: EveningState = null,
+		reconciliation: ReconciliationStore = null, save: SaveStore = null) -> void:
 	if _store != null and _store.state_changed.is_connected(_on_store_state_changed):
 		_store.state_changed.disconnect(_on_store_state_changed)
 		_store.clue_discovered.disconnect(_on_store_clue_discovered)
 		_store.language_changed.disconnect(_on_store_language_changed)
+	if _state != null and _state.ending_triggered.is_connected(_on_state_ending):
+		_state.ending_triggered.disconnect(_on_state_ending)
 	_store = store
 	_audio = audio
+	_state = state
+	_recon = reconciliation
+	_save = save
 	if _store != null:
+		if _state == null:
+			_state = _store.state
+		if _recon == null and "reconciliation" in _store and _store.get("reconciliation") is ReconciliationStore:
+			_recon = _store.get("reconciliation")
+		if _recon == null and _state != null:
+			_recon = ReconciliationStore.new(_state)
 		_store.state_changed.connect(_on_store_state_changed)
 		_store.clue_discovered.connect(_on_store_clue_discovered)
 		_store.language_changed.connect(_on_store_language_changed)
 		_was_case_ready = _store.case_ready
+	if _state != null:
+		_state.ending_triggered.connect(_on_state_ending)
 	if _audio != null:
 		_umbrella = _audio.is_umbrella_open()
 	if _root != null:
 		_rebuild()
 
 
-func open_interaction(interact_id: String) -> void:
-	if _store == null or _root == null:
-		return
+## Attach (or swap) the SaveStore after setup: enables Continue/Restart rows.
+func set_save_store(save: SaveStore) -> void:
+	_save = save
+	if _mode == MODE_PAUSE:
+		_render_pause()
+	elif _mode == MODE_ENDING:
+		_open_ending(true)
+
+
+func get_state() -> EveningState:
+	return _state
+
+
+func get_reconciliation() -> ReconciliationStore:
+	return _recon
+
+
+## Opens what pressing interact on `interact_id` does right now and returns
+## the typed outcome. MODAL: dialogue, terminal or ending card is open and the
+## hero stays locked until `interaction_closed`. TRANSITION: the store already
+## moved the run; `transition_requested` was emitted for the router. INSTANT /
+## DECLINED: a toast at most, nothing to unlock.
+func open_interaction(interact_id: String) -> int:
+	if _store == null or _root == null or _mode == MODE_ENDING:
+		return C.InteractionResult.DECLINED
 	if _mode != MODE_NONE and _mode != MODE_DIALOGUE:
 		_set_mode(MODE_NONE)
-	var view := _store.begin_interaction(interact_id)
-	if view.is_empty():
-		return
-	_current_id = interact_id
-	_render_dialogue(view)
-	_set_mode(MODE_DIALOGUE)
+	var out := _store.interact(interact_id)
+	if bool(out.get("close", false)):
+		return _apply_close(out, interact_id)
+	var result := int(out.get("result", C.InteractionResult.DECLINED))
+	match result:
+		C.InteractionResult.MODAL:
+			if interact_id == C.ID_SAFEHOUSE_RECONCILE or String(out.get("panel", "")) == "reconciliation":
+				_open_reconciliation(interact_id)
+				return C.InteractionResult.MODAL
+			var view: Dictionary = out.get("view", {})
+			if view.is_empty():
+				return C.InteractionResult.DECLINED
+			_current_id = interact_id
+			_render_dialogue(view)
+			_set_mode(MODE_DIALOGUE)
+			return C.InteractionResult.MODAL
+		C.InteractionResult.TRANSITION:
+			return _apply_close(out, interact_id)
+	_show_outcome_toast(out)
+	return result if result == C.InteractionResult.INSTANT else C.InteractionResult.DECLINED
 
 
+## Closes dialogue, Phone, Pause or the terminal. The ending card stays: only
+## its actions (or `dismiss_ending()`) remove it, so a router swap that calls
+## this during the Breakdown cut cannot drop the card.
 func close_modals() -> void:
-	if _mode == MODE_NONE:
+	if _mode == MODE_NONE or _mode == MODE_ENDING:
 		return
-	var closed_id := _current_id if _mode == MODE_DIALOGUE else ""
+	var closed_id := _current_id if _mode == MODE_DIALOGUE or _mode == MODE_RECON else ""
 	_current_id = ""
 	_current_view = {}
 	_set_mode(MODE_NONE)
@@ -153,7 +248,25 @@ func close_modals() -> void:
 		interaction_closed.emit(closed_id)
 
 
+## Removes the ending card without an action (router reset after New Game).
+func dismiss_ending() -> void:
+	if _mode != MODE_ENDING:
+		return
+	_set_mode(MODE_NONE)
+	_release_ending_source()
+
+
+func _release_ending_source() -> void:
+	if _ending_source_id.is_empty():
+		return
+	var id := _ending_source_id
+	_ending_source_id = ""
+	interaction_closed.emit(id)
+
+
 func toggle_phone() -> void:
+	if _mode == MODE_ENDING:
+		return
 	if _mode == MODE_PHONE:
 		close_modals()
 		return
@@ -164,6 +277,8 @@ func toggle_phone() -> void:
 
 
 func toggle_pause() -> void:
+	if _mode == MODE_ENDING:
+		return
 	if _mode == MODE_PAUSE:
 		close_modals()
 		return
@@ -204,17 +319,21 @@ func show_toast(message: String) -> void:
 	_pump_toasts.call_deferred()
 
 
-func show_toast_key(key: String, arg_id: String = "") -> void:
+## `arg_id` fills the E0 `%s` slot with a label; `args` fills `{name}` slots.
+func show_toast_key(key: String, arg_id: String = "", args: Dictionary = {}) -> void:
 	if key.strip_edges().is_empty():
 		return
-	_toast_queue.append({"key": key, "arg": arg_id})
+	var entry := {"key": key, "arg": arg_id}
+	if not args.is_empty():
+		entry["args"] = args.duplicate()
+	_toast_queue.append(entry)
 	_pump_toasts.call_deferred()
 
 
 func _toast_text(entry: Dictionary) -> String:
 	if entry.has("raw") or _store == null:
 		return String(entry.get("raw", ""))
-	var text := _store.t(String(entry.get("key", "")))
+	var text := _store.t(String(entry.get("key", "")), entry.get("args", {}))
 	var arg := String(entry.get("arg", ""))
 	if not arg.is_empty():
 		text = text % _store.get_label(arg)
@@ -258,6 +377,34 @@ func get_visible_edge_pip_rects() -> Array[Rect2]:
 	return rects
 
 
+func get_tier_pill() -> Control:
+	return _tier_pill
+
+
+func get_tier_pill_text() -> String:
+	return _tier_label.text if _tier_label != null else ""
+
+
+func get_tier_segments_lit() -> int:
+	var lit := 0
+	for bar in _tier_segments:
+		if Color(bar.get_meta("color", NoirTheme.LINE_STRONG)) != NoirTheme.LINE_STRONG:
+			lit += 1
+	return lit
+
+
+func get_tier_color() -> Color:
+	return _tier_label.get_theme_color("font_color") if _tier_label != null else NoirTheme.SLATE
+
+
+func get_reconciliation_panel() -> ReconciliationPanel:
+	return _recon_panel
+
+
+func get_ending_panel() -> EndingPanel:
+	return _ending_panel
+
+
 func get_font_roles_in_use() -> Array[String]:
 	return ["serif", "serif_bold", "sans", "sans_medium", "mono", "mono_medium"]
 
@@ -290,12 +437,27 @@ func _handle_key(code: Key) -> bool:
 				KEY_DOWN, KEY_S:
 					_move_focus(1)
 				KEY_ESCAPE:
-					close_modals()
+					# A tactical encounter must be resolved, never walked away from.
+					if not _in_encounter():
+						close_modals()
 				KEY_M:
 					_toggle_mute()
 				_:
 					return false
 			return true
+		MODE_RECON:
+			if code == KEY_M:
+				_toggle_mute()
+				return true
+			if _recon_panel != null and _recon_panel.handle_key(code):
+				_tick()
+				return true
+			return false
+		MODE_ENDING:
+			if code == KEY_M:
+				_toggle_mute()
+				return true
+			return _ending_panel != null and _ending_panel.handle_key(code)
 		MODE_PHONE:
 			match code:
 				KEY_J, KEY_ESCAPE:
@@ -368,10 +530,21 @@ func _on_store_state_changed() -> void:
 		if _audio != null:
 			_audio.play_chime()
 		show_toast_key("toast.case_ready")
+	elif not _store.case_ready:
+		# Restart / New Game rewinds the case: the next ready moment chimes again.
+		_was_case_ready = false
 	_refresh_status()
 	_refresh_dock()
 	if _mode == MODE_PHONE:
 		_render_phone()
+	elif _mode == MODE_RECON and _recon_panel != null:
+		_recon_panel.render()
+
+
+func _on_state_ending(_ending_id: String) -> void:
+	# Endings reached outside a HUD choice (router doors, scripted waits) still
+	# get their card. A choice's own close payload opens it first.
+	_open_ending.call_deferred()
 
 
 func _on_store_clue_discovered(clue_id: String) -> void:
@@ -407,6 +580,10 @@ func _px(value: float) -> int:
 func _rebuild() -> void:
 	if _root == null:
 		return
+	var recon_cursor: Vector2i = _recon_panel.get_cursor() if _recon_panel != null else Vector2i.ZERO
+	_recon_panel = null
+	_ending_panel = null
+	_tier_segments.clear()
 	for child in _root.get_children():
 		_root.remove_child(child)
 		child.free()
@@ -447,11 +624,19 @@ func _rebuild() -> void:
 	_build_dialogue()
 	_build_phone()
 	_build_pause()
+	_build_reconciliation()
+	_build_ending()
 
 	_apply_mode_visibility()
 	_refresh_all()
 	if _mode == MODE_DIALOGUE and not _current_view.is_empty():
 		_render_dialogue(_current_view)
+	elif _mode == MODE_RECON:
+		_recon_panel.set_cursor(recon_cursor.x, recon_cursor.y)
+		_recon_panel.render()
+		_repin(_recon_panel)
+	elif _mode == MODE_ENDING:
+		_ending_panel.render(_ending_view())
 	_pump_toasts.call_deferred()
 
 
@@ -462,9 +647,6 @@ func _build_status() -> void:
 	_status_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var row := _hbox(8)
 	_status_chip.add_child(row)
-	_status_time = _label("mono", 12, NoirTheme.TEXT_SOFT)
-	row.add_child(_status_time)
-	row.add_child(_label("mono", 12, NoirTheme.MUTED, "·"))
 	var place := _label("sans_medium", 11, NoirTheme.TEXT_SOFT)
 	place.add_theme_font_override("font", NoirTheme.tracked("sans_medium", 1))
 	place.name = "Place"
@@ -488,6 +670,8 @@ func _build_dock() -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	_dock.add_child(row)
 
+	row.add_child(_build_state_segment())
+	row.add_child(VSeparator.new())
 	row.add_child(_dock_item("highlight", "TAB", _toggle_highlight))
 	row.add_child(VSeparator.new())
 	var phone := _dock_item("phone", "J", func() -> void: toggle_phone())
@@ -519,6 +703,37 @@ func _build_dock() -> void:
 
 	_root.add_child(_dock)
 	_pin(_dock, 0.5, 1.0, 0.0, -DOCK_BOTTOM, Control.GROW_DIRECTION_BOTH, Control.GROW_DIRECTION_BEGIN)
+
+
+## Clock + Paranoia pill: the evening's two pressures side by side. The pill
+## is a tier word and three flat segments; it never shows a number.
+func _build_state_segment() -> PanelContainer:
+	var item := PanelContainer.new()
+	item.name = "Dock_state"
+	item.theme_type_variation = &"NoirItem"
+	item.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	item.custom_minimum_size = Vector2(0, _px(DOCK_HEIGHT) - 2)
+	var row := _hbox(12)
+	_clock = _label("mono_medium", 13, NoirTheme.TEXT)
+	_clock.name = "Clock"
+	row.add_child(_clock)
+	_tier_pill = _hbox(8)
+	_tier_pill.name = "TierPill"
+	_tier_pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var bars := _hbox(3)
+	bars.name = "Segments"
+	bars.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	for i in 3:
+		var bar := NoirTheme.segment(_u, NoirTheme.LINE_STRONG)
+		bars.add_child(bar)
+		_tier_segments.append(bar)
+	_tier_pill.add_child(bars)
+	_tier_label = _label("sans", 13, NoirTheme.SLATE)
+	_tier_label.name = "TierLabel"
+	_tier_pill.add_child(_tier_label)
+	row.add_child(_tier_pill)
+	item.add_child(row)
+	return item
 
 
 func _dock_item(id: String, key: String, action: Callable) -> PanelContainer:
@@ -623,10 +838,27 @@ func _build_phone() -> void:
 	card.theme_type_variation = &"NoirCard"
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	_phone.add_child(card)
-	_phone_body = _vbox(12)
+	# 9 u rhythm: four 2-line log rows still fit the 520 u budget at 1280×720.
+	_phone_body = _vbox(9)
 	card.add_child(_phone_body)
 	_root.add_child(_phone)
 	_pin(_phone, 0.5, 0.5, 0.0, 0.0, Control.GROW_DIRECTION_BOTH, Control.GROW_DIRECTION_BOTH)
+
+
+func _build_reconciliation() -> void:
+	_recon_panel = ReconciliationPanel.new()
+	_root.add_child(_recon_panel)
+	_recon_panel.setup(_u, _store, _recon)
+	_recon_panel.close_requested.connect(func() -> void: close_modals())
+	_recon_panel.exposed.connect(_on_recon_exposed)
+	_pin(_recon_panel, 0.5, 0.5, 0.0, 0.0, Control.GROW_DIRECTION_BOTH, Control.GROW_DIRECTION_BOTH)
+
+
+func _build_ending() -> void:
+	_ending_panel = EndingPanel.new()
+	_root.add_child(_ending_panel)
+	_ending_panel.setup(_u)
+	_ending_panel.action_chosen.connect(_on_ending_action)
 
 
 func _build_pause() -> void:
@@ -650,13 +882,17 @@ func _refresh_all() -> void:
 		_render_phone()
 	elif _mode == MODE_PAUSE:
 		_render_pause()
+	elif _mode == MODE_RECON and _recon_panel != null:
+		_recon_panel.render()
+		_repin(_recon_panel)
+	elif _mode == MODE_ENDING and _ending_panel != null:
+		_ending_panel.render(_ending_view())
 	_layout_tags()
 
 
 func _refresh_status() -> void:
 	if _status_chip == null or _store == null:
 		return
-	_status_time.text = _store.get_clock_text()
 	(_status_chip.find_child("Place", true, false) as Label).text = _store.t("status.place")
 	(_status_chip.find_child("Untagged", true, false) as Label).text = _store.t("status.untagged")
 	_repin(_status_chip)
@@ -685,7 +921,21 @@ func _refresh_dock() -> void:
 	var uk := _store.lang == "uk"
 	_lang_uk.add_theme_color_override("font_color", NoirTheme.TEXT if uk else NoirTheme.MUTED)
 	_lang_en.add_theme_color_override("font_color", NoirTheme.MUTED if uk else NoirTheme.TEXT)
+	_refresh_tier()
 	_repin(_dock)
+
+
+func _refresh_tier() -> void:
+	if _clock == null or _store == null:
+		return
+	_clock.text = _store.get_clock_text()
+	var tier: int = _state.get_tier() if _state != null else C.ParanoiaTier.CALM
+	var color := NoirTheme.tier_color(tier)
+	var lit := mini(tier + 1, _tier_segments.size())
+	for i in _tier_segments.size():
+		NoirTheme.set_segment_color(_tier_segments[i], color if i < lit else NoirTheme.LINE_STRONG)
+	_tier_label.text = _store.get_tier_label()
+	_tier_label.add_theme_color_override("font_color", color)
 
 
 func _set_mode(mode: String) -> void:
@@ -711,10 +961,14 @@ func _apply_mode_visibility() -> void:
 	_status_chip.visible = not open
 	_dock.visible = not open
 	_tags_layer.visible = not open
-	_dim.visible = _mode == MODE_PHONE or _mode == MODE_PAUSE
+	_dim.visible = _mode == MODE_PHONE or _mode == MODE_PAUSE or _mode == MODE_RECON
 	_dialogue.visible = _mode == MODE_DIALOGUE
 	_phone.visible = _mode == MODE_PHONE
 	_pause.visible = _mode == MODE_PAUSE
+	if _recon_panel != null:
+		_recon_panel.visible = _mode == MODE_RECON
+	if _ending_panel != null:
+		_ending_panel.visible = _mode == MODE_ENDING
 	if open and _toast_busy:
 		# A modal interrupts the toast: put it back at the front of the queue.
 		if _toast_tween != null and _toast_tween.is_valid():
@@ -735,11 +989,16 @@ func _on_dim_input(event: InputEvent) -> void:
 
 func _render_dialogue(view: Dictionary) -> void:
 	_current_view = view
-	var is_clue := String(view.get("kind", "talk")) == "inspect"
+	var kind := String(view.get("kind", "talk"))
+	var is_clue := kind == "inspect"
 	var accent := NoirTheme.CYAN if is_clue else NoirTheme.AMBER
+	_dlg_hairline = NoirTheme.CYAN_HAIRLINE if is_clue else NoirTheme.AMBER_HAIRLINE
+	if kind == "encounter":
+		# A tactical encounter reads as pressure: crimson hairline, no Esc.
+		accent = NoirTheme.CRIMSON_TEXT
+		_dlg_hairline = NoirTheme.CRIMSON_HAIRLINE
 	_dlg_eyebrow.text = String(view.get("role", "")).to_upper()
 	_dlg_eyebrow.add_theme_color_override("font_color", accent)
-	_dlg_hairline = NoirTheme.CYAN_HAIRLINE if is_clue else NoirTheme.AMBER_HAIRLINE
 	_dialogue.queue_redraw()
 	_dlg_speaker.text = String(view.get("speaker", ""))
 	var portrait_path := String(view.get("portrait_path", ""))
@@ -812,7 +1071,15 @@ func _choice_row(index: int, choice: Dictionary) -> PanelContainer:
 	var text := _label("sans", 15, NoirTheme.MUTED if used else NoirTheme.TEXT, String(choice.get("text", "")))
 	_wrap(text)
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	line.add_child(text)
+	var cost := null if used else NoirTheme.cost_row(_u, _store.t, choice)
+	if cost == null:
+		line.add_child(text)
+	else:
+		var stack := _vbox(3)
+		stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		stack.add_child(text)
+		stack.add_child(cost)
+		line.add_child(stack)
 
 	if not used:
 		row.mouse_entered.connect(func() -> void: _set_focus(index))
@@ -865,14 +1132,109 @@ func _pick_choice(index: int) -> void:
 	_tick()
 	var result := _store.choose(_current_id, String(choice.get("id", "")))
 	if bool(result.get("close", false)):
-		close_modals()
-		show_toast_key(String(result.get("toast_key", "")))
+		_apply_close(result, _current_id)
 		return
+	if result.has("view"):
+		result = result["view"]
 	_render_dialogue(result)
+
+
+## One handler for every close payload `{close, result, toast_key,
+## toast_args, transition?, ending?, panel?}` from interact()/choose().
+## Returns the InteractionResult the caller should report.
+func _apply_close(payload: Dictionary, interact_id: String) -> int:
+	var had_modal := _mode == MODE_DIALOGUE or _mode == MODE_RECON
+	if had_modal:
+		close_modals()
+	_show_outcome_toast(payload)
+	var outcome := int(payload.get("result", C.InteractionResult.INSTANT))
+	var transition: Dictionary = payload.get("transition", {})
+	if transition.is_empty() and payload.has("scene") and payload.has("spawn"):
+		transition = {"scene": payload["scene"], "spawn": payload["spawn"]}
+	if not transition.is_empty():
+		transition_requested.emit(String(transition.get("scene", "")), String(transition.get("spawn", "")))
+		outcome = C.InteractionResult.TRANSITION
+	if not String(payload.get("ending", "")).is_empty() or String(payload.get("panel", "")) == "ending":
+		_open_ending()
+		outcome = C.InteractionResult.MODAL
+		if not had_modal:
+			# The press itself opened the card: unlock that interaction when it closes.
+			_ending_source_id = interact_id
+	return outcome
+
+
+func _show_outcome_toast(payload: Dictionary) -> void:
+	var key := String(payload.get("toast_key", ""))
+	if key.is_empty():
+		return
+	show_toast_key(key, "", payload.get("toast_args", {}))
+
+
+func _in_encounter() -> bool:
+	return _state != null and _state.in_encounter
+
+
+# --- Reconciliation Terminal ------------------------------------------------
+
+func _open_reconciliation(interact_id: String) -> void:
+	if _recon_panel == null or _recon == null:
+		return
+	_current_id = interact_id
+	_current_view = {}
+	_set_mode(MODE_RECON)
+	_recon_panel.open()
+	_repin(_recon_panel)
+
+
+func _on_recon_exposed(_ending_id: String) -> void:
+	close_modals()
+	_open_ending()
+
+
+# --- Endings ------------------------------------------------------------------
+
+func _ending_view() -> Dictionary:
+	if _store == null:
+		return {}
+	return _store.get_ending_view(_save.get_restart_clock_text() if _save != null else "")
+
+
+## Shows the ending card for the state's active ending. Idempotent.
+func _open_ending(force_render: bool = false) -> void:
+	if _ending_panel == null or _state == null or not _state.is_ended():
+		return
+	if _mode == MODE_ENDING and not force_render:
+		return
+	var view := _ending_view()
+	if view.is_empty():
+		return
+	if _mode != MODE_NONE and _mode != MODE_ENDING:
+		close_modals()
+	_ending_panel.render(view)
+	var was_open := _mode == MODE_ENDING
+	_set_mode(MODE_ENDING)
+	if not was_open:
+		ending_opened.emit(String(view.get("id", "")))
+
+
+func _on_ending_action(action_id: String) -> void:
+	_tick()
+	_set_mode(MODE_NONE)
+	_release_ending_source()
+	match action_id:
+		"restart":
+			restart_requested.emit()
+		"new_game":
+			new_game_requested.emit()
+		"stay":
+			stay_requested.emit()
 
 
 # --- Phone ---------------------------------------------------------------
 
+## Phone (J): one card inside the 520 × 520 u budget, zero scroll, zero tabs.
+## Header (case + Paranoia pill), status, clue strip, abilities, tonight's
+## windows, Ban's trace (once his name is in play), contacts, 4-row log.
 func _render_phone() -> void:
 	if _phone_body == null or _store == null:
 		return
@@ -880,86 +1242,193 @@ func _render_phone() -> void:
 	var snap := _store.get_phone_snapshot()
 
 	var header := _hbox(12)
-	var thumb := _frame(44)
+	var thumb := _frame(40)
 	(thumb.get_child(0) as TextureRect).texture = _texture(String(snap.get("portrait_path", "")))
 	header.add_child(thumb)
 	var titles := _vbox(2)
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	titles.alignment = BoxContainer.ALIGNMENT_CENTER
-	var eyebrow := _label("mono_medium", 11, NoirTheme.CYAN, _store.t("phone.title").to_upper())
+	var eyebrow := _label("mono_medium", 11, NoirTheme.CYAN, "%s · %s" % [_store.t("phone.title").to_upper(), String(snap.get("clock", _store.get_clock_text()))])
 	eyebrow.add_theme_font_override("font", NoirTheme.tracked("mono_medium", 1))
 	titles.add_child(eyebrow)
-	titles.add_child(_label("serif_bold", 20, NoirTheme.TEXT, String(snap.get("title", ""))))
+	titles.add_child(_label("serif_bold", 19, NoirTheme.TEXT, String(snap.get("title", ""))))
 	header.add_child(titles)
+	header.add_child(_phone_tier_pill(snap))
 	header.add_child(_key_hint("J", _store.t("phone.close")))
 	_phone_body.add_child(header)
 
 	var status := _label("sans", 14, NoirTheme.AMBER if bool(snap.get("case_ready", false)) else NoirTheme.TEXT_SOFT, String(snap.get("status", "")))
-	_wrap(status)
+	NoirTheme.wrap(status, 2)
 	_phone_body.add_child(status)
 	_phone_body.add_child(HSeparator.new())
 
-	# Clues
-	var count_text := "%d/%d" % [int(snap.get("clue_count", 0)), int(snap.get("clue_total", 4))]
-	_phone_body.add_child(_section_head(_store.t("phone.clues"), count_text))
-	var clue_list := _vbox(6)
+	# Clues: one strip of four dots; the count says the rest.
+	var clue_row := _hbox(10)
+	clue_row.name = "PhoneClues"
+	var clue_head := _label("mono_medium", 11, NoirTheme.TEXT_META, _store.t("phone.clues").to_upper())
+	clue_head.add_theme_font_override("font", NoirTheme.tracked("mono_medium", 1))
+	clue_head.custom_minimum_size = Vector2(_px(PHONE_HEAD_WIDTH), 0)
+	clue_row.add_child(clue_head)
+	var found_titles: Array[String] = []
 	for clue: Dictionary in snap.get("clues", []):
 		var found := bool(clue.get("found", false))
-		var row := _hbox(10)
-		var dot := _dot(NoirTheme.CYAN if found else NoirTheme.LINE_STRONG, 6)
-		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		row.add_child(dot)
-		var title := _label("sans", 14, NoirTheme.TEXT if found else NoirTheme.MUTED, String(clue.get("title", "")))
-		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(title)
+		clue_row.add_child(_dot(NoirTheme.CYAN if found else NoirTheme.LINE_STRONG, 6))
 		if found:
-			row.add_child(_label("mono", 11, NoirTheme.TEXT_SECONDARY, String(clue.get("note", ""))))
-		clue_list.add_child(row)
-	_phone_body.add_child(clue_list)
+			found_titles.append(String(clue.get("title", "")))
+	var clue_names := _label("sans", 12, NoirTheme.TEXT_SECONDARY, " · ".join(found_titles))
+	NoirTheme.clip(clue_names)
+	clue_row.add_child(clue_names)
+	clue_row.add_child(_label("mono_medium", 11, NoirTheme.CYAN, "%d/%d" % [int(snap.get("clue_count", 0)), int(snap.get("clue_total", 4))]))
+	_phone_body.add_child(clue_row)
+
+	# Abilities: binary chips. Lit = amber, locked by tension = struck grey,
+	# not yet learned = faint outline.
+	var ability_row := _hbox(10)
+	ability_row.name = "PhoneAbilities"
+	var ability_head := _label("mono_medium", 11, NoirTheme.TEXT_META, _store.t("phone.abilities").to_upper())
+	ability_head.add_theme_font_override("font", NoirTheme.tracked("mono_medium", 1))
+	ability_head.custom_minimum_size = Vector2(_px(PHONE_HEAD_WIDTH), 0)
+	ability_head.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	ability_row.add_child(ability_head)
+	var chips := HFlowContainer.new()
+	chips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	chips.add_theme_constant_override("h_separation", _px(5))
+	chips.add_theme_constant_override("v_separation", _px(5))
+	for ability: Dictionary in snap.get("abilities", []):
+		chips.add_child(_ability_chip(ability))
+	ability_row.add_child(chips)
+	_phone_body.add_child(ability_row)
+
+	# Tonight: the five fixed marks; the next one is lit and named.
+	var tt_row := _hbox(10)
+	tt_row.name = "PhoneTimetable"
+	var tt_head := _label("mono_medium", 11, NoirTheme.TEXT_META, _store.t("phone.timetable").to_upper())
+	tt_head.add_theme_font_override("font", NoirTheme.tracked("mono_medium", 1))
+	tt_head.custom_minimum_size = Vector2(_px(PHONE_HEAD_WIDTH), 0)
+	tt_row.add_child(tt_head)
+	var next_text := ""
+	var marks := _hbox(9)
+	for row: Dictionary in snap.get("timetable", []):
+		var past := bool(row.get("past", false))
+		var is_next := not past and next_text.is_empty()
+		if is_next:
+			next_text = String(row.get("text", ""))
+		var mark := _label("mono_medium" if is_next else "mono", 12,
+			NoirTheme.AMBER if is_next else (NoirTheme.MUTED if past else NoirTheme.TEXT_SOFT), String(row.get("time", "")))
+		if past:
+			mark.modulate.a = 0.6
+		marks.add_child(mark)
+	tt_row.add_child(marks)
+	var next_label := _label("sans", 12, NoirTheme.TEXT_SECONDARY, next_text)
+	next_label.name = "NextWindow"
+	NoirTheme.clip(next_label)
+	tt_row.add_child(next_label)
+	_phone_body.add_child(tt_row)
+
+	var trace: Dictionary = snap.get("trace", {})
+	if bool(trace.get("visible", false)):
+		var recorded := bool(trace.get("recorded", false))
+		var trace_row := _hbox(10)
+		trace_row.name = "PhoneTrace"
+		var trace_head := _label("mono_medium", 11, NoirTheme.CRIMSON_TEXT if recorded else NoirTheme.TEXT_META, String(trace.get("label", "")).to_upper())
+		trace_head.add_theme_font_override("font", NoirTheme.tracked("mono_medium", 1))
+		trace_head.custom_minimum_size = Vector2(_px(PHONE_HEAD_WIDTH), 0)
+		trace_row.add_child(trace_head)
+		trace_row.add_child(_dot(NoirTheme.CRIMSON if recorded else NoirTheme.CYAN, 6))
+		var trace_state := _label("sans", 12, NoirTheme.CRIMSON_TEXT if recorded else NoirTheme.TEXT_SECONDARY, String(trace.get("state", "")))
+		NoirTheme.clip(trace_state)
+		trace_row.add_child(trace_state)
+		_phone_body.add_child(trace_row)
 	_phone_body.add_child(HSeparator.new())
 
-	# Contacts
-	_phone_body.add_child(_section_head(_store.t("phone.contacts"), ""))
-	var contacts := _hbox(16)
+	# Contacts: portrait, name, one-line state.
+	var contacts := _hbox(14)
+	contacts.name = "PhoneContacts"
 	for contact: Dictionary in snap.get("contacts", []):
 		var met := bool(contact.get("met", false))
-		var cell := _hbox(10)
+		var cell := _hbox(9)
 		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var frame := _frame(36)
+		var frame := _frame(34)
 		(frame.get_child(0) as TextureRect).texture = _texture(String(contact.get("portrait_path", "")))
 		frame.modulate.a = 1.0 if met else 0.55
 		cell.add_child(frame)
 		var info := _vbox(1)
 		info.alignment = BoxContainer.ALIGNMENT_CENTER
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info.add_child(_label("serif_bold", 15, NoirTheme.TEXT if met else NoirTheme.TEXT_SOFT, String(contact.get("name", ""))))
-		var state := _label("sans", 12, NoirTheme.TEXT_SECONDARY, String(contact.get("state", "")))
-		_wrap(state)
+		info.add_child(_label("serif_bold", 14, NoirTheme.TEXT if met else NoirTheme.TEXT_SOFT, String(contact.get("name", ""))))
+		var state := _label("sans", 11, NoirTheme.TEXT_SECONDARY, String(contact.get("state", "")))
+		NoirTheme.wrap(state, 2)
 		info.add_child(state)
 		cell.add_child(info)
 		contacts.add_child(cell)
 	_phone_body.add_child(contacts)
 	_phone_body.add_child(HSeparator.new())
 
-	# Bot log
-	_phone_body.add_child(_section_head(_store.t("phone.log"), ""))
-	var log_list := _vbox(7)
+	# Bot log: 4 rows, the Bay 04 deduction pinned once recorded.
+	var log_list := _vbox(5)
+	log_list.name = "PhoneLog"
 	for entry: Dictionary in snap.get("logs", []):
+		var pinned := bool(entry.get("pinned", false))
 		var row := _hbox(8)
 		var time := _label("mono", 11, NoirTheme.TEXT_META, String(entry.get("time", "")))
 		time.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		row.add_child(time)
-		var tag := _label("mono_medium", 11, NoirTheme.CYAN, "[%s]" % String(entry.get("tag", "")))
+		var tag := _label("mono_medium", 11, NoirTheme.AMBER if pinned else NoirTheme.CYAN, "[%s]" % String(entry.get("tag", "")))
 		tag.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		tag.custom_minimum_size = Vector2(_px(54), 0)
+		tag.custom_minimum_size = Vector2(_px(58), 0)
 		row.add_child(tag)
-		var text := _label("sans", 13, NoirTheme.TEXT_SOFT, String(entry.get("text", "")))
-		_wrap(text)
-		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var text := _label("sans", 13, NoirTheme.TEXT if pinned else NoirTheme.TEXT_SOFT, String(entry.get("text", "")))
+		NoirTheme.wrap(text, 2)
 		row.add_child(text)
 		log_list.add_child(row)
 	_phone_body.add_child(log_list)
 	_repin(_phone)
+
+
+func _phone_tier_pill(snap: Dictionary) -> HBoxContainer:
+	var tier := int(snap.get("tier", C.ParanoiaTier.CALM))
+	var color := NoirTheme.tier_color(tier)
+	var pill := _hbox(7)
+	pill.name = "PhoneTierPill"
+	pill.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var bars := _hbox(3)
+	bars.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var lit := int(snap.get("tier_segments", 1))
+	for i in 3:
+		bars.add_child(NoirTheme.segment(_u, color if i < lit else NoirTheme.LINE_STRONG))
+	pill.add_child(bars)
+	pill.add_child(_label("sans", 12, color, String(snap.get("tier_label", ""))))
+	return pill
+
+
+func _ability_chip(ability: Dictionary) -> PanelContainer:
+	var lit := bool(ability.get("lit", false))
+	var held := bool(ability.get("held", false))
+	var chip := PanelContainer.new()
+	chip.name = "Ability_%s" % String(ability.get("id", ""))
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chip.set_meta("lit", lit)
+	chip.set_meta("held", held)
+	var color := NoirTheme.MUTED
+	if lit:
+		chip.theme_type_variation = &"NoirTagAbility"
+		color = NoirTheme.AMBER
+	elif held:
+		chip.theme_type_variation = &"NoirTagUsed"
+	else:
+		chip.theme_type_variation = &"NoirTagMissing"
+		color = NoirTheme.TEXT_META
+	var label := _label("sans_medium", 12, color, String(ability.get("label", "")))
+	if held and not lit:
+		# Locked by tension: the word is struck through, not hidden.
+		label.draw.connect(func() -> void:
+			var y := label.size.y * 0.55
+			label.draw_line(Vector2(0.0, y), Vector2(label.size.x, y), NoirTheme.MUTED, 1.0))
+	if not held:
+		label.modulate.a = 0.7
+	chip.add_child(label)
+	return chip
 
 
 func _section_head(title: String, right: String) -> HBoxContainer:
@@ -987,6 +1456,21 @@ func _render_pause() -> void:
 	_pause_body.add_child(head)
 	_pause_body.add_child(HSeparator.new())
 
+	# Run controls exist once a SaveStore is attached (E1 router).
+	if _save != null:
+		if _save.has_continue():
+			var resume := _option_row("", _store.t("pause.continue"), _pause_action.bind("continue"))
+			resume.name = "Pause_continue"
+			_pause_body.add_child(resume)
+		var restart_text := _store.t("ending.action.restart", {"time": _save.get_restart_clock_text()})
+		var restart := _option_row("", restart_text, _pause_action.bind("restart"))
+		restart.name = "Pause_restart"
+		_pause_body.add_child(restart)
+		var new_game := _option_row("", _store.t("ending.action.new_game"), _pause_action.bind("new_game"))
+		new_game.name = "Pause_new_game"
+		_pause_body.add_child(new_game)
+		_pause_body.add_child(HSeparator.new())
+
 	for bus: Array in [["Master", "pause.master"], ["Music", "pause.music"], ["WorldFX", "pause.world"]]:
 		_pause_body.add_child(_slider_row(String(bus[0]), _store.t(String(bus[1]))))
 	_pause_body.add_child(HSeparator.new())
@@ -1004,6 +1488,17 @@ func _render_pause() -> void:
 	(lang_row.get_child(0) as HBoxContainer).add_child(lang_value)
 	_pause_body.add_child(lang_row)
 	_repin(_pause)
+
+
+func _pause_action(action_id: String) -> void:
+	close_modals()
+	match action_id:
+		"continue":
+			continue_requested.emit()
+		"restart":
+			restart_requested.emit()
+		"new_game":
+			new_game_requested.emit()
 
 
 func _slider_row(bus: String, title: String) -> HBoxContainer:
@@ -1231,6 +1726,11 @@ func _make_pill() -> PanelContainer:
 	row.add_child(_dot(NoirTheme.AMBER, 5))
 	row.add_child(_label("sans_medium", 13, NoirTheme.TEXT))
 	row.add_child(_label("sans", 12, NoirTheme.MUTED))
+	# Hover-only: what the press commits (time, ±tension, amber boundary pill).
+	var cost_slot := _hbox(0)
+	cost_slot.name = "CostSlot"
+	cost_slot.visible = false
+	row.add_child(cost_slot)
 	pill.add_child(row)
 	pill.visible = false
 	_tags_layer.add_child(pill)
@@ -1253,7 +1753,33 @@ func _fill_pill(pill: PanelContainer, entry: Dictionary) -> void:
 	name_label.add_theme_color_override("font_color", NoirTheme.MUTED if done and not hovered else NoirTheme.TEXT)
 	verb.text = _store.get_verb("talk" if is_talk else "inspect")
 	verb.visible = hovered
+	_fill_pill_cost(row.get_child(3) as HBoxContainer, id if hovered else "")
 	pill.theme_type_variation = &"NoirPillHover" if hovered else &"NoirPill"
+
+
+## Spec §1.2: a single-press action shows its cost before the press. Only the
+## hovered tag carries it, so Tab tags stay name-only. Rebuilt only when the
+## preview, language or HUD scale changes (tags re-layout every frame).
+func _fill_pill_cost(slot: HBoxContainer, id: String) -> void:
+	var meta := {} if id.is_empty() else _store.get_world_action_meta(id)
+	var signature := "" if meta.is_empty() else "%s|%s|%s" % [meta, _store.lang, _u]
+	if String(slot.get_meta("signature", "")) == signature:
+		return
+	slot.set_meta("signature", signature)
+	_clear(slot)
+	var cost := null if meta.is_empty() else NoirTheme.cost_row(_u, _store.t, meta)
+	slot.visible = cost != null
+	if cost != null:
+		slot.add_child(cost)
+
+
+## Tests: the cost row inside the hovered world tag, or null when none shows.
+func get_hovered_tag_cost_row() -> HBoxContainer:
+	for pill in _tag_pool:
+		if pill.visible and pill.theme_type_variation == &"NoirPillHover":
+			var slot := pill.get_child(0).get_child(3) as HBoxContainer
+			return slot.get_child(0) as HBoxContainer if slot.visible and slot.get_child_count() > 0 else null
+	return null
 
 
 func _make_edge_pip() -> PanelContainer:
@@ -1459,8 +1985,27 @@ func _pin(control: Control, ax: float, ay: float, ox: float, oy: float, grow_h: 
 ## Collapse to the anchor point and let the minimum size grow the control in
 ## its grow direction. Keeps centred cards centred when content shrinks.
 func _repin(control: Control) -> void:
-	if control == null or not control.has_meta("pin"):
+	if not _apply_pin(control):
 		return
+	# Wrapped labels measure at zero width on their first layout pass: the card
+	# grows to that height and never shrinks back. Pin again once it has sorted.
+	if is_inside_tree() and not _unsettled_pins.has(control):
+		_unsettled_pins.append(control)
+		if not get_tree().process_frame.is_connected(_settle_pins):
+			get_tree().process_frame.connect(_settle_pins, CONNECT_ONE_SHOT)
+
+
+func _settle_pins() -> void:
+	var pending := _unsettled_pins
+	_unsettled_pins = []
+	for control: Variant in pending:
+		if is_instance_valid(control):
+			_apply_pin(control)
+
+
+func _apply_pin(control: Control) -> bool:
+	if control == null or not control.has_meta("pin"):
+		return false
 	var pin: Array = control.get_meta("pin")
 	control.grow_horizontal = pin[4]
 	control.grow_vertical = pin[5]
@@ -1472,6 +2017,7 @@ func _repin(control: Control) -> void:
 	control.offset_right = pin[2]
 	control.offset_top = pin[3]
 	control.offset_bottom = pin[3]
+	return true
 
 
 func _is_left_click(event: InputEvent) -> bool:

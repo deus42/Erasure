@@ -509,3 +509,72 @@ func _cabin_light(cab: Node3D, at: Vector3, energy: float, reach: float) -> void
 	lamp.light_specular = 0.
 	lamp.light_volumetric_fog_energy = 0.
 	lamp.omni_attenuation = .91
+
+
+# Return the exposed perimeter around the last wall pier (5.5, -7.275)
+# to the chamfer of MediumE. The service bay looks south over the apron.
+const SERVICE_FACE := Vector3(6.60, .12, -6.29)
+const TERMINAL := SERVICE_FACE + Vector3(-.69, 1.27, .146)
+const HATCH := SERVICE_FACE + Vector3(.35, 1.11, .073)
+const VENDING := Vector3(-4.986, 1.26, 5.85)
+
+
+func service_frontage() -> void:
+	var g := group(SERVICE_FACE)
+	g.name = "ServiceBay"
+	finish("slate", "40515c", .41, .32)
+	finish("louver", "697c84", .46, .52)
+	finish("pilot", "95deda", .37, .1, 1.35)
+	# Cool spill from the shelter end panel and the checkpoint window.
+	light(self, Vector3(-7.02, 2.12, -4.74), "a1c9df", 1.58, 2.47)
+	light(self, Vector3(4.94, 2.26, -11.78), "bedff1", 1.31, 2.58)
+	# Taper the return past the diagonal building hull, with its own solid
+	# collision in front of it. The cutaway of the east towers is independent.
+	for i in 4:
+		var depth := .97 - .296 * i
+		var center := Vector3(-.82 + .54 * i, 1.24, -depth * .5)
+		var size := Vector3(.54, 2.48, depth)
+		box(g, "slate", center, size)
+		solid(g, center, size)
+	for i in 6:
+		box(g, "louver", Vector3(-1.10, .25 + .365 * i, -.48), Vector3(.03, .022, .94))
+	box(g, "iron", Vector3(.0, 2.49, .067), Vector3(2.18, .10, .245))
+	box(g, "metal", Vector3(.0, 2.54, .067), Vector3(2.20, .025, .26))
+	box(g, "cool", Vector3(.17, 2.43, .11), Vector3(1.47, .025, .035))
+	light(g, Vector3(.12, 2.28, .36), "b8e4ed", 1.43, 3.2)
+	# Flush steel leaf inside a raised reveal, weather seal and two dog hinges.
+	var leaf := HATCH - SERVICE_FACE
+	box(g, "rubber", leaf - Vector3.BACK * .055, Vector3(1.26, 2.22, .038))
+	box(g, "metal", leaf - Vector3.BACK * .021, Vector3(1.10, 2.09, .038))
+	for side in [-.60, .60]:
+		box(g, "louver", Vector3(.35 + side, 1.13, .06), Vector3(.09, 2.26, .12))
+	for y in [.34, 1.77]:
+		pole(g, "iron", Vector3(.91, y, .115), .037, .24)
+	for i in 7:
+		box(g, "slate", Vector3(.36, 1.62 + i * .05, .09), Vector3(.76, .027, .048), Vector3(20, 0, 0))
+	box(g, "iron", Vector3(.35, 2.22, .071), Vector3(1.26, .1, .14))
+	box(g, "slate", Vector3(.35, .29, .078), Vector3(1.07, .35, .012))
+	box(g, "iron", Vector3(-.10, 1.05, .092), Vector3(.106, .32, .078))
+	box(g, "brass", Vector3(-.024, 1.09, .16), Vector3(.21, .035, .066))
+	# Separate keypad and feed. Small backlit keys stay legible in the rain.
+	for x in [-1.0, -.94]:
+		pole(g, "metal", Vector3(x, 1.24, .045), .022, 2.46)
+		for y in [.38, .96, 1.78, 2.12]:
+			pole(g, "iron", Vector3(x, y, .045), .031, .044)
+	var pad := TERMINAL - SERVICE_FACE
+	box(g, "iron", pad - Vector3.BACK * .078, Vector3(.43, .72, .14))
+	box(g, "louver", pad + Vector3(0, .35, -.029), Vector3(.47, .044, .24))
+	box(g, "pilot", pad + Vector3(0, .144, .003), Vector3(.346, .174, .013))
+	for row in 4:
+		for col in 3:
+			box(g, "mint" if row == 3 and col == 2 else "metal",
+				pad + Vector3((col - 1) * .092, -.042 - .068 * row, .015), Vector3(.073, .045, .031))
+	light(g, pad + Vector3(0, .19, .09), "79e7de", .34, 1.12)
+	var coffee := group(VENDING, 90.)
+	coffee.name = "CoffeeSelector"
+	box(coffee, "iron", Vector3.ZERO, Vector3(.31, .29, .039))
+	box(coffee, "warm", Vector3(0, .089, .02), Vector3(.25, .02, .014))
+	for x in [-.071, .071]:
+		pole(coffee, "metal", Vector3(x, -.028, .031), .052, .036, Vector3(90, 0, 0))
+		roundel(coffee, Vector3(x, -.028, .05), "warm", .039, .005)
+	build()
