@@ -22,7 +22,7 @@ SITE = Path.home() / "Library/Application Support/UntaggedReview"
 RELEASES = SITE / "releases"
 DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}(?:-[a-z0-9]+)*")
 RELEASE = re.compile(r"[0-9]{8}T[0-9]{12}Z-[0-9a-f]{7,64}")
-URL = "https://redacted.exmachina"
+URL = "https://erasure.exmachina"
 
 
 def git(*args):
@@ -85,8 +85,8 @@ def publish(review):
         index.write_text(html)
         links = [f'<li><a href="{p.name}/">{p.name}</a></li>' for p in reversed(dated_reviews(reviews))]
         (reviews / "index.html").write_text(
-            '<!doctype html><meta charset="utf-8"><title>REDACTED · Review</title>'
-            '<h1>REDACTED · Review</h1><ul>' + "".join(links) + "</ul>\n")
+            '<!doctype html><meta charset="utf-8"><title>ERASURE · Review</title>'
+            '<h1>ERASURE · Review</h1><ul>' + "".join(links) + "</ul>\n")
         version = {"sha": sha, "dirty": dirty, "publishedAt": now.isoformat(), "review": review.name}
         (stage / "version.json").write_text(json.dumps(version, indent=2) + "\n")
         files = GateFiles()

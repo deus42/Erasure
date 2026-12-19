@@ -1,6 +1,6 @@
 # Slice E2 — Evening 2 (`Case 02: Two Signatures`) in Godot 4.7.2 Forward+
 
-- **Status:** **ALL 7 TICKETS (`E2-1..E2-6` + Epic `GET-259`) `In Review` — Live Showcase Published (`https://redacted.exmachina/review/2026-12-19-slice-e2-evening2/`)** pending Deus live `./scripts/play-godot.sh` playtest & local commit approval (uncommitted on top of `b7e25e0a`, no push).
+- **Status:** **ALL 7 TICKETS (`E2-1..E2-6` + Epic `GET-259`) `In Review` — Live Showcase Published (`https://erasure.exmachina/review/2026-12-19-slice-e2-evening2/`)** pending Deus live `./scripts/play-godot.sh` playtest (Slice E2 committed locally at `b54e268c` on top of `b7e25e0a`, no push).
 - **Locked Spec (v2):** [2026-12-19-slice-e2-evening-2-two-signatures-godot4.md](../superpowers/specs/2026-12-19-slice-e2-evening-2-two-signatures-godot4.md)
 - **Parent Epic (Linear):** [GET-259 — Slice E2: Evening 2 (Case 02: Two Signatures)](https://linear.app/the-getaway/issue/GET-259/slice-e2-epic-evening-2-case-02-two-signatures-4th-3d-interior) (`In Review`)
 - **Baseline:** Local commit `b7e25e0a` (`Slice E1` — Full Evening 1 `Case 01: Lot 041`, kept `In Review` pending Deus live `./scripts/play-godot.sh`)
@@ -20,11 +20,16 @@
 
 ## Session Checkpoint Log
 
+### 2026-12-19 — ERASURE
+
+- E2 is committed locally at `b54e268c`. After the rename, `scripts/play-godot.sh --check` passed, `check_evening2_logic.gd` passed 472/472 headlessly, and the E2 showcase and web demo both returned HTTP/2 200.
+- E1 and E2 remain in review for the owner playtest. Non-linear time and the paranoia pulse are planned for E3 (`GET-267`).
+
 ### 2026-12-19 — Slice E2 Complete (`In Review`) & Live Showcase Published
 - **Safe Vulkan Master QA (`E2-6 Part 1`, `Astra persistent`):** Native 2560×1440 Forward+ (VSync ON, live HUD): Street `62.40–62.44 FPS`, Warehouse `118.82–119.96 FPS`, HIDZU Audit Office `109.39–109.54 FPS`, Safehouse `119.96–120.07 FPS`; 14 live stills + bonus `21:15` warning still + 90 s H.264/AAC 1080p/720p gameplay film (`-20.9 LUFS`, `-2.8 dBTP`); `41,544` + `790` (`42,334` total) monitored PID samples with `0` windows/activations/errors/warnings/leaks/fence timeouts.
 - **4 AI Gamer Critics + Single P1 Polish Pass (`Opus 5.5 high`):** Critics 1–3 (`City Layout`, `Cast & Motion`, `Audio`) passed on Round 1; Critic 4 (`Gameplay & HUD`) flagged 2 P1s (UK Phone `531 u` > `520 u` + clipped 66 px timetable caption; toast carryover across evening switches) + 4 P2s. All 6 closed in 1 polish pass (`Phone <= 507 u` across all 8 states, full-width caption `0` clips across 6 windows UK/EN/3 viewports, `clear_toasts()`, `Stop Crate 09 by midnight`, post-ending `Stay` status, `21:30` gate-shift pill, `Exit` door verb), re-verified via **`7,035/7,035`** headless checks across 8 suites + `1,124/1,124` master rehearsal + `101/101` live Vulkan Phone still `04`, and Critic 4 Round 2 returned **`PASS`** (`4/4 PASS`).
 - **Director & Static Gates:** `deus-anti-ai-code-slop` = **`CLEAN`** (`30` files / `+9,100` src LOC); Neon **`deus-ui-taste-review` = `9.6/10 SHIP`** & **`grill-me-review` = `READY`** (`output/e2-6/neon-taste-and-grill.md`); `./scripts/play-godot.sh --check` = `OK`.
-- **Live Showcase (`Opus 5.5 high`):** Published at `https://redacted.exmachina/review/2026-12-19-slice-e2-evening2/` (`33/33` files `HTTP/2 200` + matching `Content-Length`, both MP4s `HTTP/2 206` byte-range seek verified; `the-getaway/`, `/`, `/version.json`, and prior 32 pages untouched).
+- **Live Showcase (`Opus 5.5 high`):** Published at `https://erasure.exmachina/review/2026-12-19-slice-e2-evening2/` (`33/33` files `HTTP/2 200` + matching `Content-Length`, both MP4s `HTTP/2 206` byte-range seek verified; `the-getaway/`, `/`, `/version.json`, and prior 32 pages untouched).
 - **Pending Owner Acceptance:** Live `./scripts/play-godot.sh` playtest by Deus before any local commit, tag, push, or Linear `Done`.
 
 ### 2026-12-19 — E2-5b Complete (`6,224/6,224` Across 7 Suites) & Wave 4 (`E2-6`) Launched
