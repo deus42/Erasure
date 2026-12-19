@@ -4,7 +4,7 @@
 - **Locked Spec (v2.1):** [2026-12-18-slice-e1-full-evening-1-godot4.md](../superpowers/specs/2026-12-18-slice-e1-full-evening-1-godot4.md)
 - **Parent Epic (Linear):** [GET-250 — Slice E1: Full Evening 1 (Case 01: Lot 041)](https://linear.app/the-getaway/issue/GET-250/slice-e1-epic-full-evening-1-case-01-lot-041-godot-472-pure-3d)
 - **Baseline:** Local commit `3793e890` (`Slice E0` + Beauty Wave `E0-6..E0-9`, kept `In Review` pending Deus live `./scripts/play-godot.sh`)
-- **Live Release Showcase:** [https://redacted.exmachina/review/2026-12-18-slice-e1-evening1/](https://redacted.exmachina/review/2026-12-18-slice-e1-evening1/)
+- **Live Release Showcase:** [https://erasure.exmachina/review/2026-12-18-slice-e1-evening1/](https://erasure.exmachina/review/2026-12-18-slice-e1-evening1/)
 
 ## Ordered Linear Ticket Queue (`GET-250`)
 
@@ -35,4 +35,4 @@
   - **4/4 Specialized 3D AI Gamer Critics:** Audio `PASS`, City Layout `PASS` (after Street `58.07→63.92 FPS` fix), Cast & Motion `PASS` (after 3D-matched `contact_naila.png` repaint), Gameplay & HUD `PASS` (after hovered world-tag cost/warning pills, cross-session save auto-resume, and `<= 0.5 px` centered Ending Cards).
   - **`deus-anti-ai-code-slop`:** **`CLEAN`** (`60` files, `0` flags) · **Neon `deus-ui-taste-review`:** **`9.7 / 10 (SHIP)`** · **Neon `grill-me-review`:** **`READY FOR OWNER PLAYTEST`**.
 - **Honest Verification Limits:** live 3D audio mix awaits Deus's `./scripts/play-godot.sh` playtest (background QA used Dummy driver); walking street p95 tail is `17.95 ms` (`62.05 FPS` avg); 90 s MP4 is silent and recorded before the 3-line Ending Card centering fix (live build & refreshed stills `09`/`10` are centered); Safari prefers Chrome/direct download for `200`-served MP4s.
-- **Next:** Deus plays `./scripts/play-godot.sh` & reviews `https://redacted.exmachina/review/2026-12-18-slice-e1-evening1/` → approves local git commit/tag (no push without Deus's OK) & `Done` transition for Slice E0/E1 tickets → decides Evening 2 (`Slice E2`) or 3D Hero Asset Upgrade!
+- **Next:** Deus plays `./scripts/play-godot.sh` & reviews `https://erasure.exmachina/review/2026-12-18-slice-e1-evening1/` → approves local git commit/tag (no push without Deus's OK) & `Done` transition for Slice E0/E1 tickets → decides Evening 2 (`Slice E2`) or 3D Hero Asset Upgrade!

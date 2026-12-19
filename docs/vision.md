@@ -1,4 +1,4 @@
-# ERASURE — Game Vision
+# Erasure — Game Vision
 
 *Living design guide for all agents (Claude, Codex, Antigravity). Owner: Deus (changes to §§2, 6, 7 are Size-L under `AGENTS.md` §4). Distilled from 2025–2026 design history on 2026-12-08.*
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Launch the native Metal 3D build of ERASURE (Godot 4.7+, Forward+).
+# Launch the native Metal 3D build of Erasure (Godot 4.7+, Forward+).
 # Usage: scripts/play-godot.sh [--fullscreen | --windowed | --check | --help]
 set -euo pipefail
 
@@ -12,7 +12,7 @@ MIN_MINOR=7
 
 usage() {
 	cat <<'EOF'
-ERASURE: native Metal 3D playtest
+Erasure: native Metal 3D playtest
 
 Usage: scripts/play-godot.sh [mode]
 
@@ -115,7 +115,7 @@ GODOT="$(find_godot)"
 VERSION="$(check_version "$GODOT")"
 SCENE="$(check_main_scene)"
 
-printf 'ERASURE · Godot %s · Metal · %s\n' "$VERSION" "$mode"
+printf 'Erasure · Godot %s · Metal · %s\n' "$VERSION" "$mode"
 printf '  godot:   %s\n  project: %s\n  scene:   %s\n\n' "$GODOT" "$PROJECT_DIR" "$SCENE"
 controls
 

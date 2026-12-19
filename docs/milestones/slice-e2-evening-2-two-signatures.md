@@ -20,7 +20,9 @@
 
 ## Session Checkpoint Log
 
-### 2026-12-19 — ERASURE
+### 2026-12-19 — Erasure
+
+- Godot uses `Erasure` for the application name and user directory. The Evening 1 slot remains `user://save_evening1.json`.
 
 - E2 is committed locally at `b54e268c`. After the rename, `scripts/play-godot.sh --check` passed, `check_evening2_logic.gd` passed 472/472 headlessly, and the E2 showcase and web demo both returned HTTP/2 200.
 - E1 and E2 remain in review for the owner playtest. Non-linear time and the paranoia pulse are planned for E3 (`GET-267`).

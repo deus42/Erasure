@@ -1,4 +1,4 @@
-# Private ERASURE review host
+# Private Erasure review host
 
 [Play the published build](https://erasure.exmachina/) · [Review pages](https://erasure.exmachina/review/) · [Build identity](https://erasure.exmachina/version.json)
 

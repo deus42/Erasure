@@ -1,4 +1,4 @@
-# The Getaway
+# Erasure
 
 A tactical stealth RPG prototype built with Phaser, React, and Redux Toolkit. The project ships a fully automated CI/CD pipeline that tests, builds, and deploys nightly snapshots to GitHub Pages.
 

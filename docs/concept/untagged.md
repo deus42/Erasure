@@ -1,4 +1,4 @@
-# ERASURE — Справа 01: Партія 041 (`UNTAGGED`)
+# Erasure — Справа 01: Партія 041 (`UNTAGGED`)
 
 Вечір 1 у кварталі HIDZU. Загальний дух гри, головні принципи й референси описано у [docs/vision.md](../vision.md); актуальні правила, таймінги й керування Вечора 1 у Godot 4.7.2 3D — у [Slice E1 Spec](../superpowers/specs/2026-12-18-slice-e1-full-evening-1-godot4.md) (старий браузерний Phaser-мануал `docs/game.md` збережено як історичний архів).
 

@@ -50,10 +50,10 @@ jobs:
           fi
 
           DEPLOY_SUBPATH='.'
-          VITE_BASE='/the-getaway/'
+          VITE_BASE="/${GITHUB_REPOSITORY#*/}/"
           if [ "${SOURCE_BRANCH}" != 'main' ]; then
             DEPLOY_SUBPATH="previews/${SANITIZED_BRANCH}"
-            VITE_BASE="/the-getaway/${DEPLOY_SUBPATH}/"
+            VITE_BASE="${VITE_BASE}${DEPLOY_SUBPATH}/"
           fi
 
           echo "source_branch=${SOURCE_BRANCH}" >> "$GITHUB_OUTPUT"
@@ -110,7 +110,7 @@ jobs:
       #
       # To allow per-branch preview deploys without changing repo settings, we deploy
       # previews to a separate environment name.
-      name: ${{ needs.build.outputs.branch == 'main' && 'github-pages' || format('preview-{0}', needs.build.outputs.sanitized-branch) }}
+      name: ${{ needs.build.outputs.source-branch == 'main' && 'github-pages' || format('preview-{0}', needs.build.outputs.sanitized-branch) }}
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout repository
@@ -199,7 +199,7 @@ jobs:
           path: site
 
       - name: Announce release version
-        run: echo "Deploying The Getaway version ${APP_VERSION}"
+        run: echo "Deploying Erasure version ${APP_VERSION}"
 
       - name: Deploy to GitHub Pages
         id: deployment

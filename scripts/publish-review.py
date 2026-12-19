@@ -85,8 +85,8 @@ def publish(review):
         index.write_text(html)
         links = [f'<li><a href="{p.name}/">{p.name}</a></li>' for p in reversed(dated_reviews(reviews))]
         (reviews / "index.html").write_text(
-            '<!doctype html><meta charset="utf-8"><title>ERASURE · Review</title>'
-            '<h1>ERASURE · Review</h1><ul>' + "".join(links) + "</ul>\n")
+            '<!doctype html><meta charset="utf-8"><title>Erasure · Review</title>'
+            '<h1>Erasure · Review</h1><ul>' + "".join(links) + "</ul>\n")
         version = {"sha": sha, "dirty": dirty, "publishedAt": now.isoformat(), "review": review.name}
         (stage / "version.json").write_text(json.dumps(version, indent=2) + "\n")
         files = GateFiles()
