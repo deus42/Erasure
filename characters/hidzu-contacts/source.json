@@ -1,0 +1,125 @@
+{
+  "method": "image_gen built-in",
+  "source": "exec-14f55123-9c09-4d4c-b1dc-1bf185b46290.png",
+  "sha256": "dbc11a777257c403cb46b0c5cfb4cc4298749a03a55a4af36579183a094dea6b",
+  "identityReferences": [
+    "contact_lira-walk-green-v1",
+    "contact_naila-walk-green-v1"
+  ],
+  "styleReference": "hidzu-cast/atlas.png",
+  "alpha": true,
+  "frames": [
+    {
+      "x": 101,
+      "y": 13,
+      "width": 148,
+      "height": 315,
+      "originX": 0.30743243243243246
+    },
+    {
+      "x": 405,
+      "y": 13,
+      "width": 139,
+      "height": 319,
+      "originX": 0.6366906474820144
+    },
+    {
+      "x": 717,
+      "y": 12,
+      "width": 134,
+      "height": 322,
+      "originX": 0.6044776119402985
+    },
+    {
+      "x": 1027,
+      "y": 16,
+      "width": 131,
+      "height": 319,
+      "originX": 0.3816793893129771
+    },
+    {
+      "x": 98,
+      "y": 341,
+      "width": 151,
+      "height": 323,
+      "originX": 0.2251655629139073
+    },
+    {
+      "x": 402,
+      "y": 341,
+      "width": 140,
+      "height": 323,
+      "originX": 0.42142857142857143
+    },
+    {
+      "x": 715,
+      "y": 345,
+      "width": 140,
+      "height": 321,
+      "originX": 0.5857142857142857
+    },
+    {
+      "x": 1025,
+      "y": 352,
+      "width": 137,
+      "height": 314,
+      "originX": 0.44525547445255476
+    },
+    {
+      "x": 100,
+      "y": 677,
+      "width": 125,
+      "height": 286,
+      "originX": 0.304
+    },
+    {
+      "x": 414,
+      "y": 676,
+      "width": 114,
+      "height": 288,
+      "originX": 0.6710526315789473
+    },
+    {
+      "x": 723,
+      "y": 677,
+      "width": 120,
+      "height": 286,
+      "originX": 0.5833333333333334
+    },
+    {
+      "x": 1040,
+      "y": 678,
+      "width": 115,
+      "height": 286,
+      "originX": 0.41739130434782606
+    },
+    {
+      "x": 104,
+      "y": 975,
+      "width": 123,
+      "height": 270,
+      "originX": 0.3170731707317073
+    },
+    {
+      "x": 408,
+      "y": 975,
+      "width": 118,
+      "height": 270,
+      "originX": 0.711864406779661
+    },
+    {
+      "x": 726,
+      "y": 975,
+      "width": 120,
+      "height": 271,
+      "originX": 0.5875
+    },
+    {
+      "x": 1036,
+      "y": 977,
+      "width": 119,
+      "height": 269,
+      "originX": 0.42857142857142855
+    }
+  ]
+}
