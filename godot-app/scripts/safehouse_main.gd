@@ -1,5 +1,5 @@
 extends Node3D
-## Upstairs at Kissa 08. The router owns the evening. The receipt lights the reader.
+## Upstairs at Kissa 08. The router owns the evening. A case ready to pair lights the reader.
 
 signal navigation_ready
 
@@ -245,8 +245,11 @@ func _refresh_state() -> void:
 	apply_evening_state(store.state)
 
 
+## The desk LED and reader light show the terminal has a case to pair:
+## Evening 1 once Lira's receipt is in hand; Evening 2 once Case 02 is ready
+## (pre-stamped slip, Crate 09 seal and Audit Ledger: the board's unlock).
 func apply_evening_state(state: EveningState) -> void:
-	var ready_to_pair := state.flag("has_clinic_receipt")
+	var ready_to_pair := state.case_ready if state.is_evening2() else state.flag("has_clinic_receipt")
 	var led: StandardMaterial3D = _loft.finishes.ready
 	led.emission_enabled = ready_to_pair
 	led.albedo_color = Color("7dfbe2" if ready_to_pair else "273630")

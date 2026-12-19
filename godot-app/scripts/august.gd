@@ -234,9 +234,18 @@ func dress_cast(actors: Node3D) -> void:
 			if not source:
 				continue
 			var tag := source.resource_name.to_lower()
+			if "glasses" in tag:
+				# This 32 px atlas has adjacent lens and wire swatches. Mipmaps
+				# blend the opaque rim back into the transparent lenses.
+				var frames := source.duplicate() as StandardMaterial3D
+				frames.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+				frames.alpha_scissor_threshold = .5
+				mi.set_surface_override_material(i, frames)
+				continue
 			if (tag.begins_with("guard_") and not source.albedo_texture) or tag in ["naila_storm_collar", "naila_piping"]:
 				continue
-			if "suit" in tag or "hair" in tag or "bob" in tag or "short0" in tag or "boots" in tag:
+			if ("suit" in tag or "hair" in tag or "bob" in tag or "short0" in tag
+					or "boots" in tag or "shoes" in tag):
 				mi.set_surface_override_material(i, rain_material(source, WetCast))
 				continue
 			var face := source.duplicate() as StandardMaterial3D

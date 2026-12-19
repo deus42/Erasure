@@ -21,6 +21,16 @@ extends CanvasLayer
 ## - Close payloads from `store.choose()` become signals: `transition_requested`,
 ##   `ending_opened`; ending and pause actions emit `restart_requested`,
 ##   `new_game_requested`, `continue_requested`, `stay_requested`.
+##
+## E2 contract (E2-4 → E2-5b):
+## - The run's EveningState decides the layout: `evening_id == 2` (or a Phone
+##   snapshot with `layout == "curiosity"`) swaps the clue strip for the three
+##   Curiosity Map rows, drops the trace row, shows Lira / Ban / Sato and the
+##   six abilities in a 2 × 3 grid. Evening 1 keeps its exact Phone.
+## - `evening_switch_requested(evening_id)`: the Pause switcher (shown while a
+##   campaign is on: `store.campaign_enabled` or an Evening 2 run) and the
+##   Evening 1 Success action "evening2" (Continue to Evening 2). The router
+##   swaps runs; the HUD never touches either evening's save.
 
 signal modal_state_changed(is_open: bool)
 signal highlight_toggled(active: bool)
@@ -37,6 +47,9 @@ signal new_game_requested()
 signal continue_requested()
 ## Success: the player chose to stay in the quarter after the ending card.
 signal stay_requested()
+## Pause switcher or the Evening 1 Success "Continue to Evening 2" action:
+## the router mounts that evening's run (1 or 2).
+signal evening_switch_requested(evening_id: int)
 
 const BASE_SIZE := Vector2(1920.0, 1080.0)
 const STATUS_MARGIN := 24.0
@@ -50,6 +63,16 @@ const PHONE_WIDTH := 520.0
 const PHONE_MAX_HEIGHT := 520.0
 const PHONE_HEAD_WIDTH := 88.0
 const PAUSE_WIDTH := 400.0
+## Phone section rhythm (both evenings): four 2-line log rows still fit the
+## 520 u budget at 1280×720.
+const PHONE_GAP := 9.0
+## Evening 2 Phone log: the newest 3 rows, which pays for the timetable caption's
+## own line under the six marks (Evening 1 keeps 4 rows and the inline caption).
+const PHONE_LOG_ROWS_E2 := 3
+## Gap between the Evening 2 timetable marks and their caption line, HUD units.
+const PHONE_CAPTION_GAP := 3.0
+## Curiosity Map marker box edge ([?] / drawn check), HUD units.
+const CURIOSITY_MARKER := 15.0
 const TOAST_GAP := 12.0
 const TAG_LIFT := 14.0
 const TAG_GAP := 6.0
@@ -67,6 +90,18 @@ const MODE_RECON := "reconciliation"
 const MODE_ENDING := "ending"
 
 const C = preload("res://scripts/evening_contracts.gd")
+
+## Pause switcher labels: "<evening> · <case>", rendered as eyebrow + title.
+## The store copy wins when it carries `campaign.pause.evening1/2`; until the
+## E2 copy pass registers those keys, this pair is the fallback ([en, uk]).
+const EVENING_SWITCH_KEYS := {
+	C.EVENING_1: "campaign.pause.evening1",
+	C.EVENING_2: "campaign.pause.evening2",
+}
+const EVENING_SWITCH_FALLBACK := {
+	C.EVENING_1: ["Evening 1 · Lot 041", "Вечір 1 · Партія 041"],
+	C.EVENING_2: ["Evening 2 · Two Signatures", "Вечір 2 · Два підписи"],
+}
 
 @export var handle_input := true
 
@@ -155,6 +190,9 @@ func _ready() -> void:
 ## `store.reconciliation` (when present) or a fresh ReconciliationStore.
 func setup(store: DialogueStore, audio: CornerAudio, state: EveningState = null,
 		reconciliation: ReconciliationStore = null, save: SaveStore = null) -> void:
+	if store != _store:
+		# A new store means a new evening or run: the old one's notices stay behind.
+		clear_toasts()
 	if _store != null and _store.state_changed.is_connected(_on_store_state_changed):
 		_store.state_changed.disconnect(_on_store_state_changed)
 		_store.clue_discovered.disconnect(_on_store_clue_discovered)
@@ -317,6 +355,25 @@ func show_toast(message: String) -> void:
 		return
 	_toast_queue.append({"raw": message})
 	_pump_toasts.call_deferred()
+
+
+## Drops the visible notice and everything queued behind it (evening switch,
+## store swap), so nothing from one evening plays in the other.
+func clear_toasts() -> void:
+	if _toast_tween != null and _toast_tween.is_valid():
+		_toast_tween.kill()
+	_toast_tween = null
+	_toast_queue.clear()
+	_toast_busy = false
+	_toast_current = {}
+	if _toast != null:
+		_toast.visible = false
+		_toast.modulate.a = 0.0
+
+
+## Tests: queued notices plus the visible one.
+func get_pending_toast_count() -> int:
+	return _toast_queue.size() + int(_toast_busy)
 
 
 ## `arg_id` fills the E0 `%s` slot with a label; `args` fills `{name}` slots.
@@ -529,7 +586,7 @@ func _on_store_state_changed() -> void:
 		_was_case_ready = true
 		if _audio != null:
 			_audio.play_chime()
-		show_toast_key("toast.case_ready")
+		show_toast_key(_case_ready_toast_key())
 	elif not _store.case_ready:
 		# Restart / New Game rewinds the case: the next ready moment chimes again.
 		_was_case_ready = false
@@ -539,6 +596,15 @@ func _on_store_state_changed() -> void:
 		_render_phone()
 	elif _mode == MODE_RECON and _recon_panel != null:
 		_recon_panel.render()
+
+
+## Evening 1 names Lot 041. Evening 2 reads `e2.toast.case_ready` when the copy
+## pass adds it (the store overlays `toast.*`), else its Case 02 ready line.
+func _case_ready_toast_key() -> String:
+	if _is_evening2() and _store.has_method("has_copy") \
+			and not bool(_store.call("has_copy", "e2.toast.case_ready")) and bool(_store.call("has_copy", "e2.log.case_ready")):
+		return "e2.log.case_ready"
+	return "toast.case_ready"
 
 
 func _on_state_ending(_ending_id: String) -> void:
@@ -838,8 +904,7 @@ func _build_phone() -> void:
 	card.theme_type_variation = &"NoirCard"
 	card.mouse_filter = Control.MOUSE_FILTER_STOP
 	_phone.add_child(card)
-	# 9 u rhythm: four 2-line log rows still fit the 520 u budget at 1280×720.
-	_phone_body = _vbox(9)
+	_phone_body = _vbox(PHONE_GAP)
 	card.add_child(_phone_body)
 	_root.add_child(_phone)
 	_pin(_phone, 0.5, 0.5, 0.0, 0.0, Control.GROW_DIRECTION_BOTH, Control.GROW_DIRECTION_BOTH)
@@ -908,8 +973,9 @@ func _refresh_dock() -> void:
 	hl_label.add_theme_color_override("font_color", NoirTheme.AMBER if lit else NoirTheme.TEXT_SOFT)
 	_set_keycap_lit(_dock_keycaps["highlight"] as PanelContainer, lit)
 
-	var count := _store.discovered_clues.size()
-	var total := DialogueStore.CLUE_IDS.size()
+	var counts := _phone_counts()
+	var count := counts.x
+	var total := counts.y
 	_phone_count.text = "%d/%d" % [count, total]
 	_phone_count.add_theme_color_override("font_color", NoirTheme.CYAN if count > 0 else NoirTheme.MUTED)
 	_phone_count_box.theme_type_variation = &"NoirTagClue" if count > 0 else &"NoirTagUsed"
@@ -923,6 +989,22 @@ func _refresh_dock() -> void:
 	_lang_en.add_theme_color_override("font_color", NoirTheme.MUTED if uk else NoirTheme.TEXT)
 	_refresh_tier()
 	_repin(_dock)
+
+
+## Dock badge: clues found (Evening 1) or Curiosity Map rows resolved (Evening 2).
+func _phone_counts() -> Vector2i:
+	if _is_evening2() and _store.has_method("get_curiosity_map"):
+		var rows: Array = _store.call("get_curiosity_map")
+		var resolved := 0
+		for row: Dictionary in rows:
+			if bool(row.get("resolved", false)):
+				resolved += 1
+		return Vector2i(resolved, rows.size())
+	return Vector2i(_store.discovered_clues.size(), DialogueStore.CLUE_IDS.size())
+
+
+func _is_evening2() -> bool:
+	return _state != null and _state.evening_id == C.EVENING_2
 
 
 func _refresh_tier() -> void:
@@ -1228,6 +1310,8 @@ func _on_ending_action(action_id: String) -> void:
 			new_game_requested.emit()
 		"stay":
 			stay_requested.emit()
+		"evening2":
+			evening_switch_requested.emit(C.EVENING_2)
 
 
 # --- Phone ---------------------------------------------------------------
@@ -1235,11 +1319,16 @@ func _on_ending_action(action_id: String) -> void:
 ## Phone (J): one card inside the 520 × 520 u budget, zero scroll, zero tabs.
 ## Header (case + Paranoia pill), status, clue strip, abilities, tonight's
 ## windows, Ban's trace (once his name is in play), contacts, 4-row log.
+## Evening 2 (`layout == "curiosity"`): the three Curiosity Map rows take the
+## clue strip's place, the trace row is gone (Ban's status is on his card)
+## and the six abilities sit in a 2 × 3 grid.
 func _render_phone() -> void:
 	if _phone_body == null or _store == null:
 		return
 	_clear(_phone_body)
 	var snap := _store.get_phone_snapshot()
+	var curiosity := String(snap.get("layout", "")) == "curiosity"
+	_phone.set_meta("layout", "curiosity" if curiosity else "clues")
 
 	var header := _hbox(12)
 	var thumb := _frame(40)
@@ -1251,10 +1340,20 @@ func _render_phone() -> void:
 	var eyebrow := _label("mono_medium", 11, NoirTheme.CYAN, "%s · %s" % [_store.t("phone.title").to_upper(), String(snap.get("clock", _store.get_clock_text()))])
 	eyebrow.add_theme_font_override("font", NoirTheme.tracked("mono_medium", 1))
 	titles.add_child(eyebrow)
-	titles.add_child(_label("serif_bold", 19, NoirTheme.TEXT, String(snap.get("title", ""))))
+	var case_title := _label("serif_bold", 19, NoirTheme.TEXT, String(snap.get("title", "")))
+	case_title.name = "PhoneTitle"
+	titles.add_child(case_title)
 	header.add_child(titles)
 	header.add_child(_phone_tier_pill(snap))
-	header.add_child(_key_hint("J", _store.t("phone.close")))
+	if curiosity:
+		# "Справа 02 · Два підписи" is wider than Case 01's title: the bare J
+		# keycap keeps the header inside 520 u, the clip is only a safety net.
+		NoirTheme.clip(case_title)
+		var close_cap := _keycap("J")
+		close_cap.name = "PhoneClose"
+		header.add_child(close_cap)
+	else:
+		header.add_child(_key_hint("J", _store.t("phone.close")))
 	_phone_body.add_child(header)
 
 	var status := _label("sans", 14, NoirTheme.AMBER if bool(snap.get("case_ready", false)) else NoirTheme.TEXT_SOFT, String(snap.get("status", "")))
@@ -1262,7 +1361,48 @@ func _render_phone() -> void:
 	_phone_body.add_child(status)
 	_phone_body.add_child(HSeparator.new())
 
-	# Clues: one strip of four dots; the count says the rest.
+	if curiosity:
+		_phone_body.add_child(_phone_curiosity(snap))
+	else:
+		_phone_body.add_child(_phone_clue_row(snap))
+
+	# Abilities: binary chips. Lit = amber, locked by tension = struck grey,
+	# not yet learned = faint outline.
+	var ability_row := _hbox(10)
+	ability_row.name = "PhoneAbilities"
+	var ability_head := _label("mono_medium", 11, NoirTheme.TEXT_META, _store.t("phone.abilities").to_upper())
+	ability_head.add_theme_font_override("font", NoirTheme.tracked("mono_medium", 1))
+	ability_head.custom_minimum_size = Vector2(_px(PHONE_HEAD_WIDTH), 0)
+	ability_head.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	ability_row.add_child(ability_head)
+	var chips: Container
+	if curiosity:
+		var grid := GridContainer.new()
+		grid.name = "AbilityGrid"
+		grid.columns = 3
+		grid.add_theme_constant_override("h_separation", _px(5))
+		grid.add_theme_constant_override("v_separation", _px(5))
+		chips = grid
+	else:
+		var flow := HFlowContainer.new()
+		flow.add_theme_constant_override("h_separation", _px(5))
+		flow.add_theme_constant_override("v_separation", _px(5))
+		chips = flow
+	chips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for ability: Dictionary in snap.get("abilities", []):
+		var chip := _ability_chip(ability)
+		if curiosity:
+			chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chips.add_child(chip)
+	ability_row.add_child(chips)
+	_phone_body.add_child(ability_row)
+
+	_render_phone_rest(snap)
+
+
+## Evening 1 clue strip: four dots, the found titles and the count.
+func _phone_clue_row(snap: Dictionary) -> HBoxContainer:
 	var clue_row := _hbox(10)
 	clue_row.name = "PhoneClues"
 	var clue_head := _label("mono_medium", 11, NoirTheme.TEXT_META, _store.t("phone.clues").to_upper())
@@ -1279,28 +1419,68 @@ func _render_phone() -> void:
 	NoirTheme.clip(clue_names)
 	clue_row.add_child(clue_names)
 	clue_row.add_child(_label("mono_medium", 11, NoirTheme.CYAN, "%d/%d" % [int(snap.get("clue_count", 0)), int(snap.get("clue_total", 4))]))
-	_phone_body.add_child(clue_row)
+	return clue_row
 
-	# Abilities: binary chips. Lit = amber, locked by tension = struck grey,
-	# not yet learned = faint outline.
-	var ability_row := _hbox(10)
-	ability_row.name = "PhoneAbilities"
-	var ability_head := _label("mono_medium", 11, NoirTheme.TEXT_META, _store.t("phone.abilities").to_upper())
-	ability_head.add_theme_font_override("font", NoirTheme.tracked("mono_medium", 1))
-	ability_head.custom_minimum_size = Vector2(_px(PHONE_HEAD_WIDTH), 0)
-	ability_head.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	ability_row.add_child(ability_head)
-	var chips := HFlowContainer.new()
-	chips.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	chips.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	chips.add_theme_constant_override("h_separation", _px(5))
-	chips.add_theme_constant_override("v_separation", _px(5))
-	for ability: Dictionary in snap.get("abilities", []):
-		chips.add_child(_ability_chip(ability))
-	ability_row.add_child(chips)
-	_phone_body.add_child(ability_row)
 
-	# Tonight: the five fixed marks; the next one is lit and named.
+## Evening 2 Curiosity Map: three one-line rows, `[?]` open and a drawn check
+## once resolved. The section head wraps to two lines beside the rows, so the
+## block costs no extra height.
+func _phone_curiosity(snap: Dictionary) -> HBoxContainer:
+	var block := _hbox(10)
+	block.name = "PhoneCuriosity"
+	var head := _label("mono_medium", 11, NoirTheme.TEXT_META, _store.t("e2.phone.curiosity").to_upper())
+	head.add_theme_font_override("font", NoirTheme.tracked("mono_medium", 1))
+	head.custom_minimum_size = Vector2(_px(PHONE_HEAD_WIDTH), 0)
+	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	head.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	head.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	block.add_child(head)
+	var rows := _vbox(4)
+	rows.name = "Rows"
+	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for entry: Dictionary in snap.get("curiosity_map", []):
+		rows.add_child(_curiosity_row(entry))
+	block.add_child(rows)
+	return block
+
+
+func _curiosity_row(entry: Dictionary) -> HBoxContainer:
+	var resolved := bool(entry.get("resolved", false))
+	var row := _hbox(8)
+	row.name = "Curiosity_%s" % String(entry.get("id", ""))
+	row.set_meta("resolved", resolved)
+	row.set_meta("marker", "[✓]" if resolved else "[?]")
+	var marker := PanelContainer.new()
+	marker.name = "Marker"
+	marker.theme_type_variation = &"NoirMarkerResolved" if resolved else &"NoirMarkerOpen"
+	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	marker.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	marker.custom_minimum_size = Vector2(_px(CURIOSITY_MARKER), _px(CURIOSITY_MARKER))
+	if resolved:
+		var check := Control.new()
+		check.name = "Check"
+		check.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		check.draw.connect(func() -> void: NoirTheme.draw_check(check, NoirTheme.CYAN, maxf(1.0, 1.6 * _u)))
+		marker.add_child(check)
+	else:
+		var glyph := _label("mono_medium", 11, NoirTheme.TEXT_META, "?")
+		glyph.name = "Glyph"
+		glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		marker.add_child(glyph)
+	row.add_child(marker)
+	var text := _label("sans", 12, NoirTheme.TEXT if resolved else NoirTheme.TEXT_SOFT, String(entry.get("text", "")))
+	text.name = "Text"
+	NoirTheme.clip(text)
+	row.add_child(text)
+	return row
+
+
+## Timetable, trace (Evening 1 only), contacts and the log: shared by both
+## evenings.
+func _render_phone_rest(snap: Dictionary) -> void:
+	var curiosity := String(snap.get("layout", "")) == "curiosity"
+	# Tonight: the fixed marks; the next one is lit and named. Evening 2's six
+	# marks leave no room beside them, so its caption takes its own full line.
 	var tt_row := _hbox(10)
 	tt_row.name = "PhoneTimetable"
 	var tt_head := _label("mono_medium", 11, NoirTheme.TEXT_META, _store.t("phone.timetable").to_upper())
@@ -1323,8 +1503,22 @@ func _render_phone() -> void:
 	var next_label := _label("sans", 12, NoirTheme.TEXT_SECONDARY, next_text)
 	next_label.name = "NextWindow"
 	NoirTheme.clip(next_label)
-	tt_row.add_child(next_label)
-	_phone_body.add_child(tt_row)
+	if curiosity:
+		var tt_block := _vbox(PHONE_CAPTION_GAP)
+		tt_block.name = "PhoneTimetableBlock"
+		tt_block.add_child(tt_row)
+		var caption_row := _hbox(10)
+		caption_row.name = "PhoneNextWindow"
+		var indent := Control.new()
+		indent.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		indent.custom_minimum_size = Vector2(_px(PHONE_HEAD_WIDTH), 0)
+		caption_row.add_child(indent)
+		caption_row.add_child(next_label)
+		tt_block.add_child(caption_row)
+		_phone_body.add_child(tt_block)
+	else:
+		tt_row.add_child(next_label)
+		_phone_body.add_child(tt_row)
 
 	var trace: Dictionary = snap.get("trace", {})
 	if bool(trace.get("visible", false)):
@@ -1365,10 +1559,14 @@ func _render_phone() -> void:
 	_phone_body.add_child(contacts)
 	_phone_body.add_child(HSeparator.new())
 
-	# Bot log: 4 rows, the Bay 04 deduction pinned once recorded.
+	# Bot log: 4 rows, the Bay 04 deduction pinned once recorded. Evening 2
+	# shows the newest PHONE_LOG_ROWS_E2.
 	var log_list := _vbox(5)
 	log_list.name = "PhoneLog"
-	for entry: Dictionary in snap.get("logs", []):
+	var logs: Array = snap.get("logs", [])
+	if curiosity and logs.size() > PHONE_LOG_ROWS_E2:
+		logs = logs.slice(logs.size() - PHONE_LOG_ROWS_E2)
+	for entry: Dictionary in logs:
 		var pinned := bool(entry.get("pinned", false))
 		var row := _hbox(8)
 		var time := _label("mono", 11, NoirTheme.TEXT_META, String(entry.get("time", "")))
@@ -1456,6 +1654,10 @@ func _render_pause() -> void:
 	_pause_body.add_child(head)
 	_pause_body.add_child(HSeparator.new())
 
+	if _evening_switcher_visible():
+		_pause_body.add_child(_evening_switcher())
+		_pause_body.add_child(HSeparator.new())
+
 	# Run controls exist once a SaveStore is attached (E1 router).
 	if _save != null:
 		if _save.has_continue():
@@ -1499,6 +1701,66 @@ func _pause_action(action_id: String) -> void:
 			restart_requested.emit()
 		"new_game":
 			new_game_requested.emit()
+
+
+## The switcher exists once a campaign is running: an Evening 1 run with
+## `campaign_enabled`, or any Evening 2 run.
+func _evening_switcher_visible() -> bool:
+	return _store != null and _state != null and (_store.campaign_enabled or _is_evening2())
+
+
+## Two side-by-side buttons, the mounted evening marked amber and inert.
+func _evening_switcher() -> HBoxContainer:
+	var row := _hbox(8)
+	row.name = "Pause_evenings"
+	var active := C.EVENING_2 if _is_evening2() else C.EVENING_1
+	for evening_id: int in [C.EVENING_1, C.EVENING_2]:
+		row.add_child(_evening_button(evening_id, evening_id == active))
+	return row
+
+
+func _evening_button(evening_id: int, active: bool) -> PanelContainer:
+	var button := PanelContainer.new()
+	button.name = "Pause_evening_%d" % evening_id
+	button.theme_type_variation = &"NoirSwitchActive" if active else &"NoirSwitch"
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.mouse_filter = Control.MOUSE_FILTER_STOP
+	button.set_meta("active", active)
+	var parts := _evening_switch_text(evening_id).split(" · ", false, 1)
+	var col := _vbox(2)
+	var eyebrow := _label("mono_medium", 11, NoirTheme.AMBER if active else NoirTheme.TEXT_META, parts[0].to_upper())
+	eyebrow.add_theme_font_override("font", NoirTheme.tracked("mono_medium", 1))
+	col.add_child(eyebrow)
+	if parts.size() > 1:
+		var title := _label("serif_bold", 14, NoirTheme.TEXT if active else NoirTheme.TEXT_SOFT, parts[1])
+		NoirTheme.clip(title)
+		col.add_child(title)
+	button.add_child(col)
+	if active:
+		return button
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.mouse_entered.connect(func() -> void: button.theme_type_variation = &"NoirSwitchHover")
+	button.mouse_exited.connect(func() -> void: button.theme_type_variation = &"NoirSwitch")
+	button.gui_input.connect(func(event: InputEvent) -> void:
+		if _is_left_click(event):
+			button.accept_event()
+			_tick()
+			_switch_evening.call_deferred(evening_id)
+	)
+	return button
+
+
+func _evening_switch_text(evening_id: int) -> String:
+	var key := String(EVENING_SWITCH_KEYS.get(evening_id, ""))
+	if _store.has_method("has_copy") and bool(_store.call("has_copy", key)):
+		return _store.t(key)
+	var pair: Array = EVENING_SWITCH_FALLBACK.get(evening_id, ["", ""])
+	return String(pair[1] if _store.lang == "uk" else pair[0])
+
+
+func _switch_evening(evening_id: int) -> void:
+	close_modals()
+	evening_switch_requested.emit(evening_id)
 
 
 func _slider_row(bus: String, title: String) -> HBoxContainer:
@@ -1741,7 +2003,7 @@ func _fill_pill(pill: PanelContainer, entry: Dictionary) -> void:
 	var id := String(entry["id"])
 	var kind := String(entry["kind"])
 	var hovered := bool(entry["hovered"])
-	var is_talk := kind == "talk" or kind == "npc" or DialogueStore.NPC_IDS.has(id)
+	var is_talk := _is_talk_target(id, kind)
 	var done := _store.is_inspected(id) and not is_talk
 	var row := pill.get_child(0) as HBoxContainer
 	var dot := row.get_child(0) as Panel
@@ -1752,6 +2014,11 @@ func _fill_pill(pill: PanelContainer, entry: Dictionary) -> void:
 	name_label.text = _store.get_label(id)
 	name_label.add_theme_color_override("font_color", NoirTheme.MUTED if done and not hovered else NoirTheme.TEXT)
 	verb.text = _store.get_verb("talk" if is_talk else "inspect")
+	if hovered:
+		# A target may name its own verb (Evening 2's office street door: "Exit").
+		var own_verb := String(_store.get_world_action_meta(id).get("verb", ""))
+		if not own_verb.is_empty():
+			verb.text = own_verb
 	verb.visible = hovered
 	_fill_pill_cost(row.get_child(3) as HBoxContainer, id if hovered else "")
 	pill.theme_type_variation = &"NoirPillHover" if hovered else &"NoirPill"
@@ -1780,6 +2047,12 @@ func get_hovered_tag_cost_row() -> HBoxContainer:
 			var slot := pill.get_child(0).get_child(3) as HBoxContainer
 			return slot.get_child(0) as HBoxContainer if slot.visible and slot.get_child_count() > 0 else null
 	return null
+
+
+## People get amber tags. Evening 2 adds Sato and the relief courier, which
+## the store reports as "talk" even when the caller passes no kind.
+func _is_talk_target(id: String, kind: String) -> bool:
+	return kind == "talk" or kind == "npc" or DialogueStore.NPC_IDS.has(id) or _store.get_kind(id) == "talk"
 
 
 func _make_edge_pip() -> PanelContainer:
@@ -1812,7 +2085,7 @@ func _make_edge_pip() -> PanelContainer:
 func _fill_edge_pip(pip: PanelContainer, target: Dictionary, dir: Vector2) -> void:
 	var id := String(target["id"])
 	var kind := String(target["kind"])
-	var is_talk := kind == "talk" or kind == "npc" or DialogueStore.NPC_IDS.has(id)
+	var is_talk := _is_talk_target(id, kind)
 	var done := _store.is_inspected(id) and not is_talk
 	var row := pip.get_node("Row") as HBoxContainer
 	_set_dot_color(row.get_node("Dot") as Panel, NoirTheme.LINE_STRONG if done else (NoirTheme.AMBER if is_talk else NoirTheme.CYAN))

@@ -5,7 +5,10 @@ signal navigation_ready
 
 const Contracts = preload("res://scripts/evening_contracts.gd")
 const CURFEW_LIRA := Vector3(-6.50, .12, -6.90)
+const TRACED_BAN := Vector3(-4.24, .12, -5.16)
 const PLAYER_CLEARANCE := .32
+const TERRACE_CLEARANCE := .61
+const MAX_PAVEMENT_EDGE := 8.
 const Player = preload("res://scripts/player_controller.gd")
 const HERO_SCENE: PackedScene = preload("res://scenes/hero.tscn")
 const HUD_SCENE: PackedScene = preload("res://ui/corner_hud.tscn")
@@ -19,6 +22,13 @@ var hud: CornerHud
 var navigation_is_ready := false
 var _routed := false
 var _lira_home: Vector3
+var _ban_home: Vector3
+var _street_cell_size: float
+var _arrival_distance: float
+var _audit_frontage: Fixtures
+var _audit_wall: StaticBody3D
+var _night_two := false
+var _ban_traced := false
 var _listener: AudioListener3D
 var _highlight_active := false
 var _highlight_targets: Array[Dictionary] = []
@@ -48,22 +58,32 @@ func _ready() -> void:
 	hero.get_node("Visual").rotation = stand_in.rotation
 	stand_in.free()
 	$Cast.add_child(hero)
+	_arrival_distance = hero.agent.target_desired_distance
 	hero.reset_physics_interpolation()
 	hero.set_physics_process(false)
 	dress_cast(hero.get_node("Visual/Model"))
 	_lira_home = $Cast/Lira.position
-	for actor: Node3D in [$Cast/Lira, $Cast/Ban, $Cast/Naila, $Cast/Guard]:
+	_ban_home = $Cast/Ban.position
+	for actor: Node3D in [$Cast/Lira, $Cast/Ban, $Cast/Naila, $Cast/Guard, $Cast/Auditor, $Cast/ReliefCourier]:
 		_setup_npc(actor)
 	var street := Fixtures.new()
 	street.name = "StreetServices"
 	add_child(street)
 	street.service_frontage()
+	_audit_frontage = Fixtures.new()
+	_audit_frontage.name = "AuditFrontage"
+	_audit_frontage.hide()
+	add_child(_audit_frontage)
+	_audit_wall = _audit_frontage.audit_frontage()
+	_audit_wall.get_child(0).disabled = true
 	_prepare_frontage()
 	$Camera.follow_target = hero
 	$Camera.set_view(hero.global_position + Vector3.UP * 1.35, 1.0, true)
 
 	var mesh: NavigationMesh = region.navigation_mesh
+	_street_cell_size = mesh.cell_size
 	_add_boundary(mesh.filter_baking_aabb)
+	_refine_pavement()
 	_gather_colliders(mesh)
 	var map: RID = region.get_navigation_map()
 	NavigationServer3D.map_set_cell_size(map, mesh.cell_size)
@@ -102,8 +122,21 @@ func _setup_investigation() -> void:
 	interaction.name = "WorldInteraction"
 	add_child(interaction)
 	interaction.setup(self, hero, $Camera, $Cast/Lira, $Cast/Ban)
+	# The inherited olive cloth is very dark. Lift its blue channel to slate.
+	_tint_actor($Cast/ReliefCourier, "suit", Color(.76, 1.34, 2.08))
+	_tint_actor($Cast/Auditor, "_skin", Color("ffe6d4"))
 	interaction.quick_filter = _has_action
 	interaction.set_ui_blocking(true)
+
+
+func _tint_actor(actor: Node3D, surface: String, tint: Color) -> void:
+	# NpcController.bind creates a local shader per surface, so Ban's
+	# original GLB and the other actors keep their own colours.
+	for part: MeshInstance3D in actor.find_children("*", "MeshInstance3D", true, false):
+		for i in part.mesh.get_surface_count():
+			if surface in part.mesh.surface_get_material(i).resource_name.to_lower():
+				var material := part.get_active_material(i) as ShaderMaterial
+				material.set_shader_parameter("tint", tint)
 
 
 func activate_room() -> void:
@@ -168,6 +201,8 @@ func _has_action(id: String) -> bool:
 func dispatch_interaction(id: String, _kind: String) -> Contracts.InteractionResult:
 	if not _has_action(id) or id == Contracts.ID_SAFEHOUSE_DOOR:
 		return Contracts.InteractionResult.DECLINED
+	if id == Contracts.ID_DOOR_AUDIT_OFFICE and not _routed:
+		return Contracts.InteractionResult.DECLINED
 	if hud.has_signal("transition_requested"):
 		return WorldInteraction.validated_result(hud.call("open_interaction", id))
 	# The E0 HUD has a void opener and only supports modal interactions.
@@ -185,12 +220,13 @@ func _on_closed(_id: String) -> void:
 
 
 func _refresh_schedule() -> void:
-	apply_schedule_state(store.clock_minutes)
+	apply_evening_state(store.state)
 
 
-## Router adapter, shared with the interiors: the street follows the clock
-## (21:30 Ban leaves, 22:00 shutters and Lira at the safehouse door).
+## An Evening 1 store predating the campaign has neither property.
 func apply_evening_state(state: EveningState) -> void:
+	_night_two = state.get("evening_id") == Contracts.EVENING_2
+	_ban_traced = _night_two and state.get("carryover_ban_fate") == "traced"
 	apply_schedule_state(state.clock_minutes)
 
 
@@ -202,22 +238,95 @@ func apply_schedule_state(clock_minutes: int) -> void:
 	super(clock_minutes)
 	if not interaction:
 		return
-	var ban_on_shift := clock_minutes < Contracts.TIME_BAN_CLOSE
+	var changed := false
+	if _audit_frontage.visible != _night_two:
+		var mesh := region.navigation_mesh
+		mesh.cell_size = _street_cell_size * .5 if _night_two else _street_cell_size
+		NavigationServer3D.map_set_cell_size(region.get_navigation_map(), mesh.cell_size)
+		_audit_frontage.visible = _night_two
+		_audit_wall.get_child(0).disabled = not _night_two
+		interaction.set_available(Contracts.ID_DOOR_AUDIT_OFFICE, _night_two)
+		changed = true
+	var post := TRACED_BAN if _ban_traced else _ban_home
+	if $Cast/Ban.position != post:
+		$Cast/Ban.position = post
+		$Cast/Ban.reset_physics_interpolation()
+		interaction.sync_npc(Contracts.ID_BAN, $Cast/Ban,
+			WorldInteraction.TRACED_APPROACH if _ban_traced else WorldInteraction.BAN_APPROACH)
+		changed = true
+	var on_shift := clock_minutes < Contracts.TIME_BAN_CLOSE
+	var terrace := _night_two and clock_minutes < Contracts.TIME_AUDIT_OPEN
+	if $Cast/Auditor.visible != terrace:
+		interaction.set_npc_on_shift(Contracts.ID_AUDITOR, $Cast/Auditor, terrace)
+		_set_terrace_clearance(terrace)
+		changed = true
+	var relief := _ban_traced and on_shift
+	if $Cast/ReliefCourier.visible != relief:
+		interaction.set_npc_on_shift(Contracts.ID_RELIEF_COURIER, $Cast/ReliefCourier, relief)
+		changed = true
+	if $Cast/Ban.visible != on_shift:
+		interaction.set_npc_on_shift(Contracts.ID_BAN, $Cast/Ban, on_shift)
+		changed = true
 	var open := clock_minutes < Contracts.TIME_CURFEW
-	if $Cast/Ban.visible == ban_on_shift and $Cast/Naila.visible == open:
-		return
-	if $Cast/Ban.visible != ban_on_shift:
-		interaction.set_npc_on_shift(Contracts.ID_BAN, $Cast/Ban, ban_on_shift)
 	if $Cast/Naila.visible != open:
 		interaction.set_npc_on_shift(Contracts.ID_NAILA, $Cast/Naila, open)
 		$Cast/Lira.position = _lira_home if open else CURFEW_LIRA
 		$Cast/Lira.reset_physics_interpolation()
 		interaction.sync_npc(Contracts.ID_LIRA, $Cast/Lira,
 			WorldInteraction.LIRA_APPROACH if open else WorldInteraction.LATE_APPROACH)
-	# Departure removes the carved exclusions as well as the physical bodies.
-	# Two discrete milestones per evening, never bake per clock tick.
-	region.bake_navigation_mesh(false)
-	_keep_connected_floor(region.navigation_mesh)
+		changed = true
+	# Publish one bake after every actor, pick volume and door has moved.
+	if changed:
+		# Once the gate clears the finer mesh has a final short bend around
+		# the bollard. Reach that waypoint before coasting to a stop.
+		var tight_turn := _night_two and not on_shift
+		hero.agent.target_desired_distance = hero.agent.path_desired_distance if tight_turn else _arrival_distance
+		region.bake_navigation_mesh(false)
+		_keep_connected_floor(region.navigation_mesh, not open)
+
+
+func _refine_pavement() -> void:
+	# The finer routes pass along the join of the ramps and the 35 m slabs.
+	# On the long triangles a down-ray can round past the shared edge and
+	# find the road underneath. Split only the collision mesh, before the
+	# first bake, so schedule changes never replace a live floor collider.
+	var shape: ConcavePolygonShape3D = $Corner/Walk_Pavement.get_child(0).get_child(0).shape
+	var source := shape.get_faces()
+	var faces := PackedVector3Array()
+	for i in range(0, source.size(), 3):
+		_split_pavement(faces, source[i], source[i + 1], source[i + 2])
+	shape.set_faces(faces)
+
+
+func _split_pavement(out: PackedVector3Array, a: Vector3, b: Vector3, c: Vector3) -> void:
+	if maxf(a.distance_to(b), maxf(b.distance_to(c), c.distance_to(a))) <= MAX_PAVEMENT_EDGE:
+		out.append(a)
+		out.append(b)
+		out.append(c)
+		return
+	var ab := (a + b) * .5
+	var bc := (b + c) * .5
+	var ca := (c + a) * .5
+	_split_pavement(out, a, ab, ca)
+	_split_pavement(out, b, bc, ab)
+	_split_pavement(out, c, ca, bc)
+	_split_pavement(out, ab, bc, ca)
+
+
+func _set_terrace_clearance(occupied: bool) -> void:
+	# Lira and Sato stand 1.26 m apart. With the .30 m NPCs and .28 m hero
+	# the remaining .10 m passage is only one normal Recast cell wide.
+	# Carve once at finer resolution, keeping both physical capsules intact.
+	var mesh := region.navigation_mesh
+	for actor: Node3D in [$Cast/Lira, $Cast/Auditor]:
+		var body: StaticBody3D = actor.get_node("Body")
+		var obstacle: NavigationObstacle3D = actor.get_node("Clearance")
+		if occupied:
+			body.remove_from_group(mesh.geometry_source_group_name)
+			obstacle.vertices = _outline(TERRACE_CLEARANCE)
+		else:
+			body.add_to_group(mesh.geometry_source_group_name)
+			obstacle.vertices = _outline(obstacle.radius + PLAYER_CLEARANCE)
 
 
 func _on_highlight_changed(active: bool, targets: Array[Dictionary]) -> void:
@@ -338,7 +447,7 @@ func _carve_apron(bounds: AABB) -> void:
 	region.add_child(cut)
 
 
-func _keep_connected_floor(mesh: NavigationMesh) -> void:
+func _keep_connected_floor(mesh: NavigationMesh, curfew := false) -> void:
 	# Recast can also stand on the shelter roof or inside closed imported
 	# hulls. Only expose the component sharing polygon edges with the start.
 	var vertices: PackedVector3Array = mesh.vertices
@@ -399,8 +508,37 @@ func _keep_connected_floor(mesh: NavigationMesh) -> void:
 				floor_points.append(hit.get("position", vertices[index]))
 			face[j] = indices[index]
 		mesh.add_polygon(face)
+	if curfew:
+		_relax_curb_slopes(mesh, floor_points)
 	mesh.vertices = floor_points
 	region.navigation_mesh = mesh
+
+
+func _relax_curb_slopes(mesh: NavigationMesh, points: PackedVector3Array) -> void:
+	# Moving Lira changes the triangulation at both Kissa ramps. Projecting
+	# long, thin faces onto the paving can turn a gentle ramp into a near
+	# vertical step. Adjust heights only, leaving the walkable outline intact.
+	var min_up := cos(deg_to_rad(mesh.agent_max_slope))
+	for pass_index in 8:
+		var changed := false
+		for i in mesh.get_polygon_count():
+			var face := mesh.get_polygon(i)
+			var a := points[face[0]]
+			var b := points[face[1]]
+			var c := points[face[2]]
+			var normal := (b - a).cross(c - a).normalized()
+			if absf(normal.y) >= min_up:
+				continue
+			# Remove the steepest component with the smallest joint correction
+			# to the three heights. Neighbouring faces share those vertices.
+			var axis := normal.cross(Vector3.UP)
+			var weights := Vector3((b - c).dot(axis), (c - a).dot(axis), (a - b).dot(axis))
+			var heights := Vector3(a.y, b.y, c.y).slide(weights.normalized())
+			for j in 3:
+				points[face[j]].y = clampf(heights[j], ROAD, WALK)
+			changed = true
+		if not changed:
+			break
 
 
 func _setup_npc(actor: Node3D) -> void:
@@ -415,6 +553,7 @@ func _setup_npc(actor: Node3D) -> void:
 	var shape: CollisionShape3D = CollisionShape3D.new()
 	shape.position.y = capsule.height / 2.0
 	shape.shape = capsule
+	shape.disabled = not actor.visible
 	body.add_child(shape)
 	actor.add_child(body)
 
@@ -422,15 +561,20 @@ func _setup_npc(actor: Node3D) -> void:
 	obstacle.name = "Clearance"
 	obstacle.radius = 0.38
 	obstacle.height = 1.75
-	obstacle.affect_navigation_mesh = true
+	obstacle.affect_navigation_mesh = actor.visible
+	obstacle.avoidance_enabled = actor.visible
 	obstacle.carve_navigation_mesh = true
 	# Carved outlines bypass Recast erosion. Include the player's radius here.
+	obstacle.vertices = _outline(obstacle.radius + PLAYER_CLEARANCE)
+	actor.add_child(obstacle)
+
+
+func _outline(radius: float) -> PackedVector3Array:
 	var outline: PackedVector3Array = PackedVector3Array()
 	for i: int in 16:
 		var angle: float = TAU * i / 16.0
-		outline.append(Vector3(cos(angle), 0, sin(angle)) * (obstacle.radius + PLAYER_CLEARANCE))
-	obstacle.vertices = outline
-	actor.add_child(obstacle)
+		outline.append(Vector3(cos(angle), 0, sin(angle)) * radius)
+	return outline
 
 
 func _add_boundary(bounds: AABB) -> void:

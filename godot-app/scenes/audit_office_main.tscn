@@ -1,0 +1,119 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/audit_office_main.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/iso_camera.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/hero.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://assets/cast/auditor.glb" id="4"]
+[ext_resource type="Shader" path="res://shaders/audit_slate.gdshader" id="5"]
+[ext_resource type="Texture2D" path="res://assets/env/corner_KB3D_NTT_StoneFloor_basecolor.jpg" id="6"]
+[ext_resource type="Texture2D" path="res://assets/env/corner_KB3D_NTT_StoneFloor_normal.jpg" id="7"]
+[ext_resource type="Texture2D" path="res://assets/env/corner_KB3D_NTT_StoneFloor_orm.png" id="8"]
+
+[sub_resource type="Environment" id="Office"]
+resource_local_to_scene = true
+background_mode = 1
+background_color = Color(0.034, 0.058, 0.086, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.51, 0.65, 0.79, 1)
+ambient_light_energy = 0.44
+tonemap_mode = 4
+tonemap_exposure = 1.13
+ssao_enabled = true
+ssao_radius = 0.68
+ssao_intensity = 2.8
+ssao_light_affect = 0.51
+glow_enabled = true
+glow_intensity = 0.5
+glow_strength = 0.93
+glow_blend_mode = 1
+glow_hdr_threshold = 1.12
+
+[sub_resource type="NavigationMesh" id="OfficeFloor"]
+resource_local_to_scene = true
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 3
+geometry_source_geometry_mode = 2
+geometry_source_group_name = &"audit_office_navigation"
+cell_size = 0.05
+cell_height = 0.05
+agent_height = 1.75
+agent_radius = 0.4
+agent_max_climb = 0.05
+edge_max_error = 0.4
+filter_ledge_spans = true
+filter_walkable_low_height_spans = true
+filter_baking_aabb = AABB(-4.5, -0.5, -3.5, 9, 4, 7)
+
+[sub_resource type="ShaderMaterial" id="Slate"]
+shader = ExtResource("5")
+shader_parameter/stone = ExtResource("6")
+shader_parameter/relief = ExtResource("7")
+shader_parameter/wear = ExtResource("8")
+
+[sub_resource type="PlaneMesh" id="Slab"]
+size = Vector2(9, 7)
+
+[sub_resource type="BoxShape3D" id="Floor"]
+size = Vector3(9, 0.24, 7)
+
+[sub_resource type="CapsuleShape3D" id="Auditor"]
+radius = 0.3
+height = 1.76
+
+[node name="AuditOfficeMain" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Office")
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+projection = 1
+size = 7.7
+fov = 17.72
+far = 70.0
+script = ExtResource("2")
+home = Vector3(0, 0.9, 0)
+
+[node name="Focus" type="Marker3D" parent="."]
+physics_interpolation_mode = 2
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("OfficeFloor")
+
+[node name="Floor" type="StaticBody3D" parent="." groups=["audit_office_navigation"]]
+collision_layer = 2
+
+[node name="Slab" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("Slab")
+material_override = SubResource("Slate")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+position = Vector3(0, -0.12, 0)
+shape = SubResource("Floor")
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="audit_entry" type="Marker3D" parent="Spawns"]
+position = Vector3(-2.87, 0, 2.27)
+rotation_degrees = Vector3(0, 130, 0)
+
+[node name="Cast" type="Node3D" parent="."]
+
+[node name="Hero" parent="Cast" instance=ExtResource("3")]
+
+[node name="Auditor" parent="Cast" instance=ExtResource("4")]
+position = Vector3(0.38, 0, -1.43)
+rotation_degrees = Vector3(0, 18, 0)
+
+[node name="Body" type="StaticBody3D" parent="Cast/Auditor"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Cast/Auditor/Body"]
+position = Vector3(0, 0.88, 0)
+shape = SubResource("Auditor")
+
+[node name="Clearance" type="NavigationObstacle3D" parent="Cast/Auditor" groups=["audit_office_navigation"]]
+height = 1.76
+radius = 0.3
+affect_navigation_mesh = true
+carve_navigation_mesh = true

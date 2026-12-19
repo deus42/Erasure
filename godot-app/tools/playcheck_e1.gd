@@ -169,7 +169,7 @@ func _expect_ending(ending: String, tag: String) -> Dictionary:
 	_expect(router.state.active_ending == ending and view.get("id") == ending, tag + " active ending")
 	_expect(panel.is_visible_in_tree() and router.hud.get_mode() == "ending" and _hero()._input_blocked, tag + " card")
 	_expect(labels.has(router.store.t("ending.%s.line" % ending)) and labels.has(view.get("ban_fate_line")), tag + " canon / Ban")
-	var actions := ["new_game", "stay"] if ending == C.ENDING_SUCCESS else ["restart", "new_game"]
+	var actions := ["new_game", "stay", "evening2"] if ending == C.ENDING_SUCCESS else ["restart", "new_game"]
 	_expect(panel.get_action_ids() == actions, tag + " ending actions")
 	var disk := SaveStore.new(SAVE)
 	_expect(disk.load_file() and disk.has_restart() and not disk.has_continue(), tag + " departure retained")

@@ -1,8 +1,14 @@
 class_name EveningState
 extends RefCounted
-## Sole owner of the Evening 1 (Case 01: Lot 041) simulation state.
+## Sole owner of the evening simulation state: Evening 1 (Case 01: Lot 041)
+## and Evening 2 (Case 02: Two Signatures), selected by `evening_id`.
 ##
-## Rules (Slice E1 spec §§1–2):
+## `evening_id == 1` keeps the Slice E1 rules exactly. `configure_evening(2, carryover)`
+## switches to the Slice E2 rules (spec v2 §§1–2): six wait windows, the hardened
+## Audit Trail ability, the Audit Office schedule (21:15–23:30), the E2 flags and
+## the Ban fate / Cold Iron / researched-ability carryover from the campaign.
+##
+## Rules (Slice E1 spec §§1–2, shared by both evenings):
 ## - The clock moves only on deliberate actions (`spend`, `wait_until_next_window`),
 ##   never during free walking. Schedule windows are checked at action START time.
 ## - Paranoia is an internal 0..100 number. Only the tier ever reaches the screen.
@@ -18,6 +24,10 @@ signal naila_departed()
 signal last_train_passed()
 signal ending_triggered(ending_id: String)
 signal state_changed()
+## Evening 2 only: the Audit Office opens at 21:15 (Sato leaves the terrace).
+signal audit_office_opened()
+## Evening 2 only: the Audit Office closes at 23:30 (Sato leaves, safe and ledger lock).
+signal audit_office_closed_changed()
 
 const C = preload("res://scripts/evening_contracts.gd")
 const SAVE_VERSION := 1
@@ -50,6 +60,45 @@ const ABILITY_ORDER: Array[String] = [
 ]
 const RESEARCHABLE_ABILITIES: Array[String] = [C.ABILITY_STEADY_VOICE, C.ABILITY_TERMINAL_CRAFT]
 
+# --- Evening 2 rules (spec v2 §2) ---------------------------------------------
+## Six windows, the last one 24:00, so a late wait can never softlock the night.
+const WAIT_WINDOWS_E2: Array[int] = [
+	C.TIME_GATE_OPEN,
+	C.TIME_AUDIT_OPEN,
+	C.TIME_BAN_CLOSE,
+	C.TIME_CURFEW,
+	C.TIME_AUDIT_CLOSE,
+	C.TIME_MIDNIGHT,
+]
+const WARNING_BOUNDARIES_E2: Array[int] = [
+	C.TIME_AUDIT_OPEN,
+	C.TIME_BAN_CLOSE,
+	C.TIME_CURFEW,
+	C.TIME_AUDIT_CLOSE,
+	C.TIME_MIDNIGHT,
+]
+const ABILITY_ORDER_E2: Array[String] = [
+	C.ABILITY_READ_PEOPLE,
+	C.ABILITY_NEGOTIATE,
+	C.ABILITY_BLEND_IN,
+	C.ABILITY_STEADY_VOICE,
+	C.ABILITY_TERMINAL_CRAFT,
+	C.ABILITY_AUDIT_TRAIL,
+]
+const RESEARCHABLE_ABILITIES_E2: Array[String] = [
+	C.ABILITY_STEADY_VOICE,
+	C.ABILITY_TERMINAL_CRAFT,
+	C.ABILITY_AUDIT_TRAIL,
+]
+const BAN_FATES: Array[String] = ["clean", "logged", "traced"]
+## Canonical carryover when Evening 2 starts without a completed Evening 1.
+const CARRYOVER_DEFAULTS := {
+	"ban_fate": "clean",
+	"cold_iron_copied": true,
+	"researched_abilities": [],
+	"campaign_revision": 0,
+}
+
 const FLAG_DEFAULTS := {
 	"case_accepted": false,
 	"ban_cooperated": false,
@@ -66,9 +115,31 @@ const FLAG_DEFAULTS := {
 	"confrontation_breakaways": 0,
 	"steady_voice_used": false,
 }
+## Added on top of FLAG_DEFAULTS in Evening 2 only.
+const FLAG_DEFAULTS_E2 := {
+	"sato_terrace_met": false,
+	"audit_notice_read": false,
+	## Sato is away from the glass desk for the current visit only.
+	"audit_intercom_tripped": false,
+	"has_prestamped_slip": false,
+	"inspected_crate_09": false,
+	"inspected_audit_ledger": false,
+	"aud07_discovered": false,
+	"sato_turned_witness": false,
+	## A failed Path A attempt: Sato will not testify tonight (Path B stays open).
+	"sato_refused": false,
+	"audit_office_closed": false,
+}
 
 # --- Owned state ----------------------------------------------------------
 
+## 1 = Evening 1 (Lot 041), 2 = Evening 2 (Two Signatures). Survives reset().
+var evening_id: int = C.EVENING_1
+## Evening 2 carryover from the campaign (ignored in Evening 1). Survives reset().
+var carryover_ban_fate: String = "clean"
+var carryover_cold_iron_copied: bool = false
+var carryover_abilities: Array[String] = []
+var campaign_revision: int = 0
 var clock_minutes: int = C.TIME_START
 var paranoia: int = 0
 var current_scene: String = C.SCENE_STREET
@@ -98,6 +169,8 @@ var capture_pending: bool = false
 var handoff_minutes: int = -1
 var reconciled_minutes: int = -1
 var recon_pairs: Array[String] = []
+## Evening 2 Path A: minute Sato agreed to refuse the signature (-1 = not yet).
+var witness_minutes: int = -1
 ## What the player keeps across Restart (vision §2.6): rules, not flags.
 var meta_knowledge: Dictionary = {}
 
@@ -106,6 +179,59 @@ func _init() -> void:
 	reset()
 
 
+## Picks the evening's rules and New Game state. Evening 2 reads `carryover`
+## ({ban_fate, cold_iron_copied, researched_abilities, campaign_revision}, as
+## CampaignStore.get_evening2_carryover() returns it); missing keys fall back
+## to CARRYOVER_DEFAULTS. Evening 1 ignores `carryover`.
+func configure_evening(id: int, carryover: Dictionary = {}) -> void:
+	evening_id = C.EVENING_2 if id == C.EVENING_2 else C.EVENING_1
+	if evening_id == C.EVENING_2:
+		var fate := String(carryover.get("ban_fate", CARRYOVER_DEFAULTS["ban_fate"]))
+		carryover_ban_fate = fate if BAN_FATES.has(fate) else String(CARRYOVER_DEFAULTS["ban_fate"])
+		carryover_cold_iron_copied = bool(carryover.get("cold_iron_copied", CARRYOVER_DEFAULTS["cold_iron_copied"]))
+		carryover_abilities = []
+		for value: Variant in carryover.get("researched_abilities", []):
+			var ability := String(value)
+			if RESEARCHABLE_ABILITIES_E2.has(ability) and not carryover_abilities.has(ability):
+				carryover_abilities.append(ability)
+		campaign_revision = int(carryover.get("campaign_revision", 0))
+	else:
+		carryover_ban_fate = "clean"
+		carryover_cold_iron_copied = false
+		carryover_abilities = []
+		campaign_revision = 0
+	reset()
+
+
+func is_evening2() -> bool:
+	return evening_id == C.EVENING_2
+
+
+func ability_order() -> Array[String]:
+	return ABILITY_ORDER_E2 if is_evening2() else ABILITY_ORDER
+
+
+func researchable_abilities() -> Array[String]:
+	return RESEARCHABLE_ABILITIES_E2 if is_evening2() else RESEARCHABLE_ABILITIES
+
+
+func wait_windows() -> Array[int]:
+	return WAIT_WINDOWS_E2 if is_evening2() else WAIT_WINDOWS
+
+
+func warning_boundaries() -> Array[int]:
+	return WARNING_BOUNDARIES_E2 if is_evening2() else WARNING_BOUNDARIES
+
+
+func flag_defaults() -> Dictionary:
+	if not is_evening2():
+		return FLAG_DEFAULTS
+	var merged := FLAG_DEFAULTS.duplicate()
+	merged.merge(FLAG_DEFAULTS_E2)
+	return merged
+
+
+## New Game for the configured evening. Keeps `evening_id` and the carryover.
 func reset() -> void:
 	clock_minutes = C.TIME_START
 	paranoia = 0
@@ -118,8 +244,12 @@ func reset() -> void:
 		C.ABILITY_STEADY_VOICE: false,
 		C.ABILITY_TERMINAL_CRAFT: false,
 	}
+	if is_evening2():
+		abilities[C.ABILITY_AUDIT_TRAIL] = false
+		for ability in carryover_abilities:
+			abilities[ability] = true
 	facts = {}
-	flags = FLAG_DEFAULTS.duplicate()
+	flags = flag_defaults().duplicate()
 	active_ending = C.ENDING_NONE
 	in_encounter = false
 	encounter_id = ""
@@ -134,6 +264,7 @@ func reset() -> void:
 	handoff_minutes = -1
 	reconciled_minutes = -1
 	recon_pairs = []
+	witness_minutes = -1
 	meta_knowledge = {}
 
 
@@ -144,7 +275,7 @@ func flag(name: String) -> bool:
 
 
 func set_flag(name: String, value: Variant) -> void:
-	if not FLAG_DEFAULTS.has(name):
+	if not flags.has(name):
 		push_error("EveningState: unknown flag '%s'" % name)
 		return
 	flags[name] = value
@@ -242,6 +373,9 @@ func enter_scene(scene: String, entry: String = "") -> void:
 		# The breaker only covers the visit in progress; the storekeeper resets it.
 		set_flag("warehouse_breaker_tripped", false)
 		warehouse_entry = ""
+	if current_scene == C.SCENE_AUDIT_OFFICE and scene != C.SCENE_AUDIT_OFFICE and is_evening2():
+		# The intercom only pulls Sato away for the visit in progress.
+		set_flag("audit_intercom_tripped", false)
 	current_scene = scene
 	if scene == C.SCENE_WAREHOUSE:
 		warehouse_entry = entry
@@ -281,8 +415,37 @@ func is_service_open() -> bool:
 	return clock_minutes >= C.TIME_GATE_OPEN and clock_minutes < C.TIME_MIDNIGHT
 
 
+## Evening 2: the Audit Office door takes visitors 21:15 <= start < 23:30.
+func is_audit_office_open() -> bool:
+	return is_evening2() and clock_minutes >= C.TIME_AUDIT_OPEN and clock_minutes < C.TIME_AUDIT_CLOSE
+
+
+## Evening 2: where Kenji Sato is right now: "terrace" (20:30–21:15),
+## "office" (21:15–23:30) or "gone" (>= 23:30). "" in Evening 1.
+func auditor_location() -> String:
+	if not is_evening2():
+		return ""
+	if clock_minutes < C.TIME_AUDIT_OPEN:
+		return "terrace"
+	if clock_minutes < C.TIME_AUDIT_CLOSE:
+		return "office"
+	return "gone"
+
+
+## Evening 2: Ban stands at the gate ("gate") unless his route was traced ("kissa").
+func ban_spot() -> String:
+	if not is_evening2():
+		return "gate"
+	return "kissa" if carryover_ban_fate == "traced" else "gate"
+
+
+## Evening 2: the relief courier covers Ban's gate spot only when Ban was traced.
+func is_relief_courier_present() -> bool:
+	return is_evening2() and carryover_ban_fate == "traced" and clock_minutes < C.TIME_BAN_CLOSE
+
+
 func next_wait_window() -> int:
-	for window in WAIT_WINDOWS:
+	for window in wait_windows():
 		if window > clock_minutes and window <= C.TIME_MIDNIGHT:
 			return window
 	return -1
@@ -336,6 +499,12 @@ func _advance(minutes: int) -> void:
 		curfew_started.emit()
 	if _crossed(before, after, C.TIME_LAST_TRAIN):
 		last_train_passed.emit()
+	if is_evening2():
+		if _crossed(before, after, C.TIME_AUDIT_OPEN):
+			audit_office_opened.emit()
+		if _crossed(before, after, C.TIME_AUDIT_CLOSE):
+			flags["audit_office_closed"] = true
+			audit_office_closed_changed.emit()
 	clock_changed.emit(clock_minutes)
 
 
@@ -362,11 +531,12 @@ func preview(minutes: int, paranoia_delta: int = 0) -> Dictionary:
 	}
 
 
-## "21:30", "22:00" or "24:00" when the action crosses that boundary.
-## 21:30 and 22:00 close on arrival; 24:00 closes only when passed (<= 24:00 is in time).
+## "21:30", "22:00" or "24:00" when the action crosses that boundary
+## (Evening 2 adds "21:15" and "23:30").
+## Every mark but 24:00 closes on arrival; 24:00 closes only when passed (<= 24:00 is in time).
 func boundary_warning(minutes: int) -> String:
 	var after := clock_minutes + maxi(minutes, 0)
-	for mark in WARNING_BOUNDARIES:
+	for mark in warning_boundaries():
 		var reaches := after > mark if mark == C.TIME_MIDNIGHT else after >= mark
 		if clock_minutes < mark and reaches:
 			return C.format_clock(mark)
@@ -387,6 +557,37 @@ func complete_reconciliation() -> void:
 	spend(10)
 
 
+## Evening 2 Path A: Sato refuses to validate Crate 09 (15 min). The caller
+## checks the requirements; this only records the outcome.
+func complete_sato_turn(minutes: int = 15) -> void:
+	if is_ended() or not is_evening2():
+		return
+	witness_minutes = clock_minutes + minutes
+	flags["sato_turned_witness"] = true
+	spend(minutes)
+
+
+## Which Evening 2 success this is: "refused_signature" (Path A),
+## "paperwork_exposure" (Path B) or "" before a success.
+func success_path() -> String:
+	if active_ending != C.ENDING_SUCCESS:
+		return ""
+	if witness_minutes >= 0:
+		return "refused_signature"
+	return "paperwork_exposure"
+
+
+## Evening 1: holding the clinic receipt. Evening 2: holding the pre-stamped slip.
+func _bittersweet_evidence() -> bool:
+	return flag("has_prestamped_slip") if is_evening2() else flag("has_clinic_receipt")
+
+
+func _success_in_time() -> bool:
+	if reconciled_minutes >= 0 and reconciled_minutes <= C.TIME_MIDNIGHT:
+		return true
+	return is_evening2() and witness_minutes >= 0 and witness_minutes <= C.TIME_MIDNIGHT
+
+
 ## Resolves the highest-precedence ending that currently holds.
 func check_endings() -> String:
 	if is_ended():
@@ -396,9 +597,9 @@ func check_endings() -> String:
 		ending = C.ENDING_BREAKDOWN
 	elif capture_pending:
 		ending = C.ENDING_CAPTURE
-	elif reconciled_minutes >= 0 and reconciled_minutes <= C.TIME_MIDNIGHT:
+	elif _success_in_time():
 		ending = C.ENDING_SUCCESS
-	elif clock_minutes >= C.TIME_MIDNIGHT and flag("has_clinic_receipt"):
+	elif clock_minutes >= C.TIME_MIDNIGHT and _bittersweet_evidence():
 		ending = C.ENDING_BITTERSWEET
 	elif clock_minutes >= C.TIME_MIDNIGHT:
 		ending = C.ENDING_MIDNIGHT
@@ -412,7 +613,10 @@ func check_endings() -> String:
 
 
 ## "traced" (name used + theft on camera), "logged" (name used, no theft record), "clean".
+## Evening 2 reports the fate carried over from Evening 1.
 func ban_fate() -> String:
+	if is_evening2():
+		return carryover_ban_fate
 	if flag("signed_in_as_ban") and flag("ban_trace_recorded"):
 		return "traced"
 	if flag("signed_in_as_ban"):
@@ -422,7 +626,7 @@ func ban_fate() -> String:
 
 ## Playstyle summary: traced_to_ban > confrontation > clean.
 func playstyle() -> String:
-	if ban_fate() == "traced":
+	if ban_fate() == "traced" and not is_evening2():
 		return "traced_to_ban"
 	if had_confrontation:
 		return "confrontation"
@@ -435,7 +639,7 @@ func open_encounter(id: String, calm_options: Array[String]) -> void:
 	in_encounter = true
 	encounter_id = id
 	encounter_options = calm_options.duplicate()
-	if id == "enc_warehouse_confrontation":
+	if id == "enc_warehouse_confrontation" or id == "enc_audit_confrontation":
 		had_confrontation = true
 	state_changed.emit()
 
@@ -452,6 +656,12 @@ func close_encounter() -> void:
 func to_dict() -> Dictionary:
 	return {
 		"version": SAVE_VERSION,
+		"evening_id": evening_id,
+		"carryover_ban_fate": carryover_ban_fate,
+		"carryover_cold_iron_copied": carryover_cold_iron_copied,
+		"carryover_abilities": carryover_abilities.duplicate(),
+		"campaign_revision": campaign_revision,
+		"witness_minutes": witness_minutes,
 		"clock_minutes": clock_minutes,
 		"paranoia": paranoia,
 		"current_scene": current_scene,
@@ -481,18 +691,26 @@ func from_dict(data: Dictionary) -> bool:
 	if int(data.get("version", -1)) != SAVE_VERSION:
 		push_warning("EveningState: unsupported save version %s" % str(data.get("version")))
 		return false
-	reset()
+	# A save without "evening_id" predates Evening 2: it is an Evening 1 run.
+	var saved_evening := int(data.get("evening_id", C.EVENING_1))
+	configure_evening(saved_evening, {
+		"ban_fate": data.get("carryover_ban_fate", CARRYOVER_DEFAULTS["ban_fate"]),
+		"cold_iron_copied": data.get("carryover_cold_iron_copied", CARRYOVER_DEFAULTS["cold_iron_copied"]),
+		"researched_abilities": data.get("carryover_abilities", []),
+		"campaign_revision": data.get("campaign_revision", 0),
+	})
 	clock_minutes = int(data.get("clock_minutes", C.TIME_START))
 	paranoia = clampi(int(data.get("paranoia", 0)), 0, PARANOIA_MAX)
 	current_scene = String(data.get("current_scene", C.SCENE_STREET))
 	umbrella_open = bool(data.get("umbrella_open", false))
 	var saved_abilities: Dictionary = data.get("abilities", {})
-	for id in ABILITY_ORDER:
+	for id in ability_order():
 		abilities[id] = bool(saved_abilities.get(id, abilities[id]))
 	facts = (data.get("facts", {}) as Dictionary).duplicate(true)
 	var saved_flags: Dictionary = data.get("flags", {})
-	for name: String in FLAG_DEFAULTS:
-		var fallback: Variant = FLAG_DEFAULTS[name]
+	var defaults := flag_defaults()
+	for name: String in defaults:
+		var fallback: Variant = defaults[name]
 		if fallback is int:
 			flags[name] = int(saved_flags.get(name, fallback))
 		else:
@@ -511,6 +729,7 @@ func from_dict(data: Dictionary) -> bool:
 	handoff_minutes = int(data.get("handoff_minutes", -1))
 	reconciled_minutes = int(data.get("reconciled_minutes", -1))
 	recon_pairs = _strings(data.get("recon_pairs", []))
+	witness_minutes = int(data.get("witness_minutes", -1))
 	meta_knowledge = (data.get("meta_knowledge", {}) as Dictionary).duplicate(true)
 	clock_changed.emit(clock_minutes)
 	paranoia_changed.emit(get_tier())

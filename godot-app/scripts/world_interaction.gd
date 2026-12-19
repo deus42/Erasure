@@ -28,6 +28,8 @@ const SCANNER := Vector3(4.18, 0, -12.43) + Basis(Vector3.UP, deg_to_rad(-37.0))
 const LIRA_APPROACH := Vector3(-5.22, .12, -7.81)
 const DOOR_APPROACH := Vector3(-7.56, .12, -6.30)
 const LATE_APPROACH := Vector3(-5.52, .12, -6.35)
+const BAN_APPROACH := Vector3(4.50, .12, -10.84)
+const TRACED_APPROACH := Vector3(-5.13, .12, -5.92)
 
 ## (id: String, kind: String) -> EveningContracts.InteractionResult
 var dispatch: Callable
@@ -59,7 +61,7 @@ func setup(world: Node3D, hero: CharacterBody3D, camera: Camera3D, lira: Node3D,
 	_hero.interaction_pick = _pick_click
 	_hero.arrived_at_target.connect(_on_arrival)
 	_add_npc(Contracts.ID_LIRA, lira, LIRA_APPROACH)
-	_add_npc("ban", ban, Vector3(4.50, 0.12, -10.84))
+	_add_npc(Contracts.ID_BAN, ban, BAN_APPROACH)
 	_add_clue(Contracts.ID_CLUE_RECEIPT, RECEIPT, Vector3(-5.65, 0.12, -7.88), Vector3(.56, .28, .15))
 	_add_clue("clue_clinic_notice", NOTICE, Vector3(-10.76, 0.12, -4.95), Vector3(0.52, 0.62, 0.16))
 	_add_clue("clue_van_manifest", MANIFEST, Vector3(8.80, 0.12, -4.90), Vector3(0.58, 0.26, 0.46))
@@ -71,6 +73,11 @@ func setup(world: Node3D, hero: CharacterBody3D, camera: Camera3D, lira: Node3D,
 	_add_clue(Contracts.ID_SAFEHOUSE_DOOR, Cafe.DOOR_PICK, DOOR_APPROACH, Vector3(1.16, 2.16, .14))
 	_add_clue(Contracts.ID_VENDING_COFFEE, Fixtures.VENDING, Vector3(-4.05, .12, 5.79), Vector3(.10, .62, .83))
 	_add_clue(Contracts.ID_WAIT_BENCH, Cafe.BENCH, Vector3(-5.75, .12, -7.38), Vector3(.36, .14, .22))
+	_add_npc(Contracts.ID_AUDITOR, world.get_node("Cast/Auditor"), Vector3(-4.82, .12, -7.45))
+	_add_npc(Contracts.ID_RELIEF_COURIER, world.get_node("Cast/ReliefCourier"), Vector3(4.55, .12, -10.68))
+	_add_clue(Contracts.ID_DOOR_AUDIT_OFFICE, Fixtures.AUDIT_DOOR,
+		world.get_node("Spawns/street_from_audit").position, Vector3(1.12, 2.15, .12))
+	set_available(Contracts.ID_DOOR_AUDIT_OFFICE, false)
 	_paperwork()
 
 
@@ -85,6 +92,8 @@ func _add_npc(id: String, actor: Node3D, approach: Vector3) -> void:
 	item.configure(id, "npc", feet, approach, feet + Vector3.UP * EYE_HEIGHT, Vector3(0.62, 1.76, 0.62))
 	add_child(item)
 	_items.append(item)
+	if not actor.visible:
+		set_npc_on_shift(id, actor, false)
 
 
 func _add_clue(id: String, surface: Vector3, approach: Vector3, size: Vector3) -> void:
@@ -92,7 +101,8 @@ func _add_clue(id: String, surface: Vector3, approach: Vector3, size: Vector3) -
 	item.configure(id, "clue", surface, approach, surface, size)
 	if id == Contracts.ID_WAIT_BENCH:
 		item.rotation.y = PI / 4.
-	elif id in [Contracts.ID_CAM_TERMINAL, Contracts.ID_SERVICE_HATCH, Contracts.ID_SAFEHOUSE_DOOR, Contracts.ID_VENDING_COFFEE]:
+	elif id in [Contracts.ID_CAM_TERMINAL, Contracts.ID_SERVICE_HATCH, Contracts.ID_SAFEHOUSE_DOOR,
+			Contracts.ID_DOOR_AUDIT_OFFICE, Contracts.ID_VENDING_COFFEE]:
 		var halo: MeshInstance3D = item.get_node("Indicator/Halo")
 		halo.rotation = Vector3(0, PI / 2. if id == Contracts.ID_VENDING_COFFEE else 0., 0)
 		halo.position = halo.basis.z * .065
@@ -160,23 +170,28 @@ func set_npc_on_shift(id: String, actor: Node3D, active: bool) -> void:
 	sync_npc(id, actor, item.approach_position)
 
 
-func sync_npc(id: String, actor: Node3D, approach: Vector3) -> void:
+func set_available(id: String, available: bool) -> void:
 	var item: Interactable3D = get_node(id)
 	if _pending == item:
 		_pending = null
 		_hero.stop_movement()
 	if _hovered == item:
 		_set_hover(null)
-	if _active == item and not actor.visible:
+	if _active == item and not available:
 		end_interaction()
+	item.visible = available
+	item.collision_layer = Interactable3D.PICK_LAYER if available else 0
+	item.input_ray_pickable = available
+	item.set_highlighted(available and highlight_active)
+
+
+func sync_npc(id: String, actor: Node3D, approach: Vector3) -> void:
+	var item: Interactable3D = get_node(id)
 	item.global_position = actor.global_position
 	item.approach_position = approach
 	item.focus_point = actor.global_position + Vector3.UP * EYE_HEIGHT
 	item.reset_physics_interpolation()
-	item.visible = actor.visible
-	item.collision_layer = Interactable3D.PICK_LAYER if actor.visible else 0
-	item.input_ray_pickable = actor.visible
-	item.set_highlighted(actor.visible and highlight_active)
+	set_available(id, actor.visible)
 
 
 func get_interactables() -> Array[Interactable3D]:

@@ -143,9 +143,24 @@ const LOCKED_CANON_KEYS: Array[String] = [
 	"fate.clean",
 ]
 
+## Campaign-only copy: added to the table only while `campaign_enabled` is on,
+## so the isolated Evening 1 copy table and manifest stay unchanged.
+const CAMPAIGN_COPY := {
+	"campaign.action.evening2": ["Continue to Evening 2", "Далі: Вечір 2"],
+	"campaign.pause.evening1": ["Evening 1 · Lot 041", "Вечір 1 · Партія 041"],
+	"campaign.pause.evening2": ["Evening 2 · Two Signatures", "Вечір 2 · Два підписи"],
+}
+
 var state: EveningState
 var lang: String = "uk"
 var phone_logs: Array[Dictionary] = []
+## Set by the router when a CampaignStore is active: the Success card then
+## offers a third action, "evening2" (Continue to Evening 2).
+var campaign_enabled: bool = false:
+	set(value):
+		campaign_enabled = value
+		if value:
+			_copy.merge(CAMPAIGN_COPY, true)
 
 # key -> [en, uk]
 var _copy: Dictionary = {}
@@ -186,8 +201,7 @@ func _init(evening_state: EveningState = null) -> void:
 	state.ban_departed.connect(_on_ban_departed)
 	state.curfew_started.connect(_on_curfew_started)
 	state.last_train_passed.connect(_on_last_train_passed)
-	_log("SYS", "log.registry")
-	_log("LOG", "log.start")
+	_log_start()
 
 
 # --- Language -----------------------------------------------------------------
@@ -212,6 +226,11 @@ func t(key: String, args: Dictionary = {}) -> String:
 	var pair: Array = _copy[key]
 	var text := String(pair[0] if lang == "en" else pair[1])
 	return text.format(args) if not args.is_empty() else text
+
+
+## True when `key` is in the table (campaign keys only while `campaign_enabled`).
+func has_copy(key: String) -> bool:
+	return _copy.has(key)
 
 
 func get_clock_text() -> String:
@@ -1213,6 +1232,8 @@ func get_ending_view(restart_clock_text: String = "") -> Dictionary:
 	if ending == C.ENDING_SUCCESS:
 		actions.append({"id": "new_game", "text": t("ending.action.new_game")})
 		actions.append({"id": "stay", "text": t("ending.action.stay")})
+		if campaign_enabled:
+			actions.append({"id": "evening2", "text": t("campaign.action.evening2")})
 	else:
 		actions.append({"id": "restart", "text": t("ending.action.restart", {"time": restart_text})})
 		actions.append({"id": "new_game", "text": t("ending.action.new_game")})
@@ -1423,8 +1444,7 @@ func to_dict() -> Dictionary:
 ## New Game: a fresh Phone log over the (already reset) EveningState.
 func reset_run() -> void:
 	phone_logs = []
-	_log("SYS", "log.registry")
-	_log("LOG", "log.start")
+	_log_start()
 	state_changed.emit()
 
 
@@ -1513,6 +1533,12 @@ func _close(toast_key: String, toast_args: Dictionary = {}) -> Dictionary:
 
 func _toast_text(toast_key: String, args: Dictionary = {}) -> String:
 	return t(toast_key, args) if not toast_key.is_empty() else ""
+
+
+## The first two Phone log rows of a fresh run. Evening2Store overrides it.
+func _log_start() -> void:
+	_log("SYS", "log.registry")
+	_log("LOG", "log.start")
 
 
 func _changed() -> void:

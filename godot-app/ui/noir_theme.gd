@@ -219,6 +219,21 @@ static func build(u: float) -> Theme:
 	theme.set_type_variation("NoirButtonDisabled", "PanelContainer")
 	theme.set_stylebox("panel", "NoirButtonDisabled", box(CLEAR, LINE, u, 12, 7))
 
+	# Evening 2: Curiosity Map markers ([?] open, [check] resolved), the Pause
+	# evening switcher and the AUD-07 ending callout.
+	theme.set_type_variation("NoirMarkerOpen", "PanelContainer")
+	theme.set_stylebox("panel", "NoirMarkerOpen", box(CLEAR, LINE_STRONG, u, 0, 0))
+	theme.set_type_variation("NoirMarkerResolved", "PanelContainer")
+	theme.set_stylebox("panel", "NoirMarkerResolved", box(CYAN_WASH, CYAN_LINE, u, 0, 0))
+	theme.set_type_variation("NoirSwitch", "PanelContainer")
+	theme.set_stylebox("panel", "NoirSwitch", box(CLEAR, LINE, u, 10, 6))
+	theme.set_type_variation("NoirSwitchHover", "PanelContainer")
+	theme.set_stylebox("panel", "NoirSwitchHover", box(HOVER_WASH, LINE_STRONG, u, 10, 6))
+	theme.set_type_variation("NoirSwitchActive", "PanelContainer")
+	theme.set_stylebox("panel", "NoirSwitchActive", box(AMBER_WASH, AMBER_LINE, u, 10, 6))
+	theme.set_type_variation("NoirCallout", "PanelContainer")
+	theme.set_stylebox("panel", "NoirCallout", box(CYAN_WASH, CYAN_LINE, u, 14, 10))
+
 	# Separators
 	var hline := StyleBoxLine.new()
 	hline.color = LINE
@@ -373,9 +388,21 @@ static func set_segment_color(bar: Panel, color: Color) -> void:
 	bar.set_meta("color", color)
 
 
+## Vector check mark for a resolved Curiosity Map row (the HUD fonts carry no
+## check glyph). Draws inside `target`'s rect in `color`.
+static func draw_check(target: Control, color: Color, width: float) -> void:
+	var r := Rect2(Vector2.ZERO, target.size)
+	var points := PackedVector2Array([
+		r.position + Vector2(r.size.x * 0.12, r.size.y * 0.52),
+		r.position + Vector2(r.size.x * 0.40, r.size.y * 0.80),
+		r.position + Vector2(r.size.x * 0.88, r.size.y * 0.20),
+	])
+	target.draw_polyline(points, color, width, true)
+
+
 ## Choice cost line: `+10 min · +tension` and an amber boundary pill.
 ## `meta` carries `time_cost_min`, `stress_hint` ("up"/"down"/"") and
-## `boundary_warning` ("21:30"/"22:00"/"24:00"/""); `translate` is
+## `boundary_warning` ("21:15"/"21:30"/"22:00"/"23:30"/"24:00"/""); `translate` is
 ## DialogueStore.t. Returns null when there is nothing to say.
 static func cost_row(u: float, translate: Callable, meta: Dictionary) -> HBoxContainer:
 	var minutes := int(meta.get("time_cost_min", 0))

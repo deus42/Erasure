@@ -4,6 +4,8 @@
 [ext_resource type="Script" path="res://scripts/corner_main.gd" id="2"]
 [ext_resource type="PackedScene" path="res://assets/cast/naila.glb" id="3"]
 [ext_resource type="PackedScene" path="res://assets/cast/guard.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/cast/auditor.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/cast/ban.glb" id="6"]
 
 [sub_resource type="NavigationMesh" id="Block"]
 resource_local_to_scene = true
@@ -37,6 +39,16 @@ rotation_degrees = Vector3(0, 52, 0)
 position = Vector3(5.04, 0.12, -12.56)
 rotation_degrees = Vector3(0, -22, 0)
 
+[node name="Auditor" parent="Cast" instance=ExtResource("5")]
+visible = false
+position = Vector3(-4.05, 0.12, -8.25)
+rotation_degrees = Vector3(0, 16, 0)
+
+[node name="ReliefCourier" parent="Cast" instance=ExtResource("6")]
+visible = false
+position = Vector3(4.56, 0.12, -11.68)
+rotation_degrees = Vector3(0, -24, 0)
+
 [node name="Spawns" type="Node3D" parent="."]
 
 [node name="street_default" type="Marker3D" parent="Spawns"]
@@ -50,6 +62,9 @@ position = Vector3(6.53, 0.12, -5.53)
 
 [node name="street_from_emergency" type="Marker3D" parent="Spawns"]
 position = Vector3(8.76, 0.12, -5.45)
+
+[node name="street_from_audit" type="Marker3D" parent="Spawns"]
+position = Vector3(8.35, 0.12, -5.10)
 
 [node name="street_from_safehouse" type="Marker3D" parent="Spawns"]
 position = Vector3(-7.44, 0.12, -6.48)

@@ -208,7 +208,7 @@ func downlight(
 	lamp.look_at(g.to_global(target))
 
 
-func solid(g: Node3D, p: Vector3, dims: Vector3) -> void:
+func solid(g: Node3D, p: Vector3, dims: Vector3) -> StaticBody3D:
 	var body := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
 	var volume := BoxShape3D.new()
@@ -217,6 +217,7 @@ func solid(g: Node3D, p: Vector3, dims: Vector3) -> void:
 	body.position = p
 	g.add_child(body)
 	body.add_child(shape)
+	return body
 
 
 func build() -> void:
@@ -517,6 +518,7 @@ const SERVICE_FACE := Vector3(6.60, .12, -6.29)
 const TERMINAL := SERVICE_FACE + Vector3(-.69, 1.27, .146)
 const HATCH := SERVICE_FACE + Vector3(.35, 1.11, .073)
 const VENDING := Vector3(-4.986, 1.26, 5.85)
+const AUDIT_DOOR := Vector3(8.35, 1.22, -6.07)
 
 
 func service_frontage() -> void:
@@ -578,3 +580,44 @@ func service_frontage() -> void:
 		pole(coffee, "metal", Vector3(x, -.028, .031), .052, .036, Vector3(90, 0, 0))
 		roundel(coffee, Vector3(x, -.028, .05), "warm", .039, .005)
 	build()
+
+
+func audit_frontage() -> StaticBody3D:
+	# Flush with the short return beside the hatch. Keep the pick plane
+	# outside the steel leaf and the whole reveal behind the walking line.
+	finish("audit_ink", "152732", .62)
+	finish("audit_paper", "eed5a3", .55, .0, .68)
+	finish("audit_glass", "7cabb7", .31, .16, .43)
+	var g := group(AUDIT_DOOR)
+	g.name = "AuditOffice"
+	var wall := solid(g, Vector3(0, .105, -.085), Vector3(1.33, 2.41, .138))
+	box(g, "iron", Vector3(0, .105, -.102), Vector3(1.33, 2.41, .112))
+	box(g, "enamel", Vector3(0, 0, -.047), Vector3(1.12, 2.20, .06))
+	box(g, "metal", Vector3(0, -.952, -.009), Vector3(1.10, .26, .016))
+	for side in [-1., 1.]:
+		box(g, "metal", Vector3(.615 * side, .105, -.056), Vector3(.085, 2.41, .123))
+		box(g, "audit_glass", Vector3(side * .228, .58, -.009), Vector3(.425, .823, .022))
+		for i in 4:
+			box(g, "enamel", Vector3(side * .228, .34 + .041 * i, .005), Vector3(.426, .017, .005))
+	box(g, "audit_ink", Vector3(0, 1.207, -.018), Vector3(1.28, .233, .082))
+	label(g, "AUDIT OFFICE", Vector3(0, 1.205, .031), .157, "cool")
+	box(g, "metal", Vector3(0, 1.35, -.008), Vector3(1.39, .061, .31))
+	box(g, "cool", Vector3(0, 1.311, .096), Vector3(1.13, .021, .044))
+	box(g, "iron", Vector3(-.413, -.057, .005), Vector3(.136, .369, .053))
+	box(g, "mint", Vector3(-.413, .07, .034), Vector3(.079, .026, .009))
+	box(g, "metal", Vector3(-.325, -.12, .074), Vector3(.246, .037, .081))
+	light(g, Vector3(0, .85, .51), "a5d6e8", .68, 2.96).light_specular = 0.
+	_audit_notice("BoothNotice", Vector3(4.935, 2.17, -13.138))
+	_audit_notice("ShelterNotice", Vector3(-9.51, 1.47, -6.273))
+	build()
+	return wall
+
+
+func _audit_notice(title: String, at: Vector3) -> void:
+	var board := group(at)
+	board.name = title
+	box(board, "iron", Vector3.ZERO, Vector3(1.49, .275, .046))
+	box(board, "audit_paper", Vector3(0, 0, .025), Vector3(1.444, .232, .008))
+	for x in [-.678, -.644]:
+		box(board, "audit_ink", Vector3(x, 0, .031), Vector3(.017, .189, .005))
+	label(board, "TWO-SIGNATURE AUDIT", Vector3(.042, .004, .036), .113, "audit_ink")

@@ -98,6 +98,9 @@ position = Vector3(-4.84, 0, -2.04)
 [node name="warehouse_from_hatch" type="Marker3D" parent="Spawns"]
 position = Vector3(-5.38, 0, 3.48)
 
+[node name="Crate09Approach" type="Marker3D" parent="."]
+position = Vector3(0.60, 0, 1.58)
+
 [node name="Cast" type="Node3D" parent="."]
 
 [node name="Hero" parent="Cast" instance=ExtResource("3")]

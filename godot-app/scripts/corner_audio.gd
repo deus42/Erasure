@@ -16,6 +16,12 @@ extends Node
 ## - `set_paranoia_tier(tier)`: a low pulse under On the edge and above.
 ## - `play_last_train()`: the distant train, once, when the clock crosses 23:30.
 ##   Never random. Held while an overlay is open, so it lands in the world.
+##
+## Evening 2 additions (E2-4, stems from `art/audio/build_e2_stems.py`):
+## - `set_scene_profile("audit_office")`: fluorescent office hum with the rain
+##   muffled behind frosted glass; street beds, café and chiller fall silent.
+## - `play_intercom_chime()`: the lobby intercom two-tone (Sato leaves his desk).
+## - `play_stamp_click()`: the brass ink stamp on the Slot 2 slip.
 
 const C = preload("res://scripts/evening_contracts.gd")
 
@@ -33,11 +39,16 @@ const ONE_SHOT_STEMS: Array[String] = [
 ## E1 Evening stems (`art/audio/build_e1_stems.py`).
 const EVENING_LOOPING_STEMS: Array[String] = ["warehouse_chiller", "safehouse_rain", "paranoia_pulse"]
 const EVENING_ONE_SHOT_STEMS: Array[String] = ["shutter_close", "breaker_trip"]
+## E2 Audit Office stems (`art/audio/build_e2_stems.py`), kept in their own set
+## so the E1 evening set stays exactly five.
+const AUDIT_LOOPING_STEMS: Array[String] = ["audit_office_hum"]
+const AUDIT_ONE_SHOT_STEMS: Array[String] = ["intercom_chime", "stamp_click"]
 
 const PROFILE_STREET := C.SCENE_STREET
 const PROFILE_WAREHOUSE := C.SCENE_WAREHOUSE
 const PROFILE_SAFEHOUSE := C.SCENE_SAFEHOUSE
-const PROFILES: Array[String] = [PROFILE_STREET, PROFILE_WAREHOUSE, PROFILE_SAFEHOUSE]
+const PROFILE_AUDIT_OFFICE := C.SCENE_AUDIT_OFFICE
+const PROFILES: Array[String] = [PROFILE_STREET, PROFILE_WAREHOUSE, PROFILE_SAFEHOUSE, PROFILE_AUDIT_OFFICE]
 
 const SILENT_DB := -80.0
 const RAIN_STREET_DB := -11.0
@@ -57,6 +68,11 @@ const PULSE_DB := -20.0
 const SHUTTER_DB := -8.0
 const SHUTTER_MUFFLED_DB := -19.0
 const BREAKER_DB := -7.0
+## Audit Office: the hum bed carries its own muffled rain, so the street bed
+## stays silent; the intercom and stamp are close, dry cues.
+const AUDIT_HUM_DB := -13.0
+const INTERCOM_DB := -9.0
+const STAMP_DB := -7.0
 const TRAIN_STREET_DB := -18.0
 const TRAIN_INDOOR_DB := -27.0
 const STEP_WALK_DB := -13.0
@@ -70,6 +86,7 @@ const TRAIN_DELAY_SECONDS := 0.6
 
 var _streams: Dictionary = {}
 var _evening_streams: Dictionary = {}
+var _audit_streams: Dictionary = {}
 var _load_errors: Array[String] = []
 var _built := false
 var _started := false
@@ -102,6 +119,7 @@ var _footstep_3d: AudioStreamPlayer3D
 var _chiller_3d: AudioStreamPlayer3D
 var _safehouse_rain: AudioStreamPlayer
 var _pulse: AudioStreamPlayer
+var _audit_hum: AudioStreamPlayer
 var _tweens: Dictionary = {}
 ## player -> target volume_db, so checks read intent, not a tween midway.
 var _targets: Dictionary = {}
@@ -275,7 +293,7 @@ func play_shutter_close() -> bool:
 		PROFILE_STREET:
 			_play_one_shot(_world_sfx, "shutter_close", SHUTTER_DB)
 			return true
-		PROFILE_SAFEHOUSE:
+		PROFILE_SAFEHOUSE, PROFILE_AUDIT_OFFICE:
 			_play_one_shot(_world_sfx, "shutter_close", SHUTTER_MUFFLED_DB)
 			return true
 	return false
@@ -310,6 +328,20 @@ func play_last_train() -> bool:
 	else:
 		_on_train_timer()
 	return true
+
+
+## Lobby intercom buzz (Audit Office). Returns false outside the office.
+func play_intercom_chime() -> bool:
+	_ensure_built()
+	if _profile != PROFILE_AUDIT_OFFICE:
+		return false
+	_play_one_shot(_world_sfx, "intercom_chime", INTERCOM_DB)
+	return true
+
+
+## The brass ink stamp on the Slot 2 slip (an interaction cue, any room).
+func play_stamp_click() -> void:
+	_play_one_shot(_sfx, "stamp_click", STAMP_DB)
 
 
 func is_last_train_pending() -> bool:
@@ -379,12 +411,21 @@ func get_loaded_evening_stem_names() -> Array[String]:
 	return names
 
 
+## The E2 Audit Office stems that loaded (exactly 3 when complete).
+func get_loaded_audit_stem_names() -> Array[String]:
+	var names: Array[String] = []
+	for key in _audit_streams.keys():
+		names.append(String(key))
+	names.sort()
+	return names
+
+
 func get_load_errors() -> Array[String]:
 	return _load_errors
 
 
 ## Target level of a bed: rain_street, rain_umbrella, cafe, music, chiller,
-## safehouse_rain, pulse. SILENT_DB when faded out.
+## safehouse_rain, pulse, audit_hum. SILENT_DB when faded out.
 func get_bed_target_db(bed: String) -> float:
 	var player := _bed(bed)
 	if player == null:
@@ -422,6 +463,8 @@ func _ensure_built() -> void:
 	_safehouse_rain.stream = _evening_streams.get("safehouse_rain")
 	_pulse = _make_player("ParanoiaPulse", "", BUS_WORLD, SILENT_DB)
 	_pulse.stream = _evening_streams.get("paranoia_pulse")
+	_audit_hum = _make_player("AuditOfficeHum", "", BUS_WORLD, SILENT_DB)
+	_audit_hum.stream = _audit_streams.get("audit_office_hum")
 
 	_cafe_3d = AudioStreamPlayer3D.new()
 	_cafe_3d.name = "CafeAmbience3D"
@@ -468,6 +511,7 @@ func _ensure_built() -> void:
 	_targets[_chiller_3d] = SILENT_DB
 	_targets[_safehouse_rain] = SILENT_DB
 	_targets[_pulse] = SILENT_DB
+	_targets[_audit_hum] = SILENT_DB
 
 
 func _ensure_buses() -> void:
@@ -483,6 +527,7 @@ func _ensure_buses() -> void:
 func _load_streams() -> void:
 	_load_set(LOOPING_STEMS, ONE_SHOT_STEMS, _streams)
 	_load_set(EVENING_LOOPING_STEMS, EVENING_ONE_SHOT_STEMS, _evening_streams)
+	_load_set(AUDIT_LOOPING_STEMS, AUDIT_ONE_SHOT_STEMS, _audit_streams)
 
 
 func _load_set(looping: Array[String], one_shots: Array[String], into: Dictionary) -> void:
@@ -532,6 +577,7 @@ func _apply_beds() -> void:
 	if not (_profile == PROFILE_WAREHOUSE and _blackout):
 		_set_loop(_chiller_3d, CHILLER_DB if _profile == PROFILE_WAREHOUSE else SILENT_DB)
 	_set_loop(_safehouse_rain, SAFEHOUSE_RAIN_DB if _profile == PROFILE_SAFEHOUSE else SILENT_DB)
+	_set_loop(_audit_hum, AUDIT_HUM_DB if _profile == PROFILE_AUDIT_OFFICE else SILENT_DB)
 	_set_loop(_pulse, PULSE_DB if _tier >= C.ParanoiaTier.ON_EDGE else SILENT_DB, FADE_SECONDS * 2.0)
 
 
@@ -581,7 +627,7 @@ func _on_train_timer() -> void:
 
 func _play_one_shot(player: AudioStreamPlayer, stem: String, volume: float) -> void:
 	_ensure_built()
-	var stream: AudioStream = _streams.get(stem, _evening_streams.get(stem))
+	var stream: AudioStream = _streams.get(stem, _evening_streams.get(stem, _audit_streams.get(stem)))
 	if stream == null or not player.is_inside_tree():
 		return
 	player.stream = stream
@@ -622,6 +668,8 @@ func _bed(bed: String) -> Node:
 			return _safehouse_rain
 		"pulse":
 			return _pulse
+		"audit_hum":
+			return _audit_hum
 	return null
 
 

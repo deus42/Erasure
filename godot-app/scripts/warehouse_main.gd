@@ -8,6 +8,9 @@ const Player = preload("res://scripts/player_controller.gd")
 const IsoCamera = preload("res://scripts/iso_camera.gd")
 const HUD = preload("res://ui/corner_hud.tscn")
 const COOLER := Vector3(2.55, 0, -4.25)
+const OUTBOUND := Vector3(-.57, 0, .027)
+const EAST_PALLET := Vector3(1.17, 0, 0)
+const CRATE_09 := OUTBOUND + EAST_PALLET
 const DESK := Vector3(5.58, 0, -3.48)
 const BREAKER := Vector3(-7, 0, 1.07)
 const GATE := Vector3(-7, 0, -2.15)
@@ -40,7 +43,7 @@ var _screen := Vector2.ZERO
 # WorldInteraction.setup populates the street. Bind the same input/arrival
 # hooks here without constructing any of the street's actors or evidence.
 class WarehouseInteraction extends WorldInteraction:
-	func bind(player: Player, lens: IsoCamera, actor: Node3D) -> void:
+	func bind(player: Player, lens: IsoCamera, actor: Node3D, crate_approach: Vector3) -> void:
 		_hero = player
 		_camera = lens
 		_pointer = get_viewport().get_mouse_position()
@@ -60,6 +63,13 @@ class WarehouseInteraction extends WorldInteraction:
 			Vector3(-5.73, 0, 3.63), Vector3(.16, 2.15, 1.23))
 		_panel(C.ID_DOOR_EMERGENCY, EXIT + Vector3(0, 1.64, .19),
 			Vector3(-.26, 0, -3.59), Vector3(1.42, 1.72, .16))
+		# Stand the indicator on the lid, with the pick shell just outside
+		# the shared island collider at both the front and right faces.
+		_add_clue(C.ID_CRATE_09, CRATE_09 + Vector3.UP * 1.19,
+			crate_approach, Vector3(1.15, 1.07, 1.17))
+		var pick: CollisionShape3D = get_node(C.ID_CRATE_09).find_children("*", "CollisionShape3D", false, false)[0]
+		pick.position.y = -.51
+		set_available(C.ID_CRATE_09, false)
 
 	func _panel(id: String, at: Vector3, approach: Vector3, extent: Vector3) -> void:
 		_add_clue(id, at, approach, extent)
@@ -104,7 +114,7 @@ func _ready() -> void:
 	interaction = WarehouseInteraction.new()
 	interaction.name = "WorldInteraction"
 	add_child(interaction)
-	interaction.bind(hero, camera, keeper)
+	interaction.bind(hero, camera, keeper, $Crate09Approach.position)
 	interaction.set_ui_blocking(true)
 
 	if not _routed:
@@ -287,7 +297,13 @@ func _refresh_state() -> void:
 
 
 func apply_evening_state(state: EveningState) -> void:
-	_bay.parcel.visible = not (state.flag("has_insulin_box") or state.flag("has_clinic_receipt"))
+	var night_two: bool = state.get("evening_id") == C.EVENING_2
+	if _bay.crate.visible != night_two:
+		_bay.cartons.visible = not night_two
+		_bay.crate.visible = night_two
+		_bay.hold.visible = night_two
+		interaction.set_available(C.ID_CRATE_09, night_two)
+	_bay.parcel.visible = not night_two and not (state.flag("has_insulin_box") or state.flag("has_clinic_receipt"))
 	set_breaker_tripped(state.flag("warehouse_breaker_tripped"))
 
 
@@ -342,6 +358,9 @@ class ReceivingBay extends "res://scripts/fixtures.gd":
 	var backup := Node3D.new()
 	var switch_lever: Node3D
 	var parcel: Node3D
+	var cartons: Node3D
+	var crate: Node3D
+	var hold: Node3D
 
 	func construct() -> void:
 		mains.name = "Fluorescents"
@@ -358,6 +377,7 @@ class ReceivingBay extends "res://scripts/fixtures.gd":
 		_cold_chain()
 		_manifest()
 		_racking()
+		_audit_transfer()
 		_fluorescents()
 		build()
 
@@ -682,14 +702,19 @@ class ReceivingBay extends "res://scripts/fixtures.gd":
 				else:
 					_cartons(g, at + Vector3.UP * .143, 1 if level == 2 and col == 3 else 2)
 		# A waist-high picking island leaves a line of sight to the three exits.
-		var island := _module("Outbound", Vector3(-.57, 0, .027))
-		for x in [-1.17, 0., 1.17]:
+		var island := _module("Outbound", OUTBOUND)
+		for x in [-1.17, 0.]:
 			var at: Vector3 = Vector3.RIGHT * x
 			_pallet(island, at)
 			if x < 0:
 				_bins(island, at + Vector3.UP * .143, 2)
 			else:
-				_cartons(island, at + Vector3.UP * .143, 3 if x == 0. else 2)
+				_cartons(island, at + Vector3.UP * .143, 3)
+		# Only the load on the east pallet changes. The deck, two neighbours
+		# and the single continuous collision hull stay in place both nights.
+		_pallet(island, EAST_PALLET)
+		cartons = _module("OutboundCartons", OUTBOUND)
+		_cartons(cartons, EAST_PALLET + Vector3.UP * .143, 2)
 		solid(island, Vector3(0, .591, 0), Vector3(3.47, 1.182, 1.142))
 		var returns := _module("Returns", Vector3(5.884, 0, 2.687), 90.)
 		for x in [-.59, .59]:
@@ -697,6 +722,57 @@ class ReceivingBay extends "res://scripts/fixtures.gd":
 			_pallet(returns, at)
 			_bins(returns, at + Vector3.UP * .143, 3 if x > 0 else 1)
 		solid(returns, Vector3(0, .608, 0), Vector3(2.32, 1.216, 1.14))
+
+	func _audit_transfer() -> void:
+		finish("hold", "ffc254", .48, .05, .75)
+		finish("seal", "74dae4", .36, .12, .58)
+		finish("stencil", "deebe6", .65, .0, .36)
+		hold = _module("AuditHold", COOLER + Vector3(0, 1.937, .661))
+		hold.hide()
+		box(hold, "lip", Vector3.ZERO, Vector3(1.78, .263, .049))
+		box(hold, "hold", Vector3(0, 0, .027), Vector3(1.735, .229, .01))
+		label(hold, "AUDIT HOLD · 2 SIG", Vector3(0, .003, .04), .145, "toner")
+		for side in [-1., 1.]:
+			for i in 3:
+				box(hold, "toner", Vector3(side * (.73 + .047 * i), 0, .035),
+					Vector3(.023, .188, .005), Vector3(0, 0, -19))
+
+		crate = _module("Crate09", CRATE_09)
+		crate.hide()
+		box(crate, "shutter", Vector3(0, .575, 0), Vector3(1.012, .855, 1.014))
+		box(crate, "rubber", Vector3(0, 1.008, 0), Vector3(1.041, .041, 1.041))
+		box(crate, "lip", Vector3(0, 1.087, 0), Vector3(1.045, .12, 1.045))
+		for y in [.18, .965, 1.118]:
+			box(crate, "steel", Vector3(0, y, 0), Vector3(1.068, .059, 1.068))
+		for side in [-1., 1.]:
+			for end in [-1., 1.]:
+				var corner := Vector3(side * .493, 0, end * .493)
+				box(crate, "metal", corner + Vector3.UP * .66, Vector3(.094, 1.031, .094))
+				for y in [.215, 1.101]:
+					box(crate, "steel", corner + Vector3.UP * y, Vector3(.128, .134, .128))
+				for y in [.273, .912, 1.106]:
+					pole(crate, "iron", Vector3(.49 * side, y, .559 * end), .016, .009, Vector3(90, 0, 0))
+			box(crate, "lip", Vector3(side * .51, .688, 0), Vector3(.038, .179, .482))
+			box(crate, "steel", Vector3(side * .538, .714, 0), Vector3(.04, .053, .355))
+			for i in 5:
+				box(crate, "metal", Vector3(side * .512, .406, (i - 2) * .153), Vector3(.038, .308, .047))
+			# Tamper strips span the seam, one per lock. Carry each colour
+			# over the lid so both signatures read from the overhead camera.
+			var x: float = side * .312
+			var strip := "hold" if side < 0 else "seal"
+			box(crate, "lip", Vector3(x, .92, .528), Vector3(.167, .408, .054))
+			box(crate, "steel", Vector3(x, .977, .551), Vector3(.128, .117, .018))
+			box(crate, strip, Vector3(x, .95, .562), Vector3(.09, .397, .01))
+			box(crate, strip, Vector3(x, 1.154, .408), Vector3(.09, .013, .316))
+			label(crate, "1" if side < 0 else "2", Vector3(x, .861, .571), .101, "toner")
+		var lid := _module("ColdIronStencil", CRATE_09 + Vector3.UP * 1.156)
+		lid.reparent(crate)
+		lid.rotation.x = -PI / 2.
+		label(lid, "COLD IRON / 09", Vector3.ZERO, .111, "stencil")
+		for y in [-.144, .144]:
+			box(lid, "steel", Vector3(0, y, 0), Vector3(.886, .016, .012))
+		box(crate, "lip", Vector3(0, .495, .51), Vector3(.882, .261, .021))
+		label(crate, "COLD IRON / 09", Vector3(0, .504, .529), .099, "stencil")
 
 	func _pallet(g: Node3D, at: Vector3) -> void:
 		for x in [-.47, 0., .47]:

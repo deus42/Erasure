@@ -1,5 +1,7 @@
 """Build in-place MPFB2 actors. blender -b -P this_file -- naila guard
 
+For a single export: blender -b -P this_file -- --only auditor --report-dir output/e2-2/build
+
 With no arguments rebuild only the original E0 trio. Install the CC0 packs
 from tmp/3d-sources/mpfb in MPFB's user data directory before exporting.
 """
@@ -32,6 +34,8 @@ from bl_ext.blender_org import moveset
 
 DATA = LocationService.get_user_data()
 CUTOUT = ("hair", "eyebrows")
+WIRE_FRAMES = "spamrakuen_sagerfrogs_glasses_03"
+AUDIT_SUIT = "toigo_male_double-breasted_suit"
 
 
 # Match the Reference 2 wardrobe and morphs without executing the sprite generator.
@@ -62,7 +66,11 @@ CAST = {
                        (.09, .54, (.54, .72, 1.))),
     "storekeeper": character(1., .72, .45, .54, .96, "middleage_asian_male", "short02",
                              "male_casualsuit05", "toigo_ankle_boots_male", (.19, .75, (.92, 1., .78))),
+    "auditor": character(1., .59, .34, .37, .98, "middleage_asian_male", "short04",
+                         AUDIT_SUIT, "shoes04", (.04, .86, (.95, .98, 1.))),
 }
+CAST["auditor"]["parts"].insert(3, ("clothes", WIRE_FRAMES))
+CAST["auditor"]["tint"][WIRE_FRAMES] = (0., .52, (.88, .95, 1.))
 
 
 def reset_scene():
@@ -127,6 +135,18 @@ def tinted(arr, sat, value, tint):
     out = arr.copy()
     out[..., :3] = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * lin ** (1 / 2.4) - 0.055)
     return out
+
+
+def audit_tailoring(arr, tint):
+    """Keep the woven texture. The shirt and tie use separate islands on Toigo's atlas."""
+    cloth = tinted(arr, *tint)
+    h, w = arr.shape[:2]
+    # UV origin at lower left. Keep the tie charcoal even where its pattern is pale.
+    shirt = np.s_[round(.82*h):round(.94*h), round(.43*w):round(.77*w)]
+    tie = np.s_[round(.698*h):round(.82*h), round(.48*w):round(.56*w)]
+    cloth[shirt] = tinted(arr[shirt], 0., 1.05, (.70, .87, 1.))
+    cloth[tie] = tinted(arr[tie], 0., .09, (.71, .82, 1.))
+    return cloth
 
 
 def make_material(name, albedo=None, normal=None, cutout=False, color=(0.5, 0.5, 0.5), rough=0.7):
@@ -196,13 +216,17 @@ def dress(cid, cfg, body, parts):
             npath = mhmat_texture(mhmat, "normalmapTexture")
             if dpath:
                 arr = load_pixels(dpath)
-                if name in cfg["tint"]:
+                if name == AUDIT_SUIT:
+                    arr = audit_tailoring(arr, cfg["tint"][name])
+                elif name in cfg["tint"]:
                     arr = tinted(arr, *cfg["tint"][name])
                 albedo = packed_image(f"{cid}_{name}", arr)
             if npath:
                 normal = packed_image(f"{cid}_{name}_n", load_pixels(npath, data=True), non_color=True)
-            mat = make_material(f"{cid}_{name}", albedo, normal, cutout=kind in CUTOUT,
-                                rough=0.5 if kind == "hair" else 0.75)
+            # The glasses atlas stores the lenses at 20% alpha. Keep the eyes clear
+            # without a second, sorted transparent surface over the eye cutouts.
+            mat = make_material(f"{cid}_{name}", albedo, normal, cutout=kind in CUTOUT or name == WIRE_FRAMES,
+                                rough=.28 if name == WIRE_FRAMES else .5 if kind == "hair" else .75)
         obj.data.materials.clear()
         obj.data.materials.append(mat)
 
@@ -405,14 +429,26 @@ def build(actor, config):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("actors", nargs="+", choices=CAST)
+    parser.add_argument("actors", nargs="*", metavar="ACTOR")
+    parser.add_argument("--only", choices=CAST, help="Build just this actor, skipping the default trio")
     parser.add_argument("--report-dir", type=Path)
-    args = parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else ["hero", "lira", "ban"])
-    wave = "e1-3a" if "storekeeper" in args.actors else "e1-2" if {"guard", "naila"}.intersection(args.actors) else "e0-1"
+    args = parser.parse_args(sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else [])
+    if args.only and args.actors:
+        parser.error("--only cannot be combined with positional actors")
+    actors = [args.only] if args.only else args.actors or ["hero", "lira", "ban"]
+    for actor in actors:
+        if actor not in CAST:
+            parser.error(f"unknown actor: {actor}")
+    if "auditor" in actors:
+        wave = "e2-2"
+    elif "storekeeper" in actors:
+        wave = "e1-3a"
+    else:
+        wave = "e1-2" if {"guard", "naila"}.intersection(actors) else "e0-1"
     qa = args.report_dir or ROOT / "output" / wave / "build"
     OUT.mkdir(exist_ok=True, parents=True)
     qa.mkdir(exist_ok=True, parents=True)
-    report = {key: build(key, CAST[key]) for key in args.actors}
+    report = {key: build(key, CAST[key]) for key in actors}
     (qa / "cast.json").write_text(json.dumps(report, indent=2))
     (qa / "cast-textures.json").write_text(json.dumps(sources, indent=2))
 

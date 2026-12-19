@@ -1,6 +1,14 @@
 class_name SaveStore
 extends RefCounted
-## Evening 1 save / Continue / Restart contract (Slice E1 spec §1.7).
+## Per-evening save / Continue / Restart contract (Slice E1 spec §1.7,
+## Slice E2 spec v2 §1.2).
+##
+## Each evening owns its own file, so switching evenings never overwrites the
+## other evening's autosave or departure snapshot:
+## - Evening 1: EveningContracts.DEFAULT_SAVE_PATH (user://save_evening1.json)
+## - Evening 2: EveningContracts.DEFAULT_SAVE_PATH_E2 (user://save_evening2.json)
+## Every snapshot stamps "evening_id" and "campaign_revision". A file or
+## snapshot without "evening_id" predates Evening 2 and migrates as Evening 1.
 ##
 ## One JSON file holds two independent blocks:
 ## - "autosave": the live run for Continue. Written on scene transitions,
@@ -12,6 +20,10 @@ extends RefCounted
 ##   approach). Survives endings, so Restart still works after one.
 ##
 ## QA passes `--save-path <path>` so automated runs never touch the player save.
+## Evening 1 uses that path verbatim; Evening 2 derives a sibling file from it
+## (`/tmp/qa.json` -> `/tmp/qa_evening2.json`), so one QA run that plays both
+## evenings still keeps two isolated slots. An explicit constructor path is
+## always used verbatim.
 
 signal saved(kind: String)
 signal cleared()
@@ -20,6 +32,7 @@ const C = preload("res://scripts/evening_contracts.gd")
 const FORMAT_VERSION := 1
 
 var save_path: String
+var evening_id: int = C.EVENING_1
 var departure: Dictionary = {}
 var departure_locked: bool = false
 var autosave_data: Dictionary = {}
@@ -29,13 +42,23 @@ var _state: EveningState
 var _dialogue: DialogueStore
 
 
-func _init(path: String = "") -> void:
-	save_path = path if not path.is_empty() else path_from_cmdline()
+func _init(path: String = "", evening: int = C.EVENING_1) -> void:
+	evening_id = C.EVENING_2 if evening == C.EVENING_2 else C.EVENING_1
+	save_path = path if not path.is_empty() else path_from_cmdline(evening_id)
 
 
 ## `--save-path <path>` or `--save-path=<path>` from user args (after `--`)
-## or engine args; otherwise EveningContracts.DEFAULT_SAVE_PATH.
-static func path_from_cmdline() -> String:
+## or engine args (Evening 2 gets the derived sibling, see above); otherwise
+## EveningContracts.default_save_path_for(evening).
+static func path_from_cmdline(evening: int = C.EVENING_1) -> String:
+	var override := cmdline_override()
+	if override.is_empty():
+		return C.default_save_path_for(evening)
+	return override if evening != C.EVENING_2 else evening2_sibling(override)
+
+
+## The raw `--save-path` value, or "" when none was passed.
+static func cmdline_override() -> String:
 	var args := OS.get_cmdline_user_args() + OS.get_cmdline_args()
 	for i in args.size():
 		var arg := String(args[i])
@@ -43,7 +66,15 @@ static func path_from_cmdline() -> String:
 			return String(args[i + 1])
 		if arg.begins_with("--save-path="):
 			return arg.trim_prefix("--save-path=")
-	return C.DEFAULT_SAVE_PATH
+	return ""
+
+
+## `/tmp/qa.json` -> `/tmp/qa_evening2.json` (`/tmp/qa` -> `/tmp/qa_evening2`).
+static func evening2_sibling(path: String) -> String:
+	var ext := path.get_extension()
+	if ext.is_empty():
+		return path + "_evening2"
+	return "%s_evening2.%s" % [path.get_basename(), ext]
 
 
 ## Wires the store to a run: autosave after completed actions, departure
@@ -159,10 +190,28 @@ func load_file() -> bool:
 		push_warning("SaveStore: ignoring unreadable save at %s" % save_path)
 		return false
 	var data := parsed as Dictionary
-	departure = data.get("departure", {})
-	departure_locked = bool(data.get("departure_locked", false))
-	autosave_data = data.get("autosave", {})
+	if int(data.get("evening_id", C.EVENING_1)) != evening_id:
+		# Another evening's file (wrong --save-path wiring): never adopt its runs.
+		departure = {}
+		departure_locked = false
+		autosave_data = {}
+		return false
+	departure = _own_snapshot(data.get("departure", {}))
+	departure_locked = bool(data.get("departure_locked", false)) and not departure.is_empty()
+	autosave_data = _own_snapshot(data.get("autosave", {}))
 	return true
+
+
+## A snapshot of this store's evening, or {}. Missing "evening_id" = Evening 1.
+func _own_snapshot(value: Variant) -> Dictionary:
+	if not value is Dictionary:
+		return {}
+	var snapshot := value as Dictionary
+	if snapshot.is_empty():
+		return {}
+	var state_data: Dictionary = snapshot.get("state", {})
+	var tagged := int(snapshot.get("evening_id", state_data.get("evening_id", C.EVENING_1)))
+	return snapshot if tagged == evening_id else {}
 
 
 func delete_file() -> void:
@@ -183,6 +232,7 @@ func _write() -> void:
 		return
 	file.store_string(JSON.stringify({
 		"format": FORMAT_VERSION,
+		"evening_id": evening_id,
 		"departure": departure,
 		"departure_locked": departure_locked,
 		"autosave": autosave_data,
@@ -197,7 +247,13 @@ static func _absolute(path: String) -> String:
 
 
 func _snapshot(state: EveningState, dialogue: DialogueStore) -> Dictionary:
-	var data := {"state": state.to_dict()}
+	if state.evening_id != evening_id:
+		push_error("SaveStore: evening %d state written to the evening %d slot" % [state.evening_id, evening_id])
+	var data := {
+		"evening_id": state.evening_id,
+		"campaign_revision": state.campaign_revision,
+		"state": state.to_dict(),
+	}
 	if dialogue != null:
 		data["dialogue"] = dialogue.to_dict()
 	return data

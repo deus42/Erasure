@@ -14,6 +14,9 @@ extends SceneTree
 ## Run (never windowed, never Metal):
 ##   godot --headless --audio-driver Dummy --fixed-fps 60 --path godot-app \
 ##     --script res://tools/check_evening1_e2e.gd -- --save-path /tmp/e1_5b_qa_save.json
+## The router runs with its CampaignStore (E2-5b). Without `--campaign-path`
+## it derives /tmp/e1_5b_qa_save_campaign.json from `--save-path`, so the player
+## campaign is never touched, and Success offers the third action "evening2".
 ## Leaks the engine reports at exit (ObjectDB, RIDs, resources) are printed
 ## after this script quits: `output/e1-5b/run_e2e.sh` greps them.
 ## Writes output/e1-5b/e2e_checks.json next to the console summary.
@@ -37,6 +40,8 @@ const C = preload("res://scripts/evening_contracts.gd")
 const ROOT_SCENE := "res://scenes/game_root.tscn"
 const QA_SAVE := "/tmp/e1_5b_qa_save.json"
 const DEFAULT_SAVE := "user://save_evening1.json"
+const QA_CAMPAIGN := "/tmp/e1_5b_qa_save_campaign.json"
+const DEFAULT_CAMPAIGN := "user://campaign_redacted.json"
 const REPORT_PATH := "res://../output/e1-5b/e2e_checks.json"
 const ROUND_TRIPS := 3
 const ROUND_TRIP: Array[Array] = [
@@ -66,10 +71,11 @@ func _initialize() -> void:
 func _run() -> void:
 	await process_frame
 	print("== E1-5b Evening 1 end-to-end router playcheck · Godot %s" % Engine.get_version_info()["string"])
-	var default_before := _fingerprint(DEFAULT_SAVE)
+	var default_before := _fingerprint(DEFAULT_SAVE) + "|" + _fingerprint(DEFAULT_CAMPAIGN)
 	_expect(SaveStore.path_from_cmdline() == QA_SAVE, "[save] --save-path routes the run to %s (got %s)" % [QA_SAVE, SaveStore.path_from_cmdline()])
-	if FileAccess.file_exists(QA_SAVE):
-		DirAccess.remove_absolute(QA_SAVE)
+	for path in [QA_SAVE, QA_CAMPAIGN]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
 
 	if not await _boot():
 		_finish(default_before)
@@ -87,7 +93,8 @@ func _run() -> void:
 
 
 func _finish(default_before: String) -> void:
-	_expect(_fingerprint(DEFAULT_SAVE) == default_before, "[save] default %s untouched (%s)" % [DEFAULT_SAVE, default_before])
+	_expect(_fingerprint(DEFAULT_SAVE) + "|" + _fingerprint(DEFAULT_CAMPAIGN) == default_before,
+		"[save] default %s and %s untouched (%s)" % [DEFAULT_SAVE, DEFAULT_CAMPAIGN, default_before])
 	_metrics["router_transitions"] = _transitions
 	_metrics["lock_checks"] = _lock_checks
 	_metrics["routes"] = _routes
@@ -277,7 +284,7 @@ func _expect_ending(ending: String, tag: String) -> Dictionary:
 	_expect(hud.get_mode() == "ending" and panel != null and panel.visible, "%s ending card visible (mode %s)" % [tag, hud.get_mode()])
 	_expect(String(view.get("line", "")) == router.store.t("ending.%s.line" % ending), "%s card shows the §6 line" % tag)
 	var actions: Array = (view.get("actions", []) as Array).map(func(a: Dictionary) -> String: return String(a["id"]))
-	var expected := ["new_game", "stay"] if ending == C.ENDING_SUCCESS else ["restart", "new_game"]
+	var expected := ["new_game", "stay", "evening2"] if ending == C.ENDING_SUCCESS else ["restart", "new_game"]
 	_expect(actions == expected, "%s actions %s" % [tag, actions])
 	if ending != C.ENDING_SUCCESS:
 		var label := String(((view.get("actions", []) as Array).front() as Dictionary).get("text", "")) if not (view.get("actions", []) as Array).is_empty() else ""
@@ -312,6 +319,8 @@ func _boot() -> bool:
 		return false
 	_expect_room(C.SCENE_STREET, C.SPAWN_STREET_DEFAULT, tag)
 	_expect(router.save_store.save_path == QA_SAVE and FileAccess.file_exists(QA_SAVE), "%s SaveStore writes only the QA file" % tag)
+	_expect(router.campaign.campaign_path == QA_CAMPAIGN and router.evening_id == C.EVENING_1 and router.store.campaign_enabled,
+		"%s campaign on the QA file, Evening 1, campaign copy enabled" % tag)
 	_expect(router.save_store.has_restart() and router.save_store.get_restart_clock_text() == "20:30" and not router.save_store.has_continue(),
 		"%s fresh launch: 20:30 departure fallback, no autosave" % tag)
 	_expect(router.hud.get_state() == router.state and router.hud.get_reconciliation() == router.reconciliation \
@@ -431,6 +440,9 @@ func _route_success_cold_iron() -> void:
 	_expect(_clock() == "22:20", "%s exposed at 22:20 (%s)" % [tag, _clock()])
 	var view := _expect_ending(C.ENDING_SUCCESS, tag)
 	_expect((view.get("extra", []) as Array).has(router.store.t("ending.cold_iron.copied")), "%s ending notes the Cold Iron copy" % tag)
+	var record := CampaignStore.new(QA_CAMPAIGN)
+	_expect(record.evening1_completed and record.ban_fate == "clean" and record.cold_iron_copied and record.last_evening == C.EVENING_1,
+		"%s Success is permanent: campaign records clean Ban + Cold Iron, still on Evening 1 (%s)" % [tag, record.to_dict()])
 	await _choose_ending_action("stay", tag)
 	_expect(router.hud.get_mode() == "" and router.state.is_ended(), "%s Stay in quarter dismisses the card" % tag)
 	_expect_unlocked("%s Stay in quarter" % tag)

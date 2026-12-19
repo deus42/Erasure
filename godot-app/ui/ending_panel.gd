@@ -1,13 +1,22 @@
 class_name EndingPanel
 extends Control
-## Ending card for all five Evening 1 endings (Slice E1 spec §1.7).
+## Ending card for the five Evening 1 endings (Slice E1 spec §1.7) and the
+## five Evening 2 endings (Slice E2 spec v2 §1.5).
 ##
-## Renders `DialogueStore.get_ending_view(restart_clock_text)`: the verbatim
-## §6 line, Ban's delivery fate, the playstyle summary and the exact actions
-## (`Restart (HH:MM)` + `New Game`, or `New Game` + `Stay in quarter` after
-## Success). Every string comes from the view; this panel writes no prose.
+## Renders `store.get_ending_view(restart_clock_text)`: the canon line, Ban's
+## fate, the playstyle summary and the exact actions (`Restart (HH:MM)` +
+## `New Game`, or `New Game` + `Stay in quarter` after Success, plus
+## `Continue to Evening 2` when the campaign is on). Every string comes from
+## the view; this panel writes no prose.
+## - Evening 2 Success splits into Refused Signature (Path A) and Paperwork
+##   Exposure (Path B); the view's title already names which.
+## - `aud07_linked == true`: the personal AUD-07 line (the view's first
+##   `extra`) sits in a cyan callout instead of plain secondary text.
 ##
-## Keys (forwarded by CornerHud): 1/2 pick an action, Up/Down move focus,
+## Layout: CornerHud adds this control to its root BEFORE `setup()`, so the
+## full-rect anchors resolve against the viewport and the card stays centred.
+##
+## Keys (forwarded by CornerHud): 1/2/3 pick an action, Up/Down move focus,
 ## Enter/Space confirm. Esc never dismisses an ending.
 
 signal action_chosen(action_id: String)
@@ -27,6 +36,7 @@ func setup(u: float) -> void:
 	_u = u
 	name = "Ending"
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	# Called after the HUD's add_child(): anchors resolve against the parent.
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var veil := ColorRect.new()
 	veil.name = "Veil"
@@ -94,9 +104,13 @@ func render(view: Dictionary) -> void:
 	NoirTheme.wrap(line)
 	line.add_theme_constant_override("line_spacing", NoirTheme.px(_u, 7))
 	_body.add_child(line)
-	for extra: String in view.get("extra", []):
-		_body.add_child(_spacer(10))
-		var extra_label := NoirTheme.label(_u, "serif", 16, NoirTheme.TEXT_SECONDARY, extra)
+	var extras: Array = view.get("extra", [])
+	for i in extras.size():
+		_body.add_child(_spacer(10 if i > 0 or not bool(view.get("aud07_linked", false)) else 14))
+		if i == 0 and bool(view.get("aud07_linked", false)):
+			_body.add_child(_aud07_callout(String(extras[i])))
+			continue
+		var extra_label := NoirTheme.label(_u, "serif", 16, NoirTheme.TEXT_SECONDARY, String(extras[i]))
 		extra_label.name = "Extra"
 		NoirTheme.wrap(extra_label)
 		_body.add_child(extra_label)
@@ -143,6 +157,8 @@ func handle_key(code: Key) -> bool:
 			choose(0)
 		KEY_2, KEY_KP_2:
 			choose(1)
+		KEY_3, KEY_KP_3:
+			choose(2)
 		KEY_UP, KEY_W:
 			_focus = wrapi(_focus - 1, 0, maxi(1, _action_rows.size()))
 			_apply_focus()
@@ -187,6 +203,28 @@ func _action_row(index: int, action: Dictionary) -> PanelContainer:
 			choose.call_deferred(index)
 	)
 	return row
+
+
+## Evening 2 personal trail: the AUD-07 batch that erased the hero, filed.
+func _aud07_callout(text: String) -> PanelContainer:
+	var box := PanelContainer.new()
+	box.name = "Aud07Callout"
+	box.theme_type_variation = &"NoirCallout"
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var row := NoirTheme.hbox(_u, 10)
+	var dot := NoirTheme.dot(_u, NoirTheme.CYAN, 6)
+	dot.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var dot_box := MarginContainer.new()
+	dot_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dot_box.add_theme_constant_override("margin_top", NoirTheme.px(_u, 8))
+	dot_box.add_child(dot)
+	row.add_child(dot_box)
+	var label := NoirTheme.label(_u, "serif", 16, NoirTheme.TEXT, text)
+	label.name = "Extra"
+	NoirTheme.wrap(label)
+	row.add_child(label)
+	box.add_child(row)
+	return box
 
 
 func _apply_focus() -> void:
